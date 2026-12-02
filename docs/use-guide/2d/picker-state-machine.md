@@ -547,6 +547,76 @@ stateDiagram-v2
 - Custom shape annotations
 - Geographic information system area selection
 
+## Tracker Text Layout
+
+The tracker state machine drives the information display of a picker: `QwtPickerTrackerMachine` emits `Begin` and `Append` when the mouse enters the canvas and `Move` while it moves, so the tracker text follows the cursor. `QwtPlotSeriesDataPicker` builds that text from one row per curve (`swatch name: value`) plus a header row carrying the shared X value, and it lays these rows out in columns instead of always stacking them in a single one.
+
+### When a Single Column Is Kept
+
+A single column is kept as long as every row fits into the height of the pick area, and then the plain tracker text is exactly the same as before: the HTML produced by `valueString()` and subclasses that override it are untouched. The rows only move into several columns once one column would be taller than the plot area, which is what makes a short plot with many curves readable.
+
+### Column Major Order and the Column Count
+
+The rows are distributed column major: the next column continues below the last row of the previous one, so the reading order stays top to bottom.
+
+```text
+one column, short plot        the same rows in two columns
+┌──────────────────┐          ┌──────────────────┬──────────────────┐
+│ X = 12.5         │          │ X = 12.5         │ ■ d: 7.8         │
+│ ■ a: 1.2         │   --->   │ ■ a: 1.2         │ ■ e: 9.0         │
+│ ■ b: 3.4         │  clipped │ ■ b: 3.4         │                  │
+│ ■ c: 5.6         │          │ ■ c: 5.6         │                  │
+└──────────────────┘          └──────────────────┴──────────────────┘
+```
+
+The column count is the smallest one that fits the rows into both the height and the width of the pick area, so the series appear side by side instead of the trailing rows being clipped. Three options control the layout:
+
+| Method | Default | Description |
+| ------ | ------- | ----------- |
+| `setTextColumnLayoutEnabled()` | `true` | `isTextColumnLayoutEnabled()` reports the switch; `false` restores the plain one column text |
+| `setMaxTextColumns()` | `4` | Upper limit of the columns; `0` (or a negative value) means "as many as fit", the width of the plot area still applies |
+| `setTextColumnSpacing()` | `12` px | Gap between two columns |
+
+The box never grows beyond the pick area either: a row that is wider than its column is elided at its right edge, and a long series name is elided first so that its value keeps the full text.
+
+### The "+N more" Row
+
+Rows that do not fit even in the widest arrangement are not squeezed into the box. The picker paints the rows that fit and reports the rest in a bold `+N more` row in the last cell; the row is placed where the next row of the reading order would be, so the number of rows left out stays visible.
+
+```text
+┌──────────────────┬──────────────────┐
+│ X = 12.5         │ ■ d: 7.8         │
+│ ■ a: 1.2         │ +3 more          │
+│ ■ b: 3.4         │                  │
+│ ■ c: 5.6         │                  │
+└──────────────────┴──────────────────┘
+```
+
+The same rule applies when the pick area is so narrow that only one column fits: the last cell of that column reports the rows that were left out.
+
+### Querying the Layout
+
+`textColumnCount()` returns the number of columns the tracker text uses with the current feature points, tracker font and pick area (1 for the plain layout), and `textColumnLayout()` returns the geometry of the whole arrangement: the columns used, the rows of a full column, the visible and the hidden rows and the width of every column.
+
+```cpp
+QwtPlotSeriesDataPicker* picker = new QwtPlotSeriesDataPicker(plot->canvas());
+picker->setPickMode(QwtPlotSeriesDataPicker::PickYValue);
+
+// At most six columns, 16 pixels apart
+picker->setMaxTextColumns(6);
+picker->setTextColumnSpacing(16);
+
+// How the current text is arranged, measured with the tracker font and pick area
+const QwtPlotSeriesDataPicker::TextColumnLayout layout = picker->textColumnLayout();
+qDebug() << layout.columns << "columns," << layout.hiddenRows << "rows left out";
+```
+
+The calculation itself is available as the static `calculateTextColumnLayout()`. It takes the natural width of every row, the row height, the column spacing, the available size, the maximum column count and the width of the overflow row, so a host or a test can predict the arrangement without creating a picker and without a plot.
+
+> **Note — The layout follows the plot size**
+>
+> The number of columns is measured against the current pick area, so it changes when the plot is resized; the geometry returned by `textColumnLayout()` always describes the current size.
+
 ## Summary
 
 All built-in state machines map events to the same five commands (begin, append, move, remove and end), and each defines its own state values. To add an interaction mode, inherit from QwtPickerMachine and implement transition(); `QwtPicker` itself does not need to change.

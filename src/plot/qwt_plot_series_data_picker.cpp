@@ -10,6 +10,7 @@
 #include <QMouseEvent>
 // qwt
 #include "qwt_utils.h"
+#include "qwt_math.h"
 #include "qwt_picker_machine.h"
 #include "qwt_plot.h"
 #include "qwt_plot_item.h"
@@ -28,6 +29,7 @@
 #include "qwt_painter.h"
 #include "qwt_scale_draw.h"
 // qt
+#include <QFontMetrics>
 #include <QPainter>
 #include <QtMath>
 #include <QDebug>
@@ -39,6 +41,18 @@
 #ifndef QwtPlotSeriesDataPicker_XGroup
 #define QwtPlotSeriesDataPicker_XGroup 0
 #endif
+
+// Margin the tracker text keeps from the border of the pick area, the same value as the one
+// QwtPicker::trackerRect() uses
+static constexpr int TRACKER_TEXT_MARGIN = 5;
+// Padding between the border of the tracker box and its text
+static constexpr int TRACKER_TEXT_PADDING = 2;
+// Extra vertical space between two rows of the tracker text
+static constexpr int TRACKER_TEXT_ROW_SPACING = 1;
+// Gap between the name of a series and its value
+static const QString TRACKER_TEXT_VALUE_GAP = QStringLiteral(": ");
+// Gap between the swatch of a series and its name
+static constexpr int TRACKER_TEXT_SYMBOL_GAP = 3;
 /**
  * @brief Computes the search window range for finding the nearest point in curve data.
  *
@@ -433,10 +447,61 @@ public:
     bool markFeaturePoint { true };  ///< Whether to mark captured feature points
     QPoint mousePos;
     bool enableShowXOnPicker { true };
+    // Automatic multi column layout of the tracker text
+    bool textColumnLayoutEnabled { true };  ///< Arrange the tracker text in columns when one column does not fit
+    int maxTextColumns { 4 };               ///< Upper limit of the columns, 0 means "as many as fit"
+    int textColumnSpacing { 12 };           ///< Spacing between two columns, in pixels
     QPoint textTrackerOffset {
         15,
         0
     };  ///< Tracker text offset; effective in TextFollowMouse mode (setting this prevents text from being too close to mouse cursor)
+};
+
+// ============================================================================
+// Geometry of the tracker text
+// ============================================================================
+
+/*!
+   @brief Measurement of the tracker text rows and of the resulting column layout
+
+   The struct is only used internally: layoutTrackerText() measures every row
+   once, calculateTextColumnLayout() decides how many columns are needed and
+   trackerRect()/drawTracker() consume the result, so that measuring and
+   painting always agree.
+ */
+struct QwtPlotSeriesDataPicker::TrackerTextLayout
+{
+    QList< TextRow > rows;       ///< Rows in reading order (column major blocks)
+    QVector< qreal > rowWidths;  ///< Natural width of every row, in pixels
+    TextColumnLayout columns;    ///< Column geometry
+    qreal rowHeight { 0.0 };     ///< Height of a row, in pixels
+    qreal columnSpacing { 0.0 }; ///< Spacing between two columns, in pixels
+    qreal padding { 0.0 };       ///< Padding between the box border and the rows, in pixels
+    qreal symbolSize { 0.0 };    ///< Edge length of the swatch of a series row, in pixels
+    qreal symbolAdvance { 0.0 }; ///< Swatch plus the gap to the name of a series row, in pixels
+    qreal indicatorWidth { 0.0 };  ///< Width of the "+N more" row, 0 when everything fits
+    bool multiColumn { false };  ///< True when the rows have to be painted column by column
+
+    // Whether there is anything to display at all
+    bool isEmpty() const
+    {
+        return rows.isEmpty();
+    }
+
+    // Size of the tracker box, padding included
+    QSizeF boxSize() const
+    {
+        return QSizeF(columns.width + 2.0 * padding, columns.height + 2.0 * padding);
+    }
+
+    // Index of the column a row belongs to; the overflow indicator continues after the last row
+    int columnOfRow(int row) const
+    {
+        if (columns.rowsPerColumn <= 0) {
+            return 0;
+        }
+        return qBound(0, row / columns.rowsPerColumn, columns.columns - 1);
+    }
 };
 
 QwtPlotSeriesDataPicker::PrivateData::PrivateData(QwtPlotSeriesDataPicker* p) : q_ptr(p)
@@ -717,6 +782,110 @@ QPoint QwtPlotSeriesDataPicker::textTrackerOffset() const
     return d->textTrackerOffset;
 }
 
+/*!
+   @brief Enable or disable the automatic multi column layout of the tracker text
+   @details When enabled (the default) the rows of the tracker text are arranged in
+            two or more columns as soon as a single column would be taller than the
+            plot area. A plot with a lot of series but little height can then show
+            all values instead of clipping the trailing ones. Rows that do not fit
+            even in the maximum number of columns are replaced by a "+N more" line
+            instead of being squeezed into the box. Disable the layout to get the
+            plain one row per series text back.
+   @param on On/off
+   @sa isTextColumnLayoutEnabled(), setMaxTextColumns()
+ */
+void QwtPlotSeriesDataPicker::setTextColumnLayoutEnabled(bool on)
+{
+    QWT_D(d);
+    d->textColumnLayoutEnabled = on;
+}
+
+/*!
+   @brief Check whether the tracker text is laid out in several columns when needed
+   @return True when the automatic column layout is enabled
+   @sa setTextColumnLayoutEnabled()
+ */
+bool QwtPlotSeriesDataPicker::isTextColumnLayoutEnabled() const
+{
+    QWT_DC(d);
+    return d->textColumnLayoutEnabled;
+}
+
+/*!
+   @brief Set the maximum number of columns of the tracker text
+   @details The number of columns is always bounded by the width of the plot area, so
+            this is only an upper limit that stops a very wide pick area from turning
+            the text into a wall of tiny columns. 0 (or a negative value) removes the
+            limit, the width of the plot area still applies.
+   @param maxColumns Maximum number of columns, 0 for "as many as fit"
+   @sa maxTextColumns(), setTextColumnLayoutEnabled()
+ */
+void QwtPlotSeriesDataPicker::setMaxTextColumns(int maxColumns)
+{
+    QWT_D(d);
+    d->maxTextColumns = maxColumns;
+}
+
+/*!
+   @brief Get the maximum number of columns of the tracker text
+   @return Upper limit of the columns, 0 when unlimited
+   @sa setMaxTextColumns()
+ */
+int QwtPlotSeriesDataPicker::maxTextColumns() const
+{
+    QWT_DC(d);
+    return d->maxTextColumns;
+}
+
+/*!
+   @brief Set the spacing between two columns of the tracker text
+   @param px Spacing in pixels
+   @sa textColumnSpacing()
+ */
+void QwtPlotSeriesDataPicker::setTextColumnSpacing(int px)
+{
+    QWT_D(d);
+    d->textColumnSpacing = qMax(0, px);
+}
+
+/*!
+   @brief Get the spacing between two columns of the tracker text
+   @return Spacing in pixels
+   @sa setTextColumnSpacing()
+ */
+int QwtPlotSeriesDataPicker::textColumnSpacing() const
+{
+    QWT_DC(d);
+    return d->textColumnSpacing;
+}
+
+/*!
+   @brief Get the number of columns the tracker text currently uses
+   @details The value is measured with the current feature points, font and pick area,
+            so it follows the size of the plot: a tall plot reports 1, a short one with
+            a lot of series reports the number of columns the text is arranged in.
+   @return Number of columns, 1 for the plain layout
+   @sa setTextColumnLayoutEnabled()
+ */
+int QwtPlotSeriesDataPicker::textColumnCount() const
+{
+    return layoutTrackerText(trackerFont()).columns.columns;
+}
+
+/*!
+   @brief Get the geometry of the tracker text
+   @details Measures the rows with the current feature points, the tracker font and the pick area
+            and reports how they are arranged; useful for hosts that want to know whether the text
+            is arranged in columns and how many rows had to be left out.
+   @return Layout of the tracker text; when nothing is displayed the layout reports zero
+           rows, so visibleRows and hiddenRows are 0 as well
+   @sa textColumnCount(), calculateTextColumnLayout()
+ */
+QwtPlotSeriesDataPicker::TextColumnLayout QwtPlotSeriesDataPicker::textColumnLayout() const
+{
+    return layoutTrackerText(trackerFont()).columns;
+}
+
 QwtText QwtPlotSeriesDataPicker::trackerText(const QPoint& pos) const
 {
     if (!isEnabled()) {
@@ -955,6 +1124,487 @@ QString QwtPlotSeriesDataPicker::valueString(const QList< FeaturePoint >& fps) c
     return out;
 }
 
+/*!
+   @brief Build the rows the tracker text is made of
+
+   @details A row is either a header (the shared X value or the title of an X axis
+            group) or a series line (swatch, name and value). valueString() turns them
+            into the HTML of the plain one column text, the multi column layout
+            measures and paints them directly.
+   @param fps Feature points picked at the current position
+   @return Rows in reading order
+   @sa valueString(), setTextColumnLayoutEnabled()
+ */
+QList< QwtPlotSeriesDataPicker::TextRow > QwtPlotSeriesDataPicker::textRows(const QList< FeaturePoint >& fps) const
+{
+    QList< TextRow > rows;
+    if (fps.isEmpty()) {
+        return rows;
+    }
+
+    auto fmtX = [ & ](const FeaturePoint& fp) -> QString {
+        if (!fp.item) {
+            return QString::number(fp.feature.x());
+        }
+        QwtPlot* p = fp.item->plot();
+        if (!p) {
+            return QString::number(fp.feature.x());
+        }
+        return formatAxisValue(fp.feature.x(), fp.item->xAxis(), p);
+    };
+    auto fmtY = [ & ](const FeaturePoint& fp) -> QString {
+        if (!fp.item) {
+            return QString::number(fp.feature.y());
+        }
+        QwtPlot* p = fp.item->plot();
+        if (!p) {
+            return QString::number(fp.feature.y());
+        }
+        return formatAxisValue(fp.feature.y(), fp.item->yAxis(), p);
+    };
+    // Format type-specific sample detail (returns empty for simple QPointF types)
+    auto sampleDetail = [ &fmtY ](const FeaturePoint& fp) -> QString {
+        if (!fp.sampleData.isValid()) {
+            return fmtY(fp);
+        }
+        if (fp.sampleData.canConvert< QwtOHLCSample >()) {
+            auto s = fp.sampleData.value< QwtOHLCSample >();
+            return QString("O:%1 H:%2 L:%3 C:%4")
+                .arg(QString::number(s.open, 'g', 6),
+                     QString::number(s.high, 'g', 6),
+                     QString::number(s.low, 'g', 6),
+                     QString::number(s.close, 'g', 6));
+        }
+        if (fp.sampleData.canConvert< QwtIntervalSample >()) {
+            auto s = fp.sampleData.value< QwtIntervalSample >();
+            return QString("[%1, %2]")
+                .arg(QString::number(s.interval.minValue(), 'g', 6), QString::number(s.interval.maxValue(), 'g', 6));
+        }
+        if (fp.sampleData.canConvert< QwtVectorFieldSample >()) {
+            auto s     = fp.sampleData.value< QwtVectorFieldSample >();
+            double mag = std::sqrt(s.vx * s.vx + s.vy * s.vy);
+            return QString("v:(%1,%2) |v|=%3")
+                .arg(QString::number(s.vx, 'g', 4), QString::number(s.vy, 'g', 4), QString::number(mag, 'g', 4));
+        }
+        if (fp.sampleData.canConvert< QwtBoxSample >()) {
+            auto s = fp.sampleData.value< QwtBoxSample >();
+            return QString("Med:%1 Q1:%2 Q3:%3 [%4-%5]")
+                .arg(QString::number(s.median, 'g', 6),
+                     QString::number(s.q1, 'g', 6),
+                     QString::number(s.q3, 'g', 6),
+                     QString::number(s.whiskerLower, 'g', 6),
+                     QString::number(s.whiskerUpper, 'g', 6));
+        }
+        if (fp.sampleData.canConvert< QwtSetSample >()) {
+            auto s = fp.sampleData.value< QwtSetSample >();
+            QStringList parts;
+            for (double v : s.set) {
+                parts << QString::number(v, 'g', 4);
+            }
+            return QString("[%1]").arg(parts.join(","));
+        }
+        if (fp.sampleData.canConvert< QwtPoint3D >()) {
+            auto p = fp.sampleData.value< QwtPoint3D >();
+            return QString("(%1, %2, %3)")
+                .arg(QString::number(p.x(), 'g', 6), QString::number(p.y(), 'g', 6), QString::number(p.z(), 'g', 6));
+        }
+        return fmtY(fp);
+    };
+
+    // A series row: swatch, name and value
+    auto seriesRow = [](const FeaturePoint& fp, const QString& name, const QString& value) -> TextRow {
+        TextRow row;
+        row.text  = name;
+        row.value = value;
+        if (fp.item) {
+            row.symbolColor = QwtPlotStyling::color(fp.item);
+        }
+        return row;
+    };
+
+    if (pickMode() == PickYValue) {
+        if (isEnableShowXValue()) {
+            TextRow header;
+            header.isHeader = true;
+            header.text     = fmtX(fps.first());
+            rows.append(header);
+        }
+        rows.reserve(rows.size() + fps.size());
+        for (int i = 0; i < fps.size(); ++i) {
+            const FeaturePoint& fp = fps.at(i);
+            rows.append(seriesRow(fp, fp.item ? fp.item->title().text() : QString(), sampleDetail(fp)));
+        }
+    } else {
+        // PickNearestPoint: the rows only carry the values, the name of the series is
+        // not part of the plain text either
+        rows.reserve(fps.size());
+        for (int i = 0; i < fps.size(); ++i) {
+            const FeaturePoint& fp = fps.at(i);
+            TextRow row;
+            row.boldValue = false;
+            if (!isEnableShowXValue()) {
+                row.value = sampleDetail(fp);
+            } else if (fp.sampleData.isValid()) {
+                row.text  = fmtX(fp);
+                row.value = sampleDetail(fp);
+            } else {
+                row.text  = QStringLiteral("(%1,").arg(fmtX(fp));
+                row.value = QStringLiteral(" %1)").arg(fmtY(fp));
+            }
+            rows.append(row);
+        }
+    }
+    return rows;
+}
+
+/**
+ * @brief Compute the column layout of the rows of the tracker text
+
+   @details A single column is kept as long as every row fits into the available height,
+            which is the plain tracker text. Otherwise the rows are distributed over as
+            few columns as possible: the column count grows until the rows fit both the
+            available height and the available width, so a short plot with many series
+            shows them side by side instead of clipping the trailing ones. The columns are
+            filled column major (the second column continues below the last row of the
+            first one) to keep the reading order top to bottom.
+            The column count is bounded by maxColumns and by the width of the area. If even
+            the widest arrangement cannot show every row, the layout reports the rows that
+            can be displayed plus the ones that have to be left out, so that the caller can
+            draw a "+N more" row in the last cell instead of overflowing the box.
+
+   @param rowWidths Natural width of every row, in pixels
+   @param rowHeight Height of a row, in pixels
+   @param columnSpacing Horizontal space between two columns, in pixels
+   @param available Area the text has to fit into
+   @param maxColumns Upper limit of the columns, 0 or negative means "as many as fit"
+   @param overflowRowWidth Width of the row that reports the rows which do not fit
+   @return Layout of the rows; the column widths never exceed the available width when
+           the available width is at least one column wide
+   @sa layoutTrackerText(), TextColumnLayout
+ */
+QwtPlotSeriesDataPicker::TextColumnLayout QwtPlotSeriesDataPicker::calculateTextColumnLayout(
+    const QVector< qreal >& rowWidths,
+    qreal rowHeight,
+    qreal columnSpacing,
+    const QSizeF& available,
+    int maxColumns,
+    qreal overflowRowWidth)
+{
+    TextColumnLayout layout;
+    const int rowCount = rowWidths.size();
+    if (rowCount <= 0) {
+        return layout;
+    }
+
+    const qreal rowH     = qMax< qreal >(rowHeight, 1.0);
+    const qreal availW   = qMax< qreal >(available.width(), 1.0);
+    const qreal availH   = qMax< qreal >(available.height(), rowH);
+    const qreal spacing  = qMax< qreal >(columnSpacing, 0.0);
+    const int maxColumns_ = (maxColumns > 0) ? qMin(maxColumns, rowCount) : rowCount;
+    // Number of rows a full column can hold
+    const int fullRows = qMax(1, static_cast< int >(std::floor(availH / rowH + 1e-6)));
+
+    // Width of every column when the rows are spread over the columns column major
+    auto distribute = [ & ](int columns, int rowsPerColumn, int visibleRows, qreal overflowWidth) {
+        QVector< qreal > widths(columns, 0.0);
+        const int rowsToDistribute = qMin(visibleRows, rowCount);
+        for (int i = 0; i < rowsToDistribute; ++i) {
+            const int column = qBound(0, i / rowsPerColumn, columns - 1);
+            widths[ column ]  = qMax(widths.at(column), rowWidths.at(i));
+        }
+        if (overflowWidth > 0.0 && visibleRows < rowCount) {
+            const int column = qBound(0, visibleRows / rowsPerColumn, columns - 1);
+            widths[ column ]  = qMax(widths.at(column), overflowWidth);
+        }
+        return widths;
+    };
+    auto totalWidth = [ & ](const QVector< qreal >& widths) {
+        qreal width = 0.0;
+        for (qreal columnWidth : widths) {
+            width += columnWidth;
+        }
+        if (!widths.isEmpty()) {
+            width += (widths.size() - 1) * spacing;
+        }
+        return width;
+    };
+    auto applyLayout = [ & ](int columns, int rowsPerColumn, int visibleRows, const QVector< qreal >& widths) {
+        layout.columns        = columns;
+        layout.rowsPerColumn  = rowsPerColumn;
+        layout.visibleRows    = visibleRows;
+        layout.hiddenRows     = qMax(0, rowCount - visibleRows);
+        layout.columnWidths   = widths;
+        layout.width          = totalWidth(widths);
+        layout.height         = rowsPerColumn * rowH;
+    };
+
+    // Everything fits into one column: keep the plain tracker text
+    if (rowCount <= fullRows) {
+        qreal width = 0.0;
+        for (qreal rowWidth : rowWidths) {
+            width = qMax(width, rowWidth);
+        }
+        applyLayout(1, rowCount, rowCount, QVector< qreal > { qMin(width, availW) });
+        return layout;
+    }
+
+    // Not one column tall enough: look for the smallest column count that shows every row
+    for (int columns = 2; columns <= maxColumns_; ++columns) {
+        const int rowsPerColumn = (rowCount + columns - 1) / columns;
+        if (rowsPerColumn > fullRows) {
+            // The columns would still be taller than the area
+            continue;
+        }
+        const QVector< qreal > widths = distribute(columns, rowsPerColumn, rowCount, 0.0);
+        if (totalWidth(widths) > availW + 0.5) {
+            // No horizontal room for that many columns
+            continue;
+        }
+        applyLayout(columns, rowsPerColumn, rowCount, widths);
+        return layout;
+    }
+
+    // Even the maximum column count does not show every row: use the widest arrangement
+    // that fits and leave the rows that overflow to the "+N more" row
+    int widestColumns       = 1;
+    QVector< qreal > widths = distribute(1, fullRows, qMin(rowCount, fullRows), overflowRowWidth);
+    for (int columns = 1; columns <= maxColumns_; ++columns) {
+        const QVector< qreal > candidate = distribute(columns, fullRows, qMin(rowCount, columns * fullRows), overflowRowWidth);
+        if (totalWidth(candidate) <= availW + 0.5) {
+            widestColumns = columns;
+            widths        = candidate;
+        }
+    }
+
+    // One cell has to report the rows that are left out; when there is only a single cell
+    // there is no room for it
+    int capacity    = qMax(1, widestColumns * fullRows);
+    int visibleRows = (capacity >= 2) ? (capacity - 1) : capacity;
+    visibleRows     = qBound(0, visibleRows, rowCount);
+    const int rowsPerColumn = qMax(1, (visibleRows + widestColumns - 1) / widestColumns);
+    QVector< qreal > fittedWidths = distribute(widestColumns, rowsPerColumn, visibleRows, overflowRowWidth);
+
+    // Rows that are wider than the area are elided while painting, the box itself never
+    // grows beyond the area
+    qreal fittedWidth = totalWidth(fittedWidths);
+    if (fittedWidth > availW) {
+        for (qreal& columnWidth : fittedWidths) {
+            columnWidth = qMin(columnWidth, availW);
+        }
+        fittedWidth = totalWidth(fittedWidths);
+        if (fittedWidth > availW) {
+            // Still too wide: fall back to a single column clipped to the area
+            widestColumns = 1;
+            fittedWidths  = QVector< qreal > { qMin(fittedWidths.constFirst(), availW) };
+            fittedWidth   = fittedWidths.constFirst();
+        }
+    }
+    applyLayout(widestColumns, rowsPerColumn, visibleRows, fittedWidths);
+    return layout;
+}
+
+/*!
+   @brief Measure the tracker text rows and compute their column layout
+   @param font Font the tracker text is painted with
+   @return Measurement result, empty when there is nothing to display
+   @sa calculateTextColumnLayout(), drawTrackerText()
+ */
+QwtPlotSeriesDataPicker::TrackerTextLayout QwtPlotSeriesDataPicker::layoutTrackerText(const QFont& font) const
+{
+    TrackerTextLayout layout;
+    if (!isEnabled() || !plot()) {
+        return layout;
+    }
+    QWT_DC(d);
+    layout.rows = textRows(d->featurePoints);
+    if (layout.rows.isEmpty()) {
+        return layout;
+    }
+
+    // The value of a series row is drawn in bold
+    QFont boldFont = font;
+    boldFont.setBold(true);
+    const QFontMetricsF fm(font);
+    const QFontMetricsF boldFm(boldFont);
+
+    layout.rowHeight     = qMax(fm.height(), boldFm.height()) + TRACKER_TEXT_ROW_SPACING;
+    layout.padding       = TRACKER_TEXT_PADDING;
+    layout.columnSpacing = textColumnSpacing();
+
+    layout.symbolSize    = qRound(fm.height() * 0.6);
+    layout.symbolAdvance = layout.symbolSize + TRACKER_TEXT_SYMBOL_GAP;
+    layout.rowWidths.reserve(layout.rows.size());
+    for (int i = 0; i < layout.rows.size(); ++i) {
+        const TextRow& row = layout.rows.at(i);
+        qreal width = 0.0;
+        if (row.isHeader) {
+            const QFontMetricsF& rowFm = row.boldText ? boldFm : fm;
+            width                      = rowFm.horizontalAdvance(row.text);
+        } else {
+            if (row.symbolColor.isValid() && !row.text.isEmpty()) {
+                width += layout.symbolAdvance;
+            }
+            if (!row.text.isEmpty()) {
+                width += fm.horizontalAdvance(row.text);
+                if (!row.value.isEmpty()) {
+                    width += fm.horizontalAdvance(TRACKER_TEXT_VALUE_GAP);
+                }
+            }
+            if (!row.value.isEmpty()) {
+                width += (row.boldValue ? boldFm : fm).horizontalAdvance(row.value);
+            }
+        }
+        layout.rowWidths.append(width);
+    }
+
+    if (!d->textColumnLayoutEnabled) {
+        // Plain layout, QwtPicker paints the text of trackerText()
+        return layout;
+    }
+
+    const QRect pickRect = pickArea().boundingRect().toRect();
+    const QSizeF available(qMax< qreal >(pickRect.width() - 2 * TRACKER_TEXT_MARGIN - 2 * layout.padding, 1.0),
+                           qMax< qreal >(pickRect.height() - 2 * TRACKER_TEXT_MARGIN - 2 * layout.padding, 1.0));
+
+    // The width of the "+N more" row depends on how many rows are left out, so the layout
+    // is computed with a pessimistic text first and recomputed when the real one is wider
+    qreal indicatorWidth = boldFm.horizontalAdvance(tr("+%1 more").arg(layout.rows.size()));
+    layout.columns       = calculateTextColumnLayout(
+        layout.rowWidths, layout.rowHeight, layout.columnSpacing, available, d->maxTextColumns, indicatorWidth);
+    if (layout.columns.hiddenRows > 0) {
+        const qreal exactWidth = boldFm.horizontalAdvance(tr("+%1 more").arg(layout.columns.hiddenRows));
+        if (qAbs(exactWidth - indicatorWidth) > 0.5) {
+            layout.columns = calculateTextColumnLayout(
+                layout.rowWidths, layout.rowHeight, layout.columnSpacing, available, d->maxTextColumns, exactWidth);
+        }
+        layout.indicatorWidth = exactWidth;
+    }
+    layout.multiColumn = (layout.columns.columns > 1) || (layout.columns.hiddenRows > 0);
+    return layout;
+}
+
+/*!
+   @brief Draw the tracker text of a multi column layout
+   @details The background of the whole box is painted first, then every row is painted
+            into its cell. A row that is wider than its column is elided, the values keep
+            their full text whenever there is room for them.
+   @param painter Painter
+   @param rect Rectangle of the tracker box
+   @param layout Layout to paint, as returned by layoutTrackerText()
+   @sa layoutTrackerText()
+ */
+void QwtPlotSeriesDataPicker::drawTrackerText(QPainter* painter, const QRect& rect, const TrackerTextLayout& layout) const
+{
+    // Background of the box, the counterpart of the background brush of a QwtText
+    const QBrush background = textBackgroundBrush();
+    if (background.style() != Qt::NoBrush) {
+        painter->save();
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(background);
+        painter->drawRect(rect);
+        painter->restore();
+    }
+
+    painter->save();
+
+    const QFont normalFont = painter->font();
+    QFont boldFont         = normalFont;
+    boldFont.setBold(true);
+    const QFontMetricsF fm(normalFont);
+    const QFontMetricsF boldFm(boldFont);
+    const QColor textColor  = painter->pen().color();
+    const qreal gapWidth    = fm.horizontalAdvance(TRACKER_TEXT_VALUE_GAP);
+
+    // Paint one row of the text
+    auto drawRow = [ & ](const TextRow& row, const QRectF& cell) {
+        painter->setFont(normalFont);
+        painter->setPen(textColor);
+        qreal left   = cell.left();
+        qreal width  = qMax< qreal >(cell.width(), 0.0);
+        const qreal top    = cell.top();
+        const qreal height = cell.height();
+        const int flags    = Qt::AlignLeft | Qt::AlignVCenter;
+
+        if (row.isHeader) {
+            const QFontMetricsF& rowFm = row.boldText ? boldFm : fm;
+            painter->setFont(row.boldText ? boldFont : normalFont);
+            const QString text = rowFm.elidedText(row.text, Qt::ElideRight, width);
+            QwtPainter::drawText(painter, QRectF(left, top, width, height), flags, text);
+            return;
+        }
+
+        if (row.symbolColor.isValid() && !row.text.isEmpty()) {
+            painter->save();
+            painter->setPen(Qt::NoPen);
+            painter->setBrush(row.symbolColor);
+            const qreal symbolTop = top + (height - layout.symbolSize) / 2.0;
+            painter->drawRect(QRectF(left, symbolTop, layout.symbolSize, layout.symbolSize));
+            painter->restore();
+            painter->setPen(textColor);
+            left += layout.symbolAdvance;
+            width = qMax< qreal >(width - layout.symbolAdvance, 0.0);
+        }
+
+        const QFontMetricsF& valueFm = row.boldValue ? boldFm : fm;
+        if (row.text.isEmpty()) {
+            // Value only
+            if (!row.value.isEmpty()) {
+                painter->setFont(row.boldValue ? boldFont : normalFont);
+                QwtPainter::drawText(
+                    painter, QRectF(left, top, width, height), flags, valueFm.elidedText(row.value, Qt::ElideRight, width));
+            }
+            return;
+        }
+
+        // Name and value: the value keeps its full text, the name is elided when needed
+        const qreal valueWidth = row.value.isEmpty() ? 0.0 : valueFm.horizontalAdvance(row.value);
+        const qreal gap        = row.value.isEmpty() ? 0.0 : gapWidth;
+        const qreal nameWidth  = qMax< qreal >(width - valueWidth - gap, 0.0);
+        QString name           = fm.elidedText(row.text, Qt::ElideRight, nameWidth);
+        if (!row.value.isEmpty()) {
+            name += TRACKER_TEXT_VALUE_GAP;
+        }
+        painter->setFont(normalFont);
+        QwtPainter::drawText(painter, QRectF(left, top, nameWidth + gap, height), flags, name);
+        if (!row.value.isEmpty()) {
+            painter->setFont(row.boldValue ? boldFont : normalFont);
+            QwtPainter::drawText(
+                painter, QRectF(left + nameWidth + gap, top, valueWidth, height), flags, row.value);
+        }
+    };
+
+    const QPointF origin = QPointF(rect.left(), rect.top()) + QPointF(layout.padding, layout.padding);
+    const int rowsPerColumn = qMax(1, layout.columns.rowsPerColumn);
+    qreal x                 = origin.x();
+    for (int column = 0; column < layout.columns.columns; ++column) {
+        const qreal columnWidth =
+            (column < layout.columns.columnWidths.size()) ? layout.columns.columnWidths.at(column) : 0.0;
+        qreal y = origin.y();
+        for (int row = column * rowsPerColumn; row < layout.columns.visibleRows; ++row) {
+            const int rowInColumn = row - column * rowsPerColumn;
+            if (rowInColumn >= rowsPerColumn) {
+                break;
+            }
+            drawRow(layout.rows.at(row), QRectF(x, y, columnWidth, layout.rowHeight));
+            y += layout.rowHeight;
+        }
+        // The row that reports the ones which do not fit continues after the last visible row
+        if (layout.columns.hiddenRows > 0 && layout.columnOfRow(layout.columns.visibleRows) == column) {
+            const int rowInColumn = layout.columns.visibleRows - column * rowsPerColumn;
+            if (rowInColumn < rowsPerColumn) {
+                TextRow moreRow;
+                moreRow.isHeader  = true;
+                moreRow.boldText  = true;
+                moreRow.text      = tr("+%1 more").arg(layout.columns.hiddenRows);
+                drawRow(moreRow, QRectF(x, origin.y() + rowInColumn * layout.rowHeight, columnWidth, layout.rowHeight));
+            }
+        }
+        x += columnWidth + layout.columnSpacing;
+    }
+
+    painter->restore();
+}
+
 /**
  * @brief Draw captured feature points
  *
@@ -1110,11 +1760,38 @@ void QwtPlotSeriesDataPicker::updateFeaturePoint(const QPoint& pos)
 
 QRect QwtPlotSeriesDataPicker::trackerRect(const QFont& f) const
 {
-    QRect r = QwtPicker::trackerRect(f);
+    // Nothing to show: the base class decides about the visibility of the tracker, so only
+    // the cases it would reject with an empty rectangle are filtered here
+    if (!isEnabled()) {
+        return QRect();
+    }
+    if (trackerMode() == AlwaysOff || (trackerMode() == ActiveOnly && !isActive())) {
+        return QRect();
+    }
+    if (trackerPosition().x() < 0 || trackerPosition().y() < 0) {
+        return QRect();
+    }
+
+    // The multi column layout measures the rows itself, the plain layout stays with the base
+    // class, which also paints the text of trackerText()
+    const TrackerTextLayout layout = layoutTrackerText(f);
+    QRect r;
+    if (layout.multiColumn) {
+        const QSizeF boxSize = layout.boxSize();
+        r                    = QRect(0, 0, qwtCeil(boxSize.width()), qwtCeil(boxSize.height()));
+        const QPoint pos     = trackerPosition();
+        r.moveTopLeft(QPoint(pos.x() + TRACKER_TEXT_MARGIN, pos.y() - r.height() - TRACKER_TEXT_MARGIN));
+    } else {
+        r = QwtPicker::trackerRect(f);
+    }
+    if (r.isEmpty()) {
+        return r;
+    }
+
     // Early exit for cases that don't need rect position adjustment
     QwtPlotSeriesDataPicker::TextPlacement ta = textArea();
     if (QwtPlotSeriesDataPicker::TextPlaceAuto == ta && pickMode() == PickNearestPoint) {
-        return r;
+        return layout.multiColumn ? ensureRectInBounds(r, pickArea().boundingRect().toRect()) : r;
     }
     QWT_DC(d);
     const QRect plotRect = pickArea().boundingRect().toRect();
@@ -1171,7 +1848,36 @@ QRect QwtPlotSeriesDataPicker::trackerRect(const QFont& f) const
         break;
     }
 
+    if (layout.multiColumn) {
+        // The box was measured for the pick area, keep it inside of it
+        return ensureRectInBounds(r, plotRect);
+    }
     return r;
+}
+
+/*!
+   @brief Draw the tracker text
+   @details Paints the text of trackerText() as long as the rows fit into a single column,
+            otherwise the rows are painted column by column, eliding rows that are wider
+            than their column and reporting the ones that do not fit at all.
+   @param painter Painter
+   @sa trackerRect(), trackerText(), setTextColumnLayoutEnabled()
+ */
+void QwtPlotSeriesDataPicker::drawTracker(QPainter* painter) const
+{
+    if (!painter) {
+        return;
+    }
+    const TrackerTextLayout layout = layoutTrackerText(painter->font());
+    if (!layout.multiColumn) {
+        QwtPicker::drawTracker(painter);
+        return;
+    }
+    const QRect rect = trackerRect(painter->font());
+    if (rect.isEmpty()) {
+        return;
+    }
+    drawTrackerText(painter, rect, layout);
 }
 
 QRect QwtPlotSeriesDataPicker::ensureRectInBounds(const QRect& rect, const QRect& bounds) const

@@ -1,3 +1,13 @@
+## Unreleased
+
+### 新功能
+
+- **`QwtPlotSeriesDataPicker` 的追踪文本支持多列布局**
+    - 曲线很多而绘图区很矮时，追踪文本原先只用一列，超出绘图区下沿的行被裁掉，数值读不到。现在只要所有行能放进一列，文本就与以前完全一致；否则把行分配到 2..N 列（列优先，下一列接着上一列的最后一行往下排），列数一直增长到行能同时放进拾取区的高度和宽度为止。`setTextColumnLayoutEnabled()`（`isTextColumnLayoutEnabled()`，默认开启）控制该布局，`setMaxTextColumns()`（`maxTextColumns()`，默认 4，`0` 表示不限）限制最大列数，`setTextColumnSpacing()`（`textColumnSpacing()`，默认 12 像素）设置两列之间的间距
+    - 文本框不会超出拾取区：比所在列更宽的行在右边缘用省略号截断，曲线名过长时先截断名称、保证数值优先完整显示；即使在最宽的排法下仍有行放不下，也用一行加粗的「+N more」提示剩余条数，而不是把行挤进框里
+    - `textColumnCount()` 返回当前特征点、字体与拾取区下文本框使用的列数，`textColumnLayout()` 返回完整的几何信息（使用的列数、每列行数、可见行与被省略的行数、每一列的宽度与文本的整体高度），静态函数 `calculateTextColumnLayout()` 则可直接由各行宽度算出同样的排布，宿主与测试无需创建拾取器即可预判
+    - HTML/纯文本路径（`valueString()`）以及重写了它的子类完全不受影响；使用指南（中/英）补充了该布局、相关选项与「+N more」行的说明
+
 ## tag:v7.6.1 (2026-11-22)
 
 ### 新功能
