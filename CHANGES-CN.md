@@ -1,4 +1,4 @@
-## Unreleased
+## tag:v7.6.2 (2026-12-06)
 
 ### 新功能
 
@@ -19,6 +19,8 @@
     - 顶层 `QwtFigure` 会被布局的最小尺寸撑大，而该布局请求何时刷新取决于平台：offscreen 插件会同步处理，窗口系统则可能延后。夹具按请求的 400 像素计算分隔条位置，而 figure 实际已是 440 像素宽，于是按下位置、边界线预览与实际应用的比例互相矛盾。夹具现在先采纳 `minimumSizeHint()` 把几何确定下来，再让用例测量
 - **`examples/2D/downsample_demo` 恢复 Qt 5 编译**
     - 该示例使用 `qFloor` 却没有包含 `<QtMath>`，并且把 `QFontDatabase::families()` 当作静态函数调用；Qt 5 中它是成员函数，只有 Qt 6 才改成静态。现在由一个 `availableFontFamilies()` 小辅助函数按版本选择调用方式，两个 Qt 版本都能编译
+- **`examples/CMakeLists.txt` 与示例目录的大小写一致**
+    - `add_subdirectory(2D/BarChart)` 使用的目录名大小写与仓库中的实际目录（`2D/barchart`）不同。Windows 上察觉不到这个差异，但在区分大小写的文件系统上，只要 `QWT_CONFIG_BUILD_EXAMPLE=ON`（默认值），configure 就会失败
 
 ### 构建
 

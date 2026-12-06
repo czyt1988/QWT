@@ -1,4 +1,4 @@
-## Unreleased
+## tag:v7.6.2 (2026-12-06)
 
 ### New Features
 
@@ -19,6 +19,8 @@
     - A top-level `QwtFigure` grows to the minimum size of its layout and the platform decides when that layout request is flushed: the offscreen plugin answers synchronously, a window system defers it. The fixture measured the divider against the requested 400 px while the figure already was 440 px wide, so the press, the boundary line preview and the applied ratios disagreed. The fixture adopts `minimumSizeHint()` and settles the geometry before the tests measure it
 - **`examples/2D/downsample_demo` builds with Qt 5 again**
     - The example used `qFloor` without including `<QtMath>` and called `QFontDatabase::families()` as a static function; Qt 5 declares it as a member function and only Qt 6 made it static. A small `availableFontFamilies()` helper picks the right call, so the example compiles with both Qt versions again
+- **`examples/CMakeLists.txt` matches the case of the example directories**
+    - `add_subdirectory(2D/BarChart)` used a different case than the directory in the repository (`2D/barchart`). Windows hides the difference, but a case-sensitive file system makes the configure fail as soon as `QWT_CONFIG_BUILD_EXAMPLE=ON`, which is the default
 
 ### Build
 
