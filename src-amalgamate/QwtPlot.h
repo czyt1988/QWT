@@ -32,14 +32,14 @@
  * @def Qwt numeric version MAJ.MIN.{PAT}
  */
 #ifndef QWT_VERSION_PAT
-#define QWT_VERSION_PAT 1
+#define QWT_VERSION_PAT 2
 #endif
 
 /**
  * @def Version string
  */
 #ifndef QWT_VERSION_STR
-#define QWT_VERSION_STR "7.6.1"
+#define QWT_VERSION_STR "7.6.2"
 #endif
 
 #endif // QWT_VERSION_INFO_H
@@ -18767,9 +18767,11 @@ private:
 /*** Start of inlined file: qwt_plot_series_data_picker.h ***/
 #ifndef QWT_PLOT_SERIES_DATA_PICKER_H
 #define QWT_PLOT_SERIES_DATA_PICKER_H
+#include <QColor>
 #include <QList>
 #include <QPointF>
 #include <QVariant>
+#include <QVector>
 
 class QwtPlot;
 class QwtPlotItem;
@@ -18828,6 +18830,37 @@ public:
 		QPointF feature { 0, 0 };       ///< Feature point position (for screen drawing)
 		QVariant sampleData;            ///< Full sample data (QwtOHLCSample, QwtIntervalSample, etc.)
 		size_t index { 0 };             ///< Index in the item
+	};
+
+	/**
+	 * @brief One line of the tracker text
+	 * @details The tracker text is a list of rows. A series row is rendered as
+	 *          "swatch name: value", a header row (shared X value, axis title) is
+	 *          rendered as a bold line without swatch and without value.
+	 */
+	struct TextRow
+	{
+		QString text;               ///< Series name, or the whole text of a header row
+		QString value;              ///< Value text, empty when the row has none
+		QColor symbolColor;         ///< Color of the swatch, an invalid color draws none
+		bool isHeader { false };    ///< Header rows are a single bold-ish text without swatch
+		bool boldText { false };    ///< Draw the header text in bold
+		bool boldValue { true };    ///< Draw the value in bold
+	};
+
+	/**
+	 * @brief Geometry of the (possibly multi column) tracker text
+	 * @sa calculateTextColumnLayout()
+	 */
+	struct TextColumnLayout
+	{
+		int columns { 1 };          ///< Number of columns used
+		int rowsPerColumn { 0 };    ///< Number of rows of a full column
+		int visibleRows { 0 };      ///< Number of rows that can be displayed
+		int hiddenRows { 0 };       ///< Number of rows that do not fit and are left out
+		qreal width { 0.0 };        ///< Width of all columns including the spacing
+		qreal height { 0.0 };       ///< Height of the tallest column
+		QVector< qreal > columnWidths;  ///< Width of every column
 	};
 
 public:
@@ -18889,6 +18922,32 @@ public:
 	void setTextTrackerOffset(const QPoint& offset);
 	QPoint textTrackerOffset() const;
 
+	/// Enable/disable the automatic multi column layout of the tracker text
+	void setTextColumnLayoutEnabled(bool on = true);
+	bool isTextColumnLayoutEnabled() const;
+
+	/// Maximum number of columns, 0 (or a negative value) means "as many as fit"
+	void setMaxTextColumns(int maxColumns);
+	int maxTextColumns() const;
+
+	/// Spacing between two columns of the tracker text, in pixels
+	void setTextColumnSpacing(int px);
+	int textColumnSpacing() const;
+
+	/// Number of columns the tracker text currently uses, 1 for the plain layout
+	int textColumnCount() const;
+
+	/// Geometry of the tracker text with the current feature points, font and pick area
+	TextColumnLayout textColumnLayout() const;
+
+	/// Compute the column layout of rows with the given widths inside a given area
+	static TextColumnLayout calculateTextColumnLayout(const QVector< qreal >& rowWidths,
+													  qreal rowHeight,
+													  qreal columnSpacing,
+													  const QSizeF& available,
+													  int maxColumns,
+													  qreal overflowRowWidth = 0.0);
+
 	/// Top rectangle text
 	QwtText trackerText(const QPoint& pos) const override;
 
@@ -18936,15 +18995,25 @@ private Q_SLOTS:
 protected:
 	// Generate text content for an item
 	virtual QString valueString(const QList< FeaturePoint >& fps) const;
+	// Build the rows (headers and series lines) the tracker text is made of
+	virtual QList< TextRow > textRows(const QList< FeaturePoint >& fps) const;
 	// Draw a feature point
 	virtual void
 	drawFeaturePoint(QPainter* painter, const QwtPlot* plot, const QwtPlotItem* item, const QPointF& itemPoint) const;
 	// Mouse move
 	virtual void move(const QPoint& pos) override;
+	// Draw the tracker text (plain text or multi column layout)
+	virtual void drawTracker(QPainter* painter) const override;
 	// Format value according to axis type; for date axes the value is a large float but users need to see a format like 2024-10-01
 	QString formatAxisValue(double value, int axisId, QwtPlot* plot) const;
 
 private:
+	// Geometry of the tracker text for a given font
+	struct TrackerTextLayout;
+	// Measure the rows and compute the column layout for a given font
+	TrackerTextLayout layoutTrackerText(const QFont& font) const;
+	// Draw the tracker text of a multi column layout
+	void drawTrackerText(QPainter* painter, const QRect& rect, const TrackerTextLayout& layout) const;
 	// Draw feature points (captured points)
 	void drawAllFeaturePoints(QPainter* painter) const;
 	// Update feature points
