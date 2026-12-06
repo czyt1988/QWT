@@ -2,7 +2,7 @@
 project(QwtExamples LANGUAGES CXX)
 include_directories(${CMAKE_CURRENT_LIST_DIR}/../classincludes)
 add_subdirectory(2D/animation)
-add_subdirectory(2D/BarChart)
+add_subdirectory(2D/barchart)
 add_subdirectory(2D/boxchart)
 add_subdirectory(2D/pyplot)
 add_subdirectory(2D/bode)
