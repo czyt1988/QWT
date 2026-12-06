@@ -1,5 +1,13 @@
 ## Unreleased
 
+### New Features
+
+- **Multi column tracker text in `QwtPlotSeriesDataPicker`**
+    - A plot with a lot of curves but little height used to clip the tracker rows below the plot area, so their values could not be read. As long as all rows fit into one column the plain text is unchanged; otherwise the rows are distributed over 2..N columns, column major (the next column continues below the last row), and the column count grows until the rows fit both the height and the width of the pick area. `setTextColumnLayoutEnabled()` (`isTextColumnLayoutEnabled()`, on by default) switches the layout, `setMaxTextColumns()` (`maxTextColumns()`, default 4, `0` = as many as fit) caps the column count and `setTextColumnSpacing()` (`textColumnSpacing()`, default 12 px) sets the gap between two columns
+    - The box never grows beyond the pick area: a row wider than its column is elided at its right edge, a long series name is elided first so its value keeps priority, and rows that do not fit even in the widest arrangement are reported by a bold "+N more" row instead of being squeezed into the box
+    - `textColumnCount()` returns the number of columns the text uses with the current feature points, font and pick area, `textColumnLayout()` the whole geometry (columns, rows per column, visible and hidden rows, the width of every column and the overall height), and the static `calculateTextColumnLayout()` computes the same arrangement from plain row widths, so hosts and tests can predict it without a picker
+    - The HTML/plain text path (`valueString()`) and subclasses that override it are untouched; the use guide (EN/ZH) documents the layout, its options and the "+N more" row
+
 ### Bug Fixes
 
 - **`examples/bench/chartbench` builds with MSVC and Qt 5 again**
