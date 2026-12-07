@@ -48,8 +48,10 @@ void placePicker(QwtPlot& plot, PreviewPicker& picker)
 {
     picker.setEnabled(true);
     picker.setTrackerMode(QwtPicker::AlwaysOn);
+    // A point size is converted with the DPI of the platform, a pixel size is not, so the
+    // row height of the tracker text stays the same on every screen.
     QFont font = QApplication::font();
-    font.setPointSize(8);
+    font.setPixelSize(10);
     picker.setTrackerFont(font);
     picker.setTrackerPosition(QPoint(plot.canvas()->width() / 2, plot.canvas()->height() / 2));
 }
@@ -155,7 +157,12 @@ void TestPickerTextColumns::testMaxColumns()
 void TestPickerTextColumns::testPickerInShortPlot()
 {
     QwtPlot plot;
-    plot.resize(480, 190);
+    // The columns are limited by the height of the canvas, so the plot has to be short,
+    // but wide enough for several columns with the font of the platform. The offscreen
+    // plugin used by the CI has no font directory at all and draws every glyph as a box,
+    // which makes a row about twice as wide as a row of a real font, so a wide canvas
+    // keeps the test independent of the font metrics.
+    plot.resize(1000, 190);
     plot.show();
     QApplication::processEvents();
     populatePlot(plot, 24);
@@ -208,7 +215,9 @@ void TestPickerTextColumns::testTrackerRectStaysInsidePickArea()
 void TestPickerTextColumns::testRenderPreview()
 {
     QwtPlot plot;
-    plot.resize(480, 220);
+    // Wide enough for several columns with the box font of the offscreen plugin, the
+    // rows are arranged by the height of this canvas (see testPickerInShortPlot())
+    plot.resize(1000, 220);
     plot.show();
     QApplication::processEvents();
     populatePlot(plot, 28);
