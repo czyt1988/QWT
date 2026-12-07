@@ -14,6 +14,10 @@ Qwt 7.x（v7.3.0）是基于原版 Qwt 6.2.0 的维护分支。
 .\build.ps1 rebuild                  # 清除 + 重配 + 编译
 .\build.ps1 configure -Examples OFF -Playground OFF  # 仅主库
 
+# 编译基准程序：先拉取 QIm 子模块，再打开 bench
+git submodule update --init --recursive examples/bench/chartbench/qim
+.\build.ps1 -Bench ON
+
 # 手动构建：Visual Studio 生成器（自动处理 MSVC 环境变量）
 cmake -S . -B build -G "Visual Studio 16 2019" -A x64 -DCMAKE_PREFIX_PATH="D:/Qt/6.7.3/msvc2019_64"
 cmake --build build --config Debug

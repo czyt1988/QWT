@@ -229,7 +229,7 @@ Options:
   -Tests <ON|OFF>        Build tests (default: OFF)
   -OpenGL <ON|OFF>       Enable OpenGL canvas (default: ON)
   -Plot3D <ON|OFF>       Enable 3D plot module (default: ON)
-  -Bench <ON|OFF>        Build examples/bench (default: OFF, needs QIm)
+  -Bench <ON|OFF>        Build examples/bench (default: OFF; fetch the QIm submodule first)
 
 Examples:
   .\build.ps1                        # Full build (configure + build Release)

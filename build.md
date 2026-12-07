@@ -137,6 +137,27 @@ cmake -S . -B build -G "Visual Studio 16 2019" -A x64 `
     -DQWT_CONFIG_BUILD_PLAYGROUND=OFF
 ```
 
+### 编译基准程序（bench）
+
+`examples/bench` 默认不编译。`chartbench` 需要 QIm，而 QIm 在 git 子模块里，
+所以**编译 bench 之前必须先拉取子模块**：
+
+```bash
+git submodule update --init --recursive examples/bench/chartbench/qim
+```
+
+然后打开选项并编译（Windows 也可直接用 `.\build.ps1 -Bench ON`）：
+
+```powershell
+cmake -S . -B build -G "Visual Studio 16 2019" -A x64 `
+    -DCMAKE_PREFIX_PATH="<Qt安装路径>" `
+    -DQWT_CONFIG_BUILD_BENCH=ON
+cmake --build build --config Release --target chartbench chartbench_qcpgl
+```
+
+如果忘记拉取，configure 会自动尝试检出子模块或下载 QIm；全部失败时会停止并
+打印 git 错误和修复命令，不会带着缺失的 QIm 继续编译。
+
 ## 构建产物
 
 构建完成后，产物位于 `build/` 目录下：
@@ -162,6 +183,7 @@ build/
 .\build.ps1 build                    # 增量编译
 .\build.ps1 rebuild                  # 清除重配重编
 .\build.ps1 configure -Examples OFF -Playground OFF  # 仅主库
+.\build.ps1 -Bench ON                # 构建基准程序（需先拉取 QIm 子模块）
 
 # 手动构建（不推荐，需自行确定路径）
 cmake -S . -B build -G "Visual Studio 16 2019" -A x64 -DCMAKE_PREFIX_PATH="<Qt路径>"

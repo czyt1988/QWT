@@ -218,6 +218,35 @@ Windows 下还提供了自动探测 Qt、Visual Studio 和 CMake 的辅助脚本
 
 全部构建选项见：[构建说明](https://czyt1988.github.io/QWT/zh/build-guide/build-instructions/)。
 
+### 基准程序（可选）
+
+`examples/bench` 下的基准程序**默认不编译**。其中 `chartbench` 会同时对比
+Qwt 与 QIm，而 QIm 放在 git 子模块里，所以**编译 bench 之前必须先把 QIm
+源码拉取下来**。在仓库根目录执行一次子模块更新，再打开编译选项：
+
+```bash
+# 1. 拉取 QIm（chartbench 必需）
+git submodule update --init --recursive examples/bench/chartbench/qim
+
+# 2. 打开 bench 选项并编译
+cmake -S . -B build -DQWT_CONFIG_BUILD_BENCH=ON \
+      -DCMAKE_PREFIX_PATH=/path/to/Qt/6.8.0/gcc_64
+cmake --build build --config Release --target chartbench chartbench_qcpgl
+```
+
+Windows 下用辅助脚本时同样分两步：
+
+```powershell
+git submodule update --init --recursive examples/bench/chartbench/qim
+.\build.ps1 -Bench ON
+```
+
+`renderbench` 没有额外依赖，但同样由 `QWT_CONFIG_BUILD_BENCH` 控制。如果
+忘记拉取子模块，configure 也会自动尝试 `git submodule update --init`，再
+失败则尝试浅克隆；但先执行上面的命令最可靠，也是离线环境下唯一可行
+的方式。所有尝试都失败时，configure 会停止并打印 git 错误和修复命令，不会
+带着缺失的后端继续编译。
+
 ## 核心特性
 
 | 方面 | 你可以获得 |

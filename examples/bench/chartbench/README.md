@@ -75,7 +75,17 @@ are what the report argues with.
 ## Building and running
 
 The benchmarks are off by default, so a normal Qwt build never downloads QIm.
-Turn them on at configure time:
+They are enabled with `QWT_CONFIG_BUILD_BENCH=ON` (`.\build.ps1 -Bench ON` on
+Windows).
+
+**chartbench needs the QIm sources before it can compile.** QIm is a git
+submodule, so fetch it once from the repository root:
+
+```bash
+git submodule update --init --recursive examples/bench/chartbench/qim
+```
+
+Then configure and build:
 
 ```powershell
 cmake -S . -B build -G "Visual Studio 16 2019" -A x64 `
@@ -84,18 +94,18 @@ cmake --build build --config Release --target chartbench chartbench_qcpgl
 ```
 
 The benchmark can also be built standalone (`cmake -S examples/bench/chartbench -B build`),
-in which case it is always enabled.
+in which case it is always enabled; the QIm checkout is still required.
 
 `chartbench_qcpgl` is the same program compiled with `QCUSTOMPLOT_USE_OPENGL`,
 because QCustomPlot's paint buffer backend is a compile time switch.
 
-chartbench requires the QIm sources in `qim/`, a git submodule. The configure
-step makes sure they are there: it checks out the pinned submodule commit and,
-if that is not possible (release archive without a `.git` directory, no git
-installed), falls back to a shallow clone. Both attempts are non-interactive and
-time limited. If QIm still cannot be provided, the configure **fails** with the
-git output and the commands that fix it: the benchmark is never built with one
-of its backends missing, and no half-configured build reaches the compiler.
+If the submodule was skipped, configure also tries to provide QIm: it checks
+out the pinned submodule commit and, when that is not possible (release archive
+without a `.git` directory, no git installed), falls back to a shallow clone.
+Both attempts are non-interactive and time limited. If QIm still cannot be
+provided, the configure **fails** with the git output and the commands that fix
+it: the benchmark is never built with one of its backends missing, and no
+half-configured build reaches the compiler.
 
 The download can be controlled with these cache options:
 
@@ -108,17 +118,12 @@ The download can be controlled with these cache options:
 | `CHARTBENCH_QIM_FETCH_TIMEOUT` | `60` | seconds before the download is abandoned |
 | `CHARTBENCH_QIM_FETCH_ATTEMPTED` | `OFF` | set to `OFF` to retry a failed download |
 
-For example, to work offline with a checkout kept elsewhere:
+For example, to work offline with a checkout kept elsewhere (no submodule and
+no download):
 
 ```bash
 cmake -S . -B build -DQWT_CONFIG_BUILD_BENCH=ON \
       -DCHARTBENCH_QIM_DIR=/path/to/qim -DCHARTBENCH_QIM_AUTOFETCH=OFF
-```
-
-The manual way still works as well:
-
-```bash
-git submodule update --init examples/bench/chartbench/qim
 ```
 
 Run a single configuration:

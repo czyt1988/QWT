@@ -218,6 +218,38 @@ The repository also ships a convenience script for Windows that auto-detects Qt,
 
 See [Build instructions](https://czyt1988.github.io/QWT/build-guide/build-instructions/) for all options.
 
+### Benchmarks (optional)
+
+The benchmark applications in `examples/bench` are **not built by default**.
+`chartbench` compares Qwt against QIm, and QIm is a git submodule, so its
+sources must be present before the benchmark can compile. Fetch them once from
+the repository root, then enable the benchmarks:
+
+```bash
+# 1. fetch QIm (required by chartbench)
+git submodule update --init --recursive examples/bench/chartbench/qim
+
+# 2. enable the benchmarks and build them
+cmake -S . -B build -DQWT_CONFIG_BUILD_BENCH=ON \
+      -DCMAKE_PREFIX_PATH=/path/to/Qt/6.8.0/gcc_64
+cmake --build build --config Release --target chartbench chartbench_qcpgl
+```
+
+On Windows, the same two steps with the convenience script:
+
+```powershell
+git submodule update --init --recursive examples/bench/chartbench/qim
+.\build.ps1 -Bench ON
+```
+
+`renderbench` has no extra dependency and is enabled by the same
+`QWT_CONFIG_BUILD_BENCH` option. Configure also tries to fetch QIm on its own
+when the submodule is missing (first `git submodule update --init`, then a
+shallow clone), but running the command above first is the reliable path - and
+the only one that works offline. If every attempt fails, configure stops with
+the git error and the commands that fix it instead of compiling a benchmark
+with a missing backend.
+
 ## Highlights
 
 | Area | What you get |
