@@ -1,4 +1,9 @@
-## Unreleased
+## tag:v7.6.3 (2026-12-07)
+
+### Bug Fixes
+
+- **`chartbench` builds with Visual Studio 2022 again**
+    - The QIm submodule was pinned to `b761837`, whose `QImPlot3DNode.h` only forward-declared `QImPlot3DLineItemNode` and `QImPlot3DScatterItemNode` while defining `addLine()`/`addScatter()` inline with `new`. The VS 2019 toolchain deferred that check, but the VS 2022 front end used by the Qt 6.12 build rejected every translation unit that included the header with `C2027: use of undefined type`, which broke `QImCore`, `QImWidgets` and the benchmark. The pin points at `46c4ebe` now, whose `QImPlot3DNode.h` includes both item headers
 
 ### Build
 
@@ -6,8 +11,10 @@
     - `QWT_CONFIG_BUILD_BENCH` (default `OFF`) gates `examples/bench`: a normal library or example build no longer compiles `renderbench`/`chartbench` and never looks at the QIm submodule. `build.ps1` gained the matching `-Bench <ON|OFF>` switch, and `QWT_CONFIG_BUILD_BENCH=ON` together with `QWT_CONFIG_BUILD_EXAMPLE=OFF` is rejected during configure
     - With the benchmarks enabled, `chartbench` requires a QIm checkout instead of silently dropping the adapter: configure checks out the pinned submodule or downloads QIm, and when that fails it stops with the git output and the ways to fix it (`git submodule update --init`, `-DCHARTBENCH_QIM_DIR=...`, `-DCHARTBENCH_QIM_FETCH_ATTEMPTED=OFF`) instead of letting the compiler fail inside QIm headers
 
-- **The QIm submodule is pinned to the commit that makes `QImPlot3DNode.h` self-contained**
-    - `QImPlot3DNode.h` forward-declared `QImPlot3DLineItemNode` and `QImPlot3DScatterItemNode` while defining `addLine()`/`addScatter()` inline with `new`. The VS 2019 toolchain deferred that check, but the VS 2022 front end used by the Qt 6.12 build rejects every translation unit that includes the header with `C2027: use of undefined type`, which is what broke `QImCore`, `QImWidgets` and the benchmark on user machines. The pin points at `46c4ebe` now, whose `QImPlot3DNode.h` includes both item headers
+### Documentation
+
+- **The READMEs explain how to fetch QIm and build the benchmarks**
+    - `README.MD` and `README-CN.MD` gained a "Benchmarks (optional)" section, and the chartbench README now puts `git submodule update --init --recursive examples/bench/chartbench/qim` before the configure and build commands. `build.md`, `AGENTS.md` and the `build.ps1 -Bench` help repeat that QIm has to be fetched before the benchmark can compile
 
 ## tag:v7.6.2 (2026-12-06)
 

@@ -1,4 +1,9 @@
-## Unreleased
+## tag:v7.6.3 (2026-12-07)
+
+### Bug 修复
+
+- **`chartbench` 恢复 Visual Studio 2022 下的编译**
+    - QIm 子模块原先固定在 `b761837`，其 `QImPlot3DNode.h` 只前向声明了 `QImPlot3DLineItemNode` 和 `QImPlot3DScatterItemNode`，却在同一个头文件里用 `new` 内联实现 `addLine()`/`addScatter()`。VS 2019 工具链会推迟这项检查，而 Qt 6.12 构建使用的 VS 2022 前端会直接拒绝每个包含该头文件的翻译单元（`C2027: 使用了未定义类型`），导致 `QImCore`、`QImWidgets` 和基准程序编译失败。子模块固定提交改为 `46c4ebe`，该版本的 `QImPlot3DNode.h` 已包含这两个 item 头文件
 
 ### 构建
 
@@ -6,8 +11,10 @@
     - 新增 `QWT_CONFIG_BUILD_BENCH`（默认 `OFF`）控制 `examples/bench`：常规构建库或示例时不再编译 `renderbench`/`chartbench`，也完全不会访问 QIm 子模块。`build.ps1` 增加对应的 `-Bench <ON|OFF>` 参数；同时打开 `QWT_CONFIG_BUILD_BENCH=ON` 和 `QWT_CONFIG_BUILD_EXAMPLE=OFF` 时在 configure 阶段直接报错
     - 打开基准程序后，`chartbench` 在 QIm 缺失时不再静默丢弃适配器：configure 会检出固定版本的子模块或下载 QIm，失败时停止并打印 git 输出以及修复方式（`git submodule update --init`、`-DCHARTBENCH_QIM_DIR=...`、`-DCHARTBENCH_QIM_FETCH_ATTEMPTED=OFF`），而不是让编译在 QIm 头文件里报出一堆错误
 
-- **QIm 子模块更新到修复 `QImPlot3DNode.h` 自包含性的提交**
-    - `QImPlot3DNode.h` 只前向声明了 `QImPlot3DLineItemNode` 和 `QImPlot3DScatterItemNode`，却在同一个头文件里用 `new` 内联实现 `addLine()`/`addScatter()`。VS 2019 工具链会推迟这项检查，而 Qt 6.12 构建使用的 VS 2022 前端会直接拒绝每个包含该头文件的翻译单元（`C2027: 使用了未定义类型`），导致 `QImCore`、`QImWidgets` 和基准程序在用户机器上编译失败。子模块固定提交改为 `46c4ebe`，该版本的 `QImPlot3DNode.h` 已包含这两个 item 头文件
+### 文档
+
+- **README 补充了拉取 QIm 与编译基准程序的步骤**
+    - `README.MD` 和 `README-CN.MD` 新增「基准程序（可选）」小节，chartbench 的 README 把 `git submodule update --init --recursive examples/bench/chartbench/qim` 放在 configure 和编译命令之前；`build.md`、`AGENTS.md` 和 `build.ps1 -Bench` 的帮助文字也重复了「必须先拉取 QIm」这一前提
 
 ## tag:v7.6.2 (2026-12-06)
 
