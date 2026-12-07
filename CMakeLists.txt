@@ -61,6 +61,19 @@ option(QWT_CONFIG_BUILD_EXAMPLE "Build example applications" ON)
 option(QWT_CONFIG_BUILD_PLAYGROUND "Build playground applications" ON)
 option(QWT_CONFIG_BUILD_STATIC_EXAMPLE "Build static examples (takes relatively long compilation time)" ON)
 option(QWT_CONFIG_BUILD_TESTS "Build test applications" OFF)
+# Benchmarks are opt-in: chartbench needs the QIm submodule and neither the
+# library nor the normal examples use it.
+option(QWT_CONFIG_BUILD_BENCH "Build benchmark applications in examples/bench (needs the QIm submodule)" OFF)
+
+if(QWT_CONFIG_BUILD_BENCH AND NOT QWT_CONFIG_BUILD_EXAMPLE)
+    message(FATAL_ERROR
+        "QWT_CONFIG_BUILD_BENCH=ON requires QWT_CONFIG_BUILD_EXAMPLE=ON: "
+        "the benchmark applications live in examples/bench and are added by examples/CMakeLists.txt.")
+endif()
+
+if(QWT_CONFIG_BUILD_BENCH)
+    message(STATUS "Benchmarks are ON (examples/bench; chartbench needs QIm)")
+endif()
 
 ########################################################
 # MSVC Settings

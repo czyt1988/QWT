@@ -25,7 +25,7 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_PREFIX_PATH="..."
 - CMake 3.5+, Qt 5.12+ / Qt 6.x, MSVC 2019+
 - 先检查 `build/CMakeCache.txt` 中 Qt 路径是否正确，清理构建只需删 `CMakeCache.txt` 和 `CMakeFiles/`
 - CI 使用 GitHub Actions（Linux + Windows, Qt6.8），构建时跳过 examples/playground
-- `build.ps1` 参数：`-Examples`、`-Playground`、`-Tests`、`-OpenGL`、`-Plot3D`（均接受 `ON`/`OFF`）
+- `build.ps1` 参数：`-Examples`、`-Playground`、`-Tests`、`-OpenGL`、`-Plot3D`、`-Bench`（均接受 `ON`/`OFF`）
 
 ## 架构关键点
 
@@ -111,6 +111,7 @@ cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DCMAKE_PREFIX_PATH="..."
 | `QWT_CONFIG_BUILD_PLAYGROUND` | ON | 构建实验性代码 |
 | `QWT_CONFIG_BUILD_STATIC_EXAMPLE` | ON | 构建静态链接示例 |
 | `QWT_CONFIG_BUILD_TESTS` | OFF | 测试构建 |
+| `QWT_CONFIG_BUILD_BENCH` | OFF | 构建 `examples/bench` 基准程序（chartbench 需要 QIm 子模块） |
 
 ### PIMPL 模式（自定义宏）
 

@@ -481,7 +481,7 @@ auto cmap = QwtColorMapPreset::create("viridis");
 - `FilterPointsAggressive` —— 针对单调大数据集的快速剔除（旧算法，保留兼容）
 - `FilterPoints` —— 原始剔除算法
 
-效果：百万点曲线可交互帧率渲染。可用 `renderbench` 示例自行基准测试。
+效果：百万点曲线可交互帧率渲染。可用 `renderbench` 示例自行基准测试（配置时加 `-DQWT_CONFIG_BUILD_BENCH=ON`）。
 
 具体可参见教程：[渲染性能与曲线平滑](https://czyt1988.github.io/QWT/zh/use-guide/2d/rendering-performance/)
 

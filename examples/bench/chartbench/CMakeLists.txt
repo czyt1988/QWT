@@ -26,14 +26,14 @@ if(NOT TARGET qwt::plot)
 endif()
 
 # ---------------------------------------------------------------------------
-# QIm - optional extra backend, kept in the repository as a git submodule
+# QIm - required by chartbench, kept in the repository as a git submodule
 # (https://gitee.com/czyt1988/qim).
 #
-# QIm is optional by design: the adapter is compiled only when the sources are
-# present.  When the submodule has not been checked out, the download below is
-# attempted once - non-interactively and with a timeout - so that an offline
-# configure neither blocks on credentials nor fails.  If every attempt fails
-# the adapter is dropped and everything else still builds.
+# chartbench is only added when the benchmarks are enabled (QWT_CONFIG_BUILD_BENCH,
+# OFF by default), so a normal Qwt build never enters this directory.  When the
+# benchmark is built, QIm is mandatory: the sources are checked out or downloaded
+# first, and a failure aborts the configure with an actionable message instead of
+# surfacing later as hundreds of compiler errors inside QIm headers.
 # ---------------------------------------------------------------------------
 set(CHARTBENCH_QIM_DIR "${CMAKE_CURRENT_SOURCE_DIR}/qim"
     CACHE PATH "chartbench: QIm source directory")
@@ -175,6 +175,20 @@ endfunction()
 
 set(CHARTBENCH_QIM_SOURCE "${CHARTBENCH_QIM_DIR}")
 
+# Aborts the configure when QIm cannot be provided.  A missing QIm must not turn
+# into compiler errors inside QIm headers later: the user gets one message that
+# says what is missing and how to fix it.
+function(chartbench_require_qim reason)
+    message(FATAL_ERROR
+        "chartbench: QIm is required to build the benchmark, but ${reason}.\n"
+        "chartbench: the sources live in the submodule examples/bench/chartbench/qim.\n"
+        "chartbench: fix it with one of:\n"
+        "  git submodule update --init --recursive examples/bench/chartbench/qim\n"
+        "  -DCHARTBENCH_QIM_DIR=<path-to-a-qim-checkout>\n"
+        "  -DCHARTBENCH_QIM_AUTOFETCH=ON  (default; lets configure clone QIm)\n"
+        "  -DQWT_CONFIG_BUILD_BENCH=OFF   (do not build the benchmarks)\n")
+endfunction()
+
 if(EXISTS "${CHARTBENCH_QIM_DIR}/CMakeLists.txt")
     # Already checked out - nothing to do.
 elseif(CHARTBENCH_QIM_DIR STREQUAL "${CMAKE_CURRENT_SOURCE_DIR}/qim"
@@ -182,11 +196,11 @@ elseif(CHARTBENCH_QIM_DIR STREQUAL "${CMAKE_CURRENT_SOURCE_DIR}/qim"
     # A previous configure of this build tree downloaded QIm here.
     set(CHARTBENCH_QIM_SOURCE "${CMAKE_BINARY_DIR}/_deps/chartbench-qim")
 elseif(NOT CHARTBENCH_QIM_AUTOFETCH)
-    message(STATUS "chartbench: QIm sources missing and CHARTBENCH_QIM_AUTOFETCH=OFF - QIm adapter disabled")
+    chartbench_require_qim(
+        "CHARTBENCH_QIM_AUTOFETCH is OFF and CHARTBENCH_QIM_DIR (${CHARTBENCH_QIM_DIR}) has no QIm checkout")
 elseif(CHARTBENCH_QIM_FETCH_ATTEMPTED)
-    message(STATUS "chartbench: QIm sources missing - download not retried in this build tree")
-    message(STATUS "chartbench: pass -DCHARTBENCH_QIM_FETCH_ATTEMPTED=OFF to try again, "
-                   "or -DCHARTBENCH_QIM_DIR=<path> to use a local checkout")
+    chartbench_require_qim(
+        "an earlier download attempt failed; pass -DCHARTBENCH_QIM_FETCH_ATTEMPTED=OFF to retry")
 else()
     # Remember the attempt so an offline reconfigure does not pay the timeout
     # again; a new build directory, or resetting the option, retries.
@@ -197,21 +211,22 @@ else()
         set(CHARTBENCH_QIM_SOURCE "${_qim_source}")
         message(STATUS "chartbench: QIm sources ready (${CHARTBENCH_QIM_SOURCE})")
     else()
-        message(STATUS "chartbench: QIm unavailable - QIm adapter disabled, everything else still builds")
-        message(STATUS "chartbench: pass -DCHARTBENCH_QIM_FETCH_ATTEMPTED=OFF to retry the download, "
-                       "or -DCHARTBENCH_QIM_DIR=<path> to use a local checkout")
+        chartbench_require_qim("downloading ${CHARTBENCH_QIM_URL} failed (see the git output above)")
     endif()
 endif()
 
-if(EXISTS "${CHARTBENCH_QIM_SOURCE}/CMakeLists.txt")
-    set(QIM_BUILD_EXAMPLES OFF CACHE BOOL "chartbench: QIm examples off" FORCE)
-    set(QIM_ENABLE_BENCHMARK OFF CACHE BOOL "chartbench: QIm benchmark off" FORCE)
-    set(QIM_BUILD_TESTS OFF CACHE BOOL "chartbench: QIm tests off" FORCE)
-    set(QIM_BUILD_QML OFF CACHE BOOL "chartbench: QIm QML layer off" FORCE)
-    add_subdirectory("${CHARTBENCH_QIM_SOURCE}" "${CMAKE_CURRENT_BINARY_DIR}/qim")
-    set(CHARTBENCH_WITH_QIM ON)
-else()
-    set(CHARTBENCH_WITH_QIM OFF)
+if(NOT EXISTS "${CHARTBENCH_QIM_SOURCE}/CMakeLists.txt")
+    chartbench_require_qim("${CHARTBENCH_QIM_SOURCE} does not contain a QIm checkout")
+endif()
+
+set(QIM_BUILD_EXAMPLES OFF CACHE BOOL "chartbench: QIm examples off" FORCE)
+set(QIM_ENABLE_BENCHMARK OFF CACHE BOOL "chartbench: QIm benchmark off" FORCE)
+set(QIM_BUILD_TESTS OFF CACHE BOOL "chartbench: QIm tests off" FORCE)
+set(QIM_BUILD_QML OFF CACHE BOOL "chartbench: QIm QML layer off" FORCE)
+add_subdirectory("${CHARTBENCH_QIM_SOURCE}" "${CMAKE_CURRENT_BINARY_DIR}/qim")
+if(NOT TARGET QIm::Core OR NOT TARGET QIm::Widgets)
+    message(FATAL_ERROR
+        "chartbench: the QIm checkout at ${CHARTBENCH_QIM_SOURCE} did not define QIm::Core and QIm::Widgets")
 endif()
 
 # ---------------------------------------------------------------------------
@@ -223,6 +238,7 @@ set(CHARTBENCH_SOURCES
     PlotAdapter.cpp
     BenchSuites.cpp
     QwtAdapter.cpp
+    QImAdapter.cpp
     QCustomPlotAdapter.cpp
     qcustomplot.cpp
 )
@@ -233,10 +249,6 @@ if(TARGET Qt${QT_VERSION_MAJOR}::Charts)
 else()
     message(STATUS "chartbench: Qt Charts not installed - QtCharts adapter disabled")
     set(CHARTBENCH_HAVE_QTCHARTS OFF)
-endif()
-
-if(CHARTBENCH_WITH_QIM)
-    list(APPEND CHARTBENCH_SOURCES QImAdapter.cpp)
 endif()
 
 function(chartbench_add_target target)
@@ -258,10 +270,8 @@ function(chartbench_add_target target)
         target_compile_definitions(${target} PRIVATE CHARTBENCH_HAVE_QTCHARTS=1)
         target_link_libraries(${target} PRIVATE Qt${QT_VERSION_MAJOR}::Charts)
     endif()
-    if(CHARTBENCH_WITH_QIM)
-        target_compile_definitions(${target} PRIVATE CHARTBENCH_HAVE_QIM=1)
-        target_link_libraries(${target} PRIVATE QIm::Core QIm::Widgets)
-    endif()
+    target_compile_definitions(${target} PRIVATE CHARTBENCH_HAVE_QIM=1)
+    target_link_libraries(${target} PRIVATE QIm::Core QIm::Widgets)
 
     set_target_properties(${target} PROPERTIES
         AUTOMOC ON

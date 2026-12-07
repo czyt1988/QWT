@@ -74,29 +74,35 @@ are what the report argues with.
 
 ## Building and running
 
-The example is part of the normal Qwt example build:
+The benchmarks are off by default, so a normal Qwt build never downloads QIm.
+Turn them on at configure time:
 
 ```powershell
-cmake -S . -B build -G "Visual Studio 16 2019" -A x64 -DCMAKE_PREFIX_PATH="C:/Qt/6.7.3/msvc2019_64"
+cmake -S . -B build -G "Visual Studio 16 2019" -A x64 `
+      -DCMAKE_PREFIX_PATH="C:/Qt/6.7.3/msvc2019_64" -DQWT_CONFIG_BUILD_BENCH=ON
 cmake --build build --config Release --target chartbench chartbench_qcpgl
 ```
+
+The benchmark can also be built standalone (`cmake -S examples/bench/chartbench -B build`),
+in which case it is always enabled.
 
 `chartbench_qcpgl` is the same program compiled with `QCUSTOMPLOT_USE_OPENGL`,
 because QCustomPlot's paint buffer backend is a compile time switch.
 
-The QIm adapter needs the QIm sources in `qim/`, a git submodule. Configure
-takes care of that automatically: when `qim/` is empty, CMake asks git to check
-out the pinned submodule commit and, if that is not possible (release archive
-without a `.git` directory, no git installed), falls back to a shallow clone.
-Both attempts are non-interactive and time limited, so a missing network never
-stalls or fails the configure step - the example then simply builds without the
-QIm adapter, the same way it copes with a missing Qt Charts.
+chartbench requires the QIm sources in `qim/`, a git submodule. The configure
+step makes sure they are there: it checks out the pinned submodule commit and,
+if that is not possible (release archive without a `.git` directory, no git
+installed), falls back to a shallow clone. Both attempts are non-interactive and
+time limited. If QIm still cannot be provided, the configure **fails** with the
+git output and the commands that fix it: the benchmark is never built with one
+of its backends missing, and no half-configured build reaches the compiler.
 
 The download can be controlled with these cache options:
 
 | Option | Default | Meaning |
 |--------|---------|---------|
-| `CHARTBENCH_QIM_AUTOFETCH` | `ON` | allow configure to download QIm |
+| `QWT_CONFIG_BUILD_BENCH` | `OFF` | build `examples/bench` at all |
+| `CHARTBENCH_QIM_AUTOFETCH` | `ON` | allow configure to check out / download QIm |
 | `CHARTBENCH_QIM_DIR` | `<source>/qim` | use an existing checkout at this path |
 | `CHARTBENCH_QIM_URL` | `https://gitee.com/czyt1988/qim.git` | repository to pull from |
 | `CHARTBENCH_QIM_FETCH_TIMEOUT` | `60` | seconds before the download is abandoned |
@@ -105,7 +111,8 @@ The download can be controlled with these cache options:
 For example, to work offline with a checkout kept elsewhere:
 
 ```bash
-cmake -S . -B build -DCHARTBENCH_QIM_DIR=/path/to/qim -DCHARTBENCH_QIM_AUTOFETCH=OFF
+cmake -S . -B build -DQWT_CONFIG_BUILD_BENCH=ON \
+      -DCHARTBENCH_QIM_DIR=/path/to/qim -DCHARTBENCH_QIM_AUTOFETCH=OFF
 ```
 
 The manual way still works as well:

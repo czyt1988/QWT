@@ -3,7 +3,7 @@
 #   Actions: configure | build | clean | rebuild | full | help
 #   Options: -QtPath <path>  -VSVersion <2019|2022>  -Config <Release|Debug>
 #            -Examples <ON|OFF>  -Tests <ON|OFF>  -Playground <ON|OFF>
-#            -OpenGL <ON|OFF>  -Plot3D <ON|OFF>
+#            -OpenGL <ON|OFF>  -Plot3D <ON|OFF>  -Bench <ON|OFF>
 # Examples:
 #   .\build.ps1              # full: configure + build (Release)
 #   .\build.ps1 build        # incremental build only
@@ -29,7 +29,9 @@ param(
     [ValidateSet('ON','OFF')]
     [string]$OpenGL = 'ON',
     [ValidateSet('ON','OFF')]
-    [string]$Plot3D = 'ON'
+    [string]$Plot3D = 'ON',
+    [ValidateSet('ON','OFF')]
+    [string]$Bench = 'OFF'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -227,6 +229,7 @@ Options:
   -Tests <ON|OFF>        Build tests (default: OFF)
   -OpenGL <ON|OFF>       Enable OpenGL canvas (default: ON)
   -Plot3D <ON|OFF>       Enable 3D plot module (default: ON)
+  -Bench <ON|OFF>        Build examples/bench (default: OFF, needs QIm)
 
 Examples:
   .\build.ps1                        # Full build (configure + build Release)
@@ -273,6 +276,7 @@ Write-Host "  Playground:  $Playground"
 Write-Host "  Tests:       $Tests"
 Write-Host "  OpenGL:      $OpenGL"
 Write-Host "  Plot3D:      $Plot3D"
+Write-Host "  Benchmarks:  $Bench"
 Write-Host ""
 
 # ============================================================
@@ -324,7 +328,8 @@ if ($Action -eq 'configure' -or $Action -eq 'rebuild' -or $Action -eq 'full') {
         "-DQWT_CONFIG_BUILD_PLAYGROUND=$Playground",
         "-DQWT_CONFIG_BUILD_TESTS=$Tests",
         "-DQWT_CONFIG_QWTOPENGL=$OpenGL",
-        "-DQWT_CONFIG_QWTPLOT_3D=$Plot3D"
+        "-DQWT_CONFIG_QWTPLOT_3D=$Plot3D",
+        "-DQWT_CONFIG_BUILD_BENCH=$Bench"
     )
 
     # Print the command for debugging

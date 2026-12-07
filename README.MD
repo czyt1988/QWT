@@ -481,7 +481,7 @@ Rendering millions of points smoothly is now first-class. `QwtPlotCurve` offers 
 - `FilterPointsAggressive` — fast weeding for huge monotonic datasets (legacy, kept for compatibility)
 - `FilterPoints` — the original weeding algorithm
 
-The result: million-point curves render at interactive frame rates. Benchmark it yourself with the `renderbench` example.
+The result: million-point curves render at interactive frame rates. Benchmark it yourself with the `renderbench` example (configure with `-DQWT_CONFIG_BUILD_BENCH=ON`).
 
 See the tutorial: [Rendering performance & curve smoothing](https://czyt1988.github.io/QWT/use-guide/2d/rendering-performance/)
 

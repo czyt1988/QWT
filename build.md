@@ -125,8 +125,9 @@ cmake --build build --config Release
 | `QWT_CONFIG_BUILD_PLAYGROUND` | ON | 构建 playground 程序 |
 | `QWT_CONFIG_BUILD_STATIC_EXAMPLE` | ON | 构建静态示例 |
 | `QWT_CONFIG_BUILD_TESTS` | OFF | 构建测试 |
+| `QWT_CONFIG_BUILD_BENCH` | OFF | 构建 `examples/bench` 基准程序（chartbench 需要 QIm 子模块） |
 
-脚本对应参数：`-Examples <ON|OFF>`、`-Tests <ON|OFF>`、`-Playground <ON|OFF>`、`-OpenGL <ON|OFF>`、`-Plot3D <ON|OFF>`。
+脚本对应参数：`-Examples <ON|OFF>`、`-Tests <ON|OFF>`、`-Playground <ON|OFF>`、`-OpenGL <ON|OFF>`、`-Plot3D <ON|OFF>`、`-Bench <ON|OFF>`。
 
 手动示例：
 ```powershell
