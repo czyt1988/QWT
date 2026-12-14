@@ -30,6 +30,7 @@
 #include "qwt_math.h"
 #include "qwt_painter.h"
 #include "qwt_graphic.h"
+#include "qwt_plot.h"
 
 #include <qapplication.h>
 #include <qscrollbar.h>
@@ -573,19 +574,22 @@ bool QwtLegend::eventFilter(QObject* object, QEvent* event)
         case QEvent::LayoutRequest: {
             d->view->layoutContents();
 
-            if (parentWidget() && parentWidget()->layout() == nullptr) {
-                /*
-                   We want the parent widget ( usually QwtPlot ) to recalculate
-                   its layout, when the contentsWidget has changed. But
-                   because of the scroll view we have to forward the LayoutRequest
-                   event manually.
+            if (QWidget* w = parentWidget()) {
+                const QwtPlot* plot = qobject_cast< const QwtPlot* >(w);
+                if (w->layout() == nullptr && (!plot || !plot->isInLayout())) {
+                    /*
+                       We want the parent widget ( usually QwtPlot ) to recalculate
+                       its layout, when the contentsWidget has changed. But
+                       because of the scroll view we have to forward the LayoutRequest
+                       event manually.
 
-                   We don't use updateGeometry() because it doesn't post LayoutRequest
-                   events when the legend is hidden. But we want the
-                   parent widget notified, so it can show/hide the legend
-                   depending on its items.
-                 */
-                QApplication::postEvent(parentWidget(), new QEvent(QEvent::LayoutRequest));
+                       We don't use updateGeometry() because it doesn't post LayoutRequest
+                       events when the legend is hidden. But we want the
+                       parent widget notified, so it can show/hide the legend
+                       depending on its items.
+                     */
+                    QApplication::postEvent(w, new QEvent(QEvent::LayoutRequest));
+                }
             }
             break;
         }
