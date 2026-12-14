@@ -11,6 +11,7 @@
 #include <QTimer>
 #include <QPolygonF>
 #include <QSpontaneKeyEvent>
+#include <qwt_figure.h>
 #include <qwt_plot_canvas.h>
 #include <qwt_plot_scale_event_dispatcher.h>
 
@@ -218,6 +219,79 @@ void TestWheelScrollArea::testCanvasWheelZoomDoesNotScroll()
 
 /**
  * \if ENGLISH
+ * @brief Axis wheel zoom must not scroll when the QScrollArea widget is a QwtFigure
+ * @details Reproduces the DAFigureWidget structure: QScrollArea (larger than the
+ *          viewport) -> viewport -> QwtFigure -> QwtPlot. A retained grid with an
+ *          editable splitter is enabled on the figure, as the figure templates do.
+ *          Selecting an axis and turning the wheel must zoom that axis and leave
+ *          the scroll bars untouched.
+ * \endif
+ * \if CHINESE
+ * @brief 滚动区的内容是 QwtFigure 时，坐标轴滚轮缩放不应滚动滚动条
+ * @details 复现 DAFigureWidget 的结构：QScrollArea（内容大于视口）-> viewport ->
+ *          QwtFigure -> QwtPlot，并像绘图模板那样在 figure 上启用保留式网格与
+ *          可拖动分隔条。选中坐标轴后滚动滚轮必须缩放该轴，滚动条不能移动。
+ * \endif
+ */
+void TestWheelScrollArea::testAxisWheelZoomInFigureDoesNotScroll()
+{
+    QWidget container;
+    container.resize(420, 420);
+
+    QScrollArea* scrollArea = new QScrollArea(&container);
+    scrollArea->setGeometry(0, 0, 400, 400);
+    scrollArea->setWidgetResizable(true);
+    scrollArea->setHorizontalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    scrollArea->setVerticalScrollBarPolicy(Qt::ScrollBarAsNeeded);
+    scrollArea->setAlignment(Qt::AlignCenter);
+
+    QwtFigure* figure = new QwtFigure();
+    figure->setMinimumSize(0, 1200);
+    QVERIFY2(figure->enableGrid(2, 1), "grid should be enabled");
+    figure->setGridEditable(true);
+    scrollArea->setWidget(figure);
+
+    QwtPlot* plot = new QwtPlot();
+    QwtPlotCurve* curve = new QwtPlotCurve("test");
+    QPolygonF samples;
+    for (int i = 0; i <= 10; ++i) {
+        samples << QPointF(i, i * 1.0);
+    }
+    curve->setSamples(samples);
+    curve->attach(plot);
+    figure->addAxes(plot, 0, 0, 1, 1);
+    plot->replot();
+
+    container.show();
+    QEventLoop loop;
+    QTimer::singleShot(150, &loop, &QEventLoop::quit);
+    loop.exec();
+    QApplication::processEvents();
+
+    QVERIFY2(scrollArea->verticalScrollBar()->maximum() > 0, "vertical scrollbar should be scrollable");
+
+    QwtScaleWidget* scaleWidget = plot->axisWidget(QwtAxis::YLeft);
+    const QPoint scalePos       = scaleWidget->mapToGlobal(scaleWidget->scaleRect().center());
+    sendClick(scaleWidget, scalePos);
+    QApplication::processEvents();
+    QVERIFY2(scaleWidget->isSelected(), "left axis should be selected after click");
+
+    const double yMinBefore = plot->axisScaleDiv(QwtAxis::YLeft).lowerBound();
+    const double yMaxBefore = plot->axisScaleDiv(QwtAxis::YLeft).upperBound();
+    const int vBefore       = scrollArea->verticalScrollBar()->value();
+
+    sendWheel(scaleWidget, scalePos, -120);
+    QApplication::processEvents();
+
+    const double yMinAfter = plot->axisScaleDiv(QwtAxis::YLeft).lowerBound();
+    const double yMaxAfter = plot->axisScaleDiv(QwtAxis::YLeft).upperBound();
+    QVERIFY2(!qFuzzyCompare(yMinBefore, yMinAfter) || !qFuzzyCompare(yMaxBefore, yMaxAfter),
+             "axis wheel zoom should change the axis scale");
+    QCOMPARE(scrollArea->verticalScrollBar()->value(), vBefore);
+}
+
+/**
+ * \if ENGLISH
  * @brief Wheel over the canvas WITHOUT any magnifier and without a selected axis
  *        should leave the event unconsumed, so the scroll area can scroll
  * \endif
@@ -285,16 +359,19 @@ void TestWheelScrollArea::testAxisWheelZoomActuallyZooms()
 
 /**
  * \if ENGLISH
- * @brief Mechanism probe: a plain QLabel inside the scroll area with an event
- *        filter that returns true but never accepts the wheel event.
- *        If Qt propagation works as analyzed ( res && eventAccepted ), the
- *        event must still reach the scroll area and scroll it. This test
- *        documents/validates the propagation semantics the fix relies on.
+ * @brief Mechanism probe: a plain widget inside the scroll area with an event
+ *        filter that returns true but never changes the accepted state.
+ *        Qt 5 ignores the wheel event before each notify hop, so a filter that
+ *        only returns true lets the event propagate to the scroll area. Qt 6
+ *        delivers each hop accepted by default, so the same filter consumes it
+ *        and the scroll area must not scroll. This documents the propagation
+ *        semantics the wheel-zoom fix relies on for both Qt major versions.
  * \endif
  * \if CHINESE
- * @brief 机制探针：滚动区内放一个 QLabel，其事件过滤器返回 true 但从不 accept
- *        滚轮事件。若 Qt 传播机制如分析所述（res && eventAccepted 双条件），
- *        事件必须仍到达滚动区并使其滚动。本测试验证修复所依赖的传播语义。
+ * @brief 机制探针：滚动区内放一个 QWidget，其事件过滤器返回 true 但从不改变 accept 状态。
+ *        Qt5 在每次转发前会 ignore 滚轮事件，过滤器只返回 true 时事件仍会冒泡到滚动区；
+ *        Qt6 每个转发层级默认以 accepted 状态投递，同样的过滤器会消费事件，滚动区不应滚动。
+ *        本测试记录滚轮缩放修复在 Qt5/Qt6 下面临的两种传播语义。
  * \endif
  */
 void TestWheelScrollArea::testFilterTrueWithoutAcceptPropagates()
@@ -328,8 +405,16 @@ void TestWheelScrollArea::testFilterTrueWithoutAcceptPropagates()
     sendWheel(inner, inner->mapToGlobal(inner->rect().center()), -120);
     QApplication::processEvents();
 
+#if QT_VERSION >= QT_VERSION_CHECK(6, 0, 0)
+    // Qt 6 在每一层转发前都会 setAccepted(true)：只返回 true、不调用 ignore() 的过滤器
+    // 会直接消费事件，滚动区不应滚动
+    QVERIFY2(scrollArea->verticalScrollBar()->value() == vBefore,
+             "Qt 6 delivers wheel events accepted; returning true without ignore() consumes the event");
+#else
+    // Qt 5 在每一层转发前都会 ignore()：过滤器返回 true 但不 accept 时事件继续冒泡
     QVERIFY2(scrollArea->verticalScrollBar()->value() != vBefore,
-             "filter returning true without accept must let the wheel event propagate");
+             "filter returning true without accept must let the wheel event propagate on Qt 5");
+#endif
 }
 
 QTEST_MAIN(TestWheelScrollArea)

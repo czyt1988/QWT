@@ -44,6 +44,10 @@ private slots:
     /// Canvas wheel zoom (QwtPlotMagnifier) must not scroll the QScrollArea
     void testCanvasWheelZoomDoesNotScroll();
 
+    /// Axis wheel zoom must not scroll a QScrollArea whose widget is a QwtFigure
+    /// (the DAFigureWidget scenario: QScrollArea -> viewport -> QwtFigure -> QwtPlot)
+    void testAxisWheelZoomInFigureDoesNotScroll();
+
     /// Wheel over the figure/plot background (no axis selected, no magnifier)
     /// should still be available for the scroll area to scroll
     void testWheelWithoutZoomStillScrolls();
