@@ -853,10 +853,14 @@ void QwtScaleWidget::layoutScale(bool update_geometry)
 
     const QRectF r = contentsRect();
     double x, y, length;
-    // Scale offset is independent of edgeMargin
+    // Scale offset is independent of edgeMargin.
+    // Clamp the Cartesian scale span to >= 0.0 so a squeezed or hidden axis
+    // widget (contentsRect smaller than bd0 + bd1) never passes a negative
+    // length into QwtScaleDraw::setLength(), which preserves negative values
+    // for polar grids and would invert scaleMap() and oscillate border hints.
     if (m_data->scaleDraw->orientation() == Qt::Vertical) {
         y      = r.top() + bd0;
-        length = r.height() - (bd0 + bd1);
+        length = qMax(0.0, r.height() - (bd0 + bd1));
 
         if (m_data->scaleDraw->alignment() == QwtScaleDraw::LeftScale) {  // Left-aligned scale, typically the right axis
             x = r.right() - 1.0 - m_data->margin - colorBarWidth;
@@ -865,7 +869,7 @@ void QwtScaleWidget::layoutScale(bool update_geometry)
         }
     } else {
         x      = r.left() + bd0;
-        length = r.width() - (bd0 + bd1);
+        length = qMax(0.0, r.width() - (bd0 + bd1));
 
         if (m_data->scaleDraw->alignment() == QwtScaleDraw::BottomScale) {
             y = r.top() + m_data->margin + colorBarWidth;
@@ -882,21 +886,23 @@ void QwtScaleWidget::layoutScale(bool update_geometry)
     m_data->titleOffset = m_data->margin + m_data->spacing + colorBarWidth + extent;
 
     if (update_geometry) {
-        updateGeometry();
+        QWidget* w          = parentWidget();
+        const QwtPlot* plot = qobject_cast< const QwtPlot* >(w);
+        if (!plot || !plot->isInLayout()) {
+            updateGeometry();
 
 #if 1
-        /*
-            for some reason updateGeometry does not send a LayoutRequest event
-            when the parent is not visible and has no layout
-         */
+            /*
+                for some reason updateGeometry does not send a LayoutRequest event
+                when the parent is not visible and has no layout
+             */
 
-        if (QWidget* w = parentWidget()) {
-            if (!w->isVisible() && w->layout() == nullptr) {
+            if (w && !w->isVisible() && w->layout() == nullptr) {
                 if (w->testAttribute(Qt::WA_WState_Polished))
                     QApplication::postEvent(w, new QEvent(QEvent::LayoutRequest));
             }
-        }
 #endif
+        }
 
         update();
     }
