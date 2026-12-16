@@ -3303,20 +3303,21 @@ Q_DECLARE_OPERATORS_FOR_FLAGS(QwtRasterData::Attributes)
  * It supports three resampling methods: Nearest Neighbor, Bilinear Interpolation, and Bicubic Interpolation.
  * The container types for the axes and data are templated to allow flexibility.
  *
- * Y-axis direction (down), X-axis direction (right): n rows, m columns
+ * The value matrix uses the row-major layout used by QwtMatrixRasterData, Qwt3D,
+ * NumPy and MATLAB:
  *
- * |column[0]|column[1]| ... |column[m]|
- * +---------+---------+-----+---------+
- * | [x0,yn] | [x1,yn] | ... | [xm,yn] | -> yAxis[n] corresponding row
- * +---------+---------+-----+---------+
- * |   ...   |   ...   | ... |   ...   |
- * +---------+---------+-----+---------+
- * | [x0,y1] | [x1,y1] | ... | [xm,y1] | -> yAxis[1] corresponding row
- * +---------+---------+-----+---------+
- * | [x0,y0] | [x1,y0] | ... | [xm,y0] | -> yAxis[0] corresponding row
- * +---------+---------+-----+---------+
- *      ↑          ↑      ↑       ↑
- *  xAxis[0]   xAxis[1]  ...   xAxis[m]
+ *     value[row][column] == value at (xAxis[column], yAxis[row])
+ *
+ * The outer dimension stores rows (one per y value), the inner dimension stores
+ * columns (one per x value). xAxis.size() is the number of columns and
+ * yAxis.size() is the number of rows.
+ *
+ * | row\col | xAxis[0] | xAxis[1] | ... | xAxis[m] |
+ * +---------+----------+----------+-----+----------+
+ * | yAxis[n]|   ...    |   ...    | ... |   ...    |
+ * | ...     |   ...    |   ...    | ... |   ...    |
+ * | yAxis[1]|   ...    |   ...    | ... |   ...    |
+ * | yAxis[0]|   ...    |   ...    | ... |   ...    |
  *
  * **Example Usage**:
  *
@@ -3325,10 +3326,9 @@ Q_DECLARE_OPERATORS_FOR_FLAGS(QwtRasterData::Attributes)
  * std::vector<double> xAxis = {0, 1, 2, 3};
  * std::vector<double> yAxis = {0, 1, 2};
  * std::vector<std::vector<double>> data = {
- *     {1, 2, 3},
- *     {4, 5, 6},
- *     {7, 8, 9},
- *     {10, 11, 12}
+ *     {1, 2, 3, 4},     // row yAxis[0]
+ *     {5, 6, 7, 8},     // row yAxis[1]
+ *     {9, 10, 11, 12}   // row yAxis[2]
  * };
  *
  * // Create an instance with bilinear interpolation
@@ -3344,10 +3344,9 @@ Q_DECLARE_OPERATORS_FOR_FLAGS(QwtRasterData::Attributes)
  * QVector<double> xAxis = {0, 1, 2, 3};
  * QVector<double> yAxis = {0, 1, 2};
  * QVector<QVector<double>> data = {
- *     {1, 2, 3},
- *     {4, 5, 6},
- *     {7, 8, 9},
- *     {10, 11, 12}
+ *     {1, 2, 3, 4},
+ *     {5, 6, 7, 8},
+ *     {9, 10, 11, 12}
  * };
  *
  * // Create an instance with bicubic interpolation
@@ -3422,35 +3421,25 @@ public:
 	{
 		validate();
 		findValueRange();
-		m_xMin = xAxis.front();
-		m_xMax = xAxis.back();
-		m_yMin = yAxis.front();
-		m_yMax = yAxis.back();
+		m_xMin = m_xAxis.front();
+		m_xMax = m_xAxis.back();
+		m_yMin = m_yAxis.front();
+		m_yMax = m_yAxis.back();
 	}
 
 	/**
 	 * @brief Set new x-axis, y-axis, and data matrix.
 	 *
-	 * data matrix is look like that:
+	 * The data matrix is row-major: data[row][column] is the value at
+	 * (xAxis[column], yAxis[row]). data.size() must equal yAxis.size() and
+	 * data.at(row).size() must equal xAxis.size().
 	 *
-	 * |column[0]|column[1]| ... |column[m]|
-	 * +---------+---------+-----+---------+
-	 * | [x0,yn] | [x1,yn] | ... | [xm,yn] | -> yAxis[n] corresponding row
-	 * +---------+---------+-----+---------+
-	 * |   ...   |   ...   | ... |   ...   |
-	 * +---------+---------+-----+---------+
-	 * | [x0,y1] | [x1,y1] | ... | [xm,y1] | -> yAxis[1] corresponding row
-	 * +---------+---------+-----+---------+
-	 * | [x0,y0] | [x1,y0] | ... | [xm,y0] | -> yAxis[0] corresponding row
-	 * +---------+---------+-----+---------+
-	 *      ↑          ↑      ↑       ↑
-	 *  xAxis[0]   xAxis[1]  ...   xAxis[m]
+	 * If the axes are not sorted in ascending order they are sorted together
+	 * with the value matrix, so row/column i always belongs to axis[i].
 	 *
-	 *  so (data matrix).size = xAxis.size,(data matrix).at(n).size = yAxis.size
-	 *
-	 * @param xAxis The x-axis values.
-	 * @param yAxis The y-axis values.
-	 * @param data The 2D data matrix.
+	 * @param xAxis The x-axis values (one per column).
+	 * @param yAxis The y-axis values (one per row).
+	 * @param data The 2D data matrix, indexed as data[row][column].
 	 */
 	void setValue(const x_container_type& xAxis, const y_container_type& yAxis, const data_container_type& data)
 	{
@@ -3459,10 +3448,10 @@ public:
 		m_data  = data;
 		validate();
 		findValueRange();
-		m_xMin = xAxis.front();
-		m_xMax = xAxis.back();
-		m_yMin = yAxis.front();
-		m_yMax = yAxis.back();
+		m_xMin = m_xAxis.front();
+		m_xMax = m_xAxis.back();
+		m_yMin = m_yAxis.front();
+		m_yMax = m_yAxis.back();
 	}
 
 	/**
@@ -3549,12 +3538,30 @@ public:
 	}
 
 	/**
+	 * @brief Number of rows in the value matrix (size of the y-axis)
+	 * @return Number of rows.
+	 */
+	size_type rows() const
+	{
+		return m_yAxis.size();
+	}
+
+	/**
+	 * @brief Number of columns in the value matrix (size of the x-axis)
+	 * @return Number of columns.
+	 */
+	size_type columns() const
+	{
+		return m_xAxis.size();
+	}
+
+	/**
 	 * @brief Size of the value matrix
-	 * @return <xsize,ysize>
+	 * @return Pair of (rows, columns).
 	 */
 	std::pair< size_type, size_type > valueSize() const
 	{
-		return std::make_pair(xSize(), ySize());
+		return std::make_pair(rows(), columns());
 	}
 
 	/**
@@ -3579,12 +3586,13 @@ public:
 
 	/**
 	 * @brief Value at matrix index
-	 * @param ix
-	 * @return
+	 * @param ix Column (x-axis) index.
+	 * @param iy Row (y-axis) index.
+	 * @return Value at (xAxis[ix], yAxis[iy]).
 	 */
 	T atValue(size_type ix, size_type iy) const
 	{
-		return m_data.at(ix).at(iy);
+		return m_data.at(iy).at(ix);
 	}
 
 	/**
@@ -3627,11 +3635,11 @@ public:
 		if (m_xAxis.empty() || m_yAxis.empty() || m_data.empty()) {
 			return false;
 		}
-		if (m_xAxis.size() != m_data.size()) {
+		if (m_yAxis.size() != m_data.size()) {
 			return false;
 		}
-		for (const auto& column : m_data) {
-			if (column.size() != m_yAxis.size()) {
+		for (const auto& row : m_data) {
+			if (row.size() != m_xAxis.size()) {
 				return false;
 			}
 		}
@@ -3645,26 +3653,75 @@ public:
 	}
 
 	/**
-	 * @brief Validate the data.
+	 * @brief Validate the data and normalize the axis order.
+	 *
+	 * The dimensions are checked first. If an axis is not in ascending order,
+	 * the axis and the value matrix are sorted together so that every value
+	 * keeps its associated x/y coordinate. Duplicate axis values are rejected
+	 * because they make interpolation ambiguous.
 	 */
 	void validate()
 	{
 		if (m_xAxis.empty() || m_yAxis.empty() || m_data.empty()) {
 			throw std::invalid_argument("Axes or data cannot be empty.");
 		}
-		if (m_data.size() != m_xAxis.size()) {
-			throw std::invalid_argument("Number of columns in data must match x-axis size.");
+		if (m_data.size() != m_yAxis.size()) {
+			throw std::invalid_argument("Number of rows in data must match y-axis size.");
 		}
-		for (const auto& column : m_data) {
-			if (column.size() != m_yAxis.size()) {
-				throw std::invalid_argument("Number of rows in data must match y-axis size.");
+		for (const auto& row : m_data) {
+			if (row.size() != m_xAxis.size()) {
+				throw std::invalid_argument("Number of columns in data must match x-axis size.");
 			}
 		}
-		if (!std::is_sorted(m_xAxis.begin(), m_xAxis.end())) {
-			std::sort(m_xAxis.begin(), m_xAxis.end());
+		const bool xSorted = std::is_sorted(m_xAxis.begin(), m_xAxis.end());
+		const bool ySorted = std::is_sorted(m_yAxis.begin(), m_yAxis.end());
+		if (!xSorted || !ySorted) {
+			const size_type nx = m_xAxis.size();
+			const size_type ny = m_yAxis.size();
+			std::vector< size_type > xOrder(nx);
+			std::vector< size_type > yOrder(ny);
+			for (size_type i = 0; i < nx; ++i)
+				xOrder[ i ] = i;
+			for (size_type j = 0; j < ny; ++j)
+				yOrder[ j ] = j;
+			if (!xSorted) {
+				std::stable_sort(xOrder.begin(), xOrder.end(), [ this ](size_type a, size_type b) {
+					return m_xAxis[ a ] < m_xAxis[ b ];
+				});
+			}
+			if (!ySorted) {
+				std::stable_sort(yOrder.begin(), yOrder.end(), [ this ](size_type a, size_type b) {
+					return m_yAxis[ a ] < m_yAxis[ b ];
+				});
+			}
+			x_container_type newX;
+			newX.resize(nx);
+			for (size_type i = 0; i < nx; ++i)
+				newX[ i ] = m_xAxis[ xOrder[ i ] ];
+			y_container_type newY;
+			newY.resize(ny);
+			for (size_type j = 0; j < ny; ++j)
+				newY[ j ] = m_yAxis[ yOrder[ j ] ];
+			data_container_type newData;
+			newData.resize(ny);
+			for (size_type j = 0; j < ny; ++j) {
+				newData[ j ].resize(nx);
+				for (size_type i = 0; i < nx; ++i)
+					newData[ j ][ i ] = m_data[ yOrder[ j ] ][ xOrder[ i ] ];
+			}
+			m_xAxis = newX;
+			m_yAxis = newY;
+			m_data  = newData;
 		}
-		if (!std::is_sorted(m_yAxis.begin(), m_yAxis.end())) {
-			std::sort(m_yAxis.begin(), m_yAxis.end());
+		for (size_type i = 1; i < m_xAxis.size(); ++i) {
+			if (!(m_xAxis[ i ] > m_xAxis[ i - 1 ])) {
+				throw std::invalid_argument("x-axis values must be strictly increasing.");
+			}
+		}
+		for (size_type j = 1; j < m_yAxis.size(); ++j) {
+			if (!(m_yAxis[ j ] > m_yAxis[ j - 1 ])) {
+				throw std::invalid_argument("y-axis values must be strictly increasing.");
+			}
 		}
 	}
 
@@ -3774,7 +3831,7 @@ protected:
 	{
 		size_type xIdx = findClosestIndex(m_xAxis, x);
 		size_type yIdx = findClosestIndex(m_yAxis, y);
-		return m_data[ xIdx ][ yIdx ];
+		return m_data[ yIdx ][ xIdx ];
 	}
 
 	/**
@@ -3787,6 +3844,9 @@ protected:
 	 */
 	T bilinearInterpolation(T x, T y) const
 	{
+		if (m_xAxis.size() < 2 || m_yAxis.size() < 2) {
+			return nearestNeighbour(x, y);
+		}
 		size_type x0Idx = findLowerIndex(m_xAxis, x);
 		size_type x1Idx = x0Idx + 1;
 		size_type y0Idx = findLowerIndex(m_yAxis, y);
@@ -3795,10 +3855,10 @@ protected:
 		T x0 = m_xAxis[ x0Idx ], x1 = m_xAxis[ x1Idx ];
 		T y0 = m_yAxis[ y0Idx ], y1 = m_yAxis[ y1Idx ];
 
-		T f00 = m_data[ x0Idx ][ y0Idx ];
-		T f10 = m_data[ x1Idx ][ y0Idx ];
-		T f01 = m_data[ x0Idx ][ y1Idx ];
-		T f11 = m_data[ x1Idx ][ y1Idx ];
+		T f00 = m_data[ y0Idx ][ x0Idx ];
+		T f10 = m_data[ y0Idx ][ x1Idx ];
+		T f01 = m_data[ y1Idx ][ x0Idx ];
+		T f11 = m_data[ y1Idx ][ x1Idx ];
 
 		T dx = (x - x0) / (x1 - x0);
 		T dy = (y - y0) / (y1 - y0);
@@ -3818,6 +3878,12 @@ protected:
 	 */
 	T bicubicInterpolation(T x, T y) const
 	{
+		const size_type nx = m_xAxis.size();
+		const size_type ny = m_yAxis.size();
+		if (nx < 3 || ny < 3) {
+			return bilinearInterpolation(x, y);
+		}
+
 		// Find surrounding x indices
 		auto xIt = std::lower_bound(m_xAxis.begin(), m_xAxis.end(), x);
 		size_type x0, x1, x2, x3;
@@ -3830,20 +3896,17 @@ protected:
 			x3      = 2;
 			xWeight = 0.0;
 		} else if (xIt == m_xAxis.end()) {
-			x0      = m_xAxis.size() - 3;
-			x1      = m_xAxis.size() - 2;
-			x2      = m_xAxis.size() - 1;
-			x3      = m_xAxis.size() - 1;
+			x0      = nx - 3;
+			x1      = nx - 2;
+			x2      = nx - 1;
+			x3      = nx - 1;
 			xWeight = 1.0;
 		} else {
-			x0 = xIt - 2 - m_xAxis.begin();
-			if (x0 < 0)
-				x0 = 0;
-			x1 = xIt - 1 - m_xAxis.begin();
-			x2 = xIt - m_xAxis.begin();
-			x3 = xIt + 1 - m_xAxis.begin();
-			if (x3 >= m_xAxis.size())
-				x3 = m_xAxis.size() - 1;
+			const size_type ix = static_cast< size_type >(xIt - m_xAxis.begin());
+			x2                 = ix;
+			x1                 = ix - 1;
+			x0                 = (x1 > 0) ? x1 - 1 : 0;
+			x3                 = (x2 + 1 < nx) ? x2 + 1 : nx - 1;
 			xWeight = static_cast< T >(x - m_xAxis[ x1 ]) / (m_xAxis[ x2 ] - m_xAxis[ x1 ]);
 		}
 
@@ -3859,21 +3922,25 @@ protected:
 			y3      = 2;
 			yWeight = 0.0;
 		} else if (yIt == m_yAxis.end()) {
-			y0      = m_yAxis.size() - 3;
-			y1      = m_yAxis.size() - 2;
-			y2      = m_yAxis.size() - 1;
-			y3      = m_yAxis.size() - 1;
+			y0      = ny - 3;
+			y1      = ny - 2;
+			y2      = ny - 1;
+			y3      = ny - 1;
 			yWeight = 1.0;
 		} else {
-			y0 = yIt - 2 - m_yAxis.begin();
-			if (y0 < 0)
-				y0 = 0;
-			y1 = yIt - 1 - m_yAxis.begin();
-			y2 = yIt - m_yAxis.begin();
-			y3 = yIt + 1 - m_yAxis.begin();
-			if (y3 >= m_yAxis.size())
-				y3 = m_yAxis.size() - 1;
+			const size_type iy = static_cast< size_type >(yIt - m_yAxis.begin());
+			y2                 = iy;
+			y1                 = iy - 1;
+			y0                 = (y1 > 0) ? y1 - 1 : 0;
+			y3                 = (y2 + 1 < ny) ? y2 + 1 : ny - 1;
 			yWeight = static_cast< T >(y - m_yAxis[ y1 ]) / (m_yAxis[ y2 ] - m_yAxis[ y1 ]);
+		}
+
+		// The Hermite stencil needs four distinct neighbours in both
+		// directions. At the borders the one-sided stencil is incomplete, so
+		// fall back to bilinear interpolation instead of dividing by zero.
+		if (x0 == x1 || x1 == x2 || x2 == x3 || y0 == y1 || y1 == y2 || y2 == y3) {
+			return bilinearInterpolation(x, y);
 		}
 
 		// Hermite basis functions
@@ -3885,12 +3952,13 @@ protected:
 		// Interpolate in x direction for each y position
 		T values[ 4 ][ 4 ];
 		for (int i = 0; i < 4; ++i) {
-			// Get the four y values for current x positions
+			// Get the four x values for the current y row
+			const size_type row = y0 + static_cast< size_type >(i);
 			T v[ 4 ];
-			v[ 0 ] = m_data[ x0 ][ y0 + i ];
-			v[ 1 ] = m_data[ x1 ][ y0 + i ];
-			v[ 2 ] = m_data[ x2 ][ y0 + i ];
-			v[ 3 ] = m_data[ x3 ][ y0 + i ];
+			v[ 0 ] = m_data[ row ][ x0 ];
+			v[ 1 ] = m_data[ row ][ x1 ];
+			v[ 2 ] = m_data[ row ][ x2 ];
+			v[ 3 ] = m_data[ row ][ x3 ];
 
 			// Interpolate in x direction
 			values[ 0 ][ i ] = h00(xWeight) * v[ 1 ]
@@ -3930,18 +3998,9 @@ private:
 	/**
 	 * @brief The 2D data matrix
 	 *
-	 * |column[0]|column[1]| ... |column[m]|
-	 * +---------+---------+-----+---------+
-	 * | [x0,yn] | [x1,yn] | ... | [xm,yn] | -> yAxis[n] corresponding row
-	 * +---------+---------+-----+---------+
-	 * |   ...   |   ...   | ... |   ...   |
-	 * +---------+---------+-----+---------+
-	 * | [x0,y1] | [x1,y1] | ... | [xm,y1] | -> yAxis[1] corresponding row
-	 * +---------+---------+-----+---------+
-	 * | [x0,y0] | [x1,y0] | ... | [xm,y0] | -> yAxis[0] corresponding row
-	 * +---------+---------+-----+---------+
-	 *      ↑          ↑      ↑       ↑
-	 *  xAxis[0]   xAxis[1]  ...   xAxis[m]
+	 * Row-major layout: m_data[row][column] stores the value at
+	 * (xAxis[column], yAxis[row]). The outer dimension has yAxis.size()
+	 * entries, each inner dimension has xAxis.size() entries.
 	 */
 	data_container_type m_data;
 	ResampleMode m_mode;                                     ///< @brief Current resampling mode
@@ -4010,7 +4069,7 @@ public:
 	// Return bounding interval for an axis
 	virtual QwtInterval interval(Qt::Axis axis) const override final;
 
-	// Set new x-axis, y-axis, and data matrix
+	// Set the x-axis, y-axis, and row-major value matrix v[row][column] = v[y][x]
 	void setValue(const QVector< double >& x, const QVector< double >& y, const QVector< QVector< double > >& v);
 	// Return the value at a raster position
 	virtual double value(double x, double y) const override;
@@ -4018,14 +4077,18 @@ public:
 	// Calculate the pixel hint
 	virtual QRectF pixelHint(const QRectF&) const override;
 
-	// Return the size of x-axis
+	// Return the size of x-axis (number of columns)
 	int xSize() const;
-	// Return the size of y-axis
+	// Return the size of y-axis (number of rows)
 	int ySize() const;
-	// Return the size of the value matrix
+	// Return the number of rows in the value matrix (same as ySize())
+	int numRows() const;
+	// Return the number of columns in the value matrix (same as xSize())
+	int numColumns() const;
+	// Return the shape of the value matrix as (rows, columns)
 	std::pair< int, int > valueSize() const;
 
-	// Return the value at specified position in the value matrix
+	// Return the value at the given x column and y row
 	double atValue(int xIndex, int yIndex) const;
 
 	// Return the x-axis value at specified index

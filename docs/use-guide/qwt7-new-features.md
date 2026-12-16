@@ -491,9 +491,11 @@ Qwt 7.0 improves handling of anomalous values (NaN, Inf) in data:
 
 The new `QwtGridRasterData` class differs from `QwtMatrixRasterData` in these ways:
 
-- Supports 2D data table input
+- Supports 2D data table input with explicit (possibly non-uniform) X/Y axis vectors
 - Supports X/Y axis grid interpolation
 - More options for spectrogram data processing
+
+Both classes use the same row-major matrix layout: `value[row][column] = value[y][x]`, the outer container holds rows (Y) and each inner container holds columns (X). This matches `QwtMatrixRasterData`, Qwt3D, NumPy and MATLAB. `x` has one entry per column and `y` one entry per row; axes are sorted ascending together with the values, and duplicate axis values are rejected. `value()` returns NaN outside the axis intervals.
 
 ### Bar Chart Interface Enhancements
 

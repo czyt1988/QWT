@@ -491,9 +491,11 @@ Qwt 7.0 改进了数据中异常值（NaN、Inf）的处理：
 
 新增的 `QwtGridRasterData` 类与 `QwtMatrixRasterData` 的区别在于：
 
-- 支持二维数据表输入
+- 支持带显式 X/Y 轴向量（轴坐标可不等距）的二维数据表输入
 - 支持 X/Y 轴网格插值
 - 光谱图数据的更多处理方式
+
+两个类现在使用一致的行主序矩阵布局：`value[row][column] = value[y][x]`，外层容器是行（Y），内层容器是列（X），与 `QwtMatrixRasterData`、Qwt3D、NumPy、MATLAB 的约定一致。`x` 每个元素对应一列，`y` 每个元素对应一行；轴会与数据一起按升序排序，重复的轴值会被拒绝。`value()` 在轴区间外返回 NaN。
 
 ### 柱状图接口增强
 

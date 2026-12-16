@@ -1,5 +1,12 @@
 ## Unreleased
 
+### 破坏性变更
+
+- **`QwtGridRasterData` 改用标准的行主序矩阵布局**
+    - `setValue(x, y, v)` 现在要求 `v[row][column]`，即 `v[y][x]`：`v.size() == y.size()`，`v.at(row).size() == x.size()`。旧实现是列主序（`v[x][y]`），与类自身文档的示意图矛盾，迫使每个调用方都必须转置数据。
+    - 新布局与 `QwtMatrixRasterData`、Qwt3D、NumPy、MATLAB 一致。`QwtGridData` 会把未排序的轴与数据一起排序，拒绝重复的轴值；`valueSize()` 返回 `(rows, columns)`；`QwtGridRasterData` 新增 `numRows()`/`numColumns()`。
+    - `QwtGridRasterData::value()` 现在在轴区间外返回 NaN（与其文档一致）；双三次插值在边界处以及单轴少于 3 个点时回退为双线性插值。
+
 ### Bug 修复
 
 - **`tests/picker_text_columns_test` 在缺少字体库的平台上也能通过**

@@ -55,7 +55,7 @@ public:
     // Return bounding interval for an axis
     virtual QwtInterval interval(Qt::Axis axis) const override final;
 
-    // Set new x-axis, y-axis, and data matrix
+    // Set the x-axis, y-axis, and row-major value matrix v[row][column] = v[y][x]
     void setValue(const QVector< double >& x, const QVector< double >& y, const QVector< QVector< double > >& v);
     // Return the value at a raster position
     virtual double value(double x, double y) const override;
@@ -63,14 +63,18 @@ public:
     // Calculate the pixel hint
     virtual QRectF pixelHint(const QRectF&) const override;
 
-    // Return the size of x-axis
+    // Return the size of x-axis (number of columns)
     int xSize() const;
-    // Return the size of y-axis
+    // Return the size of y-axis (number of rows)
     int ySize() const;
-    // Return the size of the value matrix
+    // Return the number of rows in the value matrix (same as ySize())
+    int numRows() const;
+    // Return the number of columns in the value matrix (same as xSize())
+    int numColumns() const;
+    // Return the shape of the value matrix as (rows, columns)
     std::pair< int, int > valueSize() const;
 
-    // Return the value at specified position in the value matrix
+    // Return the value at the given x column and y row
     double atValue(int xIndex, int yIndex) const;
 
     // Return the x-axis value at specified index

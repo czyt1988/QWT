@@ -3564,12 +3564,16 @@ QwtInterval QwtGridRasterData::interval(Qt::Axis axis) const
 
 /**
  * @brief Set new x-axis, y-axis, and data matrix
- * @details The data matrix layout:
- *          - data matrix.size = xAxis.size
- *          - data matrix.at(n).size = yAxis.size
- * @param[in] x The x-axis values
- * @param[in] y The y-axis values
- * @param[in] v The 2D data matrix
+ * @details The value matrix uses the row-major layout used by
+ *          QwtMatrixRasterData, Qwt3D, NumPy and MATLAB:
+ *          v[row][column], where row indexes y and column indexes x.
+ *          - v.size() = y.size() (number of rows)
+ *          - v.at(row).size() = x.size() (number of columns)
+ *          If x or y is not in ascending order, the axis and the values are
+ *          sorted together.
+ * @param[in] x The x-axis values (one per column)
+ * @param[in] y The y-axis values (one per row)
+ * @param[in] v The 2D data matrix, indexed as v[row][column] = v[y][x]
  */
 void QwtGridRasterData::setValue(const QVector< double >& x, const QVector< double >& y, const QVector< QVector< double > >& v)
 {
@@ -3611,6 +3615,14 @@ void QwtGridRasterData::setValue(const QVector< double >& x, const QVector< doub
 double QwtGridRasterData::value(double x, double y) const
 {
 	QWT_DC(d);
+	const QwtInterval xInterval = interval(Qt::XAxis);
+	const QwtInterval yInterval = interval(Qt::YAxis);
+	if (!xInterval.isValid() || !yInterval.isValid()) {
+		return qQNaN();
+	}
+	if (!xInterval.contains(x) || !yInterval.contains(y)) {
+		return qQNaN();
+	}
 	return d->gridData.value(x, y);
 }
 
@@ -3661,8 +3673,28 @@ int QwtGridRasterData::ySize() const
 }
 
 /**
- * @brief Return the size of the value matrix.
- * @return Pair of (xSize, ySize).
+ * @brief Return the number of rows in the value matrix.
+ * @return Number of rows (same as ySize()).
+ */
+int QwtGridRasterData::numRows() const
+{
+	QWT_DC(d);
+	return static_cast< int >(d->gridData.rows());
+}
+
+/**
+ * @brief Return the number of columns in the value matrix.
+ * @return Number of columns (same as xSize()).
+ */
+int QwtGridRasterData::numColumns() const
+{
+	QWT_DC(d);
+	return static_cast< int >(d->gridData.columns());
+}
+
+/**
+ * @brief Return the shape of the value matrix.
+ * @return Pair of (rows, columns), matching the row-major matrix layout.
  */
 std::pair< int, int > QwtGridRasterData::valueSize() const
 {
@@ -3671,10 +3703,10 @@ std::pair< int, int > QwtGridRasterData::valueSize() const
 }
 
 /**
- * @brief Return the value at specified position in the value matrix.
- * @param[in] xIndex X index.
- * @param[in] yIndex Y index.
- * @return Value at the position.
+ * @brief Return the value at the given matrix position.
+ * @param[in] xIndex Column index (x-axis index).
+ * @param[in] yIndex Row index (y-axis index).
+ * @return Value at (xIndex, yIndex).
  */
 double QwtGridRasterData::atValue(int xIndex, int yIndex) const
 {

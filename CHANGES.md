@@ -1,5 +1,12 @@
 ## Unreleased
 
+### Breaking Changes
+
+- **`QwtGridRasterData` now uses the standard row-major matrix layout**
+    - `setValue(x, y, v)` expects `v[row][column]`, i.e. `v[y][x]`: `v.size() == y.size()` and `v.at(row).size() == x.size()`. Previously the matrix was column-major (`v[x][y]`), which contradicted the class documentation and forced every caller to transpose the values.
+    - The layout now matches `QwtMatrixRasterData`, Qwt3D, NumPy and MATLAB. `QwtGridData` sorts unsorted axes together with their values, rejects duplicate axis values, `valueSize()` returns `(rows, columns)`, and `numRows()`/`numColumns()` were added to `QwtGridRasterData`.
+    - `QwtGridRasterData::value()` now returns NaN outside the axis intervals, as its documentation already promised; bicubic interpolation falls back to bilinear at the borders and for grids with fewer than three entries per axis.
+
 ### Bug Fixes
 
 - **`tests/picker_text_columns_test` passes on platforms without a font database**
