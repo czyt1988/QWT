@@ -39,7 +39,13 @@ public:
          * for some spontaneous repaints that happen when a plot gets unhidden,
          * deiconified or changes the focus.
          */
-        BackingStore = 0x01
+        BackingStore = 0x01,
+
+        /**
+         * Repaint immediately inside replot() instead of scheduling a
+         * coalesced Qt update() event.
+         */
+        ImmediatePaint = 0x02
     };
 
     Q_DECLARE_FLAGS(PaintAttributes, PaintAttribute)
@@ -68,6 +74,10 @@ public:
     QwtPointPolar invTransform(const QPoint&) const;
     /// Transform from polar coordinates to widget coordinates
     QPoint transform(const QwtPointPolar&) const;
+
+public Q_SLOTS:
+    /// Invalidate backing store and schedule (or immediately trigger) a repaint
+    void replot();
 
 protected:
     /// Handle paint events

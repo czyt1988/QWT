@@ -17,6 +17,7 @@
 #include "qwt_legend.h"
 #include "qwt_dyngrid_layout.h"
 #include "qwt_math.h"
+#include <qapplication.h>
 #include <qpointer.h>
 #include <qpaintengine.h>
 #include <qpainter.h>
@@ -63,6 +64,7 @@ public:
     QBrush canvasBrush;
 
     bool autoReplot;
+    int inLayoutDepth { 0 };
 
     QwtPointPolar zoomPos;
     double zoomFactor;
@@ -461,7 +463,7 @@ void QwtPolarPlot::setScaleMaxMajor(int scaleId, int maxMajor)
     maxMajor = qBound(1, maxMajor, 10000);
 
     QwtPolarPlotScaleData& scaleData = d->scaleData[ scaleId ];
-    if (maxMajor != scaleData.maxMinor) {
+    if (maxMajor != scaleData.maxMajor) {
         scaleData.maxMajor = maxMajor;
         scaleData.isValid  = false;
         autoRefresh();
@@ -687,6 +689,7 @@ void QwtPolarPlot::unzoom()
     if (d->zoomFactor != 1.0 || d->zoomPos.isValid()) {
         d->zoomFactor = 1.0;
         d->zoomPos    = QwtPointPolar();
+        updateLayout();
         autoRefresh();
     }
 }
@@ -866,30 +869,68 @@ void QwtPolarPlot::autoRefresh()
 void QwtPolarPlot::updateLayout()
 {
     QWT_D(d);
+    if (d->inLayoutDepth > 0)
+        return;
+
+    struct PolarLayoutDepthGuard
+    {
+        int& depth;
+        explicit PolarLayoutDepthGuard(int& v) : depth(v)
+        {
+            ++depth;
+        }
+        ~PolarLayoutDepthGuard()
+        {
+            --depth;
+        }
+    };
+
+    const PolarLayoutDepthGuard layoutGuard(d->inLayoutDepth);
 
     d->layout->activate(this, contentsRect());
 
     // resize and show the visible widgets
     if (d->titleLabel) {
         if (!d->titleLabel->text().isEmpty()) {
-            d->titleLabel->setGeometry(d->layout->titleRect().toRect());
-            if (!d->titleLabel->isVisible())
+            const QRect titleRect = d->layout->titleRect().toRect();
+            if (d->titleLabel->geometry() != titleRect)
+                d->titleLabel->setGeometry(titleRect);
+            if (!d->titleLabel->isVisibleTo(this))
                 d->titleLabel->show();
-        } else
+        } else if (d->titleLabel->isVisibleTo(this)) {
             d->titleLabel->hide();
+        }
     }
 
     if (d->legend) {
         if (d->legend->isEmpty()) {
-            d->legend->hide();
+            if (d->legend->isVisibleTo(this))
+                d->legend->hide();
         } else {
-            const QRectF legendRect = d->layout->legendRect();
-            d->legend->setGeometry(legendRect.toRect());
-            d->legend->show();
+            const QRect legendRect = d->layout->legendRect().toRect();
+            if (d->legend->geometry() != legendRect)
+                d->legend->setGeometry(legendRect);
+            if (!d->legend->isVisibleTo(this))
+                d->legend->show();
         }
     }
 
-    d->canvas->setGeometry(d->layout->canvasRect().toRect());
+    if (d->canvas) {
+        const QRect canvasRect = d->layout->canvasRect().toRect();
+        if (d->canvas->geometry() != canvasRect)
+            d->canvas->setGeometry(canvasRect);
+    }
+
+    /*
+       Applying geometry to QwtLegend resizes its internal scroll view and
+       triggers QwtLegend::eventFilter(), which posts a QEvent::LayoutRequest
+       back to its parent widget when parentWidget()->layout() == nullptr.
+       Discard self-posted layout requests generated during this pass so a
+       single resize or hidden-plot relayout does not run updateLayout() twice.
+     */
+    if (QCoreApplication::instance())
+        QCoreApplication::removePostedEvents(this, QEvent::LayoutRequest);
+
     Q_EMIT layoutChanged();
 }
 
@@ -897,8 +938,9 @@ void QwtPolarPlot::updateLayout()
  * @brief Redraw the plot
  * @details If the autoReplot option is not set (which is the default) or if any curves are attached to raw data,
  *          the plot has to be refreshed explicitly in order to make changes visible.
- * @warning Calls canvas()->repaint, take care of infinite recursions
- * @sa setAutoReplot()
+ *          Pending layout requests are processed before scheduling a canvas update
+ *          (or immediate repaint when QwtPolarCanvas::ImmediatePaint is enabled).
+ * @sa setAutoReplot(), QwtPolarCanvas::replot()
  */
 void QwtPolarPlot::replot()
 {
@@ -910,8 +952,11 @@ void QwtPolarPlot::replot()
     for (int scaleId = 0; scaleId < QwtPolar::ScaleCount; scaleId++)
         updateScale(scaleId);
 
-    d->canvas->invalidateBackingStore();
-    d->canvas->repaint();
+    if (QCoreApplication::instance())
+        QCoreApplication::sendPostedEvents(this, QEvent::LayoutRequest);
+
+    if (d->canvas)
+        d->canvas->replot();
 
     setAutoReplot(doAutoReplot);
 }
