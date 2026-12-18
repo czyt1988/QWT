@@ -150,7 +150,7 @@ void TestFigureGridSplitter::testBandHitRange()
 {
     const int dividerX = qRound(0.5 * m_figure->width());
     const int dividerY = qRound(0.5 * m_figure->height());
-    const int midY     = dividerY / 2;
+    const int midY     = qRound(0.75 * m_figure->height());  // exposed part of the column divider
     const int midX     = dividerX / 2;
 
     // Column divider: 4 pixels are inside the band, 5 pixels are outside
@@ -177,6 +177,107 @@ void TestFigureGridSplitter::testBandHitRange()
 }
 
 /**
+ * @brief A track boundary covered by a spanning member is not a draggable divider
+ *
+ * The top plot spans both columns, so the column boundary runs through its
+ * interior and no member is split there: dragging it cannot change any visible
+ * geometry. The divider is only exposed in the lower half between the two
+ * single-cell plots; hovering the spanning plot itself must leave the cursor
+ * alone and must not consume the event.
+ */
+void TestFigureGridSplitter::testSpanningMemberHidesCoveredDivider()
+{
+    const int dividerX = qRound(0.5 * m_figure->width());
+    const int dividerY = qRound(0.5 * m_figure->height());
+    const int upperY   = dividerY / 2;
+    const int lowerY   = dividerY + (m_figure->height() - dividerY) / 2;
+
+    QList< Qt::CursorShape > shapes;
+    connect(m_splitter, &QwtFigureGridSplitter::hoverChanged, this, [ &shapes ](Qt::CursorShape shape) {
+        shapes.append(shape);
+    });
+
+    // Covered by the spanning top plot: not a divider
+    QVERIFY2(!sendMouseEvent(m_figure, QEvent::MouseMove, QPoint(dividerX, upperY), Qt::NoButton, Qt::NoButton),
+             "a column divider covered by a spanning member must not consume hover");
+    QVERIFY2(shapes.isEmpty(), "a covered divider must not report a split cursor");
+    QVERIFY2(!pressAt(QPoint(dividerX, upperY)), "a covered divider must not start a drag");
+    QVERIFY(!m_splitter->isDragging());
+
+    // Exposed between the two single-cell plots: a real divider
+    QVERIFY2(sendMouseEvent(m_figure, QEvent::MouseMove, QPoint(dividerX, lowerY), Qt::NoButton, Qt::NoButton),
+             "the exposed part of the same divider must consume hover");
+    QCOMPARE(shapes.size(), 1);
+    QCOMPARE(shapes.last(), Qt::SplitHCursor);
+
+    // The row boundary between the spanning top plot and the lower plots is exposed
+    QVERIFY2(sendMouseEvent(m_figure, QEvent::MouseMove, QPoint(dividerX / 2, dividerY), Qt::NoButton, Qt::NoButton),
+             "a row divider between two members must consume hover");
+    QCOMPARE(shapes.size(), 2);
+    QCOMPARE(shapes.last(), Qt::SplitVCursor);
+
+    // Leave the bands so the cursor is restored before the captured list dies
+    QVERIFY(!sendMouseEvent(m_figure, QEvent::MouseMove, QPoint(dividerX / 2, upperY), Qt::NoButton, Qt::NoButton));
+    QCOMPARE(shapes.size(), 3);
+    QCOMPARE(shapes.last(), Qt::ArrowCursor);
+    disconnect(m_splitter, &QwtFigureGridSplitter::hoverChanged, this, nullptr);
+}
+
+/**
+ * @brief A row boundary hidden by a vertically spanning member is not draggable
+ *
+ * This is the shape of the analysis templates: one column with tall subplots
+ * spanning several row tracks. The lower plot covers rows 2-3, so the track
+ * boundary at 75% runs through its bottom axis area without being a seam
+ * between two subplots. Only the boundary at 50% between the two plots is real.
+ */
+void TestFigureGridSplitter::testSpanningMemberHidesCoveredRowDivider()
+{
+    QwtFigure figure;
+    figure.resize(300, 400);
+    QVERIFY(figure.enableGrid(4, 1));
+    QwtPlot* topPlot    = new QwtPlot();
+    QwtPlot* bottomPlot = new QwtPlot();
+    figure.addAxes(topPlot, 0, 0, 2, 1);     // rows 0-1
+    figure.addAxes(bottomPlot, 2, 0, 2, 1);  // rows 2-3, covers the 75% boundary
+    figure.setGridEditable(true);
+    QwtFigureGridSplitter* splitter = figure.findChild< QwtFigureGridSplitter* >();
+    QVERIFY(splitter != nullptr);
+
+    figure.show();
+    QApplication::processEvents();
+    figure.resize(figure.size().expandedTo(figure.minimumSizeHint()));
+    QApplication::processEvents();
+
+    const int x        = figure.width() / 4;
+    const int exposedY = qRound(0.5 * figure.height());
+    const int coveredY = qRound(0.75 * figure.height());
+
+    QList< Qt::CursorShape > shapes;
+    connect(splitter, &QwtFigureGridSplitter::hoverChanged, this, [ &shapes ](Qt::CursorShape shape) {
+        shapes.append(shape);
+    });
+
+    // Inside the bottom plot, below its top edge: the 75% track boundary is hidden
+    QVERIFY2(!sendMouseEvent(&figure, QEvent::MouseMove, QPoint(x, coveredY), Qt::NoButton, Qt::NoButton),
+             "a row boundary covered by a spanning member must not consume hover");
+    QVERIFY(shapes.isEmpty());
+    QVERIFY2(!sendMouseEvent(&figure, QEvent::MouseButtonPress, QPoint(x, coveredY), Qt::LeftButton, Qt::LeftButton),
+             "a covered row divider must not start a drag");
+    QVERIFY(!splitter->isDragging());
+
+    // The seam between the two plots is an exposed row divider
+    QVERIFY2(sendMouseEvent(&figure, QEvent::MouseMove, QPoint(x, exposedY), Qt::NoButton, Qt::NoButton),
+             "the boundary between two row-spanning plots must consume hover");
+    QCOMPARE(shapes.size(), 1);
+    QCOMPARE(shapes.last(), Qt::SplitVCursor);
+
+    // Leave the band and restore the cursor before the captured list dies
+    QVERIFY(!sendMouseEvent(&figure, QEvent::MouseMove, QPoint(x, coveredY - 20), Qt::NoButton, Qt::NoButton));
+    disconnect(splitter, &QwtFigureGridSplitter::hoverChanged, this, nullptr);
+}
+
+/**
  * @brief The hover signal reports the split cursor shape and returns to the arrow
  */
 void TestFigureGridSplitter::testHoverSignalShapes()
@@ -188,7 +289,7 @@ void TestFigureGridSplitter::testHoverSignalShapes()
 
     const int dividerX = qRound(0.5 * m_figure->width());
     const int dividerY = qRound(0.5 * m_figure->height());
-    const int midY     = dividerY / 2;
+    const int midY     = qRound(0.75 * m_figure->height());  // exposed part of the column divider
     const int midX     = dividerX / 2;
 
     QVERIFY(sendMouseEvent(m_figure, QEvent::MouseMove, QPoint(dividerX, midY), Qt::NoButton, Qt::NoButton));
@@ -215,44 +316,51 @@ void TestFigureGridSplitter::testHoverSignalShapes()
 /**
  * @brief The split cursor is applied to the widget under the mouse, not to the cell widget
  *
- * A canvas with an explicitly set cursor (DAChartCanvas sets Qt::ArrowCursor)
- * overrides the cursor inherited from the plot, so the split cursor must be
- * applied to the canvas itself and restored when the band is left.
+ * The exposed stretch of the column divider lies between the two single-cell
+ * plots of the lower row. The deepest visible child under that point may set
+ * its own cursor (DAChartCanvas sets Qt::ArrowCursor); the split cursor must
+ * be applied to that child and restored when the band is left.
  */
-void TestFigureGridSplitter::testCursorAppliedToCanvasNotCell()
+void TestFigureGridSplitter::testCursorAppliedToWidgetUnderMouseNotCell()
 {
-    QWidget* canvas = m_topPlot->canvas();
-    QVERIFY(canvas != nullptr);
+    const int dividerX = qRound(0.5 * m_figure->width());
+    const int lowerY   = qRound(0.75 * m_figure->height());
+    const QPoint figurePos(dividerX, lowerY);
+    QWidget* target = m_figure->childAt(figurePos);
+    QVERIFY(target != nullptr);
+    QVERIFY(target != m_figure);
+    QVERIFY(target != m_bottomRightPlot);  // the split cursor goes to the child under the mouse
 
-    // Simulate a host canvas that sets its own cursor explicitly
-    canvas->setCursor(Qt::ArrowCursor);
-    QVERIFY(canvas->testAttribute(Qt::WA_SetCursor));
+    const QPoint targetPos = target->mapFrom(m_figure, figurePos);
+    QVERIFY2(target->rect().contains(targetPos), "the test point must be inside the target widget");
+    QPoint outsidePos = targetPos + QPoint(10, 0);
+    if (!target->rect().contains(outsidePos)) {
+        outsidePos = targetPos - QPoint(10, 0);
+    }
+    QVERIFY2(target->rect().contains(outsidePos), "the outside test point must be inside the target widget");
 
-    const int dividerX        = qRound(0.5 * m_figure->width());
-    const QPoint figureCenter = m_figure->mapFromGlobal(canvas->mapToGlobal(canvas->rect().center()));
-    const QPoint canvasPos    = canvas->mapFrom(m_figure, QPoint(dividerX, figureCenter.y()));
-    QVERIFY2(canvas->rect().contains(canvasPos), "the test point must be inside the canvas");
-    const QPoint outsidePos = canvas->mapFrom(m_figure, QPoint(dividerX / 2, figureCenter.y()));
-    QVERIFY2(canvas->rect().contains(outsidePos), "the outside test point must be inside the canvas");
+    // Simulate a host child that sets its own cursor explicitly
+    target->setCursor(Qt::ArrowCursor);
+    QVERIFY(target->testAttribute(Qt::WA_SetCursor));
 
-    // Hover in the band: the canvas itself shows the split cursor
-    QVERIFY(sendMouseEvent(canvas, QEvent::MouseMove, canvasPos, Qt::NoButton, Qt::NoButton));
-    QCOMPARE(canvas->cursor().shape(), Qt::SplitHCursor);
-    QVERIFY(canvas->testAttribute(Qt::WA_SetCursor));
-    QCOMPARE(m_topPlot->cursor().shape(), Qt::ArrowCursor);  // the cell keeps its own cursor
+    // Hover in the band: the child itself shows the split cursor
+    QVERIFY(sendMouseEvent(target, QEvent::MouseMove, targetPos, Qt::NoButton, Qt::NoButton));
+    QCOMPARE(target->cursor().shape(), Qt::SplitHCursor);
+    QVERIFY(target->testAttribute(Qt::WA_SetCursor));
+    QCOMPARE(m_bottomRightPlot->cursor().shape(), Qt::ArrowCursor);  // the cell keeps its own cursor
 
-    // Hover out of the band: the original canvas cursor is restored
-    QVERIFY(!sendMouseEvent(canvas, QEvent::MouseMove, outsidePos, Qt::NoButton, Qt::NoButton));
-    QCOMPARE(canvas->cursor().shape(), Qt::ArrowCursor);
-    QVERIFY(canvas->testAttribute(Qt::WA_SetCursor));
+    // Hover out of the band: the original target cursor is restored
+    QVERIFY(!sendMouseEvent(target, QEvent::MouseMove, outsidePos, Qt::NoButton, Qt::NoButton));
+    QCOMPARE(target->cursor().shape(), Qt::ArrowCursor);
+    QVERIFY(target->testAttribute(Qt::WA_SetCursor));
 
-    // A canvas without an explicit cursor gets unsetCursor() back
-    canvas->unsetCursor();
-    QVERIFY(!canvas->testAttribute(Qt::WA_SetCursor));
-    QVERIFY(sendMouseEvent(canvas, QEvent::MouseMove, canvasPos, Qt::NoButton, Qt::NoButton));
-    QCOMPARE(canvas->cursor().shape(), Qt::SplitHCursor);
-    QVERIFY(!sendMouseEvent(canvas, QEvent::MouseMove, outsidePos, Qt::NoButton, Qt::NoButton));
-    QVERIFY(!canvas->testAttribute(Qt::WA_SetCursor));
+    // A target without an explicit cursor gets unsetCursor() back
+    target->unsetCursor();
+    QVERIFY(!target->testAttribute(Qt::WA_SetCursor));
+    QVERIFY(sendMouseEvent(target, QEvent::MouseMove, targetPos, Qt::NoButton, Qt::NoButton));
+    QCOMPARE(target->cursor().shape(), Qt::SplitHCursor);
+    QVERIFY(!sendMouseEvent(target, QEvent::MouseMove, outsidePos, Qt::NoButton, Qt::NoButton));
+    QVERIFY(!target->testAttribute(Qt::WA_SetCursor));
 }
 
 /**
@@ -261,7 +369,7 @@ void TestFigureGridSplitter::testCursorAppliedToCanvasNotCell()
 void TestFigureGridSplitter::testPressOutsideBandDoesNotStartDrag()
 {
     const int midX = qRound(0.5 * m_figure->width()) / 2;
-    const int midY = qRound(0.5 * m_figure->height()) / 2;
+    const int midY = qRound(0.75 * m_figure->height());  // exposed part of the column divider
 
     QVERIFY2(!pressAt(QPoint(midX, midY)), "a press outside the band must not be consumed");
     QVERIFY(!m_splitter->isDragging());
@@ -289,7 +397,7 @@ void TestFigureGridSplitter::testBoundaryDragKeepsRatiosUntilRelease()
     QSignalSpy finishedSpy(m_grid, &QwtFigureGrid::sizesChangeFinished);
 
     const int dividerX         = qRound(0.5 * m_figure->width());
-    const int midY             = qRound(0.5 * m_figure->height()) / 2;
+    const int midY             = qRound(0.75 * m_figure->height());  // exposed part of the column divider
     const int deltaPixels      = 40;
     const double expectedFirst = 0.5 + static_cast< double >(deltaPixels) / m_figure->width();
 
@@ -323,7 +431,7 @@ void TestFigureGridSplitter::testBoundaryLineFollowsPointerAndClamps()
 {
     const int dividerX = qRound(0.5 * m_figure->width());
     const int dividerY = qRound(0.5 * m_figure->height());
-    const int midY     = dividerY / 2;
+    const int midY     = qRound(0.75 * m_figure->height());  // exposed part of the column divider
     const int midX     = dividerX / 2;
     const int minTrack = m_grid->minimumTrackPixels();
 
@@ -360,7 +468,7 @@ void TestFigureGridSplitter::testBoundaryLineFollowsPointerAndClamps()
 void TestFigureGridSplitter::testBoundaryLineStaysAlignedOnFigureResize()
 {
     const int dividerX = qRound(0.5 * m_figure->width());
-    const int midY     = qRound(0.5 * m_figure->height()) / 2;
+    const int midY     = qRound(0.75 * m_figure->height());  // exposed part of the column divider
     const int delta    = 40;
     const int oldWidth = m_figure->width();
 
@@ -387,7 +495,7 @@ void TestFigureGridSplitter::testBoundaryEscapeCancelsWithoutChange()
     QSignalSpy finishedSpy(m_grid, &QwtFigureGrid::sizesChangeFinished);
 
     const int dividerX = qRound(0.5 * m_figure->width());
-    const int midY     = qRound(0.5 * m_figure->height()) / 2;
+    const int midY     = qRound(0.75 * m_figure->height());  // exposed part of the column divider
 
     QVERIFY(pressAt(QPoint(dividerX, midY)));
     QVERIFY(dragTo(QPoint(dividerX + 30, midY)));
@@ -415,7 +523,7 @@ void TestFigureGridSplitter::testBoundaryLinePen()
     QCOMPARE(m_splitter->boundaryLinePen(), pen);
 
     const int dividerX = qRound(0.5 * m_figure->width());
-    const int midY     = qRound(0.5 * m_figure->height()) / 2;
+    const int midY     = qRound(0.75 * m_figure->height());  // exposed part of the column divider
 
     QVERIFY(pressAt(QPoint(dividerX, midY)));
     QWidget* line = boundaryLineWidget();
@@ -440,7 +548,7 @@ void TestFigureGridSplitter::testLiveDragChangesOnlyColumnTracks()
 
     const int dividerX         = qRound(0.5 * m_figure->width());
     const int dividerY         = qRound(0.5 * m_figure->height());
-    const int midY             = dividerY / 2;
+    const int midY             = qRound(0.75 * m_figure->height());  // exposed part of the column divider
     const int deltaPixels      = 40;
     const double expectedFirst = 0.5 + static_cast< double >(deltaPixels) / m_figure->width();
 
@@ -474,7 +582,7 @@ void TestFigureGridSplitter::testLiveDragRelayoutsImmediately()
     m_splitter->setDragPreviewMode(QwtFigureGridSplitter::Live);
 
     const int dividerX    = qRound(0.5 * m_figure->width());
-    const int midY        = qRound(0.5 * m_figure->height()) / 2;
+    const int midY        = qRound(0.75 * m_figure->height());  // exposed part of the column divider
     const int deltaPixels = 40;
     const int width       = m_figure->width();
 
@@ -503,7 +611,7 @@ void TestFigureGridSplitter::testMinimumTrackClamp()
 
     const int dividerX    = qRound(0.5 * m_figure->width());
     const int dividerY    = qRound(0.5 * m_figure->height());
-    const int midY        = dividerY / 2;
+    const int midY        = qRound(0.75 * m_figure->height());  // exposed part of the column divider
     const double minRatio = static_cast< double >(m_grid->minimumTrackPixels()) / m_figure->width();
 
     QVERIFY(pressAt(QPoint(dividerX, midY)));
@@ -532,7 +640,7 @@ void TestFigureGridSplitter::testFinishedEmittedExactlyOnceAndOnlyWhenChanged()
 
     const int dividerX = qRound(0.5 * m_figure->width());
     const int dividerY = qRound(0.5 * m_figure->height());
-    const int midY     = dividerY / 2;
+    const int midY     = qRound(0.75 * m_figure->height());  // exposed part of the column divider
 
     // A press and release without movement does not change anything
     QVERIFY(pressAt(QPoint(dividerX, midY)));
@@ -562,7 +670,7 @@ void TestFigureGridSplitter::testLiveEscapeRestoresOriginalSizes()
 
     const int dividerX = qRound(0.5 * m_figure->width());
     const int dividerY = qRound(0.5 * m_figure->height());
-    const int midY     = dividerY / 2;
+    const int midY     = qRound(0.75 * m_figure->height());  // exposed part of the column divider
 
     QVERIFY(pressAt(QPoint(dividerX, midY)));
     QVERIFY(dragTo(QPoint(dividerX + 30, midY)));
@@ -595,7 +703,7 @@ void TestFigureGridSplitter::testLiveEscapeRestoresOriginalSizes()
  */
 void TestFigureGridSplitter::testMemberRepaintsStayEnabledWhileDragging()
 {
-    const int midY = qRound(0.5 * m_figure->height()) / 2;
+    const int midY = qRound(0.75 * m_figure->height());  // exposed part of the column divider
 
     const QwtFigureGridSplitter::DragPreviewMode modes[] = { QwtFigureGridSplitter::BoundaryLine,
                                                              QwtFigureGridSplitter::Live };
@@ -637,7 +745,7 @@ void TestFigureGridSplitter::testWindowDeactivateCancelsDrag()
     m_splitter->setDragPreviewMode(QwtFigureGridSplitter::Live);
 
     const int dividerX = qRound(0.5 * m_figure->width());
-    const int midY     = qRound(0.5 * m_figure->height()) / 2;
+    const int midY     = qRound(0.75 * m_figure->height());  // exposed part of the column divider
 
     QVERIFY(pressAt(QPoint(dividerX, midY)));
     QVERIFY(m_splitter->isDragging());
@@ -675,7 +783,7 @@ void TestFigureGridSplitter::testUngrabMouseCancelsDrag()
     m_splitter->setDragPreviewMode(QwtFigureGridSplitter::Live);
 
     const int dividerX = qRound(0.5 * m_figure->width());
-    const int midY     = qRound(0.5 * m_figure->height()) / 2;
+    const int midY     = qRound(0.75 * m_figure->height());  // exposed part of the column divider
 
     QVERIFY(pressAt(QPoint(dividerX, midY)));
     QVERIFY(m_splitter->isDragging());
@@ -694,18 +802,21 @@ void TestFigureGridSplitter::testUngrabMouseCancelsDrag()
 }
 
 /**
- * @brief A canvas filter installed after the splitter cannot stall the drag
+ * @brief A child filter installed after the splitter cannot stall the drag
  *
- * The host installs a filter that consumes the move and release events of the
- * canvas (like the STFT rectangle drag of the signal analysis page). The
- * splitter grabs the mouse on the figure when the drag starts, so the events
- * are routed to the figure - where the hostile filter is not installed - and
- * the drag still finishes.
+ * The host installs a filter that consumes the move and release events of a
+ * child widget under an exposed divider (like the STFT rectangle drag of the
+ * signal analysis page). The splitter grabs the mouse on the figure when the
+ * drag starts, so the events are routed to the figure - where the hostile
+ * filter is not installed - and the drag still finishes.
  */
-void TestFigureGridSplitter::testDragSurvivesConsumingCanvasFilter()
+void TestFigureGridSplitter::testDragSurvivesConsumingChildFilter()
 {
-    QWidget* canvas = m_topPlot->canvas();
-    QVERIFY(canvas != nullptr);
+    const int dividerX = qRound(0.5 * m_figure->width());
+    const int lowerY   = qRound(0.75 * m_figure->height());
+    QWidget* target    = m_figure->childAt(QPoint(dividerX, lowerY));
+    QVERIFY(target != nullptr);
+    QVERIFY(target != m_figure);
     m_splitter->setDragPreviewMode(QwtFigureGridSplitter::Live);
 
     struct ConsumingFilter : QObject
@@ -732,23 +843,21 @@ void TestFigureGridSplitter::testDragSurvivesConsumingCanvasFilter()
     };
     // Installed after the splitter filters, so it runs ahead of them
     ConsumingFilter consumer;
-    canvas->installEventFilter(&consumer);
+    target->installEventFilter(&consumer);
 
     QSignalSpy finishedSpy(m_grid, &QwtFigureGrid::sizesChangeFinished);
 
-    const int dividerX        = qRound(0.5 * m_figure->width());
-    const QPoint figureCenter = m_figure->mapFromGlobal(canvas->mapToGlobal(canvas->rect().center()));
-    const QPoint canvasPos    = canvas->mapFrom(m_figure, QPoint(dividerX, figureCenter.y()));
-    QVERIFY2(canvas->rect().contains(canvasPos), "the test point must be inside the canvas");
+    const QPoint targetPos = target->mapFrom(m_figure, QPoint(dividerX, lowerY));
+    QVERIFY2(target->rect().contains(targetPos), "the test point must be inside the target widget");
 
     // The press passes the hostile filter and starts the drag
     QMouseEvent press(QEvent::MouseButtonPress,
-                      QPointF(canvasPos),
-                      QPointF(canvas->mapToGlobal(canvasPos)),
+                      QPointF(targetPos),
+                      QPointF(target->mapToGlobal(targetPos)),
                       Qt::LeftButton,
                       Qt::LeftButton,
                       Qt::NoModifier);
-    QApplication::sendEvent(canvas, &press);
+    QApplication::sendEvent(target, &press);
     QVERIFY(press.isAccepted());
     QCOMPARE(consumer.presses, 1);
     QVERIFY(m_splitter->isDragging());
@@ -756,22 +865,22 @@ void TestFigureGridSplitter::testDragSurvivesConsumingCanvasFilter()
     QVERIFY(QWidget::mouseGrabber() == m_figure);
     QVERIFY(m_topPlot->updatesEnabled());
 
-    // A move delivered to the canvas is consumed by the hostile filter and
+    // A move delivered to the target is consumed by the hostile filter and
     // never reaches the splitter - the situation that used to stall the drag
     QMouseEvent consumedMove(QEvent::MouseMove,
-                             QPointF(canvasPos),
-                             QPointF(canvas->mapToGlobal(canvasPos)),
+                             QPointF(targetPos),
+                             QPointF(target->mapToGlobal(targetPos)),
                              Qt::NoButton,
                              Qt::LeftButton,
                              Qt::NoModifier);
-    QApplication::sendEvent(canvas, &consumedMove);
+    QApplication::sendEvent(target, &consumedMove);
     QVERIFY(consumedMove.isAccepted());
     QCOMPARE(consumer.moves, 1);
     QVERIFY(m_splitter->isDragging());
 
     // The events routed to the figure (where the mouse grab delivers them)
     // still drive and finish the drag
-    const QPoint figurePos = QPoint(dividerX + 20, figureCenter.y());
+    const QPoint figurePos = QPoint(dividerX + 20, lowerY);
     QMouseEvent move(QEvent::MouseMove,
                      QPointF(figurePos),
                      QPointF(m_figure->mapToGlobal(figurePos)),
@@ -794,7 +903,7 @@ void TestFigureGridSplitter::testDragSurvivesConsumingCanvasFilter()
     QVERIFY(m_topPlot->updatesEnabled());
     QCOMPARE(finishedSpy.count(), 1);
     QVERIFY(QWidget::mouseGrabber() == nullptr);
-    QCOMPARE(consumer.releases, 0);  // the release never reached the canvas
+    QCOMPARE(consumer.releases, 0);  // the release never reached the target child
 }
 
 /**
@@ -803,7 +912,7 @@ void TestFigureGridSplitter::testDragSurvivesConsumingCanvasFilter()
 void TestFigureGridSplitter::testEventsOutsideBandAreNotConsumed()
 {
     const int midX = qRound(0.5 * m_figure->width()) / 2;
-    const int midY = qRound(0.5 * m_figure->height()) / 2;
+    const int midY = qRound(0.75 * m_figure->height());  // exposed part of the column divider
 
     QVERIFY2(!sendMouseEvent(m_figure, QEvent::MouseMove, QPoint(midX, midY), Qt::NoButton, Qt::NoButton),
              "a hover outside the band must not be consumed");
@@ -813,16 +922,19 @@ void TestFigureGridSplitter::testEventsOutsideBandAreNotConsumed()
 }
 
 /**
- * @brief Events delivered to the plot canvas in the band are consumed before the plot
+ * @brief Events delivered to a plot child in the band are consumed before the plot
  *
  * The in-band press must not reach the picker/zoom handlers that are installed as event
- * filters on the canvas, and the position mapping from the canvas back to the figure
+ * filters on the canvas, and the position mapping from the child back to the figure
  * must resolve the divider.
  */
-void TestFigureGridSplitter::testCanvasEventsInBandAreConsumed()
+void TestFigureGridSplitter::testChildEventsInBandAreConsumed()
 {
-    QWidget* canvas = m_topPlot->canvas();
-    QVERIFY(canvas != nullptr);
+    const int dividerX = qRound(0.5 * m_figure->width());
+    const int lowerY   = qRound(0.75 * m_figure->height());
+    QWidget* target    = m_figure->childAt(QPoint(dividerX, lowerY));
+    QVERIFY(target != nullptr);
+    QVERIFY(target != m_figure);
 
     // Install the counter filter first: re-enabling the splitter installs its own
     // filters afterwards, and the most recently installed filter runs first
@@ -840,16 +952,14 @@ void TestFigureGridSplitter::testCanvasEventsInBandAreConsumed()
         }
     };
     PressCounter counter;
-    canvas->installEventFilter(&counter);
+    target->installEventFilter(&counter);
 
     m_figure->setGridEditable(true);
     QVERIFY(m_figure->isGridEditable());
 
-    // A figure-local point in the column band, inside the canvas of the top plot
-    const int dividerX        = qRound(0.5 * m_figure->width());
-    const QPoint figureCenter = m_figure->mapFromGlobal(canvas->mapToGlobal(canvas->rect().center()));
-    const QPoint canvasPos    = canvas->mapFrom(m_figure, QPoint(dividerX, figureCenter.y()));
-    QVERIFY2(canvas->rect().contains(canvasPos), "the test point must be inside the canvas");
+    // A figure-local point on the exposed stretch of the column divider
+    const QPoint targetPos = target->mapFrom(m_figure, QPoint(dividerX, lowerY));
+    QVERIFY2(target->rect().contains(targetPos), "the test point must be inside the target widget");
 
     // Hover in the band is consumed and reported
     QList< Qt::CursorShape > shapes;
@@ -857,54 +967,58 @@ void TestFigureGridSplitter::testCanvasEventsInBandAreConsumed()
         shapes.append(shape);
     });
     QMouseEvent hover(
-        QEvent::MouseMove, QPointF(canvasPos), QPointF(canvas->mapToGlobal(canvasPos)), Qt::NoButton, Qt::NoButton, Qt::NoModifier);
-    QApplication::sendEvent(canvas, &hover);
+        QEvent::MouseMove, QPointF(targetPos), QPointF(target->mapToGlobal(targetPos)), Qt::NoButton, Qt::NoButton, Qt::NoModifier);
+    QApplication::sendEvent(target, &hover);
     QVERIFY(hover.isAccepted());
     QCOMPARE(shapes.size(), 1);
     QCOMPARE(shapes.last(), Qt::SplitHCursor);
 
-    // The press in the band is consumed before the canvas filter sees it
+    // The press in the band is consumed before the child's filter sees it
     QMouseEvent press(QEvent::MouseButtonPress,
-                      QPointF(canvasPos),
-                      QPointF(canvas->mapToGlobal(canvasPos)),
+                      QPointF(targetPos),
+                      QPointF(target->mapToGlobal(targetPos)),
                       Qt::LeftButton,
                       Qt::LeftButton,
                       Qt::NoModifier);
-    QApplication::sendEvent(canvas, &press);
+    QApplication::sendEvent(target, &press);
     QVERIFY(press.isAccepted());
     QCOMPARE(counter.presses, 0);
     QVERIFY(m_splitter->isDragging());
 
     QMouseEvent release(QEvent::MouseButtonRelease,
-                        QPointF(canvasPos),
-                        QPointF(canvas->mapToGlobal(canvasPos)),
+                        QPointF(targetPos),
+                        QPointF(target->mapToGlobal(targetPos)),
                         Qt::LeftButton,
                         Qt::NoButton,
                         Qt::NoModifier);
-    QApplication::sendEvent(canvas, &release);
+    QApplication::sendEvent(target, &release);
     QVERIFY(release.isAccepted());
     QVERIFY(!m_splitter->isDragging());
 
-    // A press outside the band reaches the canvas and is not consumed by the splitter
-    const QPoint outsidePos = canvas->mapFrom(m_figure, QPoint(dividerX / 2, figureCenter.y()));
-    QVERIFY2(canvas->rect().contains(outsidePos), "the outside test point must be inside the canvas");
+    // A press outside the band reaches the target and is not consumed by the splitter
+    QPoint outsidePos = targetPos + QPoint(10, 0);
+    if (!target->rect().contains(outsidePos)) {
+        outsidePos = targetPos - QPoint(10, 0);
+    }
+    QVERIFY2(target->rect().contains(outsidePos), "the outside test point must be inside the target widget");
     QMouseEvent outsidePress(QEvent::MouseButtonPress,
                              QPointF(outsidePos),
-                             QPointF(canvas->mapToGlobal(outsidePos)),
+                             QPointF(target->mapToGlobal(outsidePos)),
                              Qt::LeftButton,
                              Qt::LeftButton,
                              Qt::NoModifier);
-    QApplication::sendEvent(canvas, &outsidePress);
+    QApplication::sendEvent(target, &outsidePress);
     QCOMPARE(counter.presses, 1);
     QVERIFY(!m_splitter->isDragging());
 
     QMouseEvent outsideRelease(QEvent::MouseButtonRelease,
                                QPointF(outsidePos),
-                               QPointF(canvas->mapToGlobal(outsidePos)),
+                               QPointF(target->mapToGlobal(outsidePos)),
                                Qt::LeftButton,
                                Qt::NoButton,
                                Qt::NoModifier);
-    QApplication::sendEvent(canvas, &outsideRelease);
+    QApplication::sendEvent(target, &outsideRelease);
+    disconnect(m_splitter, &QwtFigureGridSplitter::hoverChanged, this, nullptr);
 }
 
 /**
@@ -923,7 +1037,7 @@ void TestFigureGridSplitter::testDisabledSplitterPassesEverything()
 
     const int dividerX = qRound(0.5 * m_figure->width());
     const int dividerY = qRound(0.5 * m_figure->height());
-    const int midY     = dividerY / 2;
+    const int midY     = qRound(0.75 * m_figure->height());  // exposed part of the column divider
 
     // A press is delivered even without mouse tracking, so it proves that the
     // disabled splitter does not consume the divider band

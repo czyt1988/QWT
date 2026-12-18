@@ -32,8 +32,10 @@ private Q_SLOTS:
     void cleanup();
 
     void testBandHitRange();
+    void testSpanningMemberHidesCoveredDivider();
+    void testSpanningMemberHidesCoveredRowDivider();
     void testHoverSignalShapes();
-    void testCursorAppliedToCanvasNotCell();
+    void testCursorAppliedToWidgetUnderMouseNotCell();
     void testPressOutsideBandDoesNotStartDrag();
     void testBoundaryLineIsDefault();
     void testBoundaryDragKeepsRatiosUntilRelease();
@@ -49,9 +51,9 @@ private Q_SLOTS:
     void testMemberRepaintsStayEnabledWhileDragging();
     void testWindowDeactivateCancelsDrag();
     void testUngrabMouseCancelsDrag();
-    void testDragSurvivesConsumingCanvasFilter();
+    void testDragSurvivesConsumingChildFilter();
     void testEventsOutsideBandAreNotConsumed();
-    void testCanvasEventsInBandAreConsumed();
+    void testChildEventsInBandAreConsumed();
     void testDisabledSplitterPassesEverything();
     void testEditableRequiresEnabledGrid();
 

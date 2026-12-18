@@ -187,6 +187,8 @@ public:
 
     // Nearest divider whose hit band contains the figure-local position
     Hit hitTest(const QPoint& figurePos) const;
+    // True when a member spanning across the divider covers this position
+    bool isDividerCovered(const QwtFigureGrid* figureGrid, const QwtFigureGrid::Divider& divider, const QPoint& figurePos) const;
     // Direct child of the figure that contains the position (or the figure itself)
     QWidget* cellWidgetAt(const QPoint& figurePos) const;
     // Widget that owns the cursor at the position: the deepest child under
@@ -408,6 +410,12 @@ QwtFigureGridSplitter::PrivateData::Hit QwtFigureGridSplitter::PrivateData::hitT
         if (distance > hitWidth) {
             continue;
         }
+        // A boundary hidden inside a member spanning across it is not a visual
+        // seam: dragging it cannot change that member's extent. Expose the
+        // divider only on the stretches where no covering member hides it.
+        if (isDividerCovered(figureGrid, divider, figurePos)) {
+            continue;
+        }
         if (!hit.valid || distance < hit.distance) {
             hit.valid       = true;
             hit.orientation = divider.orientation;
@@ -416,6 +424,51 @@ QwtFigureGridSplitter::PrivateData::Hit QwtFigureGridSplitter::PrivateData::hitT
         }
     }
     return hit;
+}
+
+bool QwtFigureGridSplitter::PrivateData::isDividerCovered(const QwtFigureGrid* figureGrid,
+                                                          const QwtFigureGrid::Divider& divider,
+                                                          const QPoint& figurePos) const
+{
+    if (!figure || !figureGrid) {
+        return false;
+    }
+    const QList< QWidget* > members = figureGrid->items();
+    for (QWidget* w : qwt_as_const(members)) {
+        if (!w || !w->isVisibleTo(figure)) {
+            continue;
+        }
+        int row = 0, col = 0, rowSpan = 0, colSpan = 0;
+        if (!figureGrid->gridPosition(w, &row, &col, &rowSpan, &colSpan)) {
+            continue;
+        }
+        const bool horizontal = (divider.orientation == Qt::Horizontal);
+        // A member covers the boundary only when it spans across it
+        const int index  = divider.index;
+        const bool spans = horizontal ? (col <= index && col + colSpan > index + 1)
+                                      : (row <= index && row + rowSpan > index + 1);
+        if (!spans) {
+            continue;
+        }
+        const QRectF normRect = figureGrid->normRectFor(row, col, rowSpan, colSpan);
+        if (!normRect.isValid()) {
+            continue;
+        }
+        const QRect actualRect = figure->calcActualRect(normRect);
+        // The point on the boundary is covered when it falls strictly inside
+        // the member's extent along the divider. Half-open extents keep the
+        // shared edge of adjacent cells exposed to the member that starts there.
+        if (horizontal) {
+            if (figurePos.y() >= actualRect.top() && figurePos.y() < actualRect.top() + actualRect.height()) {
+                return true;
+            }
+        } else {
+            if (figurePos.x() >= actualRect.left() && figurePos.x() < actualRect.left() + actualRect.width()) {
+                return true;
+            }
+        }
+    }
+    return false;
 }
 
 QWidget* QwtFigureGridSplitter::PrivateData::cellWidgetAt(const QPoint& figurePos) const

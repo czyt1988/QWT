@@ -9,6 +9,8 @@
 
 ### Bug Fixes
 
+- **A grid divider hidden under a spanning member is no longer draggable**
+    - The hit test of `QwtFigureGridSplitter` now skips a track boundary at positions where a member spanning across that boundary covers it. Such a boundary runs through the interior of one member (for example the bottom axis area of a tall subplot spanning several rows); dragging it could not change that member's extent, yet hover previously reported a split cursor and consumed the event. The divider stays interactive on the exposed stretches between members that actually meet at the boundary.
 - **`tests/picker_text_columns_test` passes on platforms without a font database**
     - The two cases that expect a multi column tracker text assumed the metrics of a real font: they set a font of 8 points and a 480 pixel wide canvas. The offscreen plugin the Windows CI runs with finds no font directory and draws every glyph as a box about twice as wide as a real glyph, so the rows of 24 series were 208 pixels wide: two columns plus the 12 pixel gap took 428 pixels of the 426 pixels the canvas offered, `calculateTextColumnLayout()` degraded to a single column that reported 14 rows as `+14 more`, and both cases failed with `expected several columns, got 1`
     - `placePicker()` sets a pixel size now, so the row height of the tracker text no longer depends on the DPI of the platform, and the two cases use a 1000 pixel wide plot. The rows are still arranged by the height of the short canvas, but the width of the canvas no longer decides whether the columns fit, whatever the font metrics of the platform are
