@@ -502,7 +502,7 @@ void QwtPolarCurve::drawSymbols(QPainter* painter,
  */
 size_t QwtPolarCurve::dataSize() const
 {
-    return m_series->size();
+    return m_series ? m_series->size() : 0;
 }
 
 /**
@@ -574,6 +574,9 @@ QwtGraphic QwtPolarCurve::legendIcon(int index, const QSizeF& size) const
  */
 QwtInterval QwtPolarCurve::boundingInterval(int scaleId) const
 {
+    if (!m_series || m_series->size() == 0)
+        return QwtInterval();
+
     const QRectF boundingRect = m_series->boundingRect();
 
     if (scaleId == QwtPolar::ScaleAzimuth)
