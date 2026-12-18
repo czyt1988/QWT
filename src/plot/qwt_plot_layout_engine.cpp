@@ -281,7 +281,7 @@ void QwtPlotLayoutEngine::LayoutData::CanvasData::init(const QWidget* canvas)
 QwtPlotLayoutEngine::LayoutData::LayoutData(const QwtPlot* plot)
 {
     legendData.init(plot->legend());
-    labelData[ Title ].init(plot->titleLabel());
+    labelData[ Title ].init(plot->isTitleVisible() ? plot->titleLabel() : nullptr);
     labelData[ Footer ].init(plot->footerLabel());
 
     for (int axisPos = 0; axisPos < QwtAxis::AxisPositions; axisPos++) {

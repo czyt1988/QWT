@@ -268,6 +268,20 @@ plot.setAxisTitle(QwtAxis::XBottom, "时间 (s)");
 plot.setAxisTitle(QwtAxis::YLeft, "电压 (V)");
 ```
 
+### 保留标题文字但不显示
+
+`setTitle()` 会保存标题并默认显示。若要把标题当作不显示的绘图名称，调用 `setTitleVisible(false)`：文本仍可通过 `title()` 读取，标题控件隐藏并释放其布局空间，画布可以使用这部分空间；`QwtPlotRenderer` 导出时也会省略隐藏的标题：
+
+```cpp
+plot.setTitle("进口温度");
+plot.setTitleVisible(false);  // 保留名称，但不绘制、不占布局空间
+
+plot.setTitle("出口温度");  // 仍保持隐藏；title() 返回新名称
+plot.setTitleVisible(true);  // 重新显示当前标题
+```
+
+标题默认可见（`isTitleVisible()` 返回 `true`）。由于隐藏的标题不再参与布局，`QwtFigure` 的绘图区自动对齐也会按无标题的尺寸计算。
+
 ### 自动刷新模式
 
 如果不想每次改动后都手动调用 `replot()`，可以用 `setAutoReplot(true)` 让绘图在数据或属性变化时自动刷新：
@@ -287,6 +301,8 @@ plot.setAutoReplot(true);  // 数据变化时自动刷新
 | 方法 | 说明 |
 |------|------|
 | `setTitle()` | 设置绘图标题 |
+| `setTitleVisible()` | 显示或隐藏绘图标题，保留标题文本 |
+| `isTitleVisible()` | 查询绘图标题是否可见 |
 | `setCanvasBackground()` | 设置画布背景色 |
 | `setAxisScale()` | 设置坐标轴范围 |
 | `setAxisTitle()` | 设置坐标轴标题 |

@@ -287,6 +287,13 @@ plt.setXLabel("Time (s)");
 plt.setYLabel("Amplitude");
 ```
 
+`setTitleVisible(false)` keeps the title text on the current axes but hides it and releases its layout space:
+
+```cpp
+plt.setTitle("Inlet temperature");
+plt.setTitleVisible(false);  // name only, no visible title
+```
+
 ### Axis Limits and Scale
 
 `setXLim()` / `setYLim()` pin the visible range of an axis, while `setXScale()` / `setYScale()` switch the axis between `"linear"` and `"log"` scaling:
@@ -486,6 +493,7 @@ int main(int argc, char* argv[])
 | Method | Description |
 |--------|-------------|
 | `setTitle(title)` | Set plot title |
+| `setTitleVisible(visible)` | Show or hide the plot title while keeping its text |
 | `setXLabel(label)` | Set X-axis label |
 | `setYLabel(label)` | Set Y-axis label |
 | `setXLim(min, max)` | Set X-axis limits |

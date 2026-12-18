@@ -179,6 +179,10 @@ public:
     void setTitle(const QwtText&);
     // Get title
     QwtText title() const;
+    // Check whether the title is visible
+    bool isTitleVisible() const;
+    // Show or hide the title
+    void setTitleVisible(bool on);
 
     // Get title label
     QwtTextLabel* titleLabel();

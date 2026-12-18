@@ -135,6 +135,7 @@ public:
 
     bool autoReplot { true };
     bool autoReplotTemp { true };  ///< Used to temporarily store the autoReplot state
+    bool titleVisible { true };    ///< Whether a non-empty title is displayed and laid out
 
     bool isParasitePlot { false };  ///< Marks this plot as a parasite plot
     QMetaObject::Connection shareConn[ QwtAxis::AxisPositions ];  // Records signal-slot connections for syncing parasite axes with host axes, only relevant for parasite axes
@@ -477,6 +478,35 @@ void QwtPlot::setTitle(const QwtText& title)
 QwtText QwtPlot::title() const
 {
     return m_data->titleLabel->text();
+}
+
+/**
+ * @brief Check whether the plot title is enabled for display
+ * @return True when the title may be displayed, false when it is hidden
+ * @details Hiding the title keeps title() unchanged but removes the title
+ *          from the layout, the rendered widget and the exported plot.
+ * @sa setTitleVisible(), title()
+ */
+bool QwtPlot::isTitleVisible() const
+{
+    return m_data->titleVisible;
+}
+
+/**
+ * @brief Show or hide the plot title
+ * @param on True to display the title, false to hide it
+ * @details The title text is not changed. When hidden it takes no layout
+ *          space, so the canvas can use the area the title would occupy.
+ *          The title is visible by default.
+ * @sa isTitleVisible(), setTitle()
+ */
+void QwtPlot::setTitleVisible(bool on)
+{
+    if (m_data->titleVisible != on) {
+        m_data->titleVisible = on;
+        updateLayout();
+        updateGeometry();
+    }
 }
 
 /**
@@ -856,7 +886,7 @@ void QwtPlot::doLayout()
 
     // resize and show the visible widgets
 
-    if (!m_data->titleLabel->text().isEmpty()) {
+    if (isTitleVisible() && !m_data->titleLabel->text().isEmpty()) {
         m_data->titleLabel->setGeometry(titleRect);
         if (!m_data->titleLabel->isVisibleTo(this))
             m_data->titleLabel->show();

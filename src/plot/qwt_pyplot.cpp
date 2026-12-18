@@ -947,6 +947,21 @@ void QwtPyPlot::setTitle(const QString& title)
     }
 }
 
+/**
+ * @brief Show or hide the title of the current axes
+ * @param visible True to display the title, false to hide it
+ * @details The title text is kept, but a hidden title is not painted and
+ *          takes no layout space.
+ * @sa setTitle(), QwtPlot::setTitleVisible()
+ */
+void QwtPyPlot::setTitleVisible(bool visible)
+{
+    QwtPlot* ax = gca();
+    if (ax) {
+        ax->setTitleVisible(visible);
+    }
+}
+
 void QwtPyPlot::setXLabel(const QString& label)
 {
     QwtPlot* ax = gca();

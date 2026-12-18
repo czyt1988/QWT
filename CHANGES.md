@@ -1,5 +1,11 @@
 ## Unreleased
 
+### New Features
+
+- **A plot title can be kept but hidden**
+    - `QwtPlot::setTitleVisible(false)` hides the title and removes it from the layout while `QwtPlot::title()` keeps returning the text; `isTitleVisible()` reports the state and defaults to `true`. A hidden title is also omitted by `QwtPlotRenderer`, and `QwtPyPlot::setTitleVisible()` exposes the same switch for the current axes. This supports using a title as a non-visual plot name
+    - `tests/plot_title_visibility_test` covers the released layout space, title changes while hidden, the restored title, renderer output, the `QwtPyPlot` wrapper and the resulting `QwtFigure` row alignment; the English and Chinese use guides document the setting
+
 ### Breaking Changes
 
 - **`QwtGridRasterData` now uses the standard row-major matrix layout**

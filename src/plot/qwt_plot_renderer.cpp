@@ -575,7 +575,7 @@ void QwtPlotRenderer::render(QwtPlot* plot, QPainter* painter, const QRectF& plo
 
     renderCanvas(plot, painter, layout->canvasRect(), maps);
 
-    if (!(d->discardFlags & DiscardTitle) && (!plot->titleLabel()->text().isEmpty())) {
+    if (!(d->discardFlags & DiscardTitle) && plot->isTitleVisible() && !plot->titleLabel()->text().isEmpty()) {
         renderTitle(plot, painter, layout->titleRect());
     }
 
@@ -634,6 +634,9 @@ void QwtPlotRenderer::render(QwtPlot* plot, QPainter* painter, const QRectF& plo
  */
 void QwtPlotRenderer::renderTitle(const QwtPlot* plot, QPainter* painter, const QRectF& titleRect) const
 {
+    if (!plot->isTitleVisible())
+        return;
+
     painter->setFont(qwtResolvedFont(plot->titleLabel()));
 
     const QColor color = plot->titleLabel()->palette().color(QPalette::Active, QPalette::Text);

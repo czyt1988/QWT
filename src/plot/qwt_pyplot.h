@@ -249,6 +249,9 @@ public:
     // Set the plot title
     void setTitle(const QString& title);
 
+    // Show or hide the plot title
+    void setTitleVisible(bool visible);
+
     // Set the X-axis label
     void setXLabel(const QString& label);
 

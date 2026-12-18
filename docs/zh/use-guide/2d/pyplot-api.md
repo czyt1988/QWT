@@ -287,6 +287,13 @@ plt.setXLabel("Time (s)");
 plt.setYLabel("Amplitude");
 ```
 
+`setTitleVisible(false)` 会保留当前坐标轴的标题文本，但隐藏标题并释放其布局空间：
+
+```cpp
+plt.setTitle("进口温度");
+plt.setTitleVisible(false);  // 仅保留名称，不显示标题
+```
+
 ### 轴范围与缩放
 
 `setXLim()` / `setYLim()` 固定坐标轴的可见范围；`setXScale()` / `setYScale()` 则在 `"linear"` 与 `"log"` 两种刻度引擎之间切换：
@@ -486,6 +493,7 @@ int main(int argc, char* argv[])
 | 方法 | 说明 |
 |------|------|
 | `setTitle(title)` | 设置图表标题 |
+| `setTitleVisible(visible)` | 显示或隐藏图表标题，保留标题文本 |
 | `setXLabel(label)` | 设置 X 轴标签 |
 | `setYLabel(label)` | 设置 Y 轴标签 |
 | `setXLim(min, max)` | 设置 X 轴范围 |

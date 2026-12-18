@@ -1071,7 +1071,7 @@ QSize QwtPlotLayout::minimumSizeHint(const QwtPlot* plot) const
     }
 
     const QwtTextLabel* labels[ 2 ];
-    labels[ 0 ] = plot->titleLabel();
+    labels[ 0 ] = plot->isTitleVisible() ? plot->titleLabel() : nullptr;
     labels[ 1 ] = plot->footerLabel();
 
     for (int i = 0; i < 2; i++) {

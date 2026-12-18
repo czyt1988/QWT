@@ -268,6 +268,20 @@ plot.setAxisTitle(QwtAxis::XBottom, "Time (s)");
 plot.setAxisTitle(QwtAxis::YLeft, "Voltage (V)");
 ```
 
+### Hiding the Title While Keeping Its Text
+
+`setTitle()` stores the title and displays it by default. To use the title as a non-visual plot name, call `setTitleVisible(false)`. The text remains available through `title()`, while the title label is hidden and releases its layout space so the canvas can use it. `QwtPlotRenderer` also omits a hidden title when exporting the plot:
+
+```cpp
+plot.setTitle("Inlet temperature");
+plot.setTitleVisible(false);  // keep the name, do not draw it or reserve room
+
+plot.setTitle("Outlet temperature");  // still hidden; title() returns the new name
+plot.setTitleVisible(true);           // display the current title again
+```
+
+The title is visible by default (`isTitleVisible()` returns `true`). Because a hidden title does not participate in the layout, the automatic plot-area alignment of `QwtFigure` also measures the plot without it.
+
 ### Auto-Replot Mode
 
 If you would rather not call `replot()` yourself after every change, `setAutoReplot(true)` lets the plot refresh automatically whenever an item's data or attributes change:
@@ -287,6 +301,8 @@ When auto-replot is enabled, QwtPlot automatically calls `replot()` to update th
 | Method | Description |
 |--------|-------------|
 | `setTitle()` | Set the plot title |
+| `setTitleVisible()` | Show or hide the plot title while keeping its text |
+| `isTitleVisible()` | Check whether the plot title is visible |
 | `setCanvasBackground()` | Set the canvas background color |
 | `setAxisScale()` | Set the axis range |
 | `setAxisTitle()` | Set the axis title |
