@@ -6,6 +6,11 @@
     - `QwtPlot::setTitleVisible(false)` 隐藏标题并将其移出布局，`QwtPlot::title()` 仍返回标题文本；`isTitleVisible()` 查询当前状态，默认 `true`。`QwtPlotRenderer` 导出时同样会省略隐藏的标题，`QwtPyPlot::setTitleVisible()` 为当前坐标轴提供同一开关。该能力可用于把标题当作不显示的绘图名称
     - 新增 `tests/plot_title_visibility_test`，覆盖释放的布局空间、隐藏期间修改标题、恢复显示、渲染输出、`QwtPyPlot` 包装接口以及由此带来的 `QwtFigure` 行对齐变化；中英文使用指南均补充了该设置
 
+- **刻度标签前缀与后缀（`setPrefix()` / `setSuffix()`）**
+    - `QwtAbstractScaleDraw::setPrefix()` 和 `setSuffix()` 在刻度下界标签的前后添加文本，使单位在每条坐标轴上只显示一次；`prefix()` 和 `suffix()` 返回当前值，修改时会清空刻度标签缓存
+    - `QwtScaleWidget::setPrefix()` / `setSuffix()` 转发到 scale draw 并重新布局；`QwtPlot` 坐标轴可通过 `axisWidget()` 或 `axisScaleDraw()` 使用
+    - `tests/scale_draw_test` 新增回归测试覆盖仅下界生效、缓存失效和 widget 转发；中英文 scale widget 使用指南已补充该 API 的说明
+
 ### 破坏性变更
 
 - **`QwtGridRasterData` 改用标准的行主序矩阵布局**

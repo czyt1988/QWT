@@ -47,9 +47,10 @@ void QwtPolarLayout::LayoutData::init(const QwtPolarPlot* plot, const QRectF& re
         legend.hScrollExtent = plot->legend()->scrollExtent(Qt::Horizontal);
         legend.vScrollExtent = plot->legend()->scrollExtent(Qt::Vertical);
 
-        const QSizeF hint = plot->legend()->sizeHint();
+        const QSizeF hint   = plot->legend()->sizeHint();
+        const double availW = qMax(0.0, rect.width());
 
-        double w = qMin(hint.width(), rect.width());
+        double w = qMin(hint.width(), availW);
         double h = plot->legend()->heightForWidth(w);
         if (h == 0.0)
             h = hint.height();
@@ -260,24 +261,27 @@ QRectF QwtPolarLayout::layoutLegend(Options options, QRectF& rect) const
 
     const QSizeF hint(d->layoutData.legend.hint);
 
+    const double availW = qMax(0.0, rect.width());
+    const double availH = qMax(0.0, rect.height());
+
     int dim;
     if (d->legendPos == QwtPolarPlot::LeftLegend || d->legendPos == QwtPolarPlot::RightLegend) {
         // We don't allow vertical legends to take more than
         // half of the available space.
 
-        dim = qMin(double(hint.width()), rect.width() * d->legendRatio);
+        dim = qMax(0, static_cast< int >(qMin(double(hint.width()), availW * d->legendRatio)));
 
         if (!(options & IgnoreScrollbars)) {
-            if (hint.height() > rect.height()) {
+            if (hint.height() > availH) {
                 // The legend will need additional
                 // space for the vertical scrollbar.
 
-                dim += d->layoutData.legend.hScrollExtent;
+                dim = qMin(static_cast< int >(availW), dim + d->layoutData.legend.hScrollExtent);
             }
         }
     } else {
-        dim = qMin(double(hint.height()), rect.height() * d->legendRatio);
-        dim = qMax(dim, d->layoutData.legend.vScrollExtent);
+        dim = qMax(0, static_cast< int >(qMin(double(hint.height()), availH * d->legendRatio)));
+        dim = qMin(static_cast< int >(availH), qMax(dim, d->layoutData.legend.vScrollExtent));
     }
 
     QRectF legendRect = rect;
@@ -374,20 +378,23 @@ void QwtPolarLayout::activate(const QwtPolarPlot* plot, const QRectF& boundingRe
         rect.setTop(rect.top() + h + d->spacing);
     }
 
+    const double availW = qMax(0.0, rect.width());
+    const double availH = qMax(0.0, rect.height());
+
     if (plot->zoomPos().radius() > 0.0 || plot->zoomFactor() < 1.0) {
         // In zoomed state we have no idea about the geometry that
         // is best for the plot. So we use the complete rectangle
         // accepting, that there might a lot of space wasted
         // around the plot.
 
-        d->canvasRect = rect;
+        d->canvasRect = QRectF(rect.x(), rect.y(), availW, availH);
     } else {
         // In full state we know, that we want
         // to display something circular.
 
-        const int dim = qMin(rect.width(), rect.height());
+        const int dim = static_cast< int >(qMin(availW, availH));
 
-        d->canvasRect.setX(rect.center().x() - dim / 2);
+        d->canvasRect.setX(rect.x() + 0.5 * availW - dim / 2);
         d->canvasRect.setY(rect.y());
         d->canvasRect.setSize(QSize(dim, dim));
     }

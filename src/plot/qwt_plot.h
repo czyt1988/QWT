@@ -562,6 +562,12 @@ private Q_SLOTS:
 
 private:
     friend class QwtPlotItem;
+    friend class QwtScaleWidget;
+    friend class QwtLegend;
+
+    // True while doLayout() is executing on this plot
+    bool isInLayout() const;
+
     // Attach/detach item
     void attachItem(QwtPlotItem*, bool);
 

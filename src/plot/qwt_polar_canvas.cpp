@@ -152,6 +152,22 @@ void QwtPolarCanvas::invalidateBackingStore()
         *d->backingStore = QPixmap();
 }
 
+/**
+ * @brief Invalidate the internal paint cache and repaint the canvas
+ * @details Invalidates the backing store and schedules a coalesced update(),
+ *          unless ImmediatePaint is enabled.
+ * @sa PaintAttribute, invalidateBackingStore()
+ */
+void QwtPolarCanvas::replot()
+{
+    invalidateBackingStore();
+
+    if (testPaintAttribute(QwtPolarCanvas::ImmediatePaint))
+        repaint(contentsRect());
+    else
+        update(contentsRect());
+}
+
 /*!
    Paint event
    @param event Paint event

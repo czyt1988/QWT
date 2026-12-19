@@ -6,6 +6,11 @@
     - `QwtPlot::setTitleVisible(false)` hides the title and removes it from the layout while `QwtPlot::title()` keeps returning the text; `isTitleVisible()` reports the state and defaults to `true`. A hidden title is also omitted by `QwtPlotRenderer`, and `QwtPyPlot::setTitleVisible()` exposes the same switch for the current axes. This supports using a title as a non-visual plot name
     - `tests/plot_title_visibility_test` covers the released layout space, title changes while hidden, the restored title, renderer output, the `QwtPyPlot` wrapper and the resulting `QwtFigure` row alignment; the English and Chinese use guides document the setting
 
+- **Tick label prefix and suffix (`setPrefix()` / `setSuffix()`)**
+    - `QwtAbstractScaleDraw::setPrefix()` and `setSuffix()` prepend/append a string to the label at the lower bound of the scale, so a unit can be shown once per axis; the getters `prefix()` and `suffix()` return the current values and changing them invalidates the cached tick labels
+    - `QwtScaleWidget::setPrefix()` / `setSuffix()` forward to the scale draw and relayout the scale; `QwtPlot` axes are covered through `axisWidget()` or `axisScaleDraw()`
+    - Regression tests in `tests/scale_draw_test` cover the lower-bound-only rule, cache invalidation and the widget forwarding; the EN/ZH scale widget guides document the API
+
 ### Breaking Changes
 
 - **`QwtGridRasterData` now uses the standard row-major matrix layout**

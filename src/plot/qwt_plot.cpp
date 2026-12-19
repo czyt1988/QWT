@@ -1,4 +1,4 @@
-﻿/******************************************************************************
+/******************************************************************************
  * Qwt Widget Library
  * Copyright (C) 1997   Josef Wilgen
  * Copyright (C) 2002   Uwe Rathmann
@@ -136,6 +136,7 @@ public:
     bool autoReplot { true };
     bool autoReplotTemp { true };  ///< Used to temporarily store the autoReplot state
     bool titleVisible { true };    ///< Whether a non-empty title is displayed and laid out
+    int inLayoutDepth { 0 };       ///< Re-entrancy depth counter for doLayout()
 
     bool isParasitePlot { false };  ///< Marks this plot as a parasite plot
     QMetaObject::Connection shareConn[ QwtAxis::AxisPositions ];  // Records signal-slot connections for syncing parasite axes with host axes, only relevant for parasite axes
@@ -802,8 +803,27 @@ void QwtPlot::updateLayout()
  *
  * Therefore, all implementation of updateLayout is extracted into doLayout.
  */
+bool QwtPlot::isInLayout() const
+{
+    return m_data->inLayoutDepth > 0;
+}
+
 void QwtPlot::doLayout()
 {
+    struct LayoutDepthGuard
+    {
+        int& depth;
+        explicit LayoutDepthGuard(int& d) : depth(d)
+        {
+            ++depth;
+        }
+        ~LayoutDepthGuard()
+        {
+            --depth;
+        }
+    };
+
+    const LayoutDepthGuard layoutGuard(m_data->inLayoutDepth);
     QwtPlotLayout* layout = m_data->layout;
 
     /*
@@ -981,9 +1001,12 @@ void QwtPlot::doLayout()
             flags |= Qt::AlignVCenter;
             title.setRenderFlags(flags);
 
-            label->setText(title);
-            label->setFont(scaleWidget->font());
-            label->setPalette(scaleWidget->palette());
+            if (label->text() != title)
+                label->setText(title);
+            if (label->font() != scaleWidget->font())
+                label->setFont(scaleWidget->font());
+            if (label->palette() != scaleWidget->palette())
+                label->setPalette(scaleWidget->palette());
             label->setGeometry(captionRect.toRect());
 
             if (!label->isVisibleTo(this))

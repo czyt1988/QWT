@@ -36,6 +36,7 @@
 #include <qlist.h>
 #include <qlocale.h>
 #include <qset.h>
+#include <qstring.h>
 
 class QwtAbstractScaleDraw::PrivateData
 {
@@ -63,6 +64,9 @@ public:
     bool isSelected { false };
 
     double minExtent;
+
+    QString prefix;
+    QString suffix;
 
     mutable QMap< double, QwtText > labelCache;
 };
@@ -465,13 +469,77 @@ double QwtAbstractScaleDraw::maxTickLength() const
 /**
  * @brief Convert a value into its representing label
  * @details The value is converted to a plain text using QLocale().toString(value).
+ *          The prefix and suffix are only applied to the label at the scale's
+ *          lower bound, so a unit can be displayed once per scale.
  *          This method is often overloaded by applications to have individual labels.
  * @param value Value
  * @return Label string
  */
 QwtText QwtAbstractScaleDraw::label(double value) const
 {
-    return QLocale().toString(value);
+    QWT_DC(d);
+    QString text = QLocale().toString(value);
+    if (value == d->scaleDiv.lowerBound()) {
+        text.prepend(d->prefix);
+        text.append(d->suffix);
+    }
+    return text;
+}
+
+/**
+ * @brief Set a prefix prepended to the label at the scale lower bound
+ * @details Only the label for the lower bound of the scale division receives
+ *          the prefix. Changing the prefix invalidates the cached tick labels.
+ * @param prefix Prefix string
+ * @sa prefix(), setSuffix()
+ */
+void QwtAbstractScaleDraw::setPrefix(const QString& prefix)
+{
+    QWT_D(d);
+    if (d->prefix == prefix)
+        return;
+
+    d->prefix = prefix;
+    d->labelCache.clear();
+}
+
+/**
+ * @brief Get the label prefix
+ * @return Prefix string
+ * @sa setPrefix()
+ */
+QString QwtAbstractScaleDraw::prefix() const
+{
+    QWT_DC(d);
+    return d->prefix;
+}
+
+/**
+ * @brief Set a suffix appended to the label at the scale lower bound
+ * @details Only the label for the lower bound of the scale division receives
+ *          the suffix. Changing the suffix invalidates the cached tick labels.
+ * @param suffix Suffix string
+ * @sa suffix(), setPrefix()
+ */
+void QwtAbstractScaleDraw::setSuffix(const QString& suffix)
+{
+    QWT_D(d);
+    if (d->suffix == suffix)
+        return;
+
+    d->suffix = suffix;
+    d->labelCache.clear();
+}
+
+/**
+ * @brief Get the label suffix
+ * @return Suffix string
+ * @sa setSuffix()
+ */
+QString QwtAbstractScaleDraw::suffix() const
+{
+    QWT_DC(d);
+    return d->suffix;
 }
 
 /**

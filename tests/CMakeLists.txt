@@ -19,6 +19,7 @@ add_subdirectory(grid_raster_data_test)
 add_subdirectory(picker_click_test)
 add_subdirectory(picker_group_click_test)
 add_subdirectory(picker_text_columns_test)
+add_subdirectory(polar_plot_layout_test)
 add_subdirectory(clipper_test)
 add_subdirectory(scale_draw_test)
 add_subdirectory(color_cycle_test)
@@ -30,6 +31,7 @@ add_subdirectory(figure_grid_layout_test)
 add_subdirectory(figure_grid_splitter_test)
 add_subdirectory(figure_axis_align_test)
 add_subdirectory(plot_title_visibility_test)
+add_subdirectory(hidden_plot_layout_test)
 
 # The 3D tests require the OpenGLWidgets CMake component, that
 # exists as a separate package since Qt 6 only
