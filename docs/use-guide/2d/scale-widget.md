@@ -174,6 +174,13 @@ public:
 scaleWidget->setScaleDraw(new MyScaleDraw());
 ```
 
+For a unit displayed only once on an axis, `QwtAbstractScaleDraw::setPrefix()` and `setSuffix()` prepend and append text to the label at the lower bound of the scale. `QwtScaleWidget` forwards both methods:
+
+```cpp
+scaleWidget->setSuffix(" nm");  // the lower bound tick label reads e.g. "0 nm"
+plot->axisWidget(QwtAxis::YLeft)->setPrefix("~");
+```
+
 ### 7. Setting Tick Division
 
 Tick divisions can either be computed automatically by the scale engine via `QwtPlot::setAxisAutoScale()`, or built by hand: fill a `QwtScaleDiv` with an interval and an explicit list of `QwtScaleDiv::MajorTick` positions, then hand it to the axis with `QwtPlot::setAxisScaleDiv()`. The example below shows both modes:
