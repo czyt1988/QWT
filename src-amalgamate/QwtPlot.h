@@ -25,21 +25,21 @@
  * @def Qwt numeric version MAJ.{MIN}.PAT
  */
 #ifndef QWT_VERSION_MIN
-#define QWT_VERSION_MIN 6
+#define QWT_VERSION_MIN 7
 #endif
 
 /**
  * @def Qwt numeric version MAJ.MIN.{PAT}
  */
 #ifndef QWT_VERSION_PAT
-#define QWT_VERSION_PAT 3
+#define QWT_VERSION_PAT 0
 #endif
 
 /**
  * @def Version string
  */
 #ifndef QWT_VERSION_STR
-#define QWT_VERSION_STR "7.6.3"
+#define QWT_VERSION_STR "7.7.0"
 #endif
 
 #endif // QWT_VERSION_INFO_H
@@ -7586,6 +7586,9 @@ public:
 	// Set the plot title
 	void setTitle(const QString& title);
 
+	// Show or hide the plot title
+	void setTitleVisible(bool visible);
+
 	// Set the X-axis label
 	void setXLabel(const QString& label);
 
@@ -10422,6 +10425,7 @@ class QPainter;
 class QFont;
 class QwtTransform;
 class QwtScaleMap;
+class QString;
 
 /**
  * @brief An abstract base class for drawing scales
@@ -10486,6 +10490,16 @@ public:
 
 	virtual QwtText label(double) const;
 
+	/// Set a prefix prepended to the label at the scale lower bound
+	void setPrefix(const QString& prefix);
+	/// @return the label prefix
+	QString prefix() const;
+
+	/// Set a suffix appended to the label at the scale lower bound
+	void setSuffix(const QString& suffix);
+	/// @return the label suffix
+	QString suffix() const;
+
 	// Calculate the extent (distance from baseline to outermost pixel)
 	virtual double extent(const QFont& font) const = 0;
 
@@ -10505,6 +10519,9 @@ protected:
 	virtual void drawLabel(QPainter* painter, double value) const = 0;
 
 	const QwtText& tickLabel(const QFont&, double value) const;
+
+	// Add the prefix and suffix to the label at the scale lower bound
+	QwtText decorateLabel(double value, const QwtText& label) const;
 
 	// Pen width including the offset of the selected state
 	qreal effectivePenWidthF() const;
@@ -10954,6 +10971,15 @@ public:
 	void setLabelAlignment(Qt::Alignment);
 	/// Set the label rotation
 	void setLabelRotation(double rotation);
+
+	/// Set a prefix prepended to the label at the scale lower bound
+	void setPrefix(const QString& prefix);
+	/// @return the label prefix
+	QString prefix() const;
+	/// Set a suffix appended to the label at the scale lower bound
+	void setSuffix(const QString& suffix);
+	/// @return the label suffix
+	QString suffix() const;
 
 	/// Enable/disable the color bar
 	void setColorBarEnabled(bool);
@@ -21019,7 +21045,13 @@ public:
 		 * for some spontaneous repaints that happen when a plot gets unhidden,
 		 * deiconified or changes the focus.
 		 */
-		BackingStore = 0x01
+		BackingStore = 0x01,
+
+		/**
+		 * Repaint immediately inside replot() instead of scheduling a
+		 * coalesced Qt update() event.
+		 */
+		ImmediatePaint = 0x02
 	};
 
 	Q_DECLARE_FLAGS(PaintAttributes, PaintAttribute)
@@ -21048,6 +21080,10 @@ public:
 	QwtPointPolar invTransform(const QPoint&) const;
 	/// Transform from polar coordinates to widget coordinates
 	QPoint transform(const QwtPointPolar&) const;
+
+public Q_SLOTS:
+	/// Invalidate backing store and schedule (or immediately trigger) a repaint
+	void replot();
 
 protected:
 	/// Handle paint events
@@ -22029,6 +22065,10 @@ public:
 	void setTitle(const QwtText&);
 	// Get title
 	QwtText title() const;
+	// Check whether the title is visible
+	bool isTitleVisible() const;
+	// Show or hide the title
+	void setTitleVisible(bool on);
 
 	// Get title label
 	QwtTextLabel* titleLabel();
@@ -22408,6 +22448,12 @@ private Q_SLOTS:
 
 private:
 	friend class QwtPlotItem;
+	friend class QwtScaleWidget;
+	friend class QwtLegend;
+
+	// True while doLayout() is executing on this plot
+	bool isInLayout() const;
+
 	// Attach/detach item
 	void attachItem(QwtPlotItem*, bool);
 

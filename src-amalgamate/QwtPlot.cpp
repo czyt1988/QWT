@@ -15601,19 +15601,22 @@ bool QwtLegend::eventFilter(QObject* object, QEvent* event)
 		case QEvent::LayoutRequest: {
 			d->view->layoutContents();
 
-			if (parentWidget() && parentWidget()->layout() == nullptr) {
-				/*
-				   We want the parent widget ( usually QwtPlot ) to recalculate
-				   its layout, when the contentsWidget has changed. But
-				   because of the scroll view we have to forward the LayoutRequest
-				   event manually.
+			if (QWidget* w = parentWidget()) {
+				const QwtPlot* plot = qobject_cast< const QwtPlot* >(w);
+				if (w->layout() == nullptr && (!plot || !plot->isInLayout())) {
+					/*
+					   We want the parent widget ( usually QwtPlot ) to recalculate
+					   its layout, when the contentsWidget has changed. But
+					   because of the scroll view we have to forward the LayoutRequest
+					   event manually.
 
-				   We don't use updateGeometry() because it doesn't post LayoutRequest
-				   events when the legend is hidden. But we want the
-				   parent widget notified, so it can show/hide the legend
-				   depending on its items.
-				 */
-				QApplication::postEvent(parentWidget(), new QEvent(QEvent::LayoutRequest));
+					   We don't use updateGeometry() because it doesn't post LayoutRequest
+					   events when the legend is hidden. But we want the
+					   parent widget notified, so it can show/hide the legend
+					   depending on its items.
+					 */
+					QApplication::postEvent(w, new QEvent(QEvent::LayoutRequest));
+				}
 			}
 			break;
 		}
@@ -17925,6 +17928,7 @@ void QwtSamplingThread::run()
 #include <qlist.h>
 #include <qlocale.h>
 #include <qset.h>
+#include <qstring.h>
 
 class QwtAbstractScaleDraw::PrivateData
 {
@@ -17952,6 +17956,9 @@ public:
 	bool isSelected { false };
 
 	double minExtent;
+
+	QString prefix;
+	QString suffix;
 
 	mutable QMap< double, QwtText > labelCache;
 };
@@ -18354,13 +18361,94 @@ double QwtAbstractScaleDraw::maxTickLength() const
 /**
  * @brief Convert a value into its representing label
  * @details The value is converted to a plain text using QLocale().toString(value).
+ *          The prefix and suffix are only applied to the label at the scale's
+ *          lower bound, so a unit can be displayed once per scale.
  *          This method is often overloaded by applications to have individual labels.
  * @param value Value
  * @return Label string
  */
 QwtText QwtAbstractScaleDraw::label(double value) const
 {
-	return QLocale().toString(value);
+	return decorateLabel(value, QwtText(QLocale().toString(value)));
+}
+
+/**
+ * @brief Add the prefix and suffix to a label at the scale lower bound
+ * @details Subclasses that override label() should pass their formatted label
+ *          through this helper so the prefix and suffix of the scale draw are
+ *          not lost (date, text category and dial scales format their labels
+ *          themselves). Labels for values other than the lower bound are
+ *          returned unchanged.
+ * @param value Value the label belongs to
+ * @param label Formatted label
+ * @return Label with the prefix and suffix applied at the lower bound
+ * @sa label(), setPrefix(), setSuffix()
+ */
+QwtText QwtAbstractScaleDraw::decorateLabel(double value, const QwtText& label) const
+{
+	QWT_DC(d);
+	if (value != d->scaleDiv.lowerBound())
+		return label;
+
+	QwtText decorated = label;
+	decorated.setText(d->prefix + decorated.text() + d->suffix);
+	return decorated;
+}
+
+/**
+ * @brief Set a prefix prepended to the label at the scale lower bound
+ * @details Only the label for the lower bound of the scale division receives
+ *          the prefix. Changing the prefix invalidates the cached tick labels.
+ * @param prefix Prefix string
+ * @sa prefix(), setSuffix()
+ */
+void QwtAbstractScaleDraw::setPrefix(const QString& prefix)
+{
+	QWT_D(d);
+	if (d->prefix == prefix)
+		return;
+
+	d->prefix = prefix;
+	d->labelCache.clear();
+}
+
+/**
+ * @brief Get the label prefix
+ * @return Prefix string
+ * @sa setPrefix()
+ */
+QString QwtAbstractScaleDraw::prefix() const
+{
+	QWT_DC(d);
+	return d->prefix;
+}
+
+/**
+ * @brief Set a suffix appended to the label at the scale lower bound
+ * @details Only the label for the lower bound of the scale division receives
+ *          the suffix. Changing the suffix invalidates the cached tick labels.
+ * @param suffix Suffix string
+ * @sa suffix(), setPrefix()
+ */
+void QwtAbstractScaleDraw::setSuffix(const QString& suffix)
+{
+	QWT_D(d);
+	if (d->suffix == suffix)
+		return;
+
+	d->suffix = suffix;
+	d->labelCache.clear();
+}
+
+/**
+ * @brief Get the label suffix
+ * @return Suffix string
+ * @sa setSuffix()
+ */
+QString QwtAbstractScaleDraw::suffix() const
+{
+	QWT_DC(d);
+	return d->suffix;
 }
 
 /**
@@ -19841,6 +19929,58 @@ void QwtScaleWidget::setLabelRotation(double rotation)
 }
 
 /**
+ * @brief Set a prefix prepended to the label at the scale lower bound
+ * @details The prefix is only applied to the tick label at the lower bound
+ *          of the scale, so a unit can be displayed once per scale.
+ * @param prefix Prefix string
+ * @sa prefix(), setSuffix()
+ */
+void QwtScaleWidget::setPrefix(const QString& prefix)
+{
+	if (m_data->scaleDraw->prefix() == prefix)
+		return;
+
+	m_data->scaleDraw->setPrefix(prefix);
+	layoutScale();
+}
+
+/**
+ * @brief Get the label prefix
+ * @return Prefix string
+ * @sa setPrefix()
+ */
+QString QwtScaleWidget::prefix() const
+{
+	return m_data->scaleDraw->prefix();
+}
+
+/**
+ * @brief Set a suffix appended to the label at the scale lower bound
+ * @details The suffix is only applied to the tick label at the lower bound
+ *          of the scale, so a unit can be displayed once per scale.
+ * @param suffix Suffix string
+ * @sa suffix(), setPrefix()
+ */
+void QwtScaleWidget::setSuffix(const QString& suffix)
+{
+	if (m_data->scaleDraw->suffix() == suffix)
+		return;
+
+	m_data->scaleDraw->setSuffix(suffix);
+	layoutScale();
+}
+
+/**
+ * @brief Get the label suffix
+ * @return Suffix string
+ * @sa setSuffix()
+ */
+QString QwtScaleWidget::suffix() const
+{
+	return m_data->scaleDraw->suffix();
+}
+
+/**
  * @brief Set a scale draw
  * @details scaleDraw has to be created with new and will be deleted in ~QwtScaleWidget()
  *          or the next call of setScaleDraw(). scaleDraw will be initialized with
@@ -19857,6 +19997,10 @@ void QwtScaleWidget::setScaleDraw(QwtScaleDraw* scaleDraw)
 	if (sd) {
 		scaleDraw->setAlignment(sd->alignment());
 		scaleDraw->setScaleDiv(sd->scaleDiv());
+		// The prefix/suffix belong to the scale widget: keep them when a
+		// different scale draw implementation (date, text, ...) is installed.
+		scaleDraw->setPrefix(sd->prefix());
+		scaleDraw->setSuffix(sd->suffix());
 
 		QwtTransform* transform = nullptr;
 		if (sd->scaleMap().transformation())
@@ -20385,10 +20529,14 @@ void QwtScaleWidget::layoutScale(bool update_geometry)
 
 	const QRectF r = contentsRect();
 	double x, y, length;
-	// Scale offset is independent of edgeMargin
+	// Scale offset is independent of edgeMargin.
+	// Clamp the Cartesian scale span to >= 0.0 so a squeezed or hidden axis
+	// widget (contentsRect smaller than bd0 + bd1) never passes a negative
+	// length into QwtScaleDraw::setLength(), which preserves negative values
+	// for polar grids and would invert scaleMap() and oscillate border hints.
 	if (m_data->scaleDraw->orientation() == Qt::Vertical) {
 		y      = r.top() + bd0;
-		length = r.height() - (bd0 + bd1);
+		length = qMax(0.0, r.height() - (bd0 + bd1));
 
 		if (m_data->scaleDraw->alignment() == QwtScaleDraw::LeftScale) {  // Left-aligned scale, typically the right axis
 			x = r.right() - 1.0 - m_data->margin - colorBarWidth;
@@ -20397,7 +20545,7 @@ void QwtScaleWidget::layoutScale(bool update_geometry)
 		}
 	} else {
 		x      = r.left() + bd0;
-		length = r.width() - (bd0 + bd1);
+		length = qMax(0.0, r.width() - (bd0 + bd1));
 
 		if (m_data->scaleDraw->alignment() == QwtScaleDraw::BottomScale) {
 			y = r.top() + m_data->margin + colorBarWidth;
@@ -20414,21 +20562,23 @@ void QwtScaleWidget::layoutScale(bool update_geometry)
 	m_data->titleOffset = m_data->margin + m_data->spacing + colorBarWidth + extent;
 
 	if (update_geometry) {
-		updateGeometry();
+		QWidget* w          = parentWidget();
+		const QwtPlot* plot = qobject_cast< const QwtPlot* >(w);
+		if (!plot || !plot->isInLayout()) {
+			updateGeometry();
 
 #if 1
-		/*
-			for some reason updateGeometry does not send a LayoutRequest event
-			when the parent is not visible and has no layout
-		 */
+			/*
+				for some reason updateGeometry does not send a LayoutRequest event
+				when the parent is not visible and has no layout
+			 */
 
-		if (QWidget* w = parentWidget()) {
-			if (!w->isVisible() && w->layout() == nullptr) {
+			if (w && !w->isVisible() && w->layout() == nullptr) {
 				if (w->testAttribute(Qt::WA_WState_Polished))
 					QApplication::postEvent(w, new QEvent(QEvent::LayoutRequest));
 			}
-		}
 #endif
+		}
 
 		update();
 	}
@@ -32203,7 +32353,7 @@ QwtText QwtDateScaleDraw::label(double value) const
 	const QDateTime dt = toDateTime(value);
 	const QString fmt  = dateFormatOfDate(dt, intervalType(scaleDiv()));
 
-	return QwtDate::toString(dt, fmt, d->week0Type);
+	return decorateLabel(value, QwtText(QwtDate::toString(dt, fmt, d->week0Type)));
 }
 
 /*!
@@ -33730,7 +33880,7 @@ QwtText QwtTextScaleDraw::label(double value) const
 	QWT_DC(d);
 	for (auto it = d->labelMap.constBegin(); it != d->labelMap.constEnd(); ++it) {
 		if (qAbs(it.key() - value) < 1e-6)
-			return QwtText(it.value());
+			return decorateLabel(value, QwtText(it.value()));
 	}
 	return QwtText();
 }
@@ -41051,6 +41201,21 @@ void QwtPyPlot::setTitle(const QString& title)
 	QwtPlot* ax = gca();
 	if (ax) {
 		ax->setTitle(title);
+	}
+}
+
+/**
+ * @brief Show or hide the title of the current axes
+ * @param visible True to display the title, false to hide it
+ * @details The title text is kept, but a hidden title is not painted and
+ *          takes no layout space.
+ * @sa setTitle(), QwtPlot::setTitleVisible()
+ */
+void QwtPyPlot::setTitleVisible(bool visible)
+{
+	QwtPlot* ax = gca();
+	if (ax) {
+		ax->setTitleVisible(visible);
 	}
 }
 
@@ -57039,7 +57204,7 @@ void QwtPlotRenderer::render(QwtPlot* plot, QPainter* painter, const QRectF& plo
 
 	renderCanvas(plot, painter, layout->canvasRect(), maps);
 
-	if (!(d->discardFlags & DiscardTitle) && (!plot->titleLabel()->text().isEmpty())) {
+	if (!(d->discardFlags & DiscardTitle) && plot->isTitleVisible() && !plot->titleLabel()->text().isEmpty()) {
 		renderTitle(plot, painter, layout->titleRect());
 	}
 
@@ -57098,6 +57263,9 @@ void QwtPlotRenderer::render(QwtPlot* plot, QPainter* painter, const QRectF& plo
  */
 void QwtPlotRenderer::renderTitle(const QwtPlot* plot, QPainter* painter, const QRectF& titleRect) const
 {
+	if (!plot->isTitleVisible())
+		return;
+
 	painter->setFont(qwtResolvedFont(plot->titleLabel()));
 
 	const QColor color = plot->titleLabel()->palette().color(QPalette::Active, QPalette::Text);
@@ -64434,6 +64602,22 @@ void QwtPolarCanvas::invalidateBackingStore()
 		*d->backingStore = QPixmap();
 }
 
+/**
+ * @brief Invalidate the internal paint cache and repaint the canvas
+ * @details Invalidates the backing store and schedules a coalesced update(),
+ *          unless ImmediatePaint is enabled.
+ * @sa PaintAttribute, invalidateBackingStore()
+ */
+void QwtPolarCanvas::replot()
+{
+	invalidateBackingStore();
+
+	if (testPaintAttribute(QwtPolarCanvas::ImmediatePaint))
+		repaint(contentsRect());
+	else
+		update(contentsRect());
+}
+
 /*!
    Paint event
    @param event Paint event
@@ -65660,7 +65844,7 @@ void QwtPolarCurve::drawSymbols(QPainter* painter,
  */
 size_t QwtPolarCurve::dataSize() const
 {
-	return m_series->size();
+	return m_series ? m_series->size() : 0;
 }
 
 /**
@@ -65732,6 +65916,9 @@ QwtGraphic QwtPolarCurve::legendIcon(int index, const QSizeF& size) const
  */
 QwtInterval QwtPolarCurve::boundingInterval(int scaleId) const
 {
+	if (!m_series || m_series->size() == 0)
+		return QwtInterval();
+
 	const QRectF boundingRect = m_series->boundingRect();
 
 	if (scaleId == QwtPolar::ScaleAzimuth)
@@ -67045,6 +67232,8 @@ public:
 
 	bool autoReplot { true };
 	bool autoReplotTemp { true };  ///< Used to temporarily store the autoReplot state
+	bool titleVisible { true };    ///< Whether a non-empty title is displayed and laid out
+	int inLayoutDepth { 0 };       ///< Re-entrancy depth counter for doLayout()
 
 	bool isParasitePlot { false };  ///< Marks this plot as a parasite plot
 	QMetaObject::Connection shareConn[ QwtAxis::AxisPositions ];  // Records signal-slot connections for syncing parasite axes with host axes, only relevant for parasite axes
@@ -67390,6 +67579,35 @@ QwtText QwtPlot::title() const
 }
 
 /**
+ * @brief Check whether the plot title is enabled for display
+ * @return True when the title may be displayed, false when it is hidden
+ * @details Hiding the title keeps title() unchanged but removes the title
+ *          from the layout, the rendered widget and the exported plot.
+ * @sa setTitleVisible(), title()
+ */
+bool QwtPlot::isTitleVisible() const
+{
+	return m_data->titleVisible;
+}
+
+/**
+ * @brief Show or hide the plot title
+ * @param on True to display the title, false to hide it
+ * @details The title text is not changed. When hidden it takes no layout
+ *          space, so the canvas can use the area the title would occupy.
+ *          The title is visible by default.
+ * @sa isTitleVisible(), setTitle()
+ */
+void QwtPlot::setTitleVisible(bool on)
+{
+	if (m_data->titleVisible != on) {
+		m_data->titleVisible = on;
+		updateLayout();
+		updateGeometry();
+	}
+}
+
+/**
  * @brief Get the title label widget
  * @return Title label widget
  */
@@ -67682,8 +67900,27 @@ void QwtPlot::updateLayout()
  *
  * Therefore, all implementation of updateLayout is extracted into doLayout.
  */
+bool QwtPlot::isInLayout() const
+{
+	return m_data->inLayoutDepth > 0;
+}
+
 void QwtPlot::doLayout()
 {
+	struct LayoutDepthGuard
+	{
+		int& depth;
+		explicit LayoutDepthGuard(int& d) : depth(d)
+		{
+			++depth;
+		}
+		~LayoutDepthGuard()
+		{
+			--depth;
+		}
+	};
+
+	const LayoutDepthGuard layoutGuard(m_data->inLayoutDepth);
 	QwtPlotLayout* layout = m_data->layout;
 
 	/*
@@ -67766,7 +68003,7 @@ void QwtPlot::doLayout()
 
 	// resize and show the visible widgets
 
-	if (!m_data->titleLabel->text().isEmpty()) {
+	if (isTitleVisible() && !m_data->titleLabel->text().isEmpty()) {
 		m_data->titleLabel->setGeometry(titleRect);
 		if (!m_data->titleLabel->isVisibleTo(this))
 			m_data->titleLabel->show();
@@ -67861,9 +68098,12 @@ void QwtPlot::doLayout()
 			flags |= Qt::AlignVCenter;
 			title.setRenderFlags(flags);
 
-			label->setText(title);
-			label->setFont(scaleWidget->font());
-			label->setPalette(scaleWidget->palette());
+			if (label->text() != title)
+				label->setText(title);
+			if (label->font() != scaleWidget->font())
+				label->setFont(scaleWidget->font());
+			if (label->palette() != scaleWidget->palette())
+				label->setPalette(scaleWidget->palette());
 			label->setGeometry(captionRect.toRect());
 
 			if (!label->isVisibleTo(this))
@@ -70785,7 +71025,7 @@ void QwtPlotLayoutEngine::LayoutData::CanvasData::init(const QWidget* canvas)
 QwtPlotLayoutEngine::LayoutData::LayoutData(const QwtPlot* plot)
 {
 	legendData.init(plot->legend());
-	labelData[ Title ].init(plot->titleLabel());
+	labelData[ Title ].init(plot->isTitleVisible() ? plot->titleLabel() : nullptr);
 	labelData[ Footer ].init(plot->footerLabel());
 
 	for (int axisPos = 0; axisPos < QwtAxis::AxisPositions; axisPos++) {
@@ -72828,7 +73068,7 @@ QSize QwtPlotLayout::minimumSizeHint(const QwtPlot* plot) const
 	}
 
 	const QwtTextLabel* labels[ 2 ];
-	labels[ 0 ] = plot->titleLabel();
+	labels[ 0 ] = plot->isTitleVisible() ? plot->titleLabel() : nullptr;
 	labels[ 1 ] = plot->footerLabel();
 
 	for (int i = 0; i < 2; i++) {
@@ -74688,6 +74928,7 @@ void QwtPlotRescaler::updateScales(QwtInterval intervals[ QwtAxis::AxisPositions
 
 
 /*** Start of inlined file: qwt_polar_plot.cpp ***/
+#include <qapplication.h>
 #include <qpointer.h>
 #include <qpaintengine.h>
 #include <qpainter.h>
@@ -74734,6 +74975,7 @@ public:
 	QBrush canvasBrush;
 
 	bool autoReplot;
+	int inLayoutDepth { 0 };
 
 	QwtPointPolar zoomPos;
 	double zoomFactor;
@@ -75132,7 +75374,7 @@ void QwtPolarPlot::setScaleMaxMajor(int scaleId, int maxMajor)
 	maxMajor = qBound(1, maxMajor, 10000);
 
 	QwtPolarPlotScaleData& scaleData = d->scaleData[ scaleId ];
-	if (maxMajor != scaleData.maxMinor) {
+	if (maxMajor != scaleData.maxMajor) {
 		scaleData.maxMajor = maxMajor;
 		scaleData.isValid  = false;
 		autoRefresh();
@@ -75358,6 +75600,7 @@ void QwtPolarPlot::unzoom()
 	if (d->zoomFactor != 1.0 || d->zoomPos.isValid()) {
 		d->zoomFactor = 1.0;
 		d->zoomPos    = QwtPointPolar();
+		updateLayout();
 		autoRefresh();
 	}
 }
@@ -75537,30 +75780,68 @@ void QwtPolarPlot::autoRefresh()
 void QwtPolarPlot::updateLayout()
 {
 	QWT_D(d);
+	if (d->inLayoutDepth > 0)
+		return;
+
+	struct PolarLayoutDepthGuard
+	{
+		int& depth;
+		explicit PolarLayoutDepthGuard(int& v) : depth(v)
+		{
+			++depth;
+		}
+		~PolarLayoutDepthGuard()
+		{
+			--depth;
+		}
+	};
+
+	const PolarLayoutDepthGuard layoutGuard(d->inLayoutDepth);
 
 	d->layout->activate(this, contentsRect());
 
 	// resize and show the visible widgets
 	if (d->titleLabel) {
 		if (!d->titleLabel->text().isEmpty()) {
-			d->titleLabel->setGeometry(d->layout->titleRect().toRect());
-			if (!d->titleLabel->isVisible())
+			const QRect titleRect = d->layout->titleRect().toRect();
+			if (d->titleLabel->geometry() != titleRect)
+				d->titleLabel->setGeometry(titleRect);
+			if (!d->titleLabel->isVisibleTo(this))
 				d->titleLabel->show();
-		} else
+		} else if (d->titleLabel->isVisibleTo(this)) {
 			d->titleLabel->hide();
+		}
 	}
 
 	if (d->legend) {
 		if (d->legend->isEmpty()) {
-			d->legend->hide();
+			if (d->legend->isVisibleTo(this))
+				d->legend->hide();
 		} else {
-			const QRectF legendRect = d->layout->legendRect();
-			d->legend->setGeometry(legendRect.toRect());
-			d->legend->show();
+			const QRect legendRect = d->layout->legendRect().toRect();
+			if (d->legend->geometry() != legendRect)
+				d->legend->setGeometry(legendRect);
+			if (!d->legend->isVisibleTo(this))
+				d->legend->show();
 		}
 	}
 
-	d->canvas->setGeometry(d->layout->canvasRect().toRect());
+	if (d->canvas) {
+		const QRect canvasRect = d->layout->canvasRect().toRect();
+		if (d->canvas->geometry() != canvasRect)
+			d->canvas->setGeometry(canvasRect);
+	}
+
+	/*
+	   Applying geometry to QwtLegend resizes its internal scroll view and
+	   triggers QwtLegend::eventFilter(), which posts a QEvent::LayoutRequest
+	   back to its parent widget when parentWidget()->layout() == nullptr.
+	   Discard self-posted layout requests generated during this pass so a
+	   single resize or hidden-plot relayout does not run updateLayout() twice.
+	 */
+	if (QCoreApplication::instance())
+		QCoreApplication::removePostedEvents(this, QEvent::LayoutRequest);
+
 	Q_EMIT layoutChanged();
 }
 
@@ -75568,8 +75849,9 @@ void QwtPolarPlot::updateLayout()
  * @brief Redraw the plot
  * @details If the autoReplot option is not set (which is the default) or if any curves are attached to raw data,
  *          the plot has to be refreshed explicitly in order to make changes visible.
- * @warning Calls canvas()->repaint, take care of infinite recursions
- * @sa setAutoReplot()
+ *          Pending layout requests are processed before scheduling a canvas update
+ *          (or immediate repaint when QwtPolarCanvas::ImmediatePaint is enabled).
+ * @sa setAutoReplot(), QwtPolarCanvas::replot()
  */
 void QwtPolarPlot::replot()
 {
@@ -75581,8 +75863,11 @@ void QwtPolarPlot::replot()
 	for (int scaleId = 0; scaleId < QwtPolar::ScaleCount; scaleId++)
 		updateScale(scaleId);
 
-	d->canvas->invalidateBackingStore();
-	d->canvas->repaint();
+	if (QCoreApplication::instance())
+		QCoreApplication::sendPostedEvents(this, QEvent::LayoutRequest);
+
+	if (d->canvas)
+		d->canvas->replot();
 
 	setAutoReplot(doAutoReplot);
 }
@@ -77099,9 +77384,10 @@ void QwtPolarLayout::LayoutData::init(const QwtPolarPlot* plot, const QRectF& re
 		legend.hScrollExtent = plot->legend()->scrollExtent(Qt::Horizontal);
 		legend.vScrollExtent = plot->legend()->scrollExtent(Qt::Vertical);
 
-		const QSizeF hint = plot->legend()->sizeHint();
+		const QSizeF hint   = plot->legend()->sizeHint();
+		const double availW = qMax(0.0, rect.width());
 
-		double w = qMin(hint.width(), rect.width());
+		double w = qMin(hint.width(), availW);
 		double h = plot->legend()->heightForWidth(w);
 		if (h == 0.0)
 			h = hint.height();
@@ -77312,24 +77598,27 @@ QRectF QwtPolarLayout::layoutLegend(Options options, QRectF& rect) const
 
 	const QSizeF hint(d->layoutData.legend.hint);
 
+	const double availW = qMax(0.0, rect.width());
+	const double availH = qMax(0.0, rect.height());
+
 	int dim;
 	if (d->legendPos == QwtPolarPlot::LeftLegend || d->legendPos == QwtPolarPlot::RightLegend) {
 		// We don't allow vertical legends to take more than
 		// half of the available space.
 
-		dim = qMin(double(hint.width()), rect.width() * d->legendRatio);
+		dim = qMax(0, static_cast< int >(qMin(double(hint.width()), availW * d->legendRatio)));
 
 		if (!(options & IgnoreScrollbars)) {
-			if (hint.height() > rect.height()) {
+			if (hint.height() > availH) {
 				// The legend will need additional
 				// space for the vertical scrollbar.
 
-				dim += d->layoutData.legend.hScrollExtent;
+				dim = qMin(static_cast< int >(availW), dim + d->layoutData.legend.hScrollExtent);
 			}
 		}
 	} else {
-		dim = qMin(double(hint.height()), rect.height() * d->legendRatio);
-		dim = qMax(dim, d->layoutData.legend.vScrollExtent);
+		dim = qMax(0, static_cast< int >(qMin(double(hint.height()), availH * d->legendRatio)));
+		dim = qMin(static_cast< int >(availH), qMax(dim, d->layoutData.legend.vScrollExtent));
 	}
 
 	QRectF legendRect = rect;
@@ -77426,20 +77715,23 @@ void QwtPolarLayout::activate(const QwtPolarPlot* plot, const QRectF& boundingRe
 		rect.setTop(rect.top() + h + d->spacing);
 	}
 
+	const double availW = qMax(0.0, rect.width());
+	const double availH = qMax(0.0, rect.height());
+
 	if (plot->zoomPos().radius() > 0.0 || plot->zoomFactor() < 1.0) {
 		// In zoomed state we have no idea about the geometry that
 		// is best for the plot. So we use the complete rectangle
 		// accepting, that there might a lot of space wasted
 		// around the plot.
 
-		d->canvasRect = rect;
+		d->canvasRect = QRectF(rect.x(), rect.y(), availW, availH);
 	} else {
 		// In full state we know, that we want
 		// to display something circular.
 
-		const int dim = qMin(rect.width(), rect.height());
+		const int dim = static_cast< int >(qMin(availW, availH));
 
-		d->canvasRect.setX(rect.center().x() - dim / 2);
+		d->canvasRect.setX(rect.x() + 0.5 * availW - dim / 2);
 		d->canvasRect.setY(rect.y());
 		d->canvasRect.setSize(QSize(dim, dim));
 	}
@@ -82066,6 +82358,8 @@ public:
 
 	// Nearest divider whose hit band contains the figure-local position
 	Hit hitTest(const QPoint& figurePos) const;
+	// True when a member spanning across the divider covers this position
+	bool isDividerCovered(const QwtFigureGrid* figureGrid, const QwtFigureGrid::Divider& divider, const QPoint& figurePos) const;
 	// Direct child of the figure that contains the position (or the figure itself)
 	QWidget* cellWidgetAt(const QPoint& figurePos) const;
 	// Widget that owns the cursor at the position: the deepest child under
@@ -82287,6 +82581,12 @@ QwtFigureGridSplitter::PrivateData::Hit QwtFigureGridSplitter::PrivateData::hitT
 		if (distance > hitWidth) {
 			continue;
 		}
+		// A boundary hidden inside a member spanning across it is not a visual
+		// seam: dragging it cannot change that member's extent. Expose the
+		// divider only on the stretches where no covering member hides it.
+		if (isDividerCovered(figureGrid, divider, figurePos)) {
+			continue;
+		}
 		if (!hit.valid || distance < hit.distance) {
 			hit.valid       = true;
 			hit.orientation = divider.orientation;
@@ -82295,6 +82595,51 @@ QwtFigureGridSplitter::PrivateData::Hit QwtFigureGridSplitter::PrivateData::hitT
 		}
 	}
 	return hit;
+}
+
+bool QwtFigureGridSplitter::PrivateData::isDividerCovered(const QwtFigureGrid* figureGrid,
+														  const QwtFigureGrid::Divider& divider,
+														  const QPoint& figurePos) const
+{
+	if (!figure || !figureGrid) {
+		return false;
+	}
+	const QList< QWidget* > members = figureGrid->items();
+	for (QWidget* w : qwt_as_const(members)) {
+		if (!w || !w->isVisibleTo(figure)) {
+			continue;
+		}
+		int row = 0, col = 0, rowSpan = 0, colSpan = 0;
+		if (!figureGrid->gridPosition(w, &row, &col, &rowSpan, &colSpan)) {
+			continue;
+		}
+		const bool horizontal = (divider.orientation == Qt::Horizontal);
+		// A member covers the boundary only when it spans across it
+		const int index  = divider.index;
+		const bool spans = horizontal ? (col <= index && col + colSpan > index + 1)
+									  : (row <= index && row + rowSpan > index + 1);
+		if (!spans) {
+			continue;
+		}
+		const QRectF normRect = figureGrid->normRectFor(row, col, rowSpan, colSpan);
+		if (!normRect.isValid()) {
+			continue;
+		}
+		const QRect actualRect = figure->calcActualRect(normRect);
+		// The point on the boundary is covered when it falls strictly inside
+		// the member's extent along the divider. Half-open extents keep the
+		// shared edge of adjacent cells exposed to the member that starts there.
+		if (horizontal) {
+			if (figurePos.y() >= actualRect.top() && figurePos.y() < actualRect.top() + actualRect.height()) {
+				return true;
+			}
+		} else {
+			if (figurePos.x() >= actualRect.left() && figurePos.x() < actualRect.left() + actualRect.width()) {
+				return true;
+			}
+		}
+	}
+	return false;
 }
 
 QWidget* QwtFigureGridSplitter::PrivateData::cellWidgetAt(const QPoint& figurePos) const
@@ -84397,7 +84742,7 @@ QwtText QwtCompassScaleDraw::label(double value) const
 	auto it = d->labelMap.constFind(value);
 
 	if (it != d->labelMap.constEnd())
-		return *it;
+		return decorateLabel(value, *it);
 
 	return QwtText();
 }
@@ -85408,7 +85753,7 @@ public:
 		if (qFuzzyCompare(value + 1.0, 1.0))
 			value = 60.0 * 60.0 * 12.0;
 
-		return QLocale().toString(qRound(value / (60.0 * 60.0)));
+		return decorateLabel(value, QwtText(QLocale().toString(qRound(value / (60.0 * 60.0)))));
 	}
 };
 }

@@ -1,4 +1,4 @@
-## Unreleased
+## tag:v7.7.0 (2026-12-19)
 
 ### New Features
 
@@ -6,10 +6,12 @@
     - `QwtPlot::setTitleVisible(false)` hides the title and removes it from the layout while `QwtPlot::title()` keeps returning the text; `isTitleVisible()` reports the state and defaults to `true`. A hidden title is also omitted by `QwtPlotRenderer`, and `QwtPyPlot::setTitleVisible()` exposes the same switch for the current axes. This supports using a title as a non-visual plot name
     - `tests/plot_title_visibility_test` covers the released layout space, title changes while hidden, the restored title, renderer output, the `QwtPyPlot` wrapper and the resulting `QwtFigure` row alignment; the English and Chinese use guides document the setting
 
-- **Tick label prefix and suffix (`setPrefix()` / `setSuffix()`)**
+- **Tick label prefix and suffix (`setPrefix()` / `setSuffix()`) — contributed by Julien Maille (@JulienMaille)**
     - `QwtAbstractScaleDraw::setPrefix()` and `setSuffix()` prepend/append a string to the label at the lower bound of the scale, so a unit can be shown once per axis; the getters `prefix()` and `suffix()` return the current values and changing them invalidates the cached tick labels
     - `QwtScaleWidget::setPrefix()` / `setSuffix()` forward to the scale draw and relayout the scale; `QwtPlot` axes are covered through `axisWidget()` or `axisScaleDraw()`
-    - Regression tests in `tests/scale_draw_test` cover the lower-bound-only rule, cache invalidation and the widget forwarding; the EN/ZH scale widget guides document the API
+    - The decoration also reaches labels formatted by `QwtDateScaleDraw`, `QwtTextScaleDraw`, `QwtCompassScaleDraw` and `QwtAnalogClockScaleDraw`, which format their labels themselves: they now route the formatted text through the new protected `QwtAbstractScaleDraw::decorateLabel()` helper, so prefixes and suffixes work on date and category axes as well as linear ones
+    - Installing a new scale draw on a `QwtScaleWidget` (for example when switching an axis between normal and date scales) keeps the configured prefix and suffix
+    - Regression tests in `tests/scale_draw_test` cover the lower-bound-only rule, cache invalidation, widget forwarding and the date and text scale labels; the EN/ZH scale widget guides document the API
 
 ### Breaking Changes
 
@@ -20,11 +22,22 @@
 
 ### Bug Fixes
 
+- **A hidden or squeezed `QwtPlot` no longer spins the event loop**
+    - A polished `QwtPlot` on an unshown tab page, or one collapsed inside a `QSplitter` below the size its axis titles and legend demand, could post `QEvent::LayoutRequest` to itself forever: zero or negative scale rectangles made `QwtScaleWidget::layoutScale()` pass a negative length to the scale draw, which flipped the border distance hints and re-posted the request on every pass. Cartesian backbone lengths are clamped to non-negative values, self-posted layout requests are suppressed while `QwtPlot::doLayout()` is executing (in `QwtScaleWidget` and `QwtLegend`), and unchanged outside axis title labels are no longer updated on every pass. A hidden plot now settles its layout and stays idle
+    - Regression tests: `tests/hidden_plot_layout_test` covers zero-span scale widgets, hidden multi-axis tab plots, collapsed splitter panes and deferred layout convergence; the `playground/hiddenplotlayout` reproducer with `--verify` confirms zero idle layout events
+- **`QwtPolarPlot` no longer churns layouts and repaints, and squeezed polar layouts stay valid**
+    - `QwtPolarPlot::updateLayout()` now guards re-entrancy, applies child geometries only when they change, uses `isVisibleTo(this)` for the title and clears self-posted `LayoutRequest` events; `replot()` drains pending layout requests and schedules one coalesced paint through a new `QwtPolarCanvas::replot()` instead of a blocking `repaint()`. `QwtPolarLayout` clamps legend and canvas dimensions to non-negative values, `unzoom()` restores the square canvas geometry, `setScaleMaxMajor()` compares the correct field and `QwtPolarCurve` tolerates a curve whose data has not been set yet
+    - Regression tests: `tests/polar_plot_layout_test` covers single-pass resizes with a legend, hidden polar plots with an empty curve, squeezed splitter panes, coalesced burst replots with the opt-in `ImmediatePaint`, `unzoom()` geometry and hidden `grab()`; `playground/polarplotlayout --verify` confirms zero idle layout and paint events
 - **A grid divider hidden under a spanning member is no longer draggable**
     - The hit test of `QwtFigureGridSplitter` now skips a track boundary at positions where a member spanning across that boundary covers it. Such a boundary runs through the interior of one member (for example the bottom axis area of a tall subplot spanning several rows); dragging it could not change that member's extent, yet hover previously reported a split cursor and consumed the event. The divider stays interactive on the exposed stretches between members that actually meet at the boundary.
 - **`tests/picker_text_columns_test` passes on platforms without a font database**
     - The two cases that expect a multi column tracker text assumed the metrics of a real font: they set a font of 8 points and a 480 pixel wide canvas. The offscreen plugin the Windows CI runs with finds no font directory and draws every glyph as a box about twice as wide as a real glyph, so the rows of 24 series were 208 pixels wide: two columns plus the 12 pixel gap took 428 pixels of the 426 pixels the canvas offered, `calculateTextColumnLayout()` degraded to a single column that reported 14 rows as `+14 more`, and both cases failed with `expected several columns, got 1`
     - `placePicker()` sets a pixel size now, so the row height of the tracker text no longer depends on the DPI of the platform, and the two cases use a 1000 pixel wide plot. The rows are still arranged by the height of the short canvas, but the width of the canvas no longer decides whether the columns fit, whatever the font metrics of the platform are
+
+### Documentation
+
+- **Axis wheel zoom inside a scrolling figure is covered**
+    - `tests/wheel_scrollarea_test` adds a regression case for the `DAFigureWidget` structure (`QScrollArea` -> `QwtFigure` -> `QwtPlot` with a retained editable grid): with an axis selected, the wheel zooms that axis instead of scrolling the surrounding scroll area. The mechanism probe is aligned with Qt 6, where each wheel propagation hop is accepted by default
 
 ## tag:v7.6.3 (2026-12-07)
 

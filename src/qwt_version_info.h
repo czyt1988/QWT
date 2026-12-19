@@ -17,21 +17,21 @@
  * @def Qwt numeric version MAJ.{MIN}.PAT
  */
 #ifndef QWT_VERSION_MIN
-#define QWT_VERSION_MIN 6
+#define QWT_VERSION_MIN 7
 #endif
 
 /**
  * @def Qwt numeric version MAJ.MIN.{PAT}
  */
 #ifndef QWT_VERSION_PAT
-#define QWT_VERSION_PAT 3
+#define QWT_VERSION_PAT 0
 #endif
 
 /**
  * @def Version string
  */
 #ifndef QWT_VERSION_STR
-#define QWT_VERSION_STR "7.6.3"
+#define QWT_VERSION_STR "7.7.0"
 #endif
 
 #endif // QWT_VERSION_INFO_H

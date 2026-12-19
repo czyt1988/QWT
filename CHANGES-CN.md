@@ -1,4 +1,4 @@
-## Unreleased
+## tag:v7.7.0 (2026-12-19)
 
 ### 新功能
 
@@ -6,10 +6,12 @@
     - `QwtPlot::setTitleVisible(false)` 隐藏标题并将其移出布局，`QwtPlot::title()` 仍返回标题文本；`isTitleVisible()` 查询当前状态，默认 `true`。`QwtPlotRenderer` 导出时同样会省略隐藏的标题，`QwtPyPlot::setTitleVisible()` 为当前坐标轴提供同一开关。该能力可用于把标题当作不显示的绘图名称
     - 新增 `tests/plot_title_visibility_test`，覆盖释放的布局空间、隐藏期间修改标题、恢复显示、渲染输出、`QwtPyPlot` 包装接口以及由此带来的 `QwtFigure` 行对齐变化；中英文使用指南均补充了该设置
 
-- **刻度标签前缀与后缀（`setPrefix()` / `setSuffix()`）**
+- **刻度标签前缀与后缀（`setPrefix()` / `setSuffix()`）——由 Julien Maille（@JulienMaille）贡献**
     - `QwtAbstractScaleDraw::setPrefix()` 和 `setSuffix()` 在刻度下界标签的前后添加文本，使单位在每条坐标轴上只显示一次；`prefix()` 和 `suffix()` 返回当前值，修改时会清空刻度标签缓存
     - `QwtScaleWidget::setPrefix()` / `setSuffix()` 转发到 scale draw 并重新布局；`QwtPlot` 坐标轴可通过 `axisWidget()` 或 `axisScaleDraw()` 使用
-    - `tests/scale_draw_test` 新增回归测试覆盖仅下界生效、缓存失效和 widget 转发；中英文 scale widget 使用指南已补充该 API 的说明
+    - 日期、类别、罗盘与时钟刻度各自格式化标签，原本会绕过前缀后缀处理；现在它们通过新增的受保护辅助函数 `QwtAbstractScaleDraw::decorateLabel()` 统一修饰标签，因此线性的数值轴、时间轴和类别轴都能显示前缀与后缀
+    - 给 `QwtScaleWidget` 更换刻度绘制对象（例如在普通刻度与时间刻度之间切换）时，已设置的前缀和后缀会保留
+    - `tests/scale_draw_test` 新增回归测试覆盖仅下界生效、缓存失效、widget 转发以及日期和类别刻度的标签；中英文 scale widget 使用指南已补充该 API 的说明
 
 ### 破坏性变更
 
@@ -20,11 +22,22 @@
 
 ### Bug 修复
 
+- **隐藏或挤压状态下的 `QwtPlot` 不再空转事件循环**
+    - 位于未显示标签页上的 `QwtPlot`，或在 `QSplitter` 中被压到小于坐标轴标题与图例所需尺寸的绘图，会不断给自己投递 `QEvent::LayoutRequest`：零或负的刻度区域使 `QwtScaleWidget::layoutScale()` 向刻度绘制对象传入负长度，翻转边界距离提示并在每一轮重新投递请求，占满一个 CPU 核心。现在笛卡尔坐标轴的基线长度被限制为非负值，`QwtPlot::doLayout()` 执行期间 `QwtScaleWidget` 与 `QwtLegend` 不再自我投递布局请求，未变化的外置坐标轴标题也不会在每一轮重复更新。隐藏的绘图在布局收敛后会保持空闲
+    - 回归测试：`tests/hidden_plot_layout_test` 覆盖零长度刻度部件、隐藏的多轴标签页绘图、折叠的分隔面板与延迟布局收敛；`playground/hiddenplotlayout --verify` 复现程序确认空闲时没有布局事件
+- **`QwtPolarPlot` 不再反复布局与重绘，挤压后的极坐标布局也保持有效**
+    - `QwtPolarPlot::updateLayout()` 增加重入保护、仅当子控件几何变化时才应用、标题改用 `isVisibleTo(this)` 判定，并清理由自身投递的 `LayoutRequest` 事件；`replot()` 先排空待处理的布局请求，再通过新增的 `QwtPolarCanvas::replot()` 合并为一次绘制，而不是阻塞式 `repaint()`。`QwtPolarLayout` 把图例与画布尺寸限制为非负值，`unzoom()` 恢复正方形画布几何，`setScaleMaxMajor()` 比较正确的字段，`QwtPolarCurve` 也能处理尚未设置数据的曲线
+    - 回归测试：`tests/polar_plot_layout_test` 覆盖带图例的单次重排、空曲线隐藏极坐标绘图、挤压的分隔面板、使用 `ImmediatePaint` 的连续重绘合并、`unzoom()` 几何恢复与隐藏状态下的 `grab()`；`playground/polarplotlayout --verify` 确认空闲时没有布局和绘制事件
 - **被跨轨道成员盖住的网格分隔条不再可拖动**
     - `QwtFigureGridSplitter` 的命中判定现在会跳过被跨轨道成员盖住的轨道边界。这种边界穿过成员内部（例如纵跨多行的子图底部坐标轴文字所在区域），拖动它无法改变该成员的尺寸，此前悬停却会显示分隔光标并消费事件。成员真正相接的边界在露出的区段仍可正常拖动。
 - **`tests/picker_text_columns_test` 在缺少字体库的平台上也能通过**
     - 两个期望追踪文本分列的用例假定了真实字体的度量：它们使用 8 点字号和 480 像素宽的画布。Windows CI 运行的 offscreen 插件找不到字体目录，把每个字形都画成方块，宽度约为真实字形的两倍，24 条曲线的行宽因此达到 208 像素：两列加上 12 像素间距需要 428 像素，而画布只提供 426 像素，`calculateTextColumnLayout()` 退化成单列并把 14 行显示为「+14 more」，两个用例都以 `expected several columns, got 1` 失败
     - `placePicker()` 改用像素字号，追踪文本的行高不再随平台 DPI 变化；两个用例改用 1000 像素宽的绘图。行仍然按矮画布的高度分列，但画布宽度不会再因平台字体度量而决定列能否放下
+
+### 文档
+
+- **补充了滚动绘图区内坐标轴滚轮缩放的测试覆盖**
+    - `tests/wheel_scrollarea_test` 新增 `DAFigureWidget` 结构（`QScrollArea` -> `QwtFigure` -> 带保留式可编辑网格的 `QwtPlot`）的回归用例：选中坐标轴后滚轮缩放该轴，而不是滚动外层滚动区域。机制探针同步适配了 Qt 6 默认接受每一跳滚轮传播的行为
 
 ## tag:v7.6.3 (2026-12-07)
 
