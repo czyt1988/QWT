@@ -256,5 +256,23 @@ void TestScaleDraw::prefixSuffixOnTextScaleLabels()
     QVERIFY(scaleDraw.label(0.5).text().isEmpty());
 }
 
+void TestScaleDraw::scaleWidgetKeepsPrefixSuffixOnSetScaleDraw()
+{
+    QwtScaleWidget widget;
+    widget.setScaleDiv(QwtScaleDiv(0.0, 100.0));
+    widget.setPrefix(QStringLiteral("~"));
+    widget.setSuffix(QStringLiteral(" nm"));
+
+    // Replacing the scale draw (for example to switch an axis to a date or
+    // category scale) must not drop the prefix and suffix set on the widget
+    auto* dateDraw = new QwtDateScaleDraw(Qt::UTC);
+    widget.setScaleDraw(dateDraw);
+    QCOMPARE(widget.scaleDraw(), dateDraw);
+    QCOMPARE(widget.prefix(), QStringLiteral("~"));
+    QCOMPARE(widget.suffix(), QStringLiteral(" nm"));
+    QCOMPARE(dateDraw->prefix(), QStringLiteral("~"));
+    QCOMPARE(dateDraw->suffix(), QStringLiteral(" nm"));
+}
+
 QTEST_MAIN(TestScaleDraw)
 #include "test_scale_draw.moc"

@@ -50,6 +50,9 @@ private slots:
 
     /// Prefix and suffix also apply to labels formatted by QwtTextScaleDraw
     void prefixSuffixOnTextScaleLabels();
+
+    /// Installing a new scale draw keeps the prefix and suffix of the widget
+    void scaleWidgetKeepsPrefixSuffixOnSetScaleDraw();
 };
 
 #endif  // TEST_SCALE_DRAW_H

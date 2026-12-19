@@ -377,6 +377,10 @@ void QwtScaleWidget::setScaleDraw(QwtScaleDraw* scaleDraw)
     if (sd) {
         scaleDraw->setAlignment(sd->alignment());
         scaleDraw->setScaleDiv(sd->scaleDiv());
+        // The prefix/suffix belong to the scale widget: keep them when a
+        // different scale draw implementation (date, text, ...) is installed.
+        scaleDraw->setPrefix(sd->prefix());
+        scaleDraw->setSuffix(sd->suffix());
 
         QwtTransform* transform = nullptr;
         if (sd->scaleMap().transformation())
