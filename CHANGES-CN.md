@@ -1,3 +1,12 @@
+## Unreleased
+
+### 新功能
+
+- **刻度标签前缀与后缀（`setPrefix()` / `setSuffix()`）**
+    - `QwtAbstractScaleDraw::setPrefix()` 和 `setSuffix()` 在刻度下界标签的前后添加文本，使单位在每条坐标轴上只显示一次；`prefix()` 和 `suffix()` 返回当前值，修改时会清空刻度标签缓存
+    - `QwtScaleWidget::setPrefix()` / `setSuffix()` 转发到 scale draw 并重新布局；`QwtPlot` 坐标轴可通过 `axisWidget()` 或 `axisScaleDraw()` 使用
+    - `tests/scale_draw_test` 新增回归测试覆盖仅下界生效、缓存失效和 widget 转发；中英文 scale widget 使用指南已补充该 API 的说明
+
 ## tag:v7.6.3 (2026-12-07)
 
 ### Bug 修复

@@ -35,6 +35,15 @@ private slots:
 
     /// Values outside the interval are not painted
     void ticksOutsideTheIntervalAreSkipped();
+
+    /// Prefix and suffix are only applied to the label at the lower bound
+    void prefixAndSuffixOnLowerBoundOnly();
+
+    /// Changing the prefix or suffix invalidates the cached tick labels
+    void prefixSuffixInvalidateCache();
+
+    /// QwtScaleWidget forwards its prefix and suffix to the scale draw
+    void scaleWidgetForwardsPrefixSuffix();
 };
 
 #endif  // TEST_SCALE_DRAW_H
