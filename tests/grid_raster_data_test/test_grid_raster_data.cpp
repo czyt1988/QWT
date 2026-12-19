@@ -126,6 +126,15 @@ void TestGridRasterData::invalidInputRejected()
 
     bool threw = false;
     try {
+        // An empty grid has no axes and no values
+        grid.setValue(QVector< double >(), QVector< double >(), QVector< QVector< double > >());
+    } catch (const std::invalid_argument&) {
+        threw = true;
+    }
+    QVERIFY(threw);
+
+    threw = false;
+    try {
         grid.setValue({ 0.0, 0.0, 1.0 }, { 0.0, 1.0 }, { { 1.0, 2.0, 3.0 }, { 4.0, 5.0, 6.0 } });
     } catch (const std::invalid_argument&) {
         threw = true;
