@@ -131,6 +131,9 @@ protected:
 
     const QwtText& tickLabel(const QFont&, double value) const;
 
+    // Add the prefix and suffix to the label at the scale lower bound
+    QwtText decorateLabel(double value, const QwtText& label) const;
+
     // Pen width including the offset of the selected state
     qreal effectivePenWidthF() const;
 

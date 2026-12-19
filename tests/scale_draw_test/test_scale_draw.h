@@ -44,6 +44,12 @@ private slots:
 
     /// QwtScaleWidget forwards its prefix and suffix to the scale draw
     void scaleWidgetForwardsPrefixSuffix();
+
+    /// Prefix and suffix also apply to labels formatted by QwtDateScaleDraw
+    void prefixSuffixOnDateScaleLabels();
+
+    /// Prefix and suffix also apply to labels formatted by QwtTextScaleDraw
+    void prefixSuffixOnTextScaleLabels();
 };
 
 #endif  // TEST_SCALE_DRAW_H

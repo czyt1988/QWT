@@ -8,8 +8,12 @@
 #include <qwt_scale_draw.h>
 #include <qwt_scale_map.h>
 #include <qwt_scale_widget.h>
+#include <qwt_date.h>
+#include <qwt_date_scale_draw.h>
+#include <qwt_text_scale_draw.h>
 #include <qwt_text.h>
 
+#include <QDateTime>
 #include <QImage>
 #include <QLocale>
 #include <QPainter>
@@ -205,6 +209,51 @@ void TestScaleDraw::scaleWidgetForwardsPrefixSuffix()
     QCOMPARE(widget.suffix(), QString(" nm"));
     QCOMPARE(widget.scaleDraw()->label(0.0).text(), "~" + QLocale().toString(0.0) + " nm");
     QCOMPARE(widget.scaleDraw()->label(50.0).text(), QLocale().toString(50.0));
+}
+
+void TestScaleDraw::prefixSuffixOnDateScaleLabels()
+{
+    const QDateTime start(QDate(2026, 1, 1), QTime(0, 0), Qt::UTC);
+    const QDateTime middle = start.addDays(1);
+    const QDateTime end    = start.addDays(2);
+
+    QwtScaleDiv scaleDiv(QwtDate::toDouble(start), QwtDate::toDouble(end));
+    scaleDiv.setTicks(QwtScaleDiv::MajorTick,
+                      { QwtDate::toDouble(start), QwtDate::toDouble(middle), QwtDate::toDouble(end) });
+
+    QwtDateScaleDraw scaleDraw(Qt::UTC);
+    for (int type = QwtDate::Millisecond; type <= QwtDate::Year; ++type) {
+        scaleDraw.setDateFormat(static_cast< QwtDate::IntervalType >(type), QStringLiteral("yyyy-MM-dd"));
+    }
+    scaleDraw.setScaleDiv(scaleDiv);
+    scaleDraw.setPrefix(QStringLiteral("date:"));
+    scaleDraw.setSuffix(QStringLiteral(" (UTC)"));
+
+    // The lower bound gets the decoration, the other ticks stay unchanged
+    QCOMPARE(scaleDraw.label(QwtDate::toDouble(start)).text(), QStringLiteral("date:2026-01-01 (UTC)"));
+    QCOMPARE(scaleDraw.label(QwtDate::toDouble(middle)).text(), QStringLiteral("2026-01-02"));
+    QCOMPARE(scaleDraw.label(QwtDate::toDouble(end)).text(), QStringLiteral("2026-01-03"));
+}
+
+void TestScaleDraw::prefixSuffixOnTextScaleLabels()
+{
+    QwtScaleDiv scaleDiv(0.0, 1.0);
+    scaleDiv.setTicks(QwtScaleDiv::MajorTick, { 0.0, 1.0 });
+
+    QwtTextScaleDraw scaleDraw;
+    QMap< double, QString > labelMap;
+    labelMap.insert(0.0, QStringLiteral("off"));
+    labelMap.insert(1.0, QStringLiteral("on"));
+    scaleDraw.setLabelMap(labelMap);
+    scaleDraw.setScaleDiv(scaleDiv);
+    scaleDraw.setPrefix(QStringLiteral("["));
+    scaleDraw.setSuffix(QStringLiteral("]"));
+
+    // The lower bound gets the decoration, the other tick stays unchanged
+    QCOMPARE(scaleDraw.label(0.0).text(), QStringLiteral("[off]"));
+    QCOMPARE(scaleDraw.label(1.0).text(), QStringLiteral("on"));
+    // A value without a mapped label stays empty and is not decorated
+    QVERIFY(scaleDraw.label(0.5).text().isEmpty());
 }
 
 QTEST_MAIN(TestScaleDraw)

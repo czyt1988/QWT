@@ -111,7 +111,7 @@ QwtText QwtTextScaleDraw::label(double value) const
     QWT_DC(d);
     for (auto it = d->labelMap.constBegin(); it != d->labelMap.constEnd(); ++it) {
         if (qAbs(it.key() - value) < 1e-6)
-            return QwtText(it.value());
+            return decorateLabel(value, QwtText(it.value()));
     }
     return QwtText();
 }

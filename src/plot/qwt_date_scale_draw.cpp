@@ -234,7 +234,7 @@ QwtText QwtDateScaleDraw::label(double value) const
     const QDateTime dt = toDateTime(value);
     const QString fmt  = dateFormatOfDate(dt, intervalType(scaleDiv()));
 
-    return QwtDate::toString(dt, fmt, d->week0Type);
+    return decorateLabel(value, QwtText(QwtDate::toString(dt, fmt, d->week0Type)));
 }
 
 /*!

@@ -142,7 +142,7 @@ QwtText QwtCompassScaleDraw::label(double value) const
     auto it = d->labelMap.constFind(value);
 
     if (it != d->labelMap.constEnd())
-        return *it;
+        return decorateLabel(value, *it);
 
     return QwtText();
 }

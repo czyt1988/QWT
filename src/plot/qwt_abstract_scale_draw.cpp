@@ -477,13 +477,30 @@ double QwtAbstractScaleDraw::maxTickLength() const
  */
 QwtText QwtAbstractScaleDraw::label(double value) const
 {
+    return decorateLabel(value, QwtText(QLocale().toString(value)));
+}
+
+/**
+ * @brief Add the prefix and suffix to a label at the scale lower bound
+ * @details Subclasses that override label() should pass their formatted label
+ *          through this helper so the prefix and suffix of the scale draw are
+ *          not lost (date, text category and dial scales format their labels
+ *          themselves). Labels for values other than the lower bound are
+ *          returned unchanged.
+ * @param value Value the label belongs to
+ * @param label Formatted label
+ * @return Label with the prefix and suffix applied at the lower bound
+ * @sa label(), setPrefix(), setSuffix()
+ */
+QwtText QwtAbstractScaleDraw::decorateLabel(double value, const QwtText& label) const
+{
     QWT_DC(d);
-    QString text = QLocale().toString(value);
-    if (value == d->scaleDiv.lowerBound()) {
-        text.prepend(d->prefix);
-        text.append(d->suffix);
-    }
-    return text;
+    if (value != d->scaleDiv.lowerBound())
+        return label;
+
+    QwtText decorated = label;
+    decorated.setText(d->prefix + decorated.text() + d->suffix);
+    return decorated;
 }
 
 /**
