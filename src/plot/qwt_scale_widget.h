@@ -266,6 +266,15 @@ public:
     /// Set the label rotation
     void setLabelRotation(double rotation);
 
+    /// Set a prefix prepended to the label at the scale lower bound
+    void setPrefix(const QString& prefix);
+    /// @return the label prefix
+    QString prefix() const;
+    /// Set a suffix appended to the label at the scale lower bound
+    void setSuffix(const QString& suffix);
+    /// @return the label suffix
+    QString suffix() const;
+
     /// Enable/disable the color bar
     void setColorBarEnabled(bool);
     /// @return true if color bar is enabled

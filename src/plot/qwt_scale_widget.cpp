@@ -309,6 +309,58 @@ void QwtScaleWidget::setLabelRotation(double rotation)
 }
 
 /**
+ * @brief Set a prefix prepended to the label at the scale lower bound
+ * @details The prefix is only applied to the tick label at the lower bound
+ *          of the scale, so a unit can be displayed once per scale.
+ * @param prefix Prefix string
+ * @sa prefix(), setSuffix()
+ */
+void QwtScaleWidget::setPrefix(const QString& prefix)
+{
+    if (m_data->scaleDraw->prefix() == prefix)
+        return;
+
+    m_data->scaleDraw->setPrefix(prefix);
+    layoutScale();
+}
+
+/**
+ * @brief Get the label prefix
+ * @return Prefix string
+ * @sa setPrefix()
+ */
+QString QwtScaleWidget::prefix() const
+{
+    return m_data->scaleDraw->prefix();
+}
+
+/**
+ * @brief Set a suffix appended to the label at the scale lower bound
+ * @details The suffix is only applied to the tick label at the lower bound
+ *          of the scale, so a unit can be displayed once per scale.
+ * @param suffix Suffix string
+ * @sa suffix(), setPrefix()
+ */
+void QwtScaleWidget::setSuffix(const QString& suffix)
+{
+    if (m_data->scaleDraw->suffix() == suffix)
+        return;
+
+    m_data->scaleDraw->setSuffix(suffix);
+    layoutScale();
+}
+
+/**
+ * @brief Get the label suffix
+ * @return Suffix string
+ * @sa setSuffix()
+ */
+QString QwtScaleWidget::suffix() const
+{
+    return m_data->scaleDraw->suffix();
+}
+
+/**
  * @brief Set a scale draw
  * @details scaleDraw has to be created with new and will be deleted in ~QwtScaleWidget()
  *          or the next call of setScaleDraw(). scaleDraw will be initialized with

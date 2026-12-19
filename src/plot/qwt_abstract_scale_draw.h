@@ -36,6 +36,7 @@ class QPainter;
 class QFont;
 class QwtTransform;
 class QwtScaleMap;
+class QString;
 
 /**
  * @brief An abstract base class for drawing scales
@@ -99,6 +100,16 @@ public:
     virtual void draw(QPainter*, const QPalette&) const;
 
     virtual QwtText label(double) const;
+
+    /// Set a prefix prepended to the label at the scale lower bound
+    void setPrefix(const QString& prefix);
+    /// @return the label prefix
+    QString prefix() const;
+
+    /// Set a suffix appended to the label at the scale lower bound
+    void setSuffix(const QString& suffix);
+    /// @return the label suffix
+    QString suffix() const;
 
     // Calculate the extent (distance from baseline to outermost pixel)
     virtual double extent(const QFont& font) const = 0;

@@ -7,8 +7,11 @@
 #include <qwt_scale_div.h>
 #include <qwt_scale_draw.h>
 #include <qwt_scale_map.h>
+#include <qwt_scale_widget.h>
+#include <qwt_text.h>
 
 #include <QImage>
+#include <QLocale>
 #include <QPainter>
 #include <QPalette>
 #include <QVector>
@@ -78,6 +81,15 @@ bool containsTick(const QVector< CountingScaleDraw::Tick >& ticks, double value,
     return false;
 }
 
+class QwtScaleDrawAccess : public QwtScaleDraw
+{
+public:
+    const QwtText& cachedLabel(const QFont& font, double value) const
+    {
+        return tickLabel(font, value);
+    }
+};
+
 int countTicks(const QVector< CountingScaleDraw::Tick >& ticks, double value)
 {
     int count = 0;
@@ -145,6 +157,54 @@ void TestScaleDraw::ticksOutsideTheIntervalAreSkipped()
 
     QCOMPARE(ticks.size(), 1);
     QVERIFY(containsTick(ticks, 25.0, 3.0));
+}
+
+void TestScaleDraw::prefixAndSuffixOnLowerBoundOnly()
+{
+    QwtScaleDiv scaleDiv(0.0, 100.0);
+    scaleDiv.setTicks(QwtScaleDiv::MajorTick, { 0.0, 50.0, 100.0 });
+
+    QwtScaleDraw scaleDraw;
+    scaleDraw.setScaleDiv(scaleDiv);
+    scaleDraw.setPrefix("~");
+    scaleDraw.setSuffix(" nm");
+
+    QCOMPARE(scaleDraw.prefix(), QString("~"));
+    QCOMPARE(scaleDraw.suffix(), QString(" nm"));
+    QCOMPARE(scaleDraw.label(0.0).text(), "~" + QLocale().toString(0.0) + " nm");
+    QCOMPARE(scaleDraw.label(50.0).text(), QLocale().toString(50.0));
+    QCOMPARE(scaleDraw.label(100.0).text(), QLocale().toString(100.0));
+}
+
+void TestScaleDraw::prefixSuffixInvalidateCache()
+{
+    QwtScaleDiv scaleDiv(0.0, 100.0);
+    scaleDiv.setTicks(QwtScaleDiv::MajorTick, { 0.0, 50.0, 100.0 });
+
+    QwtScaleDrawAccess scaleDraw;
+    scaleDraw.setScaleDiv(scaleDiv);
+
+    const QFont font;
+    QCOMPARE(scaleDraw.cachedLabel(font, 0.0).text(), QLocale().toString(0.0));
+
+    scaleDraw.setSuffix(" nm");
+    QCOMPARE(scaleDraw.cachedLabel(font, 0.0).text(), QLocale().toString(0.0) + " nm");
+
+    scaleDraw.setPrefix("~");
+    QCOMPARE(scaleDraw.cachedLabel(font, 0.0).text(), "~" + QLocale().toString(0.0) + " nm");
+}
+
+void TestScaleDraw::scaleWidgetForwardsPrefixSuffix()
+{
+    QwtScaleWidget widget;
+    widget.setScaleDiv(QwtScaleDiv(0.0, 100.0));
+    widget.setPrefix("~");
+    widget.setSuffix(" nm");
+
+    QCOMPARE(widget.prefix(), QString("~"));
+    QCOMPARE(widget.suffix(), QString(" nm"));
+    QCOMPARE(widget.scaleDraw()->label(0.0).text(), "~" + QLocale().toString(0.0) + " nm");
+    QCOMPARE(widget.scaleDraw()->label(50.0).text(), QLocale().toString(50.0));
 }
 
 QTEST_MAIN(TestScaleDraw)

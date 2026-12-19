@@ -1,3 +1,12 @@
+## Unreleased
+
+### New Features
+
+- **Tick label prefix and suffix (`setPrefix()` / `setSuffix()`)**
+    - `QwtAbstractScaleDraw::setPrefix()` and `setSuffix()` prepend/append a string to the label at the lower bound of the scale, so a unit can be shown once per axis; the getters `prefix()` and `suffix()` return the current values and changing them invalidates the cached tick labels
+    - `QwtScaleWidget::setPrefix()` / `setSuffix()` forward to the scale draw and relayout the scale; `QwtPlot` axes are covered through `axisWidget()` or `axisScaleDraw()`
+    - Regression tests in `tests/scale_draw_test` cover the lower-bound-only rule, cache invalidation and the widget forwarding; the EN/ZH scale widget guides document the API
+
 ## tag:v7.6.3 (2026-12-07)
 
 ### Bug Fixes

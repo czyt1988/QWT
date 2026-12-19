@@ -174,6 +174,13 @@ public:
 scaleWidget->setScaleDraw(new MyScaleDraw());
 ```
 
+如果单位只需在坐标轴上显示一次，可用 `QwtAbstractScaleDraw::setPrefix()` 和 `setSuffix()` 在刻度下界标签的前后添加文本，`QwtScaleWidget` 提供同名转发方法：
+
+```cpp
+scaleWidget->setSuffix(" nm");  // 下界刻度标签显示为 "0 nm"
+plot->axisWidget(QwtAxis::YLeft)->setPrefix("~");
+```
+
 ### 7. 设置刻度划分
 
 刻度划分既可以由刻度引擎通过 `QwtPlot::setAxisAutoScale()` 自动计算，也可以手动构建：为 `QwtScaleDiv` 设置区间并填入 `QwtScaleDiv::MajorTick` 位置列表，再用 `QwtPlot::setAxisScaleDiv()` 交给坐标轴。下面的例子演示这两种方式：
