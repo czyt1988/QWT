@@ -7,6 +7,17 @@
     - The paint device now receives the canvas ratio through `setDevicePixelRatio()` and the manual painter scale is removed. Bucket counts, pixel-column bins and `RoundPoints` quantization now use the same device pixel budget as the raster canvas, without changing the logical geometry or output resolution.
     - New `tests/gl_canvas_dpr_test` runs at 100%, 175% and 200% (skipping when no OpenGL context is available) and checks the ratio seen by a paint item against the canvas ratio.
 
+- **`FilterPointsLTTB` now keeps visible narrow-peak extremes with a bounded guard**
+    - Classic LTTB's triangle-area rule retains only one sample per bucket and can skip that bucket's highest or lowest sample when a neighboring shoulder forms a larger triangle. On a narrow-peak test dataset this made the apex of peaks disappear for some canvas widths while their symbols remained.
+    - `qwtLttbReduce()` now records every bucket's y-minimum and y-maximum sample during the first pass. After the area selection, an extreme is inserted in original sample order when it deviates by more than one device pixel from the chord between its neighboring selected points. Global visible extremes are prioritized and at most `max(2, xPixels)` extra points are added, so the base `4*xPixels` budget is extended by at most one point per device pixel column (at most 5W at normal widths).
+    - `tests/downsampling_test` adds narrow-spike apex cases across bucket phases and at DPR 1 and 2, plus an output-budget assertion for noisy data and both sub-pixel and rounded paths. On the test dataset and a synthetic million-point signal with 50 narrow peaks, the guarded version lost none of the tracked apexes across the tested width sweeps (classic LTTB lost apexes and kept 47/50 of the synthetic peaks); output stayed within 4W+W.
+
+### Documentation
+
+- **Downsampling guides now explain the algorithms, their measured performance and which one to choose**
+    - `docs/use-guide/2d/rendering-performance.md` and its Chinese counterpart describe the logic and output budget of `FilterPointsLTTB` (with the extreme guard), `FilterPointsAdaptive`, `FilterPointsMinMaxLTTB`, `FilterPointsPixel` and the legacy filters, publish full-frame timings for the current implementation relative to the default LTTB, and give a scenario-based selection table plus sample code for switching attributes.
+    - `docs/tech-report/curve-downsampling.md` and its Chinese counterpart add the AdaptiveColumnReduce design (density gate, column clusters, ordered tolerance selection, noise fallback, data-dependent output), the extreme-guard design and verification, and the current mapper-only/full-frame comparison. The outdated "two workhorses" flowchart, priority text and "LTTB has no extreme guarantee" statements now distinguish the classic algorithm from QWT's guarded default. The library benchmark report notes that its historical table predates the guard and does not include Adaptive.
+
 ## tag:v7.7.0 (2026-12-19)
 
 ### New Features

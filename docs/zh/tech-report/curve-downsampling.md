@@ -5,12 +5,14 @@
 > **摘要 — 核心结论**
 >
 > - 对百万级曲线，`FilterPointsMinMaxLTTB`（MinMax 桶，v7.4.2 及之前的 `FilterPointsLTTB` 默认）在 1,000,000 点上把重绘耗时从 262 ms/帧（3.8 FPS）降到 133 ms/帧（7.5 FPS），且在等输出预算的策略中保真度最高（`clean` 列占比 29%–97%，取决于信号）
-> - MinMax 桶保留了经典 LTTB 的"视觉形状保持"优点，但提供了后者没有的确定性极值保留保证，并可使用 SIMD 指令加速逐桶 argmin/argmax
+> - MinMax 桶保留了经典 LTTB 的"视觉形状保持"优点，但提供了经典算法没有的确定性极值保留保证，并可使用 SIMD 指令加速逐桶 argmin/argmax（当前默认 `FilterPointsLTTB` 也带极值守卫，见 5.6、6.4 节）
 > - 桶数的选择 $N_b = 2W$（每个像素列 2 个桶、4 个输出点）对应可视化的奈奎斯特极限：低于每列 0.5 周期的内容可被无失真复现
 
 ---
 
 > **更新（v7.5.0）** —— `FilterPointsLTTB` 现在映射到真 LTTB 实现（`QwtPointMapper::LTTBReduce`，`qwtLttbReduce()`，见第 3 节）：最大三角形选择在映射后的屏幕坐标上进行，永远保留首尾样本，并能保住 MinMax 桶规则容易塌缩成竖线的窄峰形状。第 4 节分析的 MinMax 桶变体移到新增的 `FilterPointsMinMaxLTTB` 属性（`MinMaxReduce`）；下文的基准数据均由它测得。此外，当绘制不按整数像素对齐（例如开启抗锯齿）时，两个算法现在都保留亚像素精度，不再把降采样后的折线吸附到整数像素。
+
+> **更新（当前开发版）** —— 默认 `FilterPointsLTTB` 在经典 LTTB 之上增加了**极值守卫**：第 1 趟分桶时同时记录每桶 y 最小/最大样本；第 2 趟面积选点后，把相对相邻选中点连线竖直偏离超过 1 设备像素的极值按原样本顺序补回，全局可见极值优先，补点总数不超过 `max(2, xPixels)`。主预算仍是 4W，输出上限为 `4*xPixels + max(2, xPixels)`（宽度正常时不超过 5W）。因此下文“经典 LTTB 无局部极值保证”描述的是不带守卫的经典算法；当前默认实现见 5.5、5.6 节。本文档同时补充了 AdaptiveColumnReduce 的原理（5.5 节）以及当前实现的整帧性能对比与选型指南（6.4 节）。
 
 ## 1. 引言：可视化带宽的瓶颈
 
@@ -174,7 +176,7 @@ $$
 ### 3.4 性质
 
 1. **贪心最优性**：在每个桶内，LTTB 选择局部"形状贡献"最大的点。它不保证全局最优（全局最优需要对所有 $M$ 元组比较，是指数级问题），但经验上在所有简单策略中最接近原始形状。
-2. **极值不保**：LTTB 不保证保留任何局部极值，一个孤立尖峰只有当它的三角形面积足够大时才会被选中。这是它最危险的失效模式。
+2. **极值不保（仅指经典算法）**：经典 LTTB 不保证保留任何局部极值，一个孤立尖峰只有当它的三角形面积足够大时才会被选中，这是它最危险的失效模式。QWT 当前默认的 `FilterPointsLTTB` 在面积选择之后增加极值守卫（见 5.6 节），对可见的显著极值与全局极值提供有界补点保护；经典算法本身仍如上所述。
 3. **索引均匀分桶**：桶按索引等分，因此数据密集区域与稀疏区域获得相同的桶数，输出点在 $x$ 方向上自适应分布，这是它与按像素分桶的本质区别。
 
 ### 3.5 失效模式：尖峰对
@@ -245,7 +247,7 @@ $$
 |---|---|---|
 | 选点准则 | 最大三角形面积（依赖下一桶质心） | 桶内 $y$ 极值（无跨桶依赖） |
 | 遍历 | 两阶段滑窗（先算质心再选点） | 单遍，每桶独立 |
-| 极值保留 | 否：不保证 | 是：每桶极值必然保留 |
+| 极值保留 | 否：不保证（QWT 的 `FilterPointsLTTB` 另有极值守卫，见 5.6 节） | 是：每桶极值必然保留 |
 | 尖峰对 | 否：系统性丢弃（同桶二选一） | 是：上冲下冲同时保留 |
 | SIMD 化 | 面积比较难以向量化 | argmin/argmax 天然可向量化 |
 | NaN 语义 | 需要显式处理 | 预扫描 + NaN-aware 标量分支兜底；内核级 IEEE-754“天然忽略”不可靠（见 5.4 节与[SIMD 基准篇](simd-argminmax.md)） |
@@ -362,7 +364,7 @@ flowchart TD
 
 只有 $y$ 值的数据（`setRawSamples(yData, size)`）没有 $x$ 指针：屏幕 $x$ 直接用样本索引计算 $sx = \text{round}(i \cdot xCnv + xOff)$。
 
-`qwtLttbReduce()`（v7.5.0，`FilterPointsLTTB` 的实现）在流水线中的位置相同，但结构更简单：两趟扫描（先桶均值、后三角形选择），数据源支持原始指针快路径，否则走通用 `sample()` 路径，没有 SIMD 变体，因为面积判据不像 argmin/argmax 那样易于向量化。它的桶预算为 $N_b = 4W$、每桶输出一点，与 MinMax 的 $2 \times 2W$ 输出预算相当。
+`qwtLttbReduce()`（v7.5.0 起为真 LTTB；当前开发版带极值守卫，见 5.6 节）在流水线中的位置相同：两趟扫描（先桶均值并记录每桶极值，后三角形选择），数据源支持原始指针快路径，否则走通用 `sample()` 路径，没有 SIMD 变体，因为面积判据不像 argmin/argmax 那样易于向量化。它的基础桶预算为 $N_b = 4W$、每桶输出一个面积代表点，与 MinMax 的 $2 \times 2W$ 输出预算相当；极值守卫最多再补 `max(2, xPixels)` 个点（正常情况下即至多 W 个），因此输出上限是 5W 而不是无界增长。
 
 ### 5.4 SIMD 加速：向量化 argmin/argmax
 
@@ -407,6 +409,41 @@ for (; i + 4 <= count; i += 4) {
 *为什么需要 NaN 预扫描？* SIMD 路径与标量路径在"存在 NaN"时的输出语义不同：标量路径可以跳过 NaN 并把非 NaN 极值作为结果；SIMD 的 min/max 指令对 NaN 的行为是返回另一操作数（$\min(\mathrm{NaN}, x) = x$），但多 lane 之间无法保证"全局第一个非 NaN"的索引语义。预扫描一遍（$O(n)$，与桶循环同阶）换来语义一致与分支消除，用一遍顺序扫描替代了每桶的分支判断。
 
 **加速比**：AVX2 单桶 argmin/argmax 相对标量理论 3–4×；但对桶内样本很少的输入（AVX2 内核独立编译后的实测判据为 < 8 元素/桶，见[SIMD 基准篇](simd-argminmax.md) 4.5b），向量加载与水平归约的固定开销可能抵消并行收益，这也是 4.1 节"$n \le 2N_b$ 时回退普通映射"阈值存在的原因之一。
+
+### 5.5 AdaptiveColumnReduce：密度门控的有序像素列削减
+
+`qwtAdaptiveColumnReduce()`（v7.5.1 起，对应 `FilterPointsAdaptive` / `QwtPointMapper::AdaptiveColumnReduce`）不按样本数分固定数量的桶，而是按**设备像素列**聚类，并让输出点数跟随曲线在屏幕上的竖直行程。它是为"每个峰有大量过采样样本的平滑曲线"设计的；逻辑如下：
+
+1. **密度门控**：记设备像素列预算 `xPixels = round((xMap.p2()-xMap.p1())*dpr)+1`。若可见有效样本数 $n \le 2\cdot xPixels$（约每列不超过 2 个样本），直接 1:1 映射全部样本，不做任何削减，因此放大后总能恢复原始采样。
+2. **按列分簇**：否则把相邻且映射后位于同一设备像素列（`qRound(px*dpr)` 相等）的连续样本作为一个簇。扫描每个簇一次，记录首样本、尾样本、簇内 y 最小/最大样本（带真实亚像素坐标）、有效样本数与竖直跨度 `span`（单位：设备像素）。
+3. **平坦簇**：只有 1 个样本、或 `span <= 1` 设备像素的簇只输出首样本。一列内的单调缓坡因此塌成一个点。
+4. **保形有序选择（默认路径）**：对更高的簇，保留首样本；按原始样本顺序，凡其设备像素 y 与上一个保留点的 y 相差至少 1 像素的样本都保留；最后保留尾样本。输出的每个点都是真实样本，保留原始顺序和真实亚像素坐标，竖直偏差被限制在 1 设备像素以内；连接下一列的弦与未降采样折线画出的弦一致，因此不会出现像素列包围盒算法那样的"斜坡变台阶"。
+5. **高频噪声回退**：容差选择另有一个数量上限 `K = 4 + round(span)`。若一个簇内满足容差的点超过 `K` 个（典型于同一列内的高频噪声），就放弃有序选择，改用有序的首/最小/最大/尾四点包络：首、尾固定，min/max 按靠近首或尾的方向排列。这样每个簇最多输出 `K+1` 个点，噪声不会把单列输出撑到样本数。
+
+**预算与代价**：Adaptive 没有"宽度乘以常数"的硬预算。最坏情况下每列可输出约 `K+1 = 5 + span` 个点，总输出随**竖直像素行程**增长，而不是随输入点数或宽度增长。对简单平滑光谱，这种行程往往小于 4W，Adaptive 会输出比 LTTB 更少的点；但对密集多峰、高频振荡或全幅噪声数据，它可能明显超过 4W。实测（984 px 逻辑宽度、DPR=1）：一组窄峰测试数据输出 12,631 点（原 LTTB 3,656）；1.23M 合成光谱只输出 2,477 点（LTTB 为 3,656）；1M 的 50 周期正弦输出 73,391 点（LTTB 为 3,656）。mapper 阶段 Adaptive 不需要面积计算，常见数据上的耗时通常低于 LTTB；整帧则取决于最终输出点数，可能比 LTTB 快，也可能慢数倍，见 6.4 节。
+
+NaN/Inf 样本在映射阶段被跳过（与其它削减路径一致）；`RoundPoints` 开启时输出顶点按 `dpr` 取整到设备像素网格，关闭时保留真实亚像素坐标。
+
+### 5.6 极值守卫：当前 `FilterPointsLTTB` 的 4W + W 设计
+
+3.5 节的失效模式来自经典 LTTB 的面积准则：每个桶只留一个面积最大点，桶内极值可能在不相邻的桶边界相位下被跳过。当前默认的 `qwtLttbReduce()` 保留经典 $4W$ 桶的面积选择作为基折线，并在其上增加一个确定性的**极值守卫**：
+
+1. **第 1 趟（同时算均值和极值）**：在计算每桶坐标均值、有效样本数的同一遍循环中，记录该桶 y 最小（`minIndex`）与 y 最大（`maxIndex`）样本的下标、映射坐标和值。每个有效样本只增加两次比较，不额外调用 `sample()` 或坐标变换。
+2. **第 2 趟（面积选择）**：与经典 LTTB 完全相同：首桶保留全局首个有效样本，中间桶保留与"上一个已选点和下一有效桶均值"构成最大三角形面积的点，末桶保留全局最后一个有效样本。基折线每个有效桶一个点，预算仍为 $4W$。
+3. **计算偏差**：对每桶的 min/max 极值（若已经等于该桶面积点、首样本或末样本则跳过），把它与基折线在该处的弦比较：若极值样本在面积点之前，弦由"上一个非空桶面积点 → 当前桶面积点"确定；在面积点之后，则由"当前桶面积点 → 下一个非空桶面积点"确定。偏差 `error` 取映射坐标下的竖直距离；数据通常按 x 单调，弦在候选点 x 处线性插值，退化（竖直弦）或非单调 x 时回退到较近端点。偏差不超过 `1/dpr` 个绘制坐标单位（即 1 设备像素）的极值不会丢可见形状，直接忽略。
+4. **优先级与硬预算**：候选极值按"全局可见 min/max 最优先，其次 error 从大到小，同 error 按桶号、样本号"排序。实现用一个小顶堆只保留最优的 `max(2, xPixels)` 个候选（xPixels 为设备像素列数）：宽度正常时最多每列多 1 个点，全局 min/max 各自占用最高优先级（预算至少为 2，足以同时保留二者）。因此输出总数被严格限定为
+
+   $$M_{\max} = 4\cdot xPixels + \max(2, xPixels) \le 5\cdot xPixels \quad (xPixels \ge 2).$$
+
+5. **有序合并**：选中的补点按其所在桶、样本顺序插回基折线（样本号小于当前桶面积点的排在其前，其余排在其后），输出仍是按样本顺序访问原始样本的子序列；连续映射到同一坐标的重复点仍像原来一样合并。首尾样本的端点保证不变。
+
+**性质与边界**：全局可见最大/最小样本只要没有被基折线准确画出（偏差超过 1 设备像素）就一定会进入输出；某个桶的极值只要偏差超过阈值，就与其他候选按误差竞争预算，误差最大的那些会被保留。该守卫不是"每桶无条件保留 min/max"：预算固定为 $W$ 个补点，噪声/密集多峰中误差很小的额外极值可能仍被舍弃——这是为保持 4W+W 可预期性能所做的取舍。相对地，`FilterPointsMinMaxLTTB` 仍是无条件保留每桶 min/max 并走 SIMD 的确定性极值方案。守卫只在当前默认 `FilterPointsLTTB` 的 `LTTBReduce` 路径中生效，不改变 MinMax/Pixel/Adaptive。
+
+**验证（当前开发版实测）**：
+
+- 一组测试数据：在 71 个逻辑宽度 899–969（对应设备列数约 900–970）上，旧版 LTTB 丢失三个跟踪峰顶的宽度数分别为 8/8/16；新版为 0/0/0。扩展到 600–1200 共 601 个宽度，旧版丢失 11/11/186，新版仍为 0/0/0；DPR=2 的 300–600 宽度扫描旧版 6/6/84、新版 0/0/0。
+- 1,000,000 点合成信号中埋入 50 个仅 3 个样本宽、幅度逐级增大的窄峰：旧版 LTTB 保留 47/50 个峰顶，守卫版 50/50；输出 3,653 点，低于 $5W=4,505$ 的上限。
+- 在噪声数据上守卫用满 $W$ 个补点（如该测试数据 3,656→4,570 点），但输出永不超过 4W+W；`RoundPoints`、DPR=2、NaN、低于阈值回退等既有行为的回归测试全部通过。
 
 ## 6. 实验：像素级保真度
 
@@ -488,16 +525,67 @@ $$
 **5. 失效模式**：① 尖峰对中相邻两列都含极值时，MinMax 的连线可能在两列间形成 1 列的"斜拉"伪差（该信号的最大误差列全部属于此类）；② 白噪声信号上 MinMax 的干净列降到 61%，噪声的包络被完整保留，但桶间连线引入了额外的竖直线段；③ 近奈奎斯特内容（如宽度约 1 列的窄峰）出现可见的包络软化。
 
 ```mermaid
-flowchart LR
+flowchart TD
     subgraph 决策["如何选择降采样属性"]
-        A{"数据点数 > 10 × 画布宽度?"} -->|"否"| B["不需要降采样<br/>（或仅 FilterPoints）"]
-        A -->|"是"| C{"需要浮点/导出几何精确?"}
-        C -->|"是"| D["FilterPointsLTTB（默认）"]
-        C -->|"否"| E{"信号接近纯白噪声?"}
-        E -->|"是"| F["FilterPointsPixel<br/>（包络最稳）"]
-        E -->|"否"| G["FilterPointsLTTB<br/>（形状保真）"]
+        A{"可见点数远多于 4 × 画布宽度?"} -->|"否"| B["不需要降采样<br/>（算法会回退 / Adaptive 密度门控 1:1）"]
+        A -->|"是"| C{"必须固定输出点数 / 帧时间上界?"}
+        C -->|"是"| D{"必须无条件保留每桶极值、并要 SIMD 速度?"}
+        D -->|"是"| E["FilterPointsMinMaxLTTB"]
+        D -->|"否"| F["FilterPointsLTTB（默认）<br/>4W + W 极值守卫，保形"]
+        C -->|"否，画质优先"| G{"过采样平滑光谱 / 每峰很多点?"}
+        G -->|"是"| H["FilterPointsAdaptive<br/>（输出随竖直行程变化，需实测）"]
+        G -->|"否"| F
+        F -->|"只要像素列包络 / 噪声"| I["FilterPointsPixel"]
     end
 ```
+
+### 6.4 当前实现的性能对比与选型
+
+第 6.2 节的表 1、表 2 来自早期实验（QWT 7.2.1 + Qt 5.15、680×490、MinMax/经典 LTTB），适合解释保真度，但不代表当前默认 LTTB（真 LTTB + 极值守卫），也没有 Adaptive 的数据。下面补充当前开发版的测量；机器和负载会让绝对毫秒漂移，**同一次运行内的相对关系才是本节的结论**，也不要与 1.2 节旧机器的数字直接比较。
+
+**测量条件**：Windows 11 x64，MSVC 2019 Release，Qt 6.7.3；`QElapsedTimer` 计时的离屏 `QwtPlot::render()`，窗口 984×802、canvas 935×777，2 px 蓝色抗锯齿折线，点线网格，固定坐标范围；数据源为 `QVector<QPointF>`（通用 `sample()` 路径），DPR=1；每种组合预热 3 帧后取 9–21 帧中位数，整套测试在同一进程内完成。纯削减用 `QwtPointMapper::toPolygonF()` 单独测量。
+
+**表 3：纯削减耗时（ms / 输出点数）**
+
+| 数据 | 当前默认 `FilterPointsLTTB` | `FilterPointsMinMaxLTTB` | `FilterPointsAdaptive` | `FilterPointsPixel` | 无降采样 |
+|---|---:|---:|---:|---:|---:|
+| 测试数据 | 0.85 / 4,570 | 0.19 / 3,656 | 0.53 / 12,631 | 0.21 / 1,828 | 0.16 / 全部原始点 |
+| 合成光谱 200k | 5.08 / 3,758 | 2.09 / 3,656 | 2.78 / 2,214 | 2.18 / 1,828 | 2.76 / 199,751 |
+| 合成光谱 1.23M | 93.6 / 3,807 | 39.5 / 3,656 | 52.5 / 2,477 | 43.2 / 1,828 | 55.7 / 1,229,231 |
+| chartbench 1M | 59.0 / 4,570 | 21.3 / 3,656 | 31.4 / 3,607 | 24.4 / 1,828 | 33.9 / 1,000,000 |
+| 50 周期正弦 1M | 48.2 / 3,656 | 20.4 / 3,656 | 55.6 / 73,391 | 26.9 / 1,828 | 34.1 / 1,000,000 |
+| 白噪声 1M | 61.4 / 4,570 | 21.5 / 3,656 | 55.3 / 4,738 | 24.9 / 1,828 | 34.0 / 1,000,000 |
+
+**表 4：整帧 `QwtPlot::render` 耗时（当前默认 LTTB = 1.00×，括号内为本次运行的 ms）**
+
+| 数据 | 当前默认 `FilterPointsLTTB` | `FilterPointsMinMaxLTTB` | `FilterPointsAdaptive` | `FilterPointsPixel` | 无降采样 |
+|---|---:|---:|---:|---:|---:|
+| 测试数据，DPR=1 | 1.00×（51.4） | 0.96×（49.1） | 1.11×（57.0） | 0.95×（48.7） | 1.23×（63.1） |
+| 测试数据，DPR=2 | 1.00×（164.6） | 1.07×（176.9） | **0.85×**（140.4） | 1.12×（184.4） | 0.89×（146.9） |
+| 合成光谱 200k | 1.00×（23.1） | 0.53×（12.2） | 0.57×（13.3） | 0.41×（9.6） | 11.3×（260.4） |
+| 合成光谱 1.23M | 1.00×（93.7） | 0.57×（53.2） | **0.61×**（57.0） | 0.56×（52.6） | 16.3×（1526） |
+| chartbench 1M | 1.00×（92.3） | 0.51×（47.4） | **0.54×**（49.9） | 0.51×（46.8） | 23.8×（2201） |
+| 50 周期正弦 1M | 1.00×（72.5） | 0.64×（46.7） | **2.37×（171.8）** | 1.19×（86.1） | 20.2×（1463） |
+
+读数：
+
+1. **纯削减阶段**：当前 `FilterPointsLTTB` 做两趟全量扫描（均值/极值 + 面积选择），比带 SIMD argmin/argmax 的 `FilterPointsMinMaxLTTB` 慢约 2–4 倍；通常也比 Adaptive 慢（Adaptive 不需要面积计算，常见数据上更快），Pixel 也很快。true LTTB 是画质策略，不是速度冠军。
+2. **整帧由输出几何与光栅化主导**。对 200k–1.23M 的平滑合成光谱和 chartbench 数据，Adaptive 输出点更少，整帧仅为默认 LTTB 的 0.54–0.61×（快 1.6–1.9 倍）；但 50 周期正弦上 Adaptive 输出 73,391 点（20 倍），整帧变成 2.37×，是默认 LTTB 的反例。**Adaptive 快不快取决于数据的竖直像素行程，不能一概而论。**
+3. **对这份测试数据**：当前默认 LTTB 输出 4,570 点，整帧与 MinMax/Pixel 基本同档（0.95–0.96×）；Adaptive 虽然 mapper 更快（0.53 vs 0.85 ms），输出涨到 12,631 点，DPR=1 整帧为 1.11×，但 DPR=2 下反而是 0.85×（与两倍像素分辨率下各算法的光栅化分布有关）。所以这份测试数据在 DPR=1 下换 Adaptive 大约多 10% 时间，不是“换 Adaptive 一定变快”，也不是“一定慢很多”。
+4. **`FilterPointsPixel`** 的 mapper 最快、输出最少（1,828 点），整帧多数数据也最快或接近最快；代价是像素列包络的包络/阶梯形状，不是形状保真算法。**`FilterPointsMinMaxLTTB`** 在固定预算下通常是最快的保形备选，但可能把窄峰压成竖线。
+5. **白噪声等最坏情况**：整帧可能到秒级（表中未列整帧），因为每条线段都从画布一端跨到另一端；此时纯削减时间的快慢没有意义，减少输出点数/平滑/限制刷新率才是手段。这也是自适应预算只在平滑数据上占优的原因。
+
+**按场景选型：**
+
+| 场景 | 推荐 | 理由 |
+|---|---|---|
+| 通用科学曲线、波形、光谱，想要默认安全且帧时间可预期 | **`FilterPointsLTTB`（默认）** | 真 LTTB 保形 + 极值守卫；基础 4W，最多再 W 个补点；窄峰不再被跳过；无需配置 |
+| 过采样平滑光谱、示波器曲线，每个峰很多点，画质优先且能接受输出随竖直行程变化 | **`FilterPointsAdaptive`** | 列内按 1 设备像素容差保形，斜坡不变台阶；常见数据比默认更快、更接近原图；多峰/高频数据可能变慢数倍，需实测 |
+| 固定输出预算、要求每桶极值绝对保留、愿意用一点形状换速度 | **`FilterPointsMinMaxLTTB`** | 每桶必留 min/max，AVX2/SSE argmin/argmax 最快；代价是窄峰可能塌缩成竖线、峰肩丢失 |
+| 纯噪声/以像素列包络为唯一目标、或硬件/后端只适合最少顶点 | **`FilterPointsPixel`** | mapper 最快、输出点最少（每列最多 4 点）；斜坡可能有阶梯感、位置固定亚像素偏移 |
+| 点数少于约 4×画布宽度，或放大到每列不到 2 点 | **无需降采样** | LTTB/MinMax/Pixel 自动回退普通映射，Adaptive 密度门控直接 1:1 保留 |
+| 导出 PDF/SVG | **`FilterPointsLTTB` / `FilterPointsAdaptive`** | 保留亚像素坐标；`FilterPointsPixel` 的固定亚像素包络不适合要求几何精确的导出 |
+| 旧代码在用 `FilterPointsAggressive` / `FilterPointsPixel` | 迁移到 `FilterPointsAdaptive`（或保持 LTTB 默认） | `FilterPointsAggressive` 已标记 deprecated，且只在像素对齐时生效；`FilterPointsPixel` 同样 deprecated；`FilterPoints` 只去重复点，在密集数据上往往比不降采样更慢 |
 
 ## 7. 代码实践
 
@@ -528,6 +616,10 @@ curve->setPaintAttribute(QwtPlotCurve::FilterPointsLTTB, true);
 // curve->setPaintAttribute(QwtPlotCurve::FilterPointsMinMaxLTTB, true);
 // curve->setPaintAttribute(QwtPlotCurve::FilterPointsLTTB, false);
 
+// 过采样平滑光谱、画质优先（输出点数随竖直像素行程变化）：
+// curve->setPaintAttribute(QwtPlotCurve::FilterPointsAdaptive, true);
+// curve->setPaintAttribute(QwtPlotCurve::FilterPointsLTTB, false);
+
 // 平滑渲染（与降采样组合，见《曲线渲染平滑》）
 curve->setSmoothAlgorithm(QwtPlotCurve::GaussianSmoothing);
 curve->setSmoothWindow(15);
@@ -535,7 +627,7 @@ curve->setSmoothWindow(15);
 
 > **警告 — 属性互斥**
 >
-> `FilterPointsPixel`、`FilterPointsLTTB`、`FilterPointsMinMaxLTTB`、`FilterPointsAggressive` 同时开启时由 `QwtPointMapper` 内部优先级裁决：`Pixel > LTTB > MinMax > Aggressive`。不要同时开，生效语义即优先级最高者。
+> `FilterPointsAdaptive`、`FilterPointsPixel`、`FilterPointsLTTB`、`FilterPointsMinMaxLTTB`、`FilterPointsAggressive` 同时开启时由 `QwtPointMapper` 内部优先级裁决：`Adaptive > Pixel > LTTB > MinMax > Aggressive`。不要同时开，生效语义即优先级最高者。
 
 ### 7.2 直接使用 SIMD 工具
 
@@ -558,21 +650,23 @@ const QwtArgMinMaxResult r = qwtSimdArgMinMax(v.data(), int(v.size()));
 
 | 场景 | 推荐 |
 |---|---|
-| 一般波形、频谱（默认） | `FilterPointsLTTB`，无需额外设置 |
-| 需要导出 PDF/SVG（浮点路径） | `FilterPointsLTTB`（亚像素精确映射） |
-| 像素级包络最稳、widget 整数渲染 | `FilterPointsPixel` |
-| 数据点数 < 4 × 画布宽度 | 无需降采样（降采样算法会自行回退普通映射） |
-| 性能基准 | `examples/bench/renderbench`：可调数据量/波形/帧数，批量对比 |
+| 一般波形、频谱（默认） | `FilterPointsLTTB`，无需额外设置；真 LTTB + 极值守卫，4W+W 上限 |
+| 过采样平滑光谱、画质优先、可接受输出随竖直行程变化 | `FilterPointsAdaptive`；常见数据更接近原图，密集多峰可能更慢，见 6.4 |
+| 固定预算、每桶极值绝对保留、要 SIMD 速度 | `FilterPointsMinMaxLTTB`；可能把窄峰压成竖线 |
+| 像素级包络最稳、噪声优先、最少点数 | `FilterPointsPixel` |
+| 需要导出 PDF/SVG（浮点路径） | `FilterPointsLTTB` 或 `FilterPointsAdaptive`（亚像素精确映射） |
+| 数据点数 < 4 × 画布宽度 | 无需降采样（降采样算法会自行回退普通映射；Adaptive 密度门控） |
+| 性能基准 | `examples/bench/renderbench`（不含 Adaptive）；Adaptive 可用 `examples/2D/downsample_demo` 的逐次绘制耗时观察，完整当前对比见 6.4 |
 
 ## 8. 小结
 
-MinMax 桶在 $N_b = 2W$ 时的实测结果：在 100 万点曲线上，重绘从 262 ms/帧降到 133 ms/帧，保住约 99% 的列包络，代价是输出点数是像素列桶的两倍。经典 LTTB 没有极值保证，同一桶内的尖峰对会丢掉一个方向的笔画。自 v7.5.0 起，默认的 `FilterPointsLTTB` 是经典 $N_b = 4W$ 预算下的真 LTTB（每桶一点），以峰值形状保真优先于极值保证；`FilterPointsMinMaxLTTB` 保留确定性极值保留与 SIMD 友好的 argmin/argmax。
+MinMax 桶在 $N_b = 2W$ 时的实测结果：在 100 万点曲线上，重绘从 262 ms/帧降到 133 ms/帧，保住约 99% 的列包络，代价是输出点数是像素列桶的两倍。经典 LTTB 没有极值保证，同一桶内的尖峰对会丢掉一个方向的笔画；QWT 当前默认的 `FilterPointsLTTB` 在 $N_b = 4W$ 真 LTTB 基折线上增加了极值守卫（每桶记录 min/max，按与相邻选中点连线的竖直偏差补点，最多 W 个额外点），在接近原 LTTB 的固定预算下保住显著极值与全局极值，见 5.6 节。`FilterPointsMinMaxLTTB` 仍是无条件保留每桶极值并走 SIMD 的确定性方案；`FilterPointsAdaptive` 则为过采样平滑曲线提供更接近原始的画质，但输出随竖直像素行程变化，不保证固定预算（5.5、6.4 节）。
 
 ## 9. 参考文献
 
 1. Steinarsson, S. *Downsampling Time Series for Visual Representation.* MSc thesis, University of Iceland, 2013.
-2. QWT7 源码：`src/plot/qwt_point_mapper.cpp`（`qwtLttbReduce`、`qwtMinMaxBucketReduce`、`qwtPixelColumnReduce`、`qwtFindVisibleRange`）、`src/core/qwt_simd_argminmax.cpp`。
-3. QWT7 基准示例：`examples/bench/renderbench`（五种降采样方法的实时耗时与批量对比）。
+2. QWT7 源码：`src/plot/qwt_point_mapper.cpp`（`qwtLttbReduce`、`qwtMinMaxBucketReduce`、`qwtAdaptiveColumnReduce`、`qwtPixelColumnReduce`、`qwtFindVisibleRange`）、`src/core/qwt_simd_argminmax.cpp`。
+3. QWT7 基准示例：`examples/bench/renderbench`（各降采样方法的实时耗时与批量对比；不含 Adaptive）、`examples/2D/downsample_demo`（含 Adaptive 的逐次绘制耗时）。
 4. QWT7 NaN 渲染示例：`examples/2D/nanperf`（NaN 比例可调，对五种绘制属性组合做扫描对比：`ClipPolygons` 基线、`FilterPoints`、`FilterPointsAggressive`、`FilterPointsPixel`、`FilterPointsLTTB`）。
 5. CHANGES.md，v7.3.0："Added `FilterPointsPixel` and `FilterPointsLTTB` paint attributes…"
 

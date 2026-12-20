@@ -12,7 +12,7 @@ Match your symptom to the fix:
 
 | Symptom | Remedy | Section |
 |---------|--------|---------|
-| Large curves redraw slowly, dragging stutters | Make sure `FilterPointsLTTB` is on (it is by default); switch to `FilterPointsPixel` if needed | [Section 2](#2-downsampling-taming-million-point-curves) |
+| Large curves redraw slowly, dragging stutters | Make sure `FilterPointsLTTB` is on (it is by default); switch to `FilterPointsAdaptive` (fidelity) or `FilterPointsPixel` (pixel envelope) after measuring | [Section 2](#2-downsampling-taming-million-point-curves) |
 | The curve renders as a "band of noise" | Enable render smoothing via `setSmoothAlgorithm()` | [Section 3](#3-render-smoothing-removing-pixel-level-noise) |
 | Worried smoothing flattens peaks | Keep the default feature-preservation threshold `setSmoothPreserveThreshold(3.0)` | [Section 3](#3-render-smoothing-removing-pixel-level-noise) |
 | Many curves, rasterization still the bottleneck | Switch to the OpenGL canvas `QwtPlotOpenGLCanvas` | [Section 4](#4-hardware-acceleration-the-opengl-canvas) |
@@ -46,23 +46,58 @@ The screen has only so many pixels. A 900-pixel-wide canvas shows at most 900 pi
 
 ### Default behavior: nothing to do
 
-QWT 7's `QwtPlotCurve` enables `ClipPolygons | FilterPointsLTTB` by default. `FilterPointsLTTB` runs the "MinMax bucket" algorithm: the visible data is split into ~2W index buckets and each bucket contributes its minimum and maximum point. A million-point curve ends up drawing only ~3600 points (on a 900-pixel canvas), and no spike can get lost because each bucket's extremes are guaranteed to survive.
+QWT 7 enables `ClipPolygons | FilterPointsLTTB` by default on every `QwtPlotCurve`. `FilterPointsLTTB` is a true **LTTB (largest-triangle-three-buckets)** reduction with an **extreme guard**. The visible samples are split into about `4W` equal-count buckets (`W` = canvas width in device pixel columns); each bucket contributes the sample that forms the largest triangle with the previously selected point and the next bucket's average, and the first and last samples are always kept. That base polyline is about `4W` points. The guard also records each bucket's minimum and maximum sample and inserts it in sample order when it deviates by more than one device pixel from the chord between its neighboring selected points. Global visible extremes have top priority and at most one extra point per device pixel column is added, so the output is bounded by `4W + W` (about `5W`) points. Narrow peaks that classic LTTB could skip — the peak tip disappearing while its symbols remain — are no longer lost.
 
-The bundled benchmark `examples/bench/renderbench` measured each option on one million points (680×490 canvas, 100 frames):
+### The algorithms at a glance
 
-| Method | Per frame | FPS |
-|--------|----------:|----:|
-| No downsampling | 262.1 ms | 3.8 |
-| `FilterPoints` (drop duplicates only) | 444.7 ms | 2.2 |
-| `FilterPointsAggressive` (quad merge) | 175.4 ms | 5.7 |
-| `FilterPointsPixel` (pixel-column merge) | 232.2 ms | 4.3 |
-| **`FilterPointsLTTB` (default, MinMax buckets)** | **133.5 ms** | **7.5** |
+| Attribute | How points are chosen | Output budget | Best for | Trade-off |
+|---|---|---|---|---|
+| **`FilterPointsLTTB`** (default) | Index buckets of equal sample count (`4W` buckets, `4W` output budget); each bucket keeps the largest-triangle sample. The **extreme guard** adds a bucket's min/max sample only when it sticks out by more than 1 device pixel, largest deviations first. | Base `4W` + at most `W` extra points (`≤5W` for normal widths). | General curves, waveforms and spectra; default choice when both shape fidelity and a predictable frame time matter; PDF/SVG. | Two full passes; mapper is slower than the SIMD MinMax reducer, but the full frame is bounded. |
+| **`FilterPointsAdaptive`** | Clusters consecutive samples by **device pixel column**. If there are at most about 2 samples per column (`N ≤ 2W`), maps all samples 1:1. Otherwise, inside each column keeps the first sample, every sample whose device-pixel y differs by at least 1 px from the last kept one, and the last sample; flat clusters collapse to one point; noisy columns fall back to an ordered first/min/max/last quadruple. | **No fixed multiple of W.** Roughly the vertical pixel travel of the curve; one column can emit up to about `4 + span + 1` points. | Oversampled smooth curves — spectra/oscilloscopes with many samples per peak; highest fidelity to the original shape, ramps stay ramps. | Output, and therefore frame time, is data dependent: usually fewer points and faster than LTTB on smooth spectra, but multi-peak/high-frequency data can emit many more points (measured 20× on a 1M 50-cycle sine) and be several times slower. |
+| **`FilterPointsMinMaxLTTB`** | Splits the visible samples into `2W` index buckets and keeps the min-y and max-y sample of every bucket (both, in sample order). Uses SIMD argmin/argmax (AVX2/SSE4.2) when the data source has raw `double*` y values. | About `4W` points (`≤2` per bucket). | Fixed output budget; deterministic **every-bucket** extreme preservation; fastest reducer when raw arrays are available; noise bands must stay visible. | May collapse a narrow peak that is sampled by more points than a bucket holds into a vertical stroke and lose its shoulders; less shape-faithful than LTTB/Adaptive. |
+| **`FilterPointsPixel`** | Allocates one bin per device pixel column and keeps that column's first, min-y, max-y and last samples (emitted at fixed sub-pixel slots). | At most 4 points per column (dense curves usually emit 2). | Pixel-level envelope is the only goal: pure-noise signals, measurement bands; fewest vertices and cheapest rasterization. | The column envelope discards sample order and turns smooth ramps into a 1 px staircase; fixed +0.25/+0.75 sub-pixel positions bias geometry, so it is a poor choice for exact PDF/SVG export. |
+| `FilterPoints` / `FilterPointsAggressive` (legacy) | Drop duplicate pixel positions / merge each pixel column to a 4-point quad; the latter is deprecated and only acts while pixel alignment is on. | Nearly the input count when almost every sample maps to a different pixel. | Existing code only. | `FilterPoints` is often *slower* than no reduction on dense data; `FilterPointsAggressive` loses shape and is superseded by `FilterPointsAdaptive`. |
 
-Note that `FilterPoints` is *slower* than doing nothing: it only drops exactly-coincident points, a million real samples contain almost none, so the filtering check becomes pure overhead.
+All four modern reductions respect the device pixel ratio (`setDevicePixelRatio()`); they differ in what survives and in how many vertices reach the rasterizer. If several attributes are enabled at once, the mapper's fixed priority is `FilterPointsAdaptive > FilterPointsPixel > FilterPointsLTTB > FilterPointsMinMaxLTTB > FilterPointsAggressive` — enable only one.
+
+### Performance at a glance
+
+Measured on the current development build with Qt 6.7.3, MSVC Release, an offscreen `QwtPlot` of 984×802 (935×777 canvas), a 2 px antialiased blue line, a dotted grid and `QVector<QPointF>` samples; each value is the median of 9–21 frames. The table shows **full-frame time relative to the current default `FilterPointsLTTB` (the bracketed number is the absolute ms of that run)**. Absolute milliseconds depend on the machine and its load; compare the ratios, not the raw numbers, and do not mix them with older Qt 5 tables.
+
+| Dataset | `FilterPointsLTTB` (default) | `FilterPointsMinMaxLTTB` | `FilterPointsAdaptive` | `FilterPointsPixel` | No reduction |
+|---|---:|---:|---:|---:|---:|
+| Test dataset, DPR=1 | 1.00× (51.4) | 0.96× (49.1) | 1.11× (57.0) | 0.95× (48.7) | 1.23× (63.1) |
+| Test dataset, DPR=2 | 1.00× (164.6) | 1.07× (176.9) | **0.85×** (140.4) | 1.12× (184.4) | 0.89× (146.9) |
+| Synthetic spectrum, 1.23M points | 1.00× (93.7) | 0.57× (53.2) | **0.61×** (57.0) | 0.56× (52.6) | 16.3× (1526) |
+| chartbench 1M | 1.00× (92.3) | 0.51× (47.4) | **0.54×** (49.9) | 0.51× (46.8) | 23.8× (2201) |
+| 50-cycle sine, 1M points | 1.00× (72.5) | 0.64× (46.7) | **2.37× (171.8)** | 1.19× (86.1) | 20.2× (1463) |
+
+What the numbers mean:
+
+- **Where the time goes.** Pure mapping (`QwtPointMapper::toPolygonF`) is cheaper for Adaptive than for the default LTTB on common smooth data (no area computation), and `FilterPointsMinMaxLTTB`'s SIMD argmin/argmax is the fastest fixed-budget mapper (about 2–4× faster than default LTTB). But the full frame is dominated by how many vertices are rasterized. For the 1.23M spectrum and chartbench data Adaptive emits fewer points than LTTB and finishes the frame in about 0.54–0.61× of the time; on the 50-cycle sine it emits 73,391 points versus 3,656 and takes 2.37×. **Adaptive is neither always faster nor always slower: its cost follows the vertical pixel travel of the signal.**
+- **The test dataset.** The guarded default emits 4,570 points (old LTTB 3,656); Adaptive emits 12,631. At DPR=1 Adaptive's mapper is faster (0.53 vs 0.85 ms) but the frame is 1.11× of the default; at DPR=2 Adaptive is 0.85× (faster than the default). The choice is close; do not assume Adaptive will only cost a little or will always win.
+- **Fixed-budget alternatives.** `FilterPointsMinMaxLTTB` is usually ~1.5–2× faster than default LTTB in the full frame while unconditionally keeping every bucket's extremes, at the cost of narrow-peak shape. `FilterPointsPixel` emits the fewest points (1,828 in this setup) and is fastest or near-fastest on most data, but draws a pixel-column envelope with staircase ramps.
+- **Worst cases.** On full-height white noise every segment crosses most of the canvas; all algorithms become rasterization-bound and can take hundreds of milliseconds to seconds per frame. Fewer vertices, render smoothing or a lower refresh rate are the practical tools there.
+
+For the complete tables, the mapper-only timings and the test-data width sweeps that verify apex preservation (old LTTB lost peaks; the guarded version loses none), see Sections 5.5, 5.6 and 6.4 of the [tech report](../../tech-report/curve-downsampling.md#64-runtime-of-the-current-implementation-and-algorithm-selection).
+
+### Choosing an algorithm
+
+| Your situation | Use | Why |
+|---|---|---|
+| Everyday scientific curves, waveforms, spectra; you want a safe default and a bounded frame time | **`FilterPointsLTTB`** (default) | True LTTB shape fidelity plus the extreme guard; `4W + W` upper bound; no configuration needed. |
+| Oversampled smooth spectra or oscilloscope traces with many samples per peak; the best possible fidelity matters and you can measure the cost for your data | **`FilterPointsAdaptive`** | Ordered 1-device-pixel selection inside each pixel column keeps ramps smooth; often fewer points and faster full frame than LTTB on smooth data. Its output is not bounded by a multiple of `W`, so multi-peak/high-frequency data can be several times slower than LTTB. |
+| A fixed output budget; every bucket's extremes must be guaranteed; SIMD speed matters and some shape loss is acceptable | **`FilterPointsMinMaxLTTB`** | Unconditional per-bucket min/max preservation and the fastest SIMD mapper; watch out for narrow peaks collapsing into vertical strokes. |
+| The pixel-column envelope is the only goal, or you need the fewest vertices (pure noise, measurement bands) | **`FilterPointsPixel`** | Cheapest reducer and fewest points; accepts staircase ramps and fixed sub-pixel positions. |
+| Fewer visible points than about 4× the canvas width, or zoomed in to below ~2 samples per column | **No downsampling** | The reduce algorithms fall back to plain mapping by themselves; Adaptive's density gate keeps every sample. |
+| Exporting PDF/SVG with geometrically exact coordinates | **`FilterPointsLTTB` or `FilterPointsAdaptive`** | They keep real sub-pixel sample coordinates; the fixed sub-pixel slots of `FilterPointsPixel` bias geometry. |
+| Legacy code uses `FilterPointsAggressive` or `FilterPointsPixel` | Migrate to **`FilterPointsAdaptive`** or keep the default LTTB | Both legacy filters are deprecated; `FilterPointsAggressive` only works with pixel alignment and loses ramps and narrow shoulders. |
+
+The short version: **default to `FilterPointsLTTB`; switch to `FilterPointsAdaptive` when your data is an oversampled smooth spectrum and you have measured that its data-dependent output is affordable; switch to `FilterPointsMinMaxLTTB` when a fixed budget plus absolute per-bucket extreme preservation and speed outweigh shape; use `FilterPointsPixel` only when the pixel envelope itself is the objective.**
 
 ### Hands-on: controlling the filter attributes
 
-The snippet below controls downsampling explicitly via `QwtPlotCurve::setPaintAttribute()`: `ClipPolygons` and `FilterPointsLTTB` are already on by default, while pure-noise signals can switch to the pixel-column filter `FilterPointsPixel`.
+`ClipPolygons` and `FilterPointsLTTB` are already on by default. To try another reduction, turn the default off and enable exactly one alternative:
 
 ```cpp
 #include <qwt_plot_curve.h>
@@ -75,39 +110,39 @@ curve->attach(plot);
 curve->setPaintAttribute(QwtPlotCurve::ClipPolygons, true);
 curve->setPaintAttribute(QwtPlotCurve::FilterPointsLTTB, true);
 
-// For the most stable pixel-level envelope (e.g. pure noise), switch to pixel buckets
-// curve->setPaintAttribute(QwtPlotCurve::FilterPointsPixel, true);
+// Oversampled smooth spectra, fidelity first (data-dependent output size):
 // curve->setPaintAttribute(QwtPlotCurve::FilterPointsLTTB, false);
+// curve->setPaintAttribute(QwtPlotCurve::FilterPointsAdaptive, true);
+
+// Fixed budget + guaranteed per-bucket extremes + SIMD speed, shape second:
+// curve->setPaintAttribute(QwtPlotCurve::FilterPointsLTTB, false);
+// curve->setPaintAttribute(QwtPlotCurve::FilterPointsMinMaxLTTB, true);
+
+// Pixel-column envelope / fewest points (noise, not exact geometry):
+// curve->setPaintAttribute(QwtPlotCurve::FilterPointsLTTB, false);
+// curve->setPaintAttribute(QwtPlotCurve::FilterPointsPixel, true);
 ```
 
-When several filter attributes are on at once, the internals resolve them by priority `FilterPointsPixel > FilterPointsLTTB > FilterPointsAggressive`, so enable one at a time.
+If several filter attributes are on at once, the internals resolve them by the fixed priority `FilterPointsAdaptive > FilterPointsPixel > FilterPointsLTTB > FilterPointsMinMaxLTTB > FilterPointsAggressive`; enable one at a time.
 
-### Choosing between the two workhorses
+### Verify it yourself
 
-| | `FilterPointsLTTB` (default) | `FilterPointsPixel` |
-|---|---|---|
-| Bucketing | Equal sample counts (index domain) | Screen pixel columns (spatial) |
-| Keeps | Per-bucket min/max at their true x positions | Per-column first/min/max/last at fixed sub-pixel slots |
-| Strength | Shape fidelity; geometrically exact PDF/SVG export | Most stable pixel envelope (noisy signals) |
-| Best for | Most waveforms, spectra, trend lines | Near-white-noise signals, integer-pixel alignment |
+- `examples/bench/renderbench` is the dedicated timing benchmark: adjustable point count (1,000–10,000,000), frame count and waveform; it covers `FilterPoints`, `FilterPointsAggressive`, `FilterPointsPixel`, `FilterPointsLTTB` and `FilterPointsMinMaxLTTB` (it does not include Adaptive).
+- `examples/2D/downsample_demo` switches all modern reductions including **`FilterPointsAdaptive`**, shows the number of mapped points, and reports the paint time of the current dataset/algorithm/view combination, so it is the quickest place to compare Adaptive against LTTB on your signal shape.
+- Toggling `Method` on the same data shows how differently narrow peaks and ramps survive; selecting `FilterPointsLTTB` with and without the pixel-alignment switch also demonstrates the separate alignment stage (next tip).
 
-### Verify it yourself with renderbench
-
-`examples/bench/renderbench` is the dedicated comparison tool: adjustable point count (1,000 – 10,000,000), frame count and waveform; `Run All (Compare)` benchmarks all five methods and pops up a Markdown report. Toggling `Method` on the same data shows how differently narrow peaks survive.
-
-![renderbench example: live benchmark of the five downsampling methods](../../assets/screenshots/renderbench.png)
-
-> Deep dive: algorithm derivation, SIMD acceleration and pixel-level fidelity experiments in the tech report [Downsampling Curves for the Screen: LTTB Theory and the QWT7 MinMax Bucket](../../tech-report/curve-downsampling.md).
+> Deep dive: algorithm derivation, the extreme guard, SIMD acceleration, pixel-level fidelity and the full performance tables are in the tech report [Downsampling Curves for the Screen: LTTB Theory and the QWT7 MinMax Bucket](../../tech-report/curve-downsampling.md).
 
 > **Tip — Still stepped after downsampling?**
 >
 > If a dense antialiased curve shows a one-pixel staircase on its shallow flanks while a coarser version of the same data looks smooth, the cause is vertex pixel snapping rather than the reduction algorithm. See [Pixel Alignment & Dense Curves](downsampling-pixel-align.md) for the one-line global switch and the per-algorithm guidance.
 
+
 ## 3. Render Smoothing: Removing Pixel-Level Noise
 
 ### Why downsampling still leaves fuzz
 
-"Keep every bucket's extremes" has a side effect: the extremes of random noise survive too. A 100,000-point noisy spectrum, once downsampled, still shows a noise band ~65 pixel rows thick, and the curve looks like a fuzzy ribbon instead of a line.
+"Keep the visible extremes" — the default LTTB's extreme guard and the MinMax buckets both do — has a side effect: the extremes of random noise survive too. A 100,000-point noisy spectrum, once downsampled, still shows a noise band ~65 pixel rows thick, and the curve looks like a fuzzy ribbon instead of a line.
 
 Render smoothing fixes exactly that: a low-pass filter applied to the downsampled polyline inside the paint pipeline. It changes only the rendered pixels; the samples in `data()` are untouched, so analysis and export still see the original values.
 
@@ -232,7 +267,7 @@ Work through it in order, measuring after each step (`renderbench` and the `Run 
 
 | Example | What it shows |
 |---------|---------------|
-| `examples/bench/renderbench` | Timing benchmark and visual comparison of the five downsampling methods |
+| `examples/bench/renderbench` | Timing benchmark and visual comparison of the reduction methods (not including `FilterPointsAdaptive`) |
 | `examples/2D/curvesmoothing` | Interactive tuning and benchmarking of all smoothing parameters |
 | `examples/2D/nanperf` | NaN ratio × filter attribute performance sweep |
 | `examples/2D/oscilloscope` | `QwtPlotDirectPainter` incremental oscilloscope |

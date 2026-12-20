@@ -443,6 +443,8 @@ At a 1 000 sample window (a 60 Hz-capable workload for three of the four librari
 
 *Table 8 — median frame time at one million samples. "vs. none" is that library's own speedup.*
 
+> **Note on the current default.** These runs predate the extreme guard now added to `FilterPointsLTTB`, and `FilterPointsAdaptive` (introduced in v7.5.1) was not part of this benchmark. Use Table 8 for the historical library comparison; for the current guarded LTTB, Adaptive, MinMax and Pixel timings together, see Section 6.4 of [Downsampling Curves for the Screen](curve-downsampling.md#64-runtime-of-the-current-implementation-and-algorithm-selection).
+
 The cheapest reduction is not the weakest one. Qwt's `FilterPoints`, the classic "drop duplicates and off-screen points" filter, is measurably *slower* than drawing everything: 107.405 ms against 102.990 ms. It walks the data, finds nothing to remove in a dense, in-range series, and the frame is drawn unchanged. It is the only strategy in the table that buys nothing, and the fidelity metrics below confirm it pixel for pixel.
 
 Reduction beats the choice of library by two orders of magnitude. With reduction off, the four libraries span 2.4× (79.3 ms to 190.3 ms). With each library's best reduction the span is 4.8× (1.277 ms for QIm to 6.163 ms for QCustomPlot); against Qt Charts, which has no reduction to offer at 161.8 ms, QIm's `Auto` is 127× faster. Everything else measured here is a constant factor; this is the only lever with two orders of magnitude in it.
