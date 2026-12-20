@@ -30,6 +30,11 @@ if(QWT_SIMD_X86)
     target_compile_definitions(${QWT_TEST_NAME} PRIVATE QWT_SIMD_X86=1)
 endif()
 
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    # The scalar reference expressions must round like the non-contracted kernels.
+    target_compile_options(${QWT_TEST_NAME} PRIVATE -ffp-contract=off)
+endif()
+
 set_target_properties(${QWT_TEST_NAME} PROPERTIES
     AUTOMOC ON
     AUTORCC ON

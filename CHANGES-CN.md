@@ -12,6 +12,10 @@
     - `qwtLttbReduce()` 现在在第 1 趟同时记录每桶 y 最小/最大样本；面积选择之后，若极值相对相邻选中点连线的竖直偏离超过 1 设备像素，就按原样本顺序把它补回。全局可见极值优先，补点总数不超过 `max(2, xPixels)`，即基础 `4*xPixels` 预算最多再增加每设备像素列 1 个点（正常宽度下不超过 5W）。
     - `tests/downsampling_test` 新增跨桶边界相位的窄脉冲峰顶用例（覆盖 DPR 1 与 2），以及噪声数据的输出预算断言（覆盖亚像素与取整路径）。在该测试数据与含 50 个窄峰的合成百万点信号上，守卫版在测试过的宽度扫描中不再丢失跟踪的峰顶（经典 LTTB 会丢，且只保住 47/50 个合成窄峰），输出保持在 4W+W 上限内。
 
+- **在 GNU/Clang 上，FMA 收缩不再让等价的 mapper 路径在末位产生不同结果**
+    - Ubuntu 26.04 的 GCC 15 默认以 x86-64-v3 为目标并启用 `-ffp-contract=fast`，会把乘加融合为 FMA。通用 mapper、标量削减回退和测试参考于是可能彼此舍入不一致，也可能与逐文件使用 `-ffp-contract=off` 的 SIMD 内核不一致。使用非二进映射系数的 MinMax 与 LTTB 子区间逐位一致性检查因此在 Linux 上失败，尽管点数一致。
+    - `qwt_point_mapper.cpp`、`qwt_simd_point_reduce.cpp`、`tests/simd_test` 和合并版 `staticExample` 在 GNU/Clang 下现在也使用 `-ffp-contract=off` 编译。Windows 构建及公共 API/ABI 不变；有限的 MinMax/LTTB 输出在各路径间恢复逐位一致。
+
 ### 性能优化
 
 - **x86-64 SIMD 现在也覆盖 MinMax、点数据包围盒与 LTTB 面积选择**

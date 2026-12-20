@@ -459,6 +459,17 @@ target_compile_definitions(${QWTPLOT_LIB_NAME} PRIVATE QT_DLL)
 target_compile_definitions(${QWTPLOT_LIB_NAME} PUBLIC QWT_DLL)
 target_compile_definitions(${QWTPLOT_LIB_NAME} PRIVATE QWT_MAKEDLL)
 
+# GNU/Clang toolchains can default to an FMA-capable architecture (for
+# example x86-64-v3 on Ubuntu 26.04) and contract mul+add differently in
+# each translation unit. Keep the generic mapper, the reducer dispatcher and
+# its scalar fallback on the same non-contracted arithmetic as the kernels.
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    set_source_files_properties(
+        qwt_point_mapper.cpp
+        qwt_simd_point_reduce.cpp
+        PROPERTIES COMPILE_OPTIONS "-ffp-contract=off")
+endif()
+
 if(QWT_SIMD_X86)
     target_compile_definitions(${QWTPLOT_LIB_NAME} PRIVATE QWT_SIMD_X86=1)
     if(MSVC)

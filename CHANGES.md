@@ -12,6 +12,10 @@
     - `qwtLttbReduce()` now records every bucket's y-minimum and y-maximum sample during the first pass. After the area selection, an extreme is inserted in original sample order when it deviates by more than one device pixel from the chord between its neighboring selected points. Global visible extremes are prioritized and at most `max(2, xPixels)` extra points are added, so the base `4*xPixels` budget is extended by at most one point per device pixel column (at most 5W at normal widths).
     - `tests/downsampling_test` adds narrow-spike apex cases across bucket phases and at DPR 1 and 2, plus an output-budget assertion for noisy data and both sub-pixel and rounded paths. On the test dataset and a synthetic million-point signal with 50 narrow peaks, the guarded version lost none of the tracked apexes across the tested width sweeps (classic LTTB lost apexes and kept 47/50 of the synthetic peaks); output stayed within 4W+W.
 
+- **FMA contraction no longer changes last bits between equivalent GNU/Clang mapper paths**
+    - Ubuntu 26.04's GCC 15 targets x86-64-v3 by default and uses `-ffp-contract=fast`, fusing mul+add into FMA. The generic mapper, scalar reduction fallback and test reference could then round differently from each other and from the per-file `-ffp-contract=off` SIMD kernels. The non-dyadic MinMax and LTTB subrange parity checks therefore failed on Linux in the last bits although point counts matched.
+    - `qwt_point_mapper.cpp`, `qwt_simd_point_reduce.cpp`, `tests/simd_test` and the amalgamated `staticExample` now also compile with `-ffp-contract=off` under GNU/Clang. Windows builds and the public API/ABI are unchanged; finite MinMax/LTTB outputs again agree bit for bit across paths.
+
 ### Performance
 
 - **x86-64 SIMD now also covers MinMax, point-series bounding rectangles and LTTB area selection**

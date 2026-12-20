@@ -22,6 +22,10 @@ if(MSVC)
     # in Debug builds where /Zi adds extra sections
     target_compile_options(${QWT_APP_NAME} PRIVATE /bigobj)
 endif()
+if(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+    # Keep the amalgamated scalar path bit-exact with the CMake libraries.
+    target_compile_options(${QWT_APP_NAME} PRIVATE -ffp-contract=off)
+endif()
 target_link_libraries(${QWT_APP_NAME} PUBLIC
                                        Qt${QT_VERSION_MAJOR}::Core 
                                        Qt${QT_VERSION_MAJOR}::Gui 
