@@ -86,6 +86,17 @@ if(MSVC)
     string(APPEND CMAKE_CXX_FLAGS " /Zc:__cplusplus /MP")
 endif()
 
+# Internal x86 SIMD dispatch macro. The kernel translation units are compiled
+# with per-file ISA flags, while the dispatchers only need this capability
+# marker to declare and call them without relying on __AVX2__/__SSE4_2__.
+if(MSVC AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(AMD64|X86|x86_64|i.86)")
+    set(QWT_SIMD_X86 ON)
+elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|i.86)")
+    set(QWT_SIMD_X86 ON)
+else()
+    set(QWT_SIMD_X86 OFF)
+endif()
+
 if(MINGW)
     # GCC defaults -finput-charset=UTF-8 but -fexec-charset follows the
     # system code page (e.g. GBK/CP936 on Chinese Windows), which corrupts

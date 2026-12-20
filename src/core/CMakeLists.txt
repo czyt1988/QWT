@@ -65,7 +65,11 @@ set(QWTCORE_SOURCE_FILES
     qwt_scale_map.cpp
     qwt_scale_div.cpp
     qwt_simd_argminmax.cpp
+    qwt_simd_argminmax_sse42.cpp
     qwt_simd_argminmax_avx2.cpp
+    qwt_simd_bounds.cpp
+    qwt_simd_bounds_sse42.cpp
+    qwt_simd_bounds_avx2.cpp
     qwt_box_statistics.cpp
     qwt_scale_engine.cpp
     qwt_series_data.cpp
@@ -74,15 +78,29 @@ set(QWTCORE_SOURCE_FILES
     qwt_matrix_raster_data.cpp
     qwt_grid_raster_data.cpp
 )
-# qwt_simd_argminmax_avx2.cpp holds the AVX2 kernel and is compiled with AVX2
-# code generation; qwt_simd_argminmax.cpp only calls it after its runtime
-# CPUID check. Without the split the kernel is compiled for the x86-64 baseline
-# and the AVX/SSE transition and spill/reload penalties cost ~330 ns per call
-# (docs/zh/tech-report/simd-argminmax.md).
-if(MSVC AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(AMD64|X86|x86_64|i.86)")
-    set_source_files_properties(qwt_simd_argminmax_avx2.cpp PROPERTIES COMPILE_OPTIONS "/arch:AVX2")
-elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang" AND CMAKE_SYSTEM_PROCESSOR MATCHES "^(x86_64|AMD64|i.86)")
-    set_source_files_properties(qwt_simd_argminmax_avx2.cpp PROPERTIES COMPILE_OPTIONS "-mavx2")
+# The AVX2 and SSE4.2 kernels live in separate translation units and only run
+# after the runtime CPUID/OS-state check. Per-file ISA flags keep the
+# dispatcher and the rest of the target on the baseline instruction set.
+if(QWT_SIMD_X86)
+    if(MSVC)
+        set_source_files_properties(qwt_simd_argminmax_avx2.cpp PROPERTIES
+            COMPILE_OPTIONS "/arch:AVX2;/fp:precise")
+        set_source_files_properties(qwt_simd_argminmax_sse42.cpp PROPERTIES
+            COMPILE_OPTIONS "/fp:precise")
+        set_source_files_properties(qwt_simd_bounds_avx2.cpp PROPERTIES
+            COMPILE_OPTIONS "/arch:AVX2;/fp:precise")
+        set_source_files_properties(qwt_simd_bounds_sse42.cpp PROPERTIES
+            COMPILE_OPTIONS "/fp:precise")
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        set_source_files_properties(qwt_simd_argminmax_avx2.cpp PROPERTIES
+            COMPILE_OPTIONS "-mavx2;-ffp-contract=off")
+        set_source_files_properties(qwt_simd_argminmax_sse42.cpp PROPERTIES
+            COMPILE_OPTIONS "-msse4.2;-ffp-contract=off")
+        set_source_files_properties(qwt_simd_bounds_avx2.cpp PROPERTIES
+            COMPILE_OPTIONS "-mavx2;-ffp-contract=off")
+        set_source_files_properties(qwt_simd_bounds_sse42.cpp PROPERTIES
+            COMPILE_OPTIONS "-msse4.2;-ffp-contract=off")
+    endif()
 endif()
 
 
@@ -95,6 +113,10 @@ add_library(${QWTCORE_LIB_NAME} SHARED
 )
 
 add_library(${QWT_LIB_NAME}::${QWTCORE_LIB_NAME} ALIAS ${QWTCORE_LIB_NAME})
+
+if(QWT_SIMD_X86)
+    target_compile_definitions(${QWTCORE_LIB_NAME} PRIVATE QWT_SIMD_X86=1)
+endif()
 
 ########################################################
 # dependencies

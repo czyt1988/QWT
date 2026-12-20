@@ -11,9 +11,13 @@
 
 #include "qwt_simd_argminmax.h"
 
-#if defined(__AVX2__) || (defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86)))
+#include "qwt_simd_runtime.h"
 
 #include <cfloat>
+#include <cmath>
+#include <limits>
+
+#if defined(QWT_SIMD_X86)
 
 #if defined(_MSC_VER)
 #include <intrin.h>
@@ -29,53 +33,71 @@
 #define QWT_SIMD_AVX2_NOINLINE
 #endif
 
-/**
- * @brief AVX2 implementation of the argmin/argmax scan
- * @details This translation unit is compiled with AVX2 code generation
- *          ( /arch:AVX2 for MSVC, -mavx2 for GCC/Clang, see the CMake setup ),
- *          which is safe because the dispatcher in qwt_simd_argminmax.cpp
- *          calls the function only after its runtime CPUID check detected
- *          AVX2 support.
- *
- *          The separate translation unit is a performance fix, not a
- *          stylistic choice: with the default x86-64 code generation the
- *          function reads its 256-bit accumulators back through the stack
- *          ( 32 byte spill stores, narrow scalar/legacy SSE reloads ) and
- *          mixes legacy encoded SSE into the epilogue, and the compiler
- *          schedules both the spill/reload pattern and the VZEROUPPER it was
- *          explicitly asked for in ways that keep the AVX-SSE transition
- *          penalty alive. Compiled as AVX2 the whole epilogue is VEX encoded
- *          and the compiler inserts a VZEROUPPER at the return, which the
- *          measurements in docs/zh/tech-report/simd-argminmax.md quantify:
- *          ~330 ns of fixed per call overhead and a ~10x slowdown of scalar
- *          code following the call collapse to a few ns.
- *
- *          noinline: with link time code generation the function must not be
- *          inlined into the (default architecture) dispatcher, where its AVX2
- *          instructions could then be reached without the CPUID check.
- */
-QWT_SIMD_AVX2_NOINLINE QwtArgMinMaxResult qwtArgMinMaxAVX2(const double* data, int count)
+namespace
 {
-    __m256d minVec    = _mm256_set1_pd(DBL_MAX);
-    __m256d maxVec    = _mm256_set1_pd(-DBL_MAX);
-    __m256d minIdxVec = _mm256_set_pd(3.0, 2.0, 1.0, 0.0);
-    __m256d maxIdxVec = _mm256_set_pd(3.0, 2.0, 1.0, 0.0);
+
+inline void qwtSimdAvx2Consider(int index, double value,
+                                int& bestIndex, double& bestValue,
+                                bool findMaximum)
+{
+    if (index < 0 || !std::isfinite(value))
+        return;
+
+    const bool better = findMaximum ? (value > bestValue) : (value < bestValue);
+    if (bestIndex < 0 || better
+        || (value == bestValue && index < bestIndex)) {
+        bestIndex = index;
+        bestValue = value;
+    }
+}
+
+}  // namespace
+
+/*
+  AVX2 implementation of the argmin/argmax scan.
+
+  This translation unit is compiled with AVX2 code generation. The
+  dispatcher calls it only after the runtime checked AVX2 and OS YMM state
+  support. noinline keeps the AVX2 instructions out of the baseline
+  translation unit with link time code generation.
+
+  Non-finite lanes are masked out before both the value and the index
+  vectors are updated. Horizontal and tail reductions compare equal values
+  by index, which makes all ISA paths agree with the scalar first-index rule.
+ */
+QWT_SIMD_AVX2_NOINLINE QwtArgMinMaxResult qwtSimdArgMinMaxAVX2(const double* data, int count)
+{
+    if (data == nullptr || count <= 0)
+        return { -1, -1, DBL_MAX, -DBL_MAX };
+
+    const double positiveInfinity = std::numeric_limits< double >::infinity();
+    const double negativeInfinity = -positiveInfinity;
+
+    __m256d minVec    = _mm256_set1_pd(positiveInfinity);
+    __m256d maxVec    = _mm256_set1_pd(negativeInfinity);
+    __m256d minIdxVec = _mm256_set1_pd(-1.0);
+    __m256d maxIdxVec = _mm256_set1_pd(-1.0);
+
+    const __m256d dblMax   = _mm256_set1_pd(DBL_MAX);
+    const __m256d signMask = _mm256_set1_pd(-0.0);
 
     int i = 0;
     for (; i + 4 <= count; i += 4) {
-        const __m256d vals   = _mm256_loadu_pd(data + i);
+        const __m256d values = _mm256_loadu_pd(data + i);
+        const __m256d absVal = _mm256_andnot_pd(signMask, values);
+        const __m256d finite = _mm256_cmp_pd(absVal, dblMax, _CMP_LE_OQ);
         const __m256d curIdx = _mm256_set_pd(static_cast< double >(i + 3),
                                              static_cast< double >(i + 2),
                                              static_cast< double >(i + 1),
                                              static_cast< double >(i));
 
-        const __m256d cmpMin = _mm256_cmp_pd(vals, minVec, _CMP_LT_OQ);
+        const __m256d cmpMin = _mm256_and_pd(finite, _mm256_cmp_pd(values, minVec, _CMP_LT_OQ));
         minIdxVec            = _mm256_blendv_pd(minIdxVec, curIdx, cmpMin);
-        minVec               = _mm256_min_pd(minVec, vals);
+        minVec               = _mm256_blendv_pd(minVec, values, cmpMin);
 
-        const __m256d cmpMax = _mm256_cmp_pd(vals, maxVec, _CMP_GT_OQ);
+        const __m256d cmpMax = _mm256_and_pd(finite, _mm256_cmp_pd(values, maxVec, _CMP_GT_OQ));
         maxIdxVec            = _mm256_blendv_pd(maxIdxVec, curIdx, cmpMax);
-        maxVec               = _mm256_max_pd(maxVec, vals);
+        maxVec               = _mm256_blendv_pd(maxVec, values, cmpMax);
     }
 
     double minArr[ 4 ], maxArr[ 4 ], minIdxArr[ 4 ], maxIdxArr[ 4 ];
@@ -84,34 +106,26 @@ QWT_SIMD_AVX2_NOINLINE QwtArgMinMaxResult qwtArgMinMaxAVX2(const double* data, i
     _mm256_storeu_pd(minIdxArr, minIdxVec);
     _mm256_storeu_pd(maxIdxArr, maxIdxVec);
 
-    int fMinIdx    = static_cast< int >(minIdxArr[ 0 ]);
-    double fMinVal = minArr[ 0 ];
-    int fMaxIdx    = static_cast< int >(maxIdxArr[ 0 ]);
-    double fMaxVal = maxArr[ 0 ];
+    int bestMinIdx = -1, bestMaxIdx = -1;
+    double bestMinVal = DBL_MAX, bestMaxVal = -DBL_MAX;
 
-    for (int j = 1; j < 4; ++j) {
-        if (minArr[ j ] < fMinVal) {
-            fMinVal = minArr[ j ];
-            fMinIdx = static_cast< int >(minIdxArr[ j ]);
-        }
-        if (maxArr[ j ] > fMaxVal) {
-            fMaxVal = maxArr[ j ];
-            fMaxIdx = static_cast< int >(maxIdxArr[ j ]);
-        }
+    for (int lane = 0; lane < 4; lane++) {
+        qwtSimdAvx2Consider(static_cast< int >(minIdxArr[ lane ]), minArr[ lane ],
+                            bestMinIdx, bestMinVal, false);
+        qwtSimdAvx2Consider(static_cast< int >(maxIdxArr[ lane ]), maxArr[ lane ],
+                            bestMaxIdx, bestMaxVal, true);
     }
 
-    for (; i < count; ++i) {
-        if (data[ i ] < fMinVal) {
-            fMinVal = data[ i ];
-            fMinIdx = i;
-        }
-        if (data[ i ] > fMaxVal) {
-            fMaxVal = data[ i ];
-            fMaxIdx = i;
-        }
+    for (; i < count; i++) {
+        const double value = data[ i ];
+        qwtSimdAvx2Consider(i, value, bestMinIdx, bestMinVal, false);
+        qwtSimdAvx2Consider(i, value, bestMaxIdx, bestMaxVal, true);
     }
 
-    return { fMinIdx, fMaxIdx, fMinVal, fMaxVal };
+    if (bestMinIdx < 0 || bestMaxIdx < 0)
+        return { -1, -1, DBL_MAX, -DBL_MAX };
+
+    return { bestMinIdx, bestMaxIdx, bestMinVal, bestMaxVal };
 }
 
-#endif  // AVX2 capable x86
+#endif  // QWT_SIMD_X86

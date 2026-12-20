@@ -27,6 +27,8 @@
 #include "qwt_series_data.h"
 #include "qwt_point_polar.h"
 #include "qwt_math.h"
+#include "qwt_raw_point_data.h"
+#include "qwt_simd_bounds.h"
 
 /**
  * @brief Check if a QPointF sample contains NaN or Inf
@@ -414,8 +416,30 @@ QwtPointSeriesData::QwtPointSeriesData(const QVector< QPointF >& samples) : QwtA
  */
 QRectF QwtPointSeriesData::boundingRect() const
 {
-    if (cachedBoundingRect.width() < 0.0)
-        cachedBoundingRect = qwtBoundingRect(*this);
+    if (cachedBoundingRect.width() < 0.0) {
+        const QwtRawPointView raw = qwtRawPointView(this);
+        if (raw.isValid()) {
+            /*
+              The direct scan returns the mathematical extrema and builds the
+              rectangle once. The generic qwtBoundingRect() path updates a
+              QRectF per sample, whose setters round at every step; tiny ULP
+              differences in the last bits are therefore intentional.
+             */
+            const QwtSimdBounds bounds = qwtSimdPointBounds(raw);
+            if (bounds.valid) {
+                QRectF rect;
+                rect.setLeft(bounds.minX);
+                rect.setRight(bounds.maxX);
+                rect.setTop(bounds.minY);
+                rect.setBottom(bounds.maxY);
+                cachedBoundingRect = rect;
+            } else {
+                cachedBoundingRect = QRectF(1.0, 1.0, -2.0, -2.0);
+            }
+        } else {
+            cachedBoundingRect = qwtBoundingRect(*this);
+        }
+    }
 
     return cachedBoundingRect;
 }
