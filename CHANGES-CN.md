@@ -1,3 +1,12 @@
+## Unreleased
+
+### Bug 修复
+
+- **`QwtPlotOpenGLCanvas` 在 HiDPI 屏幕上不再把设备像素比报成 1**
+    - `QwtPlotOpenGLCanvas::paintGL()` 创建与 FBO 同尺寸的 `QOpenGLPaintDevice` 后只手工缩放了 painter，设备自身的像素比仍为 1.0。`QwtPainter::devicePixelRatio()` 以及按像素计算的曲线削减因此仍按逻辑像素工作：在 200% 显示下 LTTB 的桶数只有 `QwtPlotCanvas` 的一半，窄谱峰的最高采样可能被跳过而圆点仍在，峰顶留下缺口。
+    - 现在通过 `setDevicePixelRatio()` 把画布比例传给绘制设备，并移除手工的 painter 缩放。桶数、像素列分箱与 `RoundPoints` 量化与光栅画布使用相同的设备像素预算，同时不改变逻辑几何和输出分辨率。
+    - 新增 `tests/gl_canvas_dpr_test`，在 100%、175% 与 200% 下检查绘制项看到的像素比是否与画布一致（没有 OpenGL 上下文时跳过）。
+
 ## tag:v7.7.0 (2026-12-19)
 
 ### 新功能

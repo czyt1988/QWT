@@ -234,9 +234,13 @@ void QwtPlotOpenGLCanvas::paintGL()
             d->fbo->bind();
 
             QOpenGLPaintDevice pd(fboSize);
+            // Report the real device ratio to QPaintDevice consumers such as
+            // QwtPointMapper through QwtPainter::devicePixelRatio(). Scaling
+            // the painter alone leaves the device at 1.0, so curve reduction
+            // and rounding would keep using logical pixels on high-DPI screens.
+            pd.setDevicePixelRatio(pixelRatio);
 
             QPainter fboPainter(&pd);
-            fboPainter.scale(pixelRatio, pixelRatio);
 
             /*
                 The FBO is sized to round( size * ratio ) device pixels, which

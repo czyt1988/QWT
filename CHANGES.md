@@ -1,3 +1,12 @@
+## Unreleased
+
+### Bug Fixes
+
+- **`QwtPlotOpenGLCanvas` no longer reports a device pixel ratio of 1 on high-DPI screens**
+    - `QwtPlotOpenGLCanvas::paintGL()` created its FBO-sized `QOpenGLPaintDevice` and scaled the painter manually while leaving the device ratio at 1.0. `QwtPainter::devicePixelRatio()` and the pixel-based curve reductions therefore saw logical pixels even on 200% displays: LTTB used half as many buckets as `QwtPlotCanvas`, and the highest samples of narrow peaks could be skipped while their symbols remained, leaving a gap at the peak tip.
+    - The paint device now receives the canvas ratio through `setDevicePixelRatio()` and the manual painter scale is removed. Bucket counts, pixel-column bins and `RoundPoints` quantization now use the same device pixel budget as the raster canvas, without changing the logical geometry or output resolution.
+    - New `tests/gl_canvas_dpr_test` runs at 100%, 175% and 200% (skipping when no OpenGL context is available) and checks the ratio seen by a paint item against the canvas ratio.
+
 ## tag:v7.7.0 (2026-12-19)
 
 ### New Features
