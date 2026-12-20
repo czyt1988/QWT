@@ -30,7 +30,8 @@
 #include "qwt_series_data.h"
 #include "qwt_point_data.h"
 #include "qwt_math.h"
-#include "qwt_simd_argminmax.h"
+#include "qwt_raw_point_data.h"
+#include "qwt_simd_point_reduce.h"
 
 #include <qpolygon.h>
 #include <qimage.h>
@@ -556,7 +557,8 @@ qwtPixelColumnReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap, const Qwt
     return polyline;
 }
 
-// Try to extract raw contiguous X/Y double pointers from the series data.
+// Try to extract raw contiguous X/Y double pointers for the legacy paths
+// that are not part of the MinMax/LTTB raw view migration (Adaptive).
 // Returns {nullptr, nullptr} if the series type does not support direct access.
 struct QwtRawPointData
 {
@@ -660,20 +662,20 @@ qwtMinMaxBucketReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
     Point* outPts = polyline.data();
     int n         = 0;
 
-    const QwtRawPointData raw = qwtTryGetRawPointData(series);
+    const QwtRawPointView raw = qwtRawPointView(series);
 
-    if (linearPath && raw.y != nullptr) {
+    if (linearPath && raw.isValid()) {
         const double xCnv = xMap.cnv(), xOff = xMap.p1() - xMap.ts1() * xCnv;
         const double yCnv = yMap.cnv(), yOff = yMap.p1() - yMap.ts1() * yCnv;
 
-        const bool hasRawX = raw.x != nullptr;
+        const bool hasRawX = raw.hasX();
 
         /*
             Scalar reduction of one bucket, skipping samples with a
             non-finite x or y like the generic path does. Used for the
-            whole range, when the pre-scan found non-finite y values,
-            and per bucket, when a SIMD bucket extremum sits on a
-            sample with a non-finite x.
+            buckets whose SIMD extremum sits on a sample with a non-finite
+            x and for buckets whose mapped extrema need the generic scalar
+            initialisation order.
          */
         auto reduceBucketScalar = [ & ](int b)
         {
@@ -685,13 +687,16 @@ qwtMinMaxBucketReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
             int minIdx = -1, maxIdx = -1;
 
             for (int i = start; i <= qMin(end, visTo); i++) {
-                const double y = raw.y[ i ];
+                const double y = qwtRawPointYAt(raw, i);
                 if (!std::isfinite(y))
                     continue;
 
-                const double x = hasRawX ? raw.x[ i ] : i;
-                if (!std::isfinite(x))
-                    continue;
+                double x = static_cast< double >(i);
+                if (hasRawX) {
+                    x = qwtRawPointXAt(raw, i);
+                    if (!std::isfinite(x))
+                        continue;
+                }
 
                 const double px = x * xCnv + xOff;
                 const double py = y * yCnv + yOff;
@@ -723,56 +728,46 @@ qwtMinMaxBucketReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
         };
 
         /*
-            Non-finite pre-scan of the y values only: scanning the x
-            array as well would double the memory traffic of the scan
-            ( ~10% frame time on 1M clean points, measured ). Samples
-            with a non-finite x are caught per bucket in the SIMD path
-            below instead.
+            The mapped kernel filters non-finite raw y values per sample and
+            compares the mapped py values, not the raw y values. A winner
+            with a non-finite raw x still needs the scalar fallback, because
+            the generic path drops such a sample.
          */
-        bool hasNonFinite = false;
-        for (int i = visFrom; i <= visTo; ++i) {
-            if (!std::isfinite(raw.y[ i ])) {
-                hasNonFinite = true;
-                break;
+        QVector< QwtMappedBucketExtremum > extrema(numBuckets);
+        qwtMinMaxBucketExtrema(raw, visFrom, visTo, numBuckets, bucketSize,
+                               yCnv, yOff, extrema.data());
+
+        for (int b = 0; b < numBuckets; b++) {
+            const QwtMappedBucketExtremum& e = extrema[ b ];
+            if (e.minIndex < 0 || e.maxIndex < 0) {
+                reduceBucketScalar(b);
+                continue;
             }
-        }
 
-        if (!hasNonFinite) {
-            // ===== SIMD fast path: all y values are finite =====
-            for (int b = 0; b < numBuckets; b++) {
-                const int start = visFrom + static_cast< int >(b * bucketSize);
-                const int end   = visFrom + static_cast< int >((b + 1) * bucketSize) - 1;
-                const int bEnd  = qMin(end, visTo);
-                const int count = bEnd - start + 1;
-                if (count <= 0)
-                    continue;
+            double xMinRaw = 0.0, xMaxRaw = 0.0;
+            if (hasRawX) {
+                xMinRaw = qwtRawPointXAt(raw, e.minIndex);
+                xMaxRaw = qwtRawPointXAt(raw, e.maxIndex);
 
-                const QwtArgMinMaxResult r = qwtSimdArgMinMax(raw.y + start, count);
-                const int minI             = start + r.minIdx;
-                const int maxI             = start + r.maxIdx;
-
-                if (hasRawX && (!std::isfinite(raw.x[ minI ]) || !std::isfinite(raw.x[ maxI ]))) {
-                    // a bucket extremum sits on a sample with NaN/Inf x:
-                    // qRound(NaN) == 0 would emit a phantom vertex at
-                    // column 0 - redo the bucket without those samples
+                if (!std::isfinite(xMinRaw) || !std::isfinite(xMaxRaw)) {
+                    // qRound(NaN) == 0 would emit a phantom vertex at column 0;
+                    // redo the bucket without the non-finite samples.
                     reduceBucketScalar(b);
                     continue;
                 }
-
-                const double xMin = hasRawX ? raw.x[ minI ] * xCnv + xOff : minI * xCnv + xOff;
-                const double xMax = hasRawX ? raw.x[ maxI ] * xCnv + xOff : maxI * xCnv + xOff;
-                const double yMin = r.minVal * yCnv + yOff;
-                const double yMax = r.maxVal * yCnv + yOff;
-
-                if (minI <= maxI)
-                    qwtAppendMinMaxPair< Point >(outPts, n, roundPoints, dpr, xMin, yMin, xMax, yMax);
-                else
-                    qwtAppendMinMaxPair< Point >(outPts, n, roundPoints, dpr, xMax, yMax, xMin, yMin);
             }
-        } else {
-            // ===== Scalar path with raw pointers (has non-finite y) =====
-            for (int b = 0; b < numBuckets; b++)
-                reduceBucketScalar(b);
+
+            const double xMin = hasRawX ? xMinRaw * xCnv + xOff
+                                        : e.minIndex * xCnv + xOff;
+            const double xMax = hasRawX ? xMaxRaw * xCnv + xOff
+                                        : e.maxIndex * xCnv + xOff;
+
+            if (e.minIndex <= e.maxIndex)
+                qwtAppendMinMaxPair< Point >(outPts, n, roundPoints, dpr,
+                                             xMin, e.minY, xMax, e.maxY);
+            else
+                qwtAppendMinMaxPair< Point >(outPts, n, roundPoints, dpr,
+                                             xMax, e.maxY, xMin, e.minY);
         }
     } else if (linearPath) {
         // ===== Scalar path with virtual sample() access =====
@@ -1022,19 +1017,20 @@ qwtLttbReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
     const double yCnv = linearPath ? yMap.cnv() : 0.0;
     const double yOff = linearPath ? yMap.p1() - yMap.ts1() * yCnv : 0.0;
 
-    const QwtRawPointData raw = qwtTryGetRawPointData(series);
-    const bool useRaw         = linearPath && (raw.y != nullptr);
+    const QwtRawPointView raw = qwtRawPointView(series);
+    const bool useRaw         = linearPath && raw.isValid();
 
     // map sample i to pixel coordinates, returns false for NaN/Inf samples
     auto mapSample = [ & ](int i, double& px, double& py)->bool {
         if (useRaw) {
-            const double y = raw.y[ i ];
-            if (std::isnan(y))
+            const double y = qwtRawPointYAt(raw, i);
+            const double x = raw.hasX() ? qwtRawPointXAt(raw, i)
+                                        : static_cast< double >(i);
+            if (!std::isfinite(x) || !std::isfinite(y))
                 return false;
 
-            const double x = (raw.x != nullptr) ? raw.x[ i ] : i;
-            px             = x * xCnv + xOff;
-            py             = y * yCnv + yOff;
+            px = x * xCnv + xOff;
+            py = y * yCnv + yOff;
         } else {
             const QPointF sample = series->sample(i);
             if (qwt_is_nan_or_inf(sample))
@@ -1137,23 +1133,51 @@ qwtLttbReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
         double bestArea = -1.0;
         int bestIndex   = -1;
 
-        for (int i = start; i <= qMin(end, visTo); i++) {
-            double px, py;
-            if (!mapSample(i, px, py))
-                continue;
+        const int bucketEnd = qMin(end, visTo);
+        bool areaEvaluated = false;
 
-            double area = 0.0;
-            if (nextValid >= 0) {
-                // twice the area of the triangle ( prev, point, avgNext )
-                area = qAbs( (px - prevX) * (buckets[ nextValid ].avgY - prevY)
-                             - (py - prevY) * (buckets[ nextValid ].avgX - prevX) );
+        if (useRaw && nextValid >= 0 && bucketEnd >= start) {
+            const QwtLttbAreaResult areaResult = qwtLttbAreaBest(
+                raw, start, bucketEnd, xCnv, xOff, yCnv, yOff,
+                prevX, prevY, buckets[ nextValid ].avgX, buckets[ nextValid ].avgY,
+                true);
+
+            if (areaResult.ok) {
+                areaEvaluated = true;
+                bestIndex     = areaResult.index;
+                bestArea      = areaResult.area;
+
+                if (bestIndex >= 0) {
+                    if (mapSample(bestIndex, bestX, bestY)) {
+                        // mapped coordinates recomputed with the scalar formula
+                    } else {
+                        areaEvaluated = false;
+                        bestIndex = -1;
+                        bestArea = -1.0;
+                    }
+                }
             }
+        }
 
-            if (area > bestArea) {
-                bestArea  = area;
-                bestX     = px;
-                bestY     = py;
-                bestIndex = i;
+        if (!areaEvaluated) {
+            for (int i = start; i <= bucketEnd; i++) {
+                double px, py;
+                if (!mapSample(i, px, py))
+                    continue;
+
+                double area = 0.0;
+                if (nextValid >= 0) {
+                    // twice the area of the triangle ( prev, point, avgNext )
+                    area = qAbs( (px - prevX) * (buckets[ nextValid ].avgY - prevY)
+                                 - (py - prevY) * (buckets[ nextValid ].avgX - prevX) );
+                }
+
+                if (area > bestArea) {
+                    bestArea  = area;
+                    bestX     = px;
+                    bestY     = py;
+                    bestIndex = i;
+                }
             }
         }
 

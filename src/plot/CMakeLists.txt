@@ -252,6 +252,9 @@ if(QWT_CONFIG_QWTPLOT)
         qwt_plot_axis_wheel_interaction.cpp
         qwt_plot_rescaler.cpp
         qwt_point_mapper.cpp
+        qwt_simd_point_reduce.cpp
+        qwt_simd_point_reduce_sse42.cpp
+        qwt_simd_point_reduce_avx2.cpp
         qwt_vectorfield_symbol.cpp
         qwt_sampling_thread.cpp
         qwt_scale_widget.cpp
@@ -455,6 +458,21 @@ target_include_directories(${QWTPLOT_LIB_NAME} PUBLIC
 target_compile_definitions(${QWTPLOT_LIB_NAME} PRIVATE QT_DLL)
 target_compile_definitions(${QWTPLOT_LIB_NAME} PUBLIC QWT_DLL)
 target_compile_definitions(${QWTPLOT_LIB_NAME} PRIVATE QWT_MAKEDLL)
+
+if(QWT_SIMD_X86)
+    target_compile_definitions(${QWTPLOT_LIB_NAME} PRIVATE QWT_SIMD_X86=1)
+    if(MSVC)
+        set_source_files_properties(qwt_simd_point_reduce_avx2.cpp PROPERTIES
+            COMPILE_OPTIONS "/arch:AVX2;/fp:precise")
+        set_source_files_properties(qwt_simd_point_reduce_sse42.cpp PROPERTIES
+            COMPILE_OPTIONS "/fp:precise")
+    elseif(CMAKE_CXX_COMPILER_ID MATCHES "GNU|Clang")
+        set_source_files_properties(qwt_simd_point_reduce_avx2.cpp PROPERTIES
+            COMPILE_OPTIONS "-mavx2;-ffp-contract=off")
+        set_source_files_properties(qwt_simd_point_reduce_sse42.cpp PROPERTIES
+            COMPILE_OPTIONS "-msse4.2;-ffp-contract=off")
+    endif()
+endif()
 
 ########################################################
 # install 
