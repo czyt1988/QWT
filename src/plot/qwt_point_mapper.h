@@ -93,15 +93,20 @@ public:
         PixelColumnReduce = 0x08,
 
         /**
-         * @brief Largest-Triangle-Three-Buckets (LTTB) downsampling
+         * @brief Largest-Triangle-Three-Buckets (LTTB) downsampling with extreme guard
          *
          * @details Divides the visible data into equal-count buckets and keeps
          *          the sample of each bucket, that forms the largest triangle
          *          with the previously selected point and the average of the
          *          next bucket. The first and last sample are always kept.
          *          Target bucket count is 4 * boundingRect() width in device
-         *          pixels ( see devicePixelRatio() ), the output is at most
-         *          one point per bucket.
+         *          pixels ( see devicePixelRatio() ). Every bucket's y-minimum
+         *          and y-maximum are recorded as well; an extreme that deviates
+         *          by more than one device pixel from the base polyline of the
+         *          neighboring selected points is inserted in sample order.
+         *          Global visible extremes are prioritized. At most
+         *          max( 2, xPixels ) extra points are added, so the output is
+         *          bounded by 4 * xPixels + max( 2, xPixels ).
          *          Overrides WeedOutIntermediatePoints when both are set.
          */
         LTTBReduce = 0x20,
@@ -146,6 +151,13 @@ public:
          *          features of at least 1 device pixel ( including in-column
          *          extrema and spikes ) are kept in sample order. For smooth
          *          data the output size is roughly the vertical pixel travel.
+         *          This is not a fixed multiple of the canvas width: multi-peak
+         *          or high frequency data can produce many more points, and
+         *          more rasterization time, than the default LTTBReduce. Use
+         *          AdaptiveColumnReduce for oversampled smooth spectra where
+         *          the best fidelity is worth that data-dependent cost, and
+         *          LTTBReduce / MinMaxReduce when the output budget must have a
+         *          hard upper bound.
          *
          *          Overrides all other reduction flags when set.
          */

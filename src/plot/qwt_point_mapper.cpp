@@ -37,6 +37,8 @@
 #include <qpen.h>
 #include <qpainter.h>
 
+#include <algorithm>
+
 #include <qthread.h>
 #include <qfuture.h>
 #include <qtconcurrentrun.h>
@@ -867,12 +869,119 @@ qwtMinMaxBucketReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
     return polyline;
 }
 
+// Per-bucket state of the LTTB reduction. In addition to the bucket average
+// used by the area selection it carries the y-extremes recorded for the
+// extreme guard and the selected base point. Keeping the fields in one
+// struct avoids a dozen small heap allocations per frame.
+struct QwtLttbBucket
+{
+    QwtLttbBucket()
+        : avgX(0.0)
+        , avgY(0.0)
+        , minX(0.0)
+        , minY(0.0)
+        , maxX(0.0)
+        , maxY(0.0)
+        , selectedX(0.0)
+        , selectedY(0.0)
+        , minIndex(-1)
+        , maxIndex(-1)
+        , count(0)
+        , nextValid(-1)
+        , selectedIndex(-1)
+        , prevSelected(-1)
+        , nextSelected(-1)
+    {
+    }
+
+    double avgX;
+    double avgY;
+    double minX;
+    double minY;
+    double maxX;
+    double maxY;
+    double selectedX;
+    double selectedY;
+    int minIndex;
+    int maxIndex;
+    int count;
+    int nextValid;
+    int selectedIndex;
+    int prevSelected;
+    int nextSelected;
+};
+
+// A bucket extreme that is missing from the base LTTB polyline. The
+// error is the vertical deviation in paint coordinates; globalExtreme
+// marks the minimum / maximum of the whole visible range, which is
+// always kept when the extra budget is assigned.
+struct QwtLttbExtra
+{
+    QwtLttbExtra()
+        : bucket(-1)
+        , index(-1)
+        , x(0.0)
+        , y(0.0)
+        , error(0.0)
+        , globalExtreme(false)
+    {
+    }
+
+    QwtLttbExtra(int bucket_, int index_, double x_, double y_, double error_, bool global_)
+        : bucket(bucket_)
+        , index(index_)
+        , x(x_)
+        , y(y_)
+        , error(error_)
+        , globalExtreme(global_)
+    {
+    }
+
+    int bucket;
+    int index;
+    double x;
+    double y;
+    double error;
+    bool globalExtreme;
+};
+
+// Vertical distance of ( px, py ) from the segment between two base
+// points. The data is normally x-monotone, so the segment is evaluated
+// at the candidate's x; degenerate or non-monotone segments fall back
+// to the nearer endpoint.
+static double qwtLttbDeviation(double px, double py,
+                               double ax, double ay, double bx, double by)
+{
+    const double dx = bx - ax;
+    if (qAbs(dx) > 1.0e-12) {
+        const double t = (px - ax) / dx;
+        if (t >= 0.0 && t <= 1.0)
+            return qAbs(py - (ay + t * (by - ay)));
+    } else if (py >= qMin(ay, by) && py <= qMax(ay, by)) {
+        return 0.0;
+    }
+
+    return qMin(qAbs(py - ay), qAbs(py - by));
+}
+
 // Largest-Triangle-Three-Buckets ( LTTB ) downsampling: divide the data
 // into N equal-count buckets and keep the sample of each bucket, that
 // forms the largest triangle with the previously selected point and the
 // average of the next bucket. The first and last sample are always kept,
 // so that the curve always spans the full data range.
 // O(n) time, O(N) output.
+//
+// Classic LTTB gives no guarantee for local extremes: a narrow peak that
+// fits into one bucket can be skipped when a neighboring shoulder forms
+// the larger triangle. This reduction therefore adds an extreme guard:
+// during the first pass the minimum and maximum sample of every bucket
+// are recorded. After the area selection, an extreme that deviates from
+// the polyline of its neighboring selected points by more than one
+// device pixel is added as an extra point, in sample order. Global
+// extremes are always preferred and the total number of extra points is
+// limited to one per device pixel column, so the base budget of
+// 4*xPixels points still bounds the output (at most 5*xPixels points, or
+// the unreduced count below the activation threshold).
 //
 // When roundPoints is false, the mapped coordinates keep their sub pixel
 // precision - what is the better choice for paint devices, where
@@ -937,16 +1046,16 @@ qwtLttbReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
         return true;
     };
 
-    // pass 1: average of the mapped coordinates per bucket
-    QVector< double > avgX(numBuckets, 0.0), avgY(numBuckets, 0.0);
-    QVector< int > cnt(numBuckets, 0);
+    QVector< QwtLttbBucket > buckets(numBuckets);
 
+    // pass 1: average of the mapped coordinates per bucket and the
+    // y-extremes needed by the guard after the area selection
     for (int b = 0; b < numBuckets; b++) {
         const int start = visFrom + static_cast< int >(b * bucketSize);
         const int end   = visFrom + static_cast< int >((b + 1) * bucketSize) - 1;
 
         double sx = 0.0, sy = 0.0;
-        int c     = 0;
+        QwtLttbBucket& bucket = buckets[ b ];
 
         for (int i = start; i <= qMin(end, visTo); i++) {
             double px, py;
@@ -955,59 +1064,54 @@ qwtLttbReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
 
             sx += px;
             sy += py;
-            c++;
+            bucket.count++;
+
+            if (bucket.minIndex < 0) {
+                bucket.minIndex = bucket.maxIndex = i;
+                bucket.minX = bucket.maxX = px;
+                bucket.minY = bucket.maxY = py;
+            } else {
+                if (py < bucket.minY) {
+                    bucket.minIndex = i;
+                    bucket.minX     = px;
+                    bucket.minY     = py;
+                }
+                if (py > bucket.maxY) {
+                    bucket.maxIndex = i;
+                    bucket.maxX     = px;
+                    bucket.maxY     = py;
+                }
+            }
         }
 
-        if (c > 0) {
-            avgX[ b ] = sx / c;
-            avgY[ b ] = sy / c;
+        if (bucket.count > 0) {
+            bucket.avgX = sx / bucket.count;
+            bucket.avgY = sy / bucket.count;
         }
-        cnt[ b ] = c;
     }
 
     // index of the next bucket, that holds valid samples
-    QVector< int > nextValidBucket(numBuckets, -1);
     {
         int next = -1;
         for (int b = numBuckets - 1; b >= 0; b--) {
-            nextValidBucket[ b ] = next;
-            if (cnt[ b ] > 0)
+            buckets[ b ].nextValid = next;
+            if (buckets[ b ].count > 0)
                 next = b;
         }
     }
 
-    polyline.resize(numBuckets);
-    Point* outPts = polyline.data();
-    int n         = 0;
-
-    double lastX = 0.0, lastY = 0.0;  // coordinates of the last emitted point
-    bool haveLast = false;
-
-    auto appendPoint = [ & ](double px, double py) {
-        if (roundPoints) {
-            // round to the device pixel grid
-            px = qwtRoundValueF(px * dpr) / dpr;
-            py = qwtRoundValueF(py * dpr) / dpr;
-        }
-        if (haveLast && px == lastX && py == lastY)
-            return;
-
-        outPts[ n++ ] = qwtMakePointD< Point >(px, py);
-        lastX         = px;
-        lastY         = py;
-        haveLast      = true;
-    };
-
     // bucket 0: keep the first valid sample of the data
     double prevX = 0.0, prevY = 0.0;
     bool havePrev = false;
+    int firstValid = -1;
 
     for (int i = visFrom; i <= visTo; i++) {
         double px, py;
         if (mapSample(i, px, py)) {
-            prevX    = px;
-            prevY    = py;
-            havePrev = true;
+            prevX      = px;
+            prevY      = py;
+            havePrev   = true;
+            firstValid = i;
             break;
         }
     }
@@ -1017,7 +1121,9 @@ qwtLttbReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
         return polyline;
     }
 
-    appendPoint(prevX, prevY);
+    buckets[ 0 ].selectedIndex = firstValid;
+    buckets[ 0 ].selectedX     = prevX;
+    buckets[ 0 ].selectedY     = prevY;
 
     // middle buckets: keep the sample forming the largest triangle with
     // the previous selection and the average of the next valid bucket
@@ -1025,10 +1131,11 @@ qwtLttbReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
         const int start = visFrom + static_cast< int >(b * bucketSize);
         const int end   = visFrom + static_cast< int >((b + 1) * bucketSize) - 1;
 
-        const int nb = nextValidBucket[ b ];
+        const int nextValid = buckets[ b ].nextValid;
 
         double bestX = 0.0, bestY = 0.0;
         double bestArea = -1.0;
+        int bestIndex   = -1;
 
         for (int i = start; i <= qMin(end, visTo); i++) {
             double px, py;
@@ -1036,23 +1143,26 @@ qwtLttbReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
                 continue;
 
             double area = 0.0;
-            if (nb >= 0) {
+            if (nextValid >= 0) {
                 // twice the area of the triangle ( prev, point, avgNext )
-                area = qAbs( (px - prevX) * (avgY[ nb ] - prevY)
-                             - (py - prevY) * (avgX[ nb ] - prevX) );
+                area = qAbs( (px - prevX) * (buckets[ nextValid ].avgY - prevY)
+                             - (py - prevY) * (buckets[ nextValid ].avgX - prevX) );
             }
 
             if (area > bestArea) {
-                bestArea = area;
-                bestX    = px;
-                bestY    = py;
+                bestArea  = area;
+                bestX     = px;
+                bestY     = py;
+                bestIndex = i;
             }
         }
 
-        if (bestArea >= 0.0) {
+        if (bestIndex >= 0) {
+            buckets[ b ].selectedIndex = bestIndex;
+            buckets[ b ].selectedX     = bestX;
+            buckets[ b ].selectedY     = bestY;
             prevX = bestX;
             prevY = bestY;
-            appendPoint(prevX, prevY);
         }
     }
 
@@ -1064,13 +1174,182 @@ qwtLttbReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
         for (int i = visTo; i >= qMax(start, visFrom); i--) {
             double px, py;
             if (mapSample(i, px, py)) {
-                appendPoint(px, py);
+                buckets[ numBuckets - 1 ].selectedIndex = i;
+                buckets[ numBuckets - 1 ].selectedX     = px;
+                buckets[ numBuckets - 1 ].selectedY     = py;
                 break;
             }
         }
     }
 
-    polyline.resize(n);
+    // Extreme guard: every bucket's y-min/y-max is compared with the base
+    // polyline formed by the area-selected points of the neighboring
+    // buckets. Only extremes that stick out by more than one device pixel
+    // are worth an extra point.
+    const double tolerance = 1.0 / qMax( dpr, 1.0e-9 );
+    const int maxExtraPoints = qMax( 2, xPixels );
+
+    {
+        int previous = -1;
+        for (int b = 0; b < numBuckets; b++) {
+            buckets[ b ].prevSelected = previous;
+            if (buckets[ b ].selectedIndex >= 0)
+                previous = b;
+        }
+
+        int next = -1;
+        for (int b = numBuckets - 1; b >= 0; b--) {
+            buckets[ b ].nextSelected = next;
+            if (buckets[ b ].selectedIndex >= 0)
+                next = b;
+        }
+    }
+
+    int globalMinIndex = -1, globalMaxIndex = -1;
+    double globalMinY = 0.0, globalMaxY = 0.0;
+    for (int b = 0; b < numBuckets; b++) {
+        const QwtLttbBucket& bucket = buckets[ b ];
+        if (bucket.minIndex < 0)
+            continue;
+
+        if (globalMinIndex < 0 || bucket.minY < globalMinY) {
+            globalMinIndex = bucket.minIndex;
+            globalMinY     = bucket.minY;
+        }
+        if (globalMaxIndex < 0 || bucket.maxY > globalMaxY) {
+            globalMaxIndex = bucket.maxIndex;
+            globalMaxY     = bucket.maxY;
+        }
+    }
+
+    // Prefer the global extremes, then the visually largest deviations.
+    // The extra budget is bounded by one point per device pixel column;
+    // the base 4*xPixels budget is therefore increased by at most xPixels.
+    // Only the best maxExtraPoints candidates are kept, in a heap whose
+    // root is the worst one, so candidate memory is bounded as well.
+    auto better = [](const QwtLttbExtra& a, const QwtLttbExtra& b) {
+        if (a.globalExtreme != b.globalExtreme)
+            return a.globalExtreme;
+        if (a.error != b.error)
+            return a.error > b.error;
+        if (a.bucket != b.bucket)
+            return a.bucket < b.bucket;
+        return a.index < b.index;
+    };
+
+    QVector< QwtLttbExtra > extras;
+    extras.reserve( maxExtraPoints );
+
+    for (int b = 0; b < numBuckets; b++) {
+        const QwtLttbBucket& bucket = buckets[ b ];
+        if (bucket.selectedIndex < 0 || bucket.minIndex < 0)
+            continue;
+
+        const int candidates[ 2 ] = { bucket.minIndex, bucket.maxIndex };
+
+        for (int c = 0; c < 2; c++) {
+            const int index = candidates[ c ];
+            if (c == 1 && index == candidates[ 0 ])
+                continue;
+            if (index == bucket.selectedIndex || index == buckets[ 0 ].selectedIndex
+                || index == buckets[ numBuckets - 1 ].selectedIndex) {
+                continue;
+            }
+
+            const double px = (c == 0) ? bucket.minX : bucket.maxX;
+            const double py = (c == 0) ? bucket.minY : bucket.maxY;
+
+            const bool before = index < bucket.selectedIndex;
+            int neighbor = before ? bucket.prevSelected : bucket.nextSelected;
+            while (neighbor >= 0 && buckets[ neighbor ].selectedIndex == bucket.selectedIndex)
+                neighbor = before ? buckets[ neighbor ].prevSelected : buckets[ neighbor ].nextSelected;
+
+            double error = 0.0;
+            if (neighbor < 0) {
+                // no base point on this side of the selected sample
+                error = qAbs( py - bucket.selectedY );
+            } else if (before) {
+                error = qwtLttbDeviation( px, py, buckets[ neighbor ].selectedX,
+                                          buckets[ neighbor ].selectedY,
+                                          bucket.selectedX, bucket.selectedY );
+            } else {
+                error = qwtLttbDeviation( px, py, bucket.selectedX, bucket.selectedY,
+                                          buckets[ neighbor ].selectedX, buckets[ neighbor ].selectedY );
+            }
+
+            if (error <= tolerance)
+                continue;
+
+            const bool global = (index == globalMinIndex) || (index == globalMaxIndex);
+            const QwtLttbExtra candidate( b, index, px, py, error, global );
+            if (extras.size() < maxExtraPoints) {
+                extras.append( candidate );
+                std::push_heap( extras.begin(), extras.end(), better );
+            } else if (better( candidate, extras.first() )) {
+                std::pop_heap( extras.begin(), extras.end(), better );
+                extras.last() = candidate;
+                std::push_heap( extras.begin(), extras.end(), better );
+            }
+        }
+    }
+
+    std::sort( extras.begin(), extras.end(),
+               [](const QwtLttbExtra& a, const QwtLttbExtra& b) {
+                   if (a.bucket != b.bucket)
+                       return a.bucket < b.bucket;
+                   return a.index < b.index;
+               } );
+
+    // Merge the chosen extras into the base selections in sample order.
+    const int extraCount = extras.size();
+    polyline.reserve( numBuckets + extraCount );
+
+    double lastOutX = 0.0, lastOutY = 0.0;
+    bool haveOutput = false;
+
+    auto appendPoint = [ & ](double px, double py) {
+        if (roundPoints) {
+            // round to the device pixel grid
+            px = qwtRoundValueF(px * dpr) / dpr;
+            py = qwtRoundValueF(py * dpr) / dpr;
+        }
+        if (haveOutput && px == lastOutX && py == lastOutY)
+            return;
+
+        polyline.append( qwtMakePointD< Point >(px, py) );
+        lastOutX  = px;
+        lastOutY  = py;
+        haveOutput = true;
+    };
+
+    int extra = 0;
+    for (int b = 0; b < numBuckets; b++) {
+        const QwtLttbBucket& bucket = buckets[ b ];
+        if (bucket.selectedIndex < 0)
+            continue;
+
+        while (extra < extraCount && extras[ extra ].bucket < b)
+            extra++;
+
+        int extraEnd = extra;
+        while (extraEnd < extraCount && extras[ extraEnd ].bucket == b)
+            extraEnd++;
+
+        int k = extra;
+        while (k < extraEnd && extras[ k ].index < bucket.selectedIndex) {
+            appendPoint(extras[ k ].x, extras[ k ].y);
+            k++;
+        }
+
+        appendPoint(bucket.selectedX, bucket.selectedY);
+
+        while (k < extraEnd) {
+            appendPoint(extras[ k ].x, extras[ k ].y);
+            k++;
+        }
+        extra = extraEnd;
+    }
+
     return polyline;
 }
 

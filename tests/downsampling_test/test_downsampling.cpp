@@ -72,6 +72,28 @@ namespace
         return QRectF(0.0, 0.0, CanvasWidth, CanvasHeight);
     }
 
+    int xPixelsFor(qreal dpr)
+    {
+        return qAbs(qRound(CanvasWidth * dpr)) + 1;
+    }
+
+    // LTTB reduces to 4*xPixels base points plus at most xPixels guarded
+    // extremes ( at least two when the width is tiny )
+    qsizetype lttbOutputBound(qreal dpr)
+    {
+        const int xPixels = xPixelsFor(dpr);
+        return qsizetype(4 * xPixels) + qMax(2, xPixels);
+    }
+
+    bool hasMappedPoint(const QPolygonF& polyline, double x, double y, double eps = 1.0e-6)
+    {
+        for (const QPointF& p : polyline) {
+            if (qAbs(p.x() - x) <= eps && qAbs(p.y() - y) <= eps)
+                return true;
+        }
+        return false;
+    }
+
     // A series, that can not be accessed by raw pointers,
     // so that the generic sample() code paths are used.
     class TestSeries: public QwtSeriesData< QPointF >
@@ -119,14 +141,108 @@ void TestDownsampling::testLttbOutputSizeAndEndpoints()
 
     const QPolygonF polyline = mapper.toPolygonF(xMap, yMap, &series, 0, x.size() - 1);
 
-    // one point per bucket: 4 buckets per pixel column
-    QCOMPARE(polyline.size(), qsizetype(NumBuckets));
+    // one base point per bucket plus a bounded number of guarded extremes
+    QVERIFY(polyline.size() >= qsizetype(NumBuckets));
+    QVERIFY(polyline.size() <= lttbOutputBound(1.0));
 
     // the first and last sample are always kept
     QCOMPARE(polyline.first().x(), xMap.transform(x.first()));
     QCOMPARE(polyline.first().y(), yMap.transform(y.first()));
     QCOMPARE(polyline.last().x(), xMap.transform(x.last()));
     QCOMPARE(polyline.last().y(), yMap.transform(y.last()));
+}
+
+void TestDownsampling::testLttbNarrowPeaksPreserved()
+{
+    // 4096 samples on a 100 px canvas -> buckets of about 10 samples. The
+    // peaks below occupy seven samples only and have the shape of the
+    // narrow spectral lines that made the area criterion skip the apex,
+    // depending on where the bucket boundaries fall.
+    const int n = 4096;
+    QVector< double > x(n), y(n);
+    for (int i = 0; i < n; i++) {
+        x[ i ] = 10.0 * i / (n - 1);
+        y[ i ] = 0.0;
+    }
+
+    QVector< int > apexIndices;
+    const double peakShape[] = { 0.58, 0.78, 1.0, 0.92, 0.84, 0.76, 0.52 };
+    for (int k = 0; k < 24; k++) {
+        const int c = 400 + k * 151;
+        for (int j = 0; j < 7; j++)
+            y[ c - 2 + j ] = peakShape[ j ];
+        apexIndices.append(c);
+    }
+
+    QwtPointArrayData< double > series(x, y);
+    const QwtScaleMap xMap = buildXMap();
+    const QwtScaleMap yMap = buildYMap();
+
+    for (qreal dpr : { 1.0, 2.0 }) {
+        QwtPointMapper mapper;
+        mapper.setBoundingRect(canvasRect());
+        mapper.setDevicePixelRatio(dpr);
+        mapper.setFlag(QwtPointMapper::LTTBReduce, true);
+
+        const QPolygonF polyline = mapper.toPolygonF(xMap, yMap, &series, 0, x.size() - 1);
+        QVERIFY(polyline.size() <= lttbOutputBound(dpr));
+
+        double lastX = -std::numeric_limits< double >::max();
+        for (const QPointF& p : polyline) {
+            QVERIFY(p.x() >= lastX);
+            lastX = p.x();
+        }
+
+        for (int index : qwt_as_const(apexIndices)) {
+            const double px = xMap.transform(x[ index ]);
+            const double py = yMap.transform(y[ index ]);
+            QVERIFY2(hasMappedPoint(polyline, px, py),
+                qPrintable(QString("narrow apex %1 lost at dpr %2").arg(index).arg(dpr)));
+        }
+    }
+}
+
+void TestDownsampling::testLttbExtraBudgetBounded()
+{
+    const int n = 8192;
+    QVector< double > x(n), y(n);
+    int maxIndex = 0;
+    for (int i = 0; i < n; i++) {
+        x[ i ] = 10.0 * i / (n - 1);
+        // deterministic pseudo-random values in [0, 1)
+        const double v = std::sin(i * 12.9898) * 43758.5453;
+        y[ i ] = v - std::floor(v);
+        if (y[ i ] > y[ maxIndex ])
+            maxIndex = i;
+    }
+
+    QwtPointArrayData< double > series(x, y);
+    const QwtScaleMap xMap = buildXMap();
+    const QwtScaleMap yMap = buildYMap();
+
+    for (qreal dpr : { 1.0, 2.0 }) {
+        QwtPointMapper mapper;
+        mapper.setBoundingRect(canvasRect());
+        mapper.setDevicePixelRatio(dpr);
+        mapper.setFlag(QwtPointMapper::LTTBReduce, true);
+
+        const QPolygonF polyline = mapper.toPolygonF(xMap, yMap, &series, 0, x.size() - 1);
+        QVERIFY(polyline.size() > qsizetype(4 * xPixelsFor(dpr)));
+        QVERIFY(polyline.size() <= lttbOutputBound(dpr));
+
+        // the global maximum is an unconditional priority of the guard
+        QVERIFY(hasMappedPoint(polyline, xMap.transform(x[ maxIndex ]),
+                               yMap.transform(y[ maxIndex ])));
+
+        // the rounded path still respects the budget and stays pixel aligned
+        mapper.setFlag(QwtPointMapper::RoundPoints, true);
+        const QPolygonF rounded = mapper.toPolygonF(xMap, yMap, &series, 0, x.size() - 1);
+        QVERIFY(rounded.size() <= lttbOutputBound(dpr));
+        for (const QPointF& p : rounded) {
+            QCOMPARE(p.x() * dpr, double(qRound(p.x() * dpr)));
+            QCOMPARE(p.y() * dpr, double(qRound(p.y() * dpr)));
+        }
+    }
 }
 
 void TestDownsampling::testLttbRounding()
@@ -145,7 +261,7 @@ void TestDownsampling::testLttbRounding()
 
     const QPolygonF polyline = mapper.toPolygonF(xMap, yMap, &series, 0, x.size() - 1);
 
-    QVERIFY(polyline.size() <= qsizetype(NumBuckets));
+    QVERIFY(polyline.size() <= lttbOutputBound(1.0));
 
     for (const QPointF& p : polyline) {
         QCOMPARE(p.x(), double(qRound(p.x())));
@@ -314,7 +430,7 @@ void TestDownsampling::testGenericSeriesPath()
 
     const QPolygonF polyline = mapper.toPolygonF(xMap, yMap, &series, 0, x.size() - 1);
 
-    QVERIFY(polyline.size() <= qsizetype(NumBuckets));
+    QVERIFY(polyline.size() <= lttbOutputBound(1.0));
     QVERIFY(polyline.size() > qsizetype(2 * CanvasWidth));
 
     QCOMPARE(polyline.first().x(), xMap.transform(x.first()));

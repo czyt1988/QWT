@@ -308,7 +308,7 @@ public:
         FilterPointsPixel = 0x20,
 
         /**
-         * Largest-Triangle-Three-Buckets (LTTB) downsampling.
+         * Largest-Triangle-Three-Buckets (LTTB) downsampling with extreme guard.
          *
          * Divides the visible data range into N equal-count buckets and keeps
          * the sample of each bucket, that forms the largest triangle with the
@@ -316,10 +316,23 @@ public:
          * The first and last sample are always kept.
          * N is auto-calculated as 4 * canvasWidth.
          *
-         * Output size: ~N points. O(n) time complexity.
+         * Classic LTTB does not guarantee that local extremes survive. The
+         * implementation therefore records the y-minimum and y-maximum of
+         * every bucket during the first pass and inserts an extreme in sample
+         * order when it deviates by more than one device pixel from the base
+         * polyline of its neighboring selected points. Global visible extremes
+         * are always prioritized. At most one extra point per device pixel
+         * column is added, so the output size is bounded by
+         * 4 * xPixels + max( 2, xPixels ) - at most about 5 * width points.
+         *
+         * Output size: ~N points + a bounded number of guarded extremes.
+         * O(n) time complexity (two passes over the samples + O(N) guard).
          * Preserves the visual shape of the curve ( f.e. narrow peaks )
          * much better than the MinMax bucket algorithm, at the cost of
-         * being slightly slower.
+         * being somewhat slower than the SIMD accelerated MinMax buckets.
+         * Unlike FilterPointsAdaptive its output budget is fixed and does not
+         * depend on the vertical travel of the curve, which makes it the
+         * predictable default for dense scientific data.
          *
          * @note Implemented for QwtPlotCurve::Lines only
          * @note Overrides FilterPointsAggressive when both are set
@@ -370,7 +383,12 @@ public:
          * vertically and one column horizontally. For smooth data the output
          * size is roughly the vertical pixel travel - typically larger than
          * FilterPointsLTTB ( the price of the shape preservation ), but far
-         * below the unreduced point count.
+         * below the unreduced point count. The output budget is not a fixed
+         * multiple of the canvas width: multi-peak or high frequency data can
+         * emit many more points and take longer to rasterize than the default
+         * LTTB. Use it for oversampled smooth spectra and whenever the highest
+         * fidelity is worth that data-dependent cost; use FilterPointsLTTB or
+         * FilterPointsMinMaxLTTB when a hard output / frame-time bound matters.
          *
          * @note Implemented for QwtPlotCurve::Lines only
          * @note Overrides all other FilterPoints reductions when both are set

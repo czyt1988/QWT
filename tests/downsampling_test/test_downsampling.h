@@ -24,8 +24,14 @@ class TestDownsampling : public QObject
     Q_OBJECT
 
 private slots:
-    /// LTTB emits one point per bucket and always keeps the endpoints
+    /// LTTB emits one base point per bucket, bounded extras, and keeps endpoints
     void testLttbOutputSizeAndEndpoints();
+
+    /// Narrow spikes that fit into a single bucket keep their apex
+    void testLttbNarrowPeaksPreserved();
+
+    /// The extreme guard never exceeds the 4W + W point budget
+    void testLttbExtraBudgetBounded();
 
     /// With RoundPoints the LTTB output is snapped to integer pixels
     void testLttbRounding();
