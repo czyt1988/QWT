@@ -65,7 +65,7 @@ inline void qwtSimdAvx2Consider(int index, double value,
   vectors are updated. Horizontal and tail reductions compare equal values
   by index, which makes all ISA paths agree with the scalar first-index rule.
  */
-QWT_SIMD_AVX2_NOINLINE QwtArgMinMaxResult qwtSimdArgMinMaxAVX2(const double* data, int count)
+QWT_SIMD_AVX2_NOINLINE Q_DECL_HIDDEN QwtArgMinMaxResult qwtSimdArgMinMaxAVX2(const double* data, int count)
 {
     if (data == nullptr || count <= 0)
         return { -1, -1, DBL_MAX, -DBL_MAX };
@@ -82,7 +82,7 @@ QWT_SIMD_AVX2_NOINLINE QwtArgMinMaxResult qwtSimdArgMinMaxAVX2(const double* dat
     const __m256d signMask = _mm256_set1_pd(-0.0);
 
     int i = 0;
-    for (; i + 4 <= count; i += 4) {
+    for (; count - i >= 4; i += 4) {
         const __m256d values = _mm256_loadu_pd(data + i);
         const __m256d absVal = _mm256_andnot_pd(signMask, values);
         const __m256d finite = _mm256_cmp_pd(absVal, dblMax, _CMP_LE_OQ);

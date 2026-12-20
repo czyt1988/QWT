@@ -50,7 +50,7 @@ inline void qwtSimdSseConsider(int index, double value,
   updating values and indices, so NaN and infinity can never desynchronise
   the two tracks.
  */
-QWT_SIMD_SSE42_NOINLINE QwtArgMinMaxResult qwtSimdArgMinMaxSSE42(const double* data, int count)
+QWT_SIMD_SSE42_NOINLINE Q_DECL_HIDDEN QwtArgMinMaxResult qwtSimdArgMinMaxSSE42(const double* data, int count)
 {
     if (data == nullptr || count <= 0)
         return { -1, -1, DBL_MAX, -DBL_MAX };
@@ -67,7 +67,7 @@ QWT_SIMD_SSE42_NOINLINE QwtArgMinMaxResult qwtSimdArgMinMaxSSE42(const double* d
     const __m128d signMask = _mm_set1_pd(-0.0);
 
     int i = 0;
-    for (; i + 2 <= count; i += 2) {
+    for (; count - i >= 2; i += 2) {
         const __m128d values = _mm_loadu_pd(data + i);
         const __m128d absVal = _mm_andnot_pd(signMask, values);
         const __m128d finite = _mm_cmp_pd(absVal, dblMax, _CMP_LE_OQ);

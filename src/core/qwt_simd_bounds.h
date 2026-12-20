@@ -25,7 +25,12 @@ struct QwtSimdBounds
     double maxY;
 };
 
-QwtSimdBounds qwtSimdPointBoundsScalar(const QwtRawPointView& view);
-QwtSimdBounds qwtSimdPointBounds(const QwtRawPointView& view);
+Q_DECL_HIDDEN QwtSimdBounds qwtSimdPointBoundsScalar(const QwtRawPointView& view);
+Q_DECL_HIDDEN QwtSimdBounds qwtSimdPointBounds(const QwtRawPointView& view);
+
+#if defined(QWT_SIMD_X86)
+Q_DECL_HIDDEN QwtSimdBounds qwtSimdPointBoundsSSE42(const QwtRawPointView& view);
+Q_DECL_HIDDEN QwtSimdBounds qwtSimdPointBoundsAVX2(const QwtRawPointView& view);
+#endif
 
 #endif  // QWT_SIMD_BOUNDS_H

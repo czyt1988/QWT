@@ -108,11 +108,11 @@ inline void qwtMinMaxConsiderCandidate(int index, double mappedY,
     }
 }
 
-void qwtMinMaxBucketExtrema(const QwtRawPointView& view,
-                            int visFrom, int visTo,
-                            int numBuckets, double bucketSize,
-                            double yCnv, double yOff,
-                            QwtMappedBucketExtremum* result);
+Q_DECL_HIDDEN void qwtMinMaxBucketExtrema(const QwtRawPointView& view,
+                                          int visFrom, int visTo,
+                                          int numBuckets, double bucketSize,
+                                          double yCnv, double yOff,
+                                          QwtMappedBucketExtremum* result);
 
 struct QwtLttbAreaResult
 {
@@ -136,20 +136,45 @@ const int QWT_LTTB_SIMD_MIN_BUCKET = 16;
   coordinates are skipped. When hasNext is false every candidate gets
   area = 0, which selects the first valid sample, like the original loop.
  */
-QwtLttbAreaResult qwtLttbAreaBestScalar(const QwtRawPointView& view,
-                                        int start, int end,
-                                        double xCnv, double xOff,
-                                        double yCnv, double yOff,
-                                        double prevX, double prevY,
-                                        double nextAvgX, double nextAvgY,
-                                        bool hasNext);
+Q_DECL_HIDDEN QwtLttbAreaResult qwtLttbAreaBestScalar(const QwtRawPointView& view,
+                                                      int start, int end,
+                                                      double xCnv, double xOff,
+                                                      double yCnv, double yOff,
+                                                      double prevX, double prevY,
+                                                      double nextAvgX, double nextAvgY,
+                                                      bool hasNext);
 
-QwtLttbAreaResult qwtLttbAreaBest(const QwtRawPointView& view,
-                                  int start, int end,
-                                  double xCnv, double xOff,
-                                  double yCnv, double yOff,
-                                  double prevX, double prevY,
-                                  double nextAvgX, double nextAvgY,
-                                  bool hasNext);
+Q_DECL_HIDDEN QwtLttbAreaResult qwtLttbAreaBest(const QwtRawPointView& view,
+                                                int start, int end,
+                                                double xCnv, double xOff,
+                                                double yCnv, double yOff,
+                                                double prevX, double prevY,
+                                                double nextAvgX, double nextAvgY,
+                                                bool hasNext);
+
+#if defined(QWT_SIMD_X86)
+Q_DECL_HIDDEN void qwtMinMaxBucketExtremaSSE42(const QwtRawPointView& view,
+                                               int visFrom, int visTo,
+                                               int numBuckets, double bucketSize,
+                                               double yCnv, double yOff,
+                                               QwtMappedBucketExtremum* result);
+Q_DECL_HIDDEN void qwtMinMaxBucketExtremaAVX2(const QwtRawPointView& view,
+                                              int visFrom, int visTo,
+                                              int numBuckets, double bucketSize,
+                                              double yCnv, double yOff,
+                                              QwtMappedBucketExtremum* result);
+Q_DECL_HIDDEN QwtLttbAreaResult qwtLttbAreaBestSSE42(const QwtRawPointView& view,
+                                                     int start, int end,
+                                                     double xCnv, double xOff,
+                                                     double yCnv, double yOff,
+                                                     double prevX, double prevY,
+                                                     double nextAvgX, double nextAvgY);
+Q_DECL_HIDDEN QwtLttbAreaResult qwtLttbAreaBestAVX2(const QwtRawPointView& view,
+                                                    int start, int end,
+                                                    double xCnv, double xOff,
+                                                    double yCnv, double yOff,
+                                                    double prevX, double prevY,
+                                                    double nextAvgX, double nextAvgY);
+#endif
 
 #endif  // QWT_SIMD_POINT_REDUCE_H

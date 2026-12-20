@@ -143,7 +143,7 @@ void qwtMinMaxBucketsAvx2Typed(const QwtRawPointView& view, const Loader& loader
         __m256d maxIdxVec = _mm256_set1_pd(static_cast< double >(first));
 
         int i = first + 1;
-        for (; i + 4 <= end + 1; i += 4) {
+        for (; end - i >= 3; i += 4) {
             const __m256d values = loader.load4(i);
             const __m256d finite = _mm256_cmp_pd(
                 _mm256_andnot_pd(signMask, values), dblMax, _CMP_LE_OQ);
@@ -189,7 +189,7 @@ void qwtMinMaxBucketsAvx2Typed(const QwtRawPointView& view, const Loader& loader
 
 }  // namespace
 
-void qwtMinMaxBucketExtremaAVX2(const QwtRawPointView& view,
+Q_DECL_HIDDEN void qwtMinMaxBucketExtremaAVX2(const QwtRawPointView& view,
                                 int visFrom, int visTo,
                                 int numBuckets, double bucketSize,
                                 double yCnv, double yOff,
@@ -450,7 +450,7 @@ QwtLttbAreaResult qwtLttbAreaBestAvx2Typed(const QwtRawPointView& view,
 
 }  // namespace
 
-QwtLttbAreaResult qwtLttbAreaBestAVX2(const QwtRawPointView& view,
+Q_DECL_HIDDEN QwtLttbAreaResult qwtLttbAreaBestAVX2(const QwtRawPointView& view,
                                       int start, int end,
                                       double xCnv, double xOff,
                                       double yCnv, double yOff,

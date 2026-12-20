@@ -7,14 +7,11 @@
   Internal SIMD runtime selection shared by the core and plot libraries.
   This header is not installed and is not part of the public API.
 
-  QWT_SIMD_X86 is defined by the build system for x86/x86-64 targets. The
-  fallback below only keeps the header usable in standalone checks.
+  QWT_SIMD_X86 is defined by the build system for x86/x86-64 targets. Without
+  it only the scalar path is compiled; the header deliberately does not
+  second-guess the build system, because the ISA kernel translation units
+  depend on the same decision for their per-file compiler flags.
  */
-#if !defined(QWT_SIMD_X86)
-#if defined(_M_X64) || defined(_M_IX86) || defined(__x86_64__) || defined(__i386__)
-#define QWT_SIMD_X86 1
-#endif
-#endif
 
 #if defined(QWT_SIMD_X86)
 #if defined(_MSC_VER)

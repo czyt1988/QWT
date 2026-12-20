@@ -136,7 +136,7 @@ QwtSimdBounds qwtSimdBoundsSseAos(const QwtRawPointView& view)
 {
     QwtSseBoundsAccumulator accumulator;
     int i = 0;
-    for (; i + 2 <= view.size; i += 2) {
+    for (; view.size - i >= 2; i += 2) {
         const double* p = reinterpret_cast< const double* >(view.points + i);
         const __m128d a = _mm_loadu_pd(p);
         const __m128d b = _mm_loadu_pd(p + 2);
@@ -154,7 +154,7 @@ QwtSimdBounds qwtSimdBoundsSseSoaDouble(const QwtRawPointView& view)
 {
     QwtSseBoundsAccumulator accumulator;
     int i = 0;
-    for (; i + 2 <= view.size; i += 2) {
+    for (; view.size - i >= 2; i += 2) {
         const __m128d x = _mm_loadu_pd(view.xDouble + i);
         const __m128d y = _mm_loadu_pd(view.yDouble + i);
         accumulator.update(x, y);
@@ -169,7 +169,7 @@ QwtSimdBounds qwtSimdBoundsSseSoaFloat(const QwtRawPointView& view)
 {
     QwtSseBoundsAccumulator accumulator;
     int i = 0;
-    for (; i + 2 <= view.size; i += 2) {
+    for (; view.size - i >= 2; i += 2) {
         const __m128 fx = _mm_castsi128_ps(
             _mm_loadl_epi64(reinterpret_cast< const __m128i* >(view.xFloat + i)));
         const __m128 fy = _mm_castsi128_ps(
@@ -184,7 +184,7 @@ QwtSimdBounds qwtSimdBoundsSseSoaFloat(const QwtRawPointView& view)
 
 }  // namespace
 
-QwtSimdBounds qwtSimdPointBoundsSSE42(const QwtRawPointView& view)
+Q_DECL_HIDDEN QwtSimdBounds qwtSimdPointBoundsSSE42(const QwtRawPointView& view)
 {
     if (!view.isValid() || view.size <= 0)
         return QwtSimdBounds();

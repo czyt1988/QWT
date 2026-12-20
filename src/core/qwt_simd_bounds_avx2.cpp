@@ -136,7 +136,7 @@ QwtSimdBounds qwtSimdBoundsAvx2Aos(const QwtRawPointView& view)
 {
     QwtAvx2BoundsAccumulator accumulator;
     int i = 0;
-    for (; i + 4 <= view.size; i += 4) {
+    for (; view.size - i >= 4; i += 4) {
         const double* p = reinterpret_cast< const double* >(view.points + i);
         const __m256d a = _mm256_loadu_pd(p);
         const __m256d b = _mm256_loadu_pd(p + 4);
@@ -157,7 +157,7 @@ QwtSimdBounds qwtSimdBoundsAvx2SoaDouble(const QwtRawPointView& view)
 {
     QwtAvx2BoundsAccumulator accumulator;
     int i = 0;
-    for (; i + 4 <= view.size; i += 4) {
+    for (; view.size - i >= 4; i += 4) {
         const __m256d x = _mm256_loadu_pd(view.xDouble + i);
         const __m256d y = _mm256_loadu_pd(view.yDouble + i);
         accumulator.update(x, y);
@@ -172,7 +172,7 @@ QwtSimdBounds qwtSimdBoundsAvx2SoaFloat(const QwtRawPointView& view)
 {
     QwtAvx2BoundsAccumulator accumulator;
     int i = 0;
-    for (; i + 4 <= view.size; i += 4) {
+    for (; view.size - i >= 4; i += 4) {
         const __m128 fx = _mm_loadu_ps(view.xFloat + i);
         const __m128 fy = _mm_loadu_ps(view.yFloat + i);
         accumulator.update(_mm256_cvtps_pd(fx), _mm256_cvtps_pd(fy));
@@ -185,7 +185,7 @@ QwtSimdBounds qwtSimdBoundsAvx2SoaFloat(const QwtRawPointView& view)
 
 }  // namespace
 
-QwtSimdBounds qwtSimdPointBoundsAVX2(const QwtRawPointView& view)
+Q_DECL_HIDDEN QwtSimdBounds qwtSimdPointBoundsAVX2(const QwtRawPointView& view)
 {
     if (!view.isValid() || view.size <= 0)
         return QwtSimdBounds();

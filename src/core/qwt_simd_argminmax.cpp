@@ -6,8 +6,8 @@
 #include <cmath>
 
 #if defined(QWT_SIMD_X86)
-QwtArgMinMaxResult qwtSimdArgMinMaxSSE42(const double* data, int count);
-QwtArgMinMaxResult qwtSimdArgMinMaxAVX2(const double* data, int count);
+Q_DECL_HIDDEN QwtArgMinMaxResult qwtSimdArgMinMaxSSE42(const double* data, int count);
+Q_DECL_HIDDEN QwtArgMinMaxResult qwtSimdArgMinMaxAVX2(const double* data, int count);
 #endif
 
 namespace

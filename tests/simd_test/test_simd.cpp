@@ -409,6 +409,18 @@ void TestSimd::testArgMinMaxPatterns()
             randomValues[ i ] = -0.0;
     }
     compareWithReference(randomValues);
+
+    // Unaligned input pointer: bitwise identical to the aligned reference.
+    QVector< double > storage(randomValues.size() + 1, 0.0);
+    for (int i = 0; i < randomValues.size(); i++)
+        storage[ i + 1 ] = randomValues[ i ];
+    const double* unaligned = storage.constData() + 1;
+    const RefArgMinMax unalignedExpected = referenceArgMinMax(unaligned, randomValues.size());
+    const QwtArgMinMaxResult unalignedActual = qwtSimdArgMinMax(unaligned, randomValues.size());
+    QCOMPARE(unalignedActual.minIdx, unalignedExpected.minIdx);
+    QCOMPARE(unalignedActual.maxIdx, unalignedExpected.maxIdx);
+    QCOMPARE(unalignedActual.minVal, unalignedExpected.minVal);
+    QCOMPARE(unalignedActual.maxVal, unalignedExpected.maxVal);
 }
 
 void TestSimd::testArgMinMaxNonFinite()
@@ -1716,6 +1728,29 @@ void TestSimd::testLttbNonFiniteAndThresholds()
     QVERIFY(samePolygonBits(smallActual, smallExpected));
     QVERIFY(std::isnan(smallActual[ 1 ].y()));
     QVERIFY(std::isinf(smallActual[ 3 ].y()));
+
+    // Finite raw y values whose mapped coordinates overflow to +/-Inf must
+    // leave the SIMD admission check and still agree with the generic path.
+    const QwtScaleMap overflowY = makeLinearMap(-1.0e-10, 1.0e-10, 600.0, 0.0);
+    QVector< QPointF > overflowPoints;
+    QVector< double > overflowX, overflowValues;
+    for (int i = 0; i < n; i++) {
+        double y = 0.0;
+        if (i == 10 || i == 15000)
+            y = 1.0e308;
+        else if (i == 5000)
+            y = -1.0e308;
+        overflowPoints << QPointF(i, y);
+        overflowX << i;
+        overflowValues << y;
+    }
+    QwtPointSeriesData overflowAos(overflowPoints);
+    PlainPointSeries overflowGeneric(overflowPoints);
+    QwtPointArrayData< double > overflowSoa(overflowX, overflowValues);
+    verifyLttbGenericMatch(overflowAos, overflowGeneric, xMap, overflowY, false, 1.0,
+                          -1, -1, "lttb_overflow_aos");
+    verifyLttbGenericMatch(overflowSoa, overflowGeneric, xMap, overflowY, false, 1.0,
+                          -1, -1, "lttb_overflow_soa");
 }
 
 void TestSimd::testLttbNextValidNegative()
@@ -1844,6 +1879,39 @@ void TestSimd::testLttbFallbackPaths()
     const QPolygonF logExpected = runLttb(logPlain, logX, logY, false, 1.0);
     QVERIFY(samePolygonBits(logActual, logExpected));
     QVERIFY(!logActual.isEmpty());
+}
+
+void TestSimd::testSimdBucketThresholdBoundaries()
+{
+    const QwtScaleMap yMap = makeLinearMap(-30.0, 30.0, 0.0, 600.0);
+
+    // xPixels = 901 for a 900px paint interval at DPR 1:
+    // MinMax uses 1802 buckets, LTTB uses 3604 buckets. n = width * buckets
+    // therefore gives exactly the bucket widths around the 16-sample cutoff.
+    for (int width : { 15, 16, 17 }) {
+        const int minMaxN = width * 2 * 901;
+        QVector< QPointF > minMaxPoints;
+        QVector< double > xd, yd;
+        QVector< float > xf, yf;
+        buildDyadicPoints(minMaxN, minMaxPoints, xd, yd, xf, yf);
+        const QwtScaleMap minMaxX = makeLinearMap(0.0, minMaxN - 1, 0.0, 900.0);
+        QwtPointSeriesData minMaxAos(minMaxPoints);
+        QwtPointArrayData< double > minMaxSoa(xd, yd);
+        verifyMinMaxSeries(minMaxAos, minMaxPoints, minMaxX, yMap, false, 1.0, "boundary_minmax_aos");
+        verifyMinMaxSeries(minMaxSoa, minMaxPoints, minMaxX, yMap, false, 1.0, "boundary_minmax_soa");
+
+        const int lttbN = width * 4 * 901;
+        QVector< QPointF > lttbPoints;
+        buildDyadicPoints(lttbN, lttbPoints, xd, yd, xf, yf);
+        const QwtScaleMap lttbX = makeLinearMap(0.0, lttbN - 1, 0.0, 900.0);
+        QwtPointSeriesData lttbAos(lttbPoints);
+        PlainPointSeries lttbGeneric(lttbPoints);
+        QwtPointArrayData< double > lttbSoa(xd, yd);
+        verifyLttbGenericMatch(lttbAos, lttbGeneric, lttbX, yMap, false, 1.0, -1, -1,
+                               "boundary_lttb_aos");
+        verifyLttbGenericMatch(lttbSoa, lttbGeneric, lttbX, yMap, false, 1.0, -1, -1,
+                               "boundary_lttb_soa");
+    }
 }
 
 namespace
@@ -2014,9 +2082,9 @@ void verifyGolden(const GoldenResult& result, const char* expectedHash,
 
 void TestSimd::testGoldenBaselineHashes()
 {
-#ifndef NDEBUG
-    QSKIP("Golden baseline hashes were recorded with the Release MSVC CRT math; "
-          "Debug builds can generate the transcendental input signal with different low bits.");
+#if !defined(NDEBUG) || !defined(_MSC_VER) || !defined(_M_X64)
+    QSKIP("Golden baseline hashes were recorded with the MSVC x64 Release CRT math; "
+          "other CRT/libm builds can generate the transcendental input signal with different low bits.");
 #endif
 
     const int n = 1000000;

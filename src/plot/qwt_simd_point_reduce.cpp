@@ -4,34 +4,6 @@
 
 #include <algorithm>
 
-#if defined(QWT_SIMD_X86)
-void qwtMinMaxBucketExtremaSSE42(const QwtRawPointView& view,
-                                  int visFrom, int visTo,
-                                  int numBuckets, double bucketSize,
-                                  double yCnv, double yOff,
-                                  QwtMappedBucketExtremum* result);
-
-void qwtMinMaxBucketExtremaAVX2(const QwtRawPointView& view,
-                                int visFrom, int visTo,
-                                int numBuckets, double bucketSize,
-                                double yCnv, double yOff,
-                                QwtMappedBucketExtremum* result);
-
-QwtLttbAreaResult qwtLttbAreaBestSSE42(const QwtRawPointView& view,
-                                       int start, int end,
-                                       double xCnv, double xOff,
-                                       double yCnv, double yOff,
-                                       double prevX, double prevY,
-                                       double nextAvgX, double nextAvgY);
-
-QwtLttbAreaResult qwtLttbAreaBestAVX2(const QwtRawPointView& view,
-                                      int start, int end,
-                                      double xCnv, double xOff,
-                                      double yCnv, double yOff,
-                                      double prevX, double prevY,
-                                      double nextAvgX, double nextAvgY);
-#endif
-
 namespace
 {
 

@@ -42,6 +42,7 @@ private Q_SLOTS:
     void testLttbRoundingAndDpr();
     void testLttbFallbackPaths();
 
+    void testSimdBucketThresholdBoundaries();
     void testGoldenBaselineHashes();
 };
 

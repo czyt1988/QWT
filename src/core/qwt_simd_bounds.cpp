@@ -5,11 +5,6 @@
 #include <cmath>
 #include <limits>
 
-#if defined(QWT_SIMD_X86)
-QwtSimdBounds qwtSimdPointBoundsSSE42(const QwtRawPointView& view);
-QwtSimdBounds qwtSimdPointBoundsAVX2(const QwtRawPointView& view);
-#endif
-
 namespace
 {
 

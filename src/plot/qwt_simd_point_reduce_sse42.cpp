@@ -143,7 +143,7 @@ void qwtMinMaxBucketsSseTyped(const QwtRawPointView& view, const Loader& loader,
         __m128d maxIdxVec = _mm_set1_pd(static_cast< double >(first));
 
         int i = first + 1;
-        for (; i + 2 <= end + 1; i += 2) {
+        for (; end - i >= 1; i += 2) {
             const __m128d values = loader.load2(i);
             const __m128d finite = _mm_cmp_pd(
                 _mm_andnot_pd(signMask, values), dblMax, _CMP_LE_OQ);
@@ -187,7 +187,7 @@ void qwtMinMaxBucketsSseTyped(const QwtRawPointView& view, const Loader& loader,
 
 }  // namespace
 
-void qwtMinMaxBucketExtremaSSE42(const QwtRawPointView& view,
+Q_DECL_HIDDEN void qwtMinMaxBucketExtremaSSE42(const QwtRawPointView& view,
                                   int visFrom, int visTo,
                                   int numBuckets, double bucketSize,
                                   double yCnv, double yOff,
@@ -444,7 +444,7 @@ QwtLttbAreaResult qwtLttbAreaBestSseTyped(const QwtRawPointView& view,
 
 }  // namespace
 
-QwtLttbAreaResult qwtLttbAreaBestSSE42(const QwtRawPointView& view,
+Q_DECL_HIDDEN QwtLttbAreaResult qwtLttbAreaBestSSE42(const QwtRawPointView& view,
                                        int start, int end,
                                        double xCnv, double xOff,
                                        double yCnv, double yOff,
