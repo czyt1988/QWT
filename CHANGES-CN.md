@@ -1,4 +1,4 @@
-## Unreleased
+## tag:v7.7.1 (2026-12-20)
 
 ### Bug 修复
 
@@ -19,13 +19,20 @@
     - 新增私有 raw 点视图，在不复制样本的前提下识别具体点容器；派生类与合成数据仍走虚 `sample()` 路径。MinMax 改为比较映射后的 `py` 而非原始 `y`，去掉全局非有限 y 预扫描，并为 AoS、double/float SoA 与 y-only 输入提供映射后的向量内核。LTTB 直接读取全部 raw 布局，桶化路径中 x 或 y 任一非有限即跳过，仅在后继桶有效时向量化第 2 趟面积选择。首/尾桶、极值守卫、输出预算、取整、DPR 处理和低于阈值时的直通路径均保持不变。有限数据输出与旧 canonical 哈希逐位一致；旧 SoA raw double 的 4 个平局 MinMax 哈希由缺陷值修正为与 AoS canonical 一致。
     - `QwtPointSeriesData::boundingRect()` 现在对所有 raw 点容器做直接扫描，并使用 SSE4.2/AVX2 内核；矩形由数学极值一次构造。合成数据、自定义数据及其他数据类型仍走通用路径。缓存、跳过规则和无效/空结果不变；末位可能与旧逐样本 `QRectF` setter 差数 ULP（100k 用例高度差 2 ULP、下界差 4 ULP，1M 用例逐位相同）。
     - 在记录的 i7-1260P / Windows 11 / MSVC 2019 / Qt 6.7.3 环境（1M 点、900×600、仅 mapper、3 次预热后 9 次中位数）下，新 mapper 中位数为 AoS MinMax 1.09 ms、double SoA MinMax 0.82 ms（基线 4.64 / 1.39 ms），AoS LTTB 4.79 ms、double SoA LTTB 4.85 ms（基线 15.84 / 10.48 ms）；AoS / SoA 的冷 `boundingRect()` 从 18.6 / 19.5 ms 降到 1.50 / 1.03 ms。AVX2 与 SSE4.2 内核目标文件已检查不含 `vfmadd*`/`vfmsub*`；GCC/Clang 与 ARM 未在本机实测。
-    - 新增 `tests/simd_test`，覆盖 argminmax 契约、raw 视图、全部包围盒容器、派生/合成数据回退、MinMax/LTTB 的映射与非有限用例、`nextValid < 0`、DPR/取整以及有限/NaN/平局语料的基线金哈希。未改动公共 API/ABI；新增内部头不安装，新翻译单元的发布/合成流程集成仍留待维护者按流程处理。
+    - 新增 `tests/simd_test`，覆盖 argminmax 契约、raw 视图、全部包围盒容器、派生/合成数据回退、MinMax/LTTB 的映射与非有限用例、`nextValid < 0`、DPR/取整以及有限/NaN/平局语料的基线金哈希。未改动公共 API/ABI；新增内部头不安装，新翻译单元已纳入本次重新生成的单文件合并版本（见「构建」）。
+
+### 构建
+
+- **重新生成 7.7.1 的单文件合并版本，包含新增 SIMD 翻译单元**
+    - 已完成版本号更新并重新生成 `src-amalgamate/QwtPlot.h` 与 `src-amalgamate/QwtPlot.cpp`。合并模板现在包含新增的 argmin/argmax、点包围盒与 MinMax/LTTB 削减翻译单元，合并后的两个文件保留全部内部辅助实现，不再缺少内部符号
+    - 合并后的两个文件已通过 `examples/staticExample` 使用 `/bigobj` 作为单一翻译单元编译验证。逐文件 SSE4.2/AVX2 编译选项仍由 CMake 库目标提供；合并版保持标量路径
 
 ### 文档
 
 - **降采样文档补齐算法逻辑、实测性能与选型指南**
     - `docs/zh/use-guide/2d/rendering-performance.md` 及英文版说明了 `FilterPointsLTTB`（含极值守卫）、`FilterPointsAdaptive`、`FilterPointsMinMaxLTTB`、`FilterPointsPixel` 与旧过滤器的选点逻辑和输出预算，给出当前实现相对默认 LTTB 的整帧耗时、按场景的选型表以及切换属性的示例代码。
     - `docs/zh/tech-report/curve-downsampling.md` 及英文版补充 AdaptiveColumnReduce 的设计（密度门控、按像素列分簇、有序容差选点、噪声回退、随数据变化的输出）、极值守卫的原理与验证结果，以及当前纯削减/整帧性能对比。旧的“两种主力”流程图、优先级说明和“LTTB 没有极值保证”的表述已改为区分经典算法与 QWT 带守卫的默认实现；库间基准报告也注明其历史表格早于极值守卫、未包含 Adaptive。
+    - SIMD 技术报告（中/英）把旧的 NaN 与 GCC/Clang 行为标明为更新前的历史背景，并指向当前运行时检查、非有限样本处理以及映射后的 MinMax/LTTB 内核。
 
 ## tag:v7.7.0 (2026-12-19)
 

@@ -68,104 +68,388 @@ quint32 qwtRand()
 
 
 /*** Start of inlined file: qwt_simd_argminmax.cpp ***/
-#include <cmath>
-#include <cstddef>
 
+/*** Start of inlined file: qwt_simd_runtime.h ***/
+#ifndef QWT_SIMD_RUNTIME_H
+#define QWT_SIMD_RUNTIME_H
+
+#include <cstdlib>
+
+/*
+  Internal SIMD runtime selection shared by the core and plot libraries.
+  This header is not installed and is not part of the public API.
+
+  QWT_SIMD_X86 is defined by the build system for x86/x86-64 targets. Without
+  it only the scalar path is compiled; the header deliberately does not
+  second-guess the build system, because the ISA kernel translation units
+  depend on the same decision for their per-file compiler flags.
+ */
+
+#if defined(QWT_SIMD_X86)
 #if defined(_MSC_VER)
 #include <intrin.h>
 #elif defined(__GNUC__) || defined(__clang__)
-#if defined(__x86_64__) || defined(__i386__)
-#include <x86intrin.h>
-#endif//__x86_64__ || __i386__
+#include <cpuid.h>
+#endif
 #endif
 
-namespace
+namespace QwtSimd
 {
 
-enum SimdLevel
+/*!
+  @brief Instruction set levels used by the internal dispatchers.
+ */
+enum Level
 {
-	Scalar,
-	SSE42,
-	AVX2
+	Scalar = 0,
+	Sse42  = 1,
+	Avx2   = 2
 };
 
-SimdLevel detectSimdLevel()
+/*!
+  @brief Human readable name of a SIMD level.
+ */
+inline const char* levelName(Level level)
+{
+	switch (level) {
+	case Sse42:
+		return "sse42";
+	case Avx2:
+		return "avx2";
+	default:
+		return "scalar";
+	}
+}
+
+#if defined(QWT_SIMD_X86)
+
+inline unsigned long long readXcr0()
 {
 #if defined(_MSC_VER)
-	int cpuinfo[ 4 ];
-	__cpuid(cpuinfo, 0);
-	if (cpuinfo[ 0 ] >= 7) {
-		__cpuidex(cpuinfo, 7, 0);
-		if (cpuinfo[ 1 ] & (1 << 5))
-			return AVX2;
-	}
-	__cpuid(cpuinfo, 1);
-	if (cpuinfo[ 2 ] & (1 << 20))
-		return SSE42;
-	return Scalar;
+	return _xgetbv(0);
 #elif defined(__GNUC__) || defined(__clang__)
-#if defined(__x86_64__) || defined(__i386__)
-	__builtin_cpu_init();
-	if (__builtin_cpu_supports("avx2"))
-		return AVX2;
-	if (__builtin_cpu_supports("sse4.2"))
-		return SSE42;
+	unsigned int eax = 0;
+	unsigned int edx = 0;
+	__asm__ __volatile__("xgetbv" : "=a"(eax), "=d"(edx) : "c"(0));
+	return (static_cast< unsigned long long >(edx) << 32) | eax;
+#else
+	return 0;
 #endif
+}
+
+inline bool cpuSupports(Level level, bool& avx2)
+{
+	unsigned int eax = 0, ebx = 0, ecx = 0, edx = 0;
+
+#if defined(_MSC_VER)
+	int regs[ 4 ] = { 0, 0, 0, 0 };
+	__cpuid(regs, 0);
+	const unsigned int maxLeaf = static_cast< unsigned int >(regs[ 0 ]);
+	if (maxLeaf < 1)
+		return false;
+
+	__cpuid(regs, 1);
+	eax = static_cast< unsigned int >(regs[ 0 ]);
+	ebx = static_cast< unsigned int >(regs[ 1 ]);
+	ecx = static_cast< unsigned int >(regs[ 2 ]);
+	edx = static_cast< unsigned int >(regs[ 3 ]);
+#else
+	if (!__get_cpuid(0, &eax, &ebx, &ecx, &edx))
+		return false;
+	const unsigned int maxLeaf = eax;
+	if (maxLeaf < 1 || !__get_cpuid(1, &eax, &ebx, &ecx, &edx))
+		return false;
+#endif
+
+	const bool hasSse42 = (ecx & (1u << 20)) != 0;
+	const bool hasOsxsave = (ecx & (1u << 27)) != 0;
+	const bool hasAvx = (ecx & (1u << 28)) != 0;
+
+	bool hasAvx2 = false;
+	if (maxLeaf >= 7 && hasOsxsave && hasAvx) {
+		const unsigned long long xcr0 = readXcr0();
+		const bool osSavesYmm = (xcr0 & 0x6ull) == 0x6ull;
+
+#if defined(_MSC_VER)
+		__cpuidex(regs, 7, 0);
+		ebx = static_cast< unsigned int >(regs[ 1 ]);
+#else
+		if (!__get_cpuid(7, &eax, &ebx, &ecx, &edx))
+			ebx = 0;
+#endif
+		hasAvx2 = osSavesYmm && ((ebx & (1u << 5)) != 0);
+	}
+
+	avx2 = hasAvx2;
+	if (level == Avx2)
+		return hasAvx2;
+	if (level == Sse42)
+		return hasSse42;
+	return true;
+}
+
+inline Level detectedHardwareLevel()
+{
+	bool avx2 = false;
+	cpuSupports(Avx2, avx2);
+	if (avx2)
+		return Avx2;
+
+	bool ignored = false;
+	if (cpuSupports(Sse42, ignored))
+		return Sse42;
 	return Scalar;
+}
+
+#else
+
+inline Level detectedHardwareLevel()
+{
+	return Scalar;
+}
+
+#endif
+
+/*!
+  @brief Hardware level selected before applying QWT_SIMD_LEVEL.
+ */
+inline Level hardwareLevel()
+{
+#if defined(QWT_SIMD_X86)
+	static const Level level = detectedHardwareLevel();
+	return level;
 #else
 	return Scalar;
 #endif
 }
 
-static const SimdLevel kSimdLevel = detectSimdLevel();
-
-}  // namespace
-
-// ===== Scalar fallback =====
-static QwtArgMinMaxResult argMinMaxScalar(const double* data, int count)
+inline int parseLevelText(const char* value)
 {
-	int minIdx    = 0;
-	int maxIdx    = 0;
-	double minVal = data[ 0 ];
-	double maxVal = data[ 0 ];
+	if (value == nullptr || value[ 0 ] == '\0')
+		return -1;
 
-	for (int i = 1; i < count; ++i) {
-		const double v = data[ i ];
-		if (v < minVal) {
-			minVal = v;
-			minIdx = i;
+	auto equalsIgnoreCase = [](const char* a, const char* b) {
+		while (*a != '\0' && *b != '\0') {
+			char ca = *a++;
+			char cb = *b++;
+			if (ca >= 'A' && ca <= 'Z')
+				ca = static_cast< char >(ca - 'A' + 'a');
+			if (cb >= 'A' && cb <= 'Z')
+				cb = static_cast< char >(cb - 'A' + 'a');
+			if (ca != cb)
+				return false;
 		}
-		if (v > maxVal) {
-			maxVal = v;
-			maxIdx = i;
-		}
+		return *a == '\0' && *b == '\0';
+	};
+
+	if (equalsIgnoreCase(value, "scalar"))
+		return Scalar;
+	if (equalsIgnoreCase(value, "sse42"))
+		return Sse42;
+	if (equalsIgnoreCase(value, "avx2"))
+		return Avx2;
+	return -1;
+}
+
+inline int forcedLevelFromEnvironment()
+{
+#if defined(_MSC_VER)
+	char* buffer = nullptr;
+	size_t length = 0;
+	if (_dupenv_s(&buffer, &length, "QWT_SIMD_LEVEL") != 0 || buffer == nullptr)
+		return -1;
+	const int result = parseLevelText(buffer);
+	std::free(buffer);
+	return result;
+#else
+	return parseLevelText(std::getenv("QWT_SIMD_LEVEL"));
+#endif
+}
+
+/*!
+  @brief Active SIMD level, clamped to the hardware capabilities.
+  @details QWT_SIMD_LEVEL can force scalar, sse42 or avx2. The environment
+		   variable is read once; unsupported requests fall back to the next
+		   supported level. This is a diagnostics switch, not public API.
+ */
+inline Level activeLevel()
+{
+	static const Level level = []() -> Level {
+		const Level hardware = hardwareLevel();
+		const int forced = forcedLevelFromEnvironment();
+		if (forced < 0)
+			return hardware;
+
+		const Level requested = static_cast< Level >(forced);
+		return requested < hardware ? requested : hardware;
+	}();
+	return level;
+}
+
+inline const char* activeLevelName()
+{
+	return levelName(activeLevel());
+}
+
+}  // namespace QwtSimd
+
+#endif  // QWT_SIMD_RUNTIME_H
+
+/*** End of inlined file: qwt_simd_runtime.h ***/
+
+#include <cfloat>
+#include <cmath>
+
+#if defined(QWT_SIMD_X86)
+Q_DECL_HIDDEN QwtArgMinMaxResult qwtSimdArgMinMaxSSE42(const double* data, int count);
+Q_DECL_HIDDEN QwtArgMinMaxResult qwtSimdArgMinMaxAVX2(const double* data, int count);
+#endif
+
+namespace
+{
+
+inline void qwtSimdConsiderCandidate(int index, double value,
+									 int& bestIndex, double& bestValue,
+									 bool findMaximum)
+{
+	if (index < 0 || !std::isfinite(value))
+		return;
+
+	const bool better = findMaximum ? (value > bestValue) : (value < bestValue);
+	if (bestIndex < 0 || better
+		|| (value == bestValue && index < bestIndex)) {
+		bestIndex = index;
+		bestValue = value;
 	}
+}
+
+QwtArgMinMaxResult qwtSimdArgMinMaxScalar(const double* data, int count)
+{
+	if (data == nullptr || count <= 0)
+		return { -1, -1, DBL_MAX, -DBL_MAX };
+
+	int minIdx = -1, maxIdx = -1;
+	double minVal = DBL_MAX, maxVal = -DBL_MAX;
+
+	for (int i = 0; i < count; i++) {
+		const double value = data[ i ];
+		if (!std::isfinite(value))
+			continue;
+
+		qwtSimdConsiderCandidate(i, value, minIdx, minVal, false);
+		qwtSimdConsiderCandidate(i, value, maxIdx, maxVal, true);
+	}
+
+	if (minIdx < 0 || maxIdx < 0)
+		return { -1, -1, DBL_MAX, -DBL_MAX };
 
 	return { minIdx, maxIdx, minVal, maxVal };
 }
 
-// ===== SSE4.2 implementation =====
-#if defined(__SSE4_2__) || (defined(_MSC_VER) && _MSC_VER >= 1700)
+}  // namespace
 
-static QwtArgMinMaxResult argMinMaxSSE42(const double* data, int count)
+QwtArgMinMaxResult qwtSimdArgMinMax(const double* data, int count)
 {
-	__m128d minVec    = _mm_set1_pd(DBL_MAX);
-	__m128d maxVec    = _mm_set1_pd(-DBL_MAX);
-	__m128d minIdxVec = _mm_set_pd(1.0, 0.0);
-	__m128d maxIdxVec = _mm_set_pd(1.0, 0.0);
+	if (data == nullptr || count <= 0)
+		return { -1, -1, DBL_MAX, -DBL_MAX };
+
+#if defined(QWT_SIMD_X86)
+	switch (QwtSimd::activeLevel()) {
+	case QwtSimd::Avx2:
+		return qwtSimdArgMinMaxAVX2(data, count);
+	case QwtSimd::Sse42:
+		return qwtSimdArgMinMaxSSE42(data, count);
+	default:
+		break;
+	}
+#endif
+
+	return qwtSimdArgMinMaxScalar(data, count);
+}
+
+/*** End of inlined file: qwt_simd_argminmax.cpp ***/
+
+
+/*** Start of inlined file: qwt_simd_argminmax_sse42.cpp ***/
+#include <cfloat>
+#include <cmath>
+#include <limits>
+
+#if defined(QWT_SIMD_X86)
+
+#if defined(_MSC_VER)
+#include <intrin.h>
+#else
+#include <x86intrin.h>
+#endif
+
+#if defined(_MSC_VER)
+#define QWT_SIMD_SSE42_NOINLINE __declspec(noinline)
+#elif defined(__GNUC__) || defined(__clang__)
+#define QWT_SIMD_SSE42_NOINLINE __attribute__((noinline))
+#else
+#define QWT_SIMD_SSE42_NOINLINE
+#endif
+
+namespace
+{
+
+inline void qwtSimdSseConsider(int index, double value,
+							   int& bestIndex, double& bestValue,
+							   bool findMaximum)
+{
+	if (index < 0 || !std::isfinite(value))
+		return;
+
+	const bool better = findMaximum ? (value > bestValue) : (value < bestValue);
+	if (bestIndex < 0 || better
+		|| (value == bestValue && index < bestIndex)) {
+		bestIndex = index;
+		bestValue = value;
+	}
+}
+
+}  // namespace
+
+/*
+  SSE4.2 argmin/argmax over a possibly unaligned double array.
+
+  The body is compiled as a separate translation unit and called only after
+  the runtime checked SSE4.2 support. Invalid lanes are masked out before
+  updating values and indices, so NaN and infinity can never desynchronise
+  the two tracks.
+ */
+QWT_SIMD_SSE42_NOINLINE Q_DECL_HIDDEN QwtArgMinMaxResult qwtSimdArgMinMaxSSE42(const double* data, int count)
+{
+	if (data == nullptr || count <= 0)
+		return { -1, -1, DBL_MAX, -DBL_MAX };
+
+	const double positiveInfinity = std::numeric_limits< double >::infinity();
+	const double negativeInfinity = -positiveInfinity;
+
+	__m128d minVec    = _mm_set1_pd(positiveInfinity);
+	__m128d maxVec    = _mm_set1_pd(negativeInfinity);
+	__m128d minIdxVec = _mm_set1_pd(-1.0);
+	__m128d maxIdxVec = _mm_set1_pd(-1.0);
+
+	const __m128d dblMax   = _mm_set1_pd(DBL_MAX);
+	const __m128d signMask = _mm_set1_pd(-0.0);
 
 	int i = 0;
-	for (; i + 2 <= count; i += 2) {
-		const __m128d vals   = _mm_loadu_pd(data + i);
-		const __m128d curIdx = _mm_set_pd(static_cast< double >(i + 1), static_cast< double >(i));
+	for (; count - i >= 2; i += 2) {
+		const __m128d values = _mm_loadu_pd(data + i);
+		const __m128d absVal = _mm_andnot_pd(signMask, values);
+		const __m128d finite = _mm_cmp_pd(absVal, dblMax, _CMP_LE_OQ);
+		const __m128d curIdx = _mm_set_pd(static_cast< double >(i + 1),
+										  static_cast< double >(i));
 
-		const __m128d cmpMin = _mm_cmp_pd(vals, minVec, _CMP_LT_OQ);
+		const __m128d cmpMin = _mm_and_pd(finite, _mm_cmp_pd(values, minVec, _CMP_LT_OQ));
 		minIdxVec            = _mm_blendv_pd(minIdxVec, curIdx, cmpMin);
-		minVec               = _mm_min_pd(minVec, vals);
+		minVec               = _mm_blendv_pd(minVec, values, cmpMin);
 
-		const __m128d cmpMax = _mm_cmp_pd(vals, maxVec, _CMP_GT_OQ);
+		const __m128d cmpMax = _mm_and_pd(finite, _mm_cmp_pd(values, maxVec, _CMP_GT_OQ));
 		maxIdxVec            = _mm_blendv_pd(maxIdxVec, curIdx, cmpMax);
-		maxVec               = _mm_max_pd(maxVec, vals);
+		maxVec               = _mm_blendv_pd(maxVec, values, cmpMax);
 	}
 
 	double minArr[ 2 ], maxArr[ 2 ], minIdxArr[ 2 ], maxIdxArr[ 2 ];
@@ -174,82 +458,39 @@ static QwtArgMinMaxResult argMinMaxSSE42(const double* data, int count)
 	_mm_storeu_pd(minIdxArr, minIdxVec);
 	_mm_storeu_pd(maxIdxArr, maxIdxVec);
 
-	int fMinIdx    = static_cast< int >(minIdxArr[ 0 ]);
-	double fMinVal = minArr[ 0 ];
-	int fMaxIdx    = static_cast< int >(maxIdxArr[ 0 ]);
-	double fMaxVal = maxArr[ 0 ];
+	int bestMinIdx = -1, bestMaxIdx = -1;
+	double bestMinVal = DBL_MAX, bestMaxVal = -DBL_MAX;
 
-	if (minArr[ 1 ] < fMinVal) {
-		fMinVal = minArr[ 1 ];
-		fMinIdx = static_cast< int >(minIdxArr[ 1 ]);
-	}
-	if (maxArr[ 1 ] > fMaxVal) {
-		fMaxVal = maxArr[ 1 ];
-		fMaxIdx = static_cast< int >(maxIdxArr[ 1 ]);
+	for (int lane = 0; lane < 2; lane++) {
+		qwtSimdSseConsider(static_cast< int >(minIdxArr[ lane ]), minArr[ lane ],
+						   bestMinIdx, bestMinVal, false);
+		qwtSimdSseConsider(static_cast< int >(maxIdxArr[ lane ]), maxArr[ lane ],
+						   bestMaxIdx, bestMaxVal, true);
 	}
 
-	for (; i < count; ++i) {
-		if (data[ i ] < fMinVal) {
-			fMinVal = data[ i ];
-			fMinIdx = i;
-		}
-		if (data[ i ] > fMaxVal) {
-			fMaxVal = data[ i ];
-			fMaxIdx = i;
-		}
+	for (; i < count; i++) {
+		const double value = data[ i ];
+		qwtSimdSseConsider(i, value, bestMinIdx, bestMinVal, false);
+		qwtSimdSseConsider(i, value, bestMaxIdx, bestMaxVal, true);
 	}
 
-	return { fMinIdx, fMaxIdx, fMinVal, fMaxVal };
+	if (bestMinIdx < 0 || bestMaxIdx < 0)
+		return { -1, -1, DBL_MAX, -DBL_MAX };
+
+	return { bestMinIdx, bestMaxIdx, bestMinVal, bestMaxVal };
 }
 
-#else
-#define argMinMaxSSE42 argMinMaxScalar
-#endif
+#endif  // QWT_SIMD_X86
 
-// ===== AVX2 implementation =====
-// The kernel lives in qwt_simd_argminmax_avx2.cpp, compiled with AVX2 code
-// generation (see the file and the CMake setup for the measurements behind
-// that split). It is only called after the runtime check below.
-#if defined(__AVX2__) || (defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86)))
-
-QwtArgMinMaxResult qwtArgMinMaxAVX2(const double* data, int count);
-
-#define argMinMaxAVX2 qwtArgMinMaxAVX2
-
-#else
-#define argMinMaxAVX2 argMinMaxSSE42
-#endif
-
-// ===== Public API: function-pointer dispatch =====
-QwtArgMinMaxResult qwtSimdArgMinMax(const double* data, int count)
-{
-	using Fn            = QwtArgMinMaxResult (*)(const double*, int);
-	static const Fn kFn = []() -> Fn {
-		switch (kSimdLevel) {
-		case AVX2:
-			return argMinMaxAVX2;
-		case SSE42:
-			return argMinMaxSSE42;
-		default:
-			return argMinMaxScalar;
-		}
-	}();
-
-	QwtArgMinMaxResult result = kFn(data, count);
-
-	if (std::isnan(result.minVal) || std::isnan(result.maxVal))
-		return { 0, 0, DBL_MAX, -DBL_MAX };
-
-	return result;
-}
-
-/*** End of inlined file: qwt_simd_argminmax.cpp ***/
+/*** End of inlined file: qwt_simd_argminmax_sse42.cpp ***/
 
 
 /*** Start of inlined file: qwt_simd_argminmax_avx2.cpp ***/
-#if defined(__AVX2__) || (defined(_MSC_VER) && (defined(_M_X64) || defined(_M_IX86)))
-
 #include <cfloat>
+#include <cmath>
+#include <limits>
+
+#if defined(QWT_SIMD_X86)
 
 #if defined(_MSC_VER)
 #include <intrin.h>
@@ -265,53 +506,71 @@ QwtArgMinMaxResult qwtSimdArgMinMax(const double* data, int count)
 #define QWT_SIMD_AVX2_NOINLINE
 #endif
 
-/**
- * @brief AVX2 implementation of the argmin/argmax scan
- * @details This translation unit is compiled with AVX2 code generation
- *          ( /arch:AVX2 for MSVC, -mavx2 for GCC/Clang, see the CMake setup ),
- *          which is safe because the dispatcher in qwt_simd_argminmax.cpp
- *          calls the function only after its runtime CPUID check detected
- *          AVX2 support.
- *
- *          The separate translation unit is a performance fix, not a
- *          stylistic choice: with the default x86-64 code generation the
- *          function reads its 256-bit accumulators back through the stack
- *          ( 32 byte spill stores, narrow scalar/legacy SSE reloads ) and
- *          mixes legacy encoded SSE into the epilogue, and the compiler
- *          schedules both the spill/reload pattern and the VZEROUPPER it was
- *          explicitly asked for in ways that keep the AVX-SSE transition
- *          penalty alive. Compiled as AVX2 the whole epilogue is VEX encoded
- *          and the compiler inserts a VZEROUPPER at the return, which the
- *          measurements in docs/zh/tech-report/simd-argminmax.md quantify:
- *          ~330 ns of fixed per call overhead and a ~10x slowdown of scalar
- *          code following the call collapse to a few ns.
- *
- *          noinline: with link time code generation the function must not be
- *          inlined into the (default architecture) dispatcher, where its AVX2
- *          instructions could then be reached without the CPUID check.
- */
-QWT_SIMD_AVX2_NOINLINE QwtArgMinMaxResult qwtArgMinMaxAVX2(const double* data, int count)
+namespace
 {
-	__m256d minVec    = _mm256_set1_pd(DBL_MAX);
-	__m256d maxVec    = _mm256_set1_pd(-DBL_MAX);
-	__m256d minIdxVec = _mm256_set_pd(3.0, 2.0, 1.0, 0.0);
-	__m256d maxIdxVec = _mm256_set_pd(3.0, 2.0, 1.0, 0.0);
+
+inline void qwtSimdAvx2Consider(int index, double value,
+								int& bestIndex, double& bestValue,
+								bool findMaximum)
+{
+	if (index < 0 || !std::isfinite(value))
+		return;
+
+	const bool better = findMaximum ? (value > bestValue) : (value < bestValue);
+	if (bestIndex < 0 || better
+		|| (value == bestValue && index < bestIndex)) {
+		bestIndex = index;
+		bestValue = value;
+	}
+}
+
+}  // namespace
+
+/*
+  AVX2 implementation of the argmin/argmax scan.
+
+  This translation unit is compiled with AVX2 code generation. The
+  dispatcher calls it only after the runtime checked AVX2 and OS YMM state
+  support. noinline keeps the AVX2 instructions out of the baseline
+  translation unit with link time code generation.
+
+  Non-finite lanes are masked out before both the value and the index
+  vectors are updated. Horizontal and tail reductions compare equal values
+  by index, which makes all ISA paths agree with the scalar first-index rule.
+ */
+QWT_SIMD_AVX2_NOINLINE Q_DECL_HIDDEN QwtArgMinMaxResult qwtSimdArgMinMaxAVX2(const double* data, int count)
+{
+	if (data == nullptr || count <= 0)
+		return { -1, -1, DBL_MAX, -DBL_MAX };
+
+	const double positiveInfinity = std::numeric_limits< double >::infinity();
+	const double negativeInfinity = -positiveInfinity;
+
+	__m256d minVec    = _mm256_set1_pd(positiveInfinity);
+	__m256d maxVec    = _mm256_set1_pd(negativeInfinity);
+	__m256d minIdxVec = _mm256_set1_pd(-1.0);
+	__m256d maxIdxVec = _mm256_set1_pd(-1.0);
+
+	const __m256d dblMax   = _mm256_set1_pd(DBL_MAX);
+	const __m256d signMask = _mm256_set1_pd(-0.0);
 
 	int i = 0;
-	for (; i + 4 <= count; i += 4) {
-		const __m256d vals   = _mm256_loadu_pd(data + i);
+	for (; count - i >= 4; i += 4) {
+		const __m256d values = _mm256_loadu_pd(data + i);
+		const __m256d absVal = _mm256_andnot_pd(signMask, values);
+		const __m256d finite = _mm256_cmp_pd(absVal, dblMax, _CMP_LE_OQ);
 		const __m256d curIdx = _mm256_set_pd(static_cast< double >(i + 3),
 											 static_cast< double >(i + 2),
 											 static_cast< double >(i + 1),
 											 static_cast< double >(i));
 
-		const __m256d cmpMin = _mm256_cmp_pd(vals, minVec, _CMP_LT_OQ);
+		const __m256d cmpMin = _mm256_and_pd(finite, _mm256_cmp_pd(values, minVec, _CMP_LT_OQ));
 		minIdxVec            = _mm256_blendv_pd(minIdxVec, curIdx, cmpMin);
-		minVec               = _mm256_min_pd(minVec, vals);
+		minVec               = _mm256_blendv_pd(minVec, values, cmpMin);
 
-		const __m256d cmpMax = _mm256_cmp_pd(vals, maxVec, _CMP_GT_OQ);
+		const __m256d cmpMax = _mm256_and_pd(finite, _mm256_cmp_pd(values, maxVec, _CMP_GT_OQ));
 		maxIdxVec            = _mm256_blendv_pd(maxIdxVec, curIdx, cmpMax);
-		maxVec               = _mm256_max_pd(maxVec, vals);
+		maxVec               = _mm256_blendv_pd(maxVec, values, cmpMax);
 	}
 
 	double minArr[ 4 ], maxArr[ 4 ], minIdxArr[ 4 ], maxIdxArr[ 4 ];
@@ -320,39 +579,787 @@ QWT_SIMD_AVX2_NOINLINE QwtArgMinMaxResult qwtArgMinMaxAVX2(const double* data, i
 	_mm256_storeu_pd(minIdxArr, minIdxVec);
 	_mm256_storeu_pd(maxIdxArr, maxIdxVec);
 
-	int fMinIdx    = static_cast< int >(minIdxArr[ 0 ]);
-	double fMinVal = minArr[ 0 ];
-	int fMaxIdx    = static_cast< int >(maxIdxArr[ 0 ]);
-	double fMaxVal = maxArr[ 0 ];
+	int bestMinIdx = -1, bestMaxIdx = -1;
+	double bestMinVal = DBL_MAX, bestMaxVal = -DBL_MAX;
 
-	for (int j = 1; j < 4; ++j) {
-		if (minArr[ j ] < fMinVal) {
-			fMinVal = minArr[ j ];
-			fMinIdx = static_cast< int >(minIdxArr[ j ]);
-		}
-		if (maxArr[ j ] > fMaxVal) {
-			fMaxVal = maxArr[ j ];
-			fMaxIdx = static_cast< int >(maxIdxArr[ j ]);
-		}
+	for (int lane = 0; lane < 4; lane++) {
+		qwtSimdAvx2Consider(static_cast< int >(minIdxArr[ lane ]), minArr[ lane ],
+							bestMinIdx, bestMinVal, false);
+		qwtSimdAvx2Consider(static_cast< int >(maxIdxArr[ lane ]), maxArr[ lane ],
+							bestMaxIdx, bestMaxVal, true);
 	}
 
-	for (; i < count; ++i) {
-		if (data[ i ] < fMinVal) {
-			fMinVal = data[ i ];
-			fMinIdx = i;
-		}
-		if (data[ i ] > fMaxVal) {
-			fMaxVal = data[ i ];
-			fMaxIdx = i;
-		}
+	for (; i < count; i++) {
+		const double value = data[ i ];
+		qwtSimdAvx2Consider(i, value, bestMinIdx, bestMinVal, false);
+		qwtSimdAvx2Consider(i, value, bestMaxIdx, bestMaxVal, true);
 	}
 
-	return { fMinIdx, fMaxIdx, fMinVal, fMaxVal };
+	if (bestMinIdx < 0 || bestMaxIdx < 0)
+		return { -1, -1, DBL_MAX, -DBL_MAX };
+
+	return { bestMinIdx, bestMaxIdx, bestMinVal, bestMaxVal };
 }
 
-#endif  // AVX2 capable x86
+#endif  // QWT_SIMD_X86
 
 /*** End of inlined file: qwt_simd_argminmax_avx2.cpp ***/
+
+
+/*** Start of inlined file: qwt_simd_bounds.cpp ***/
+
+/*** Start of inlined file: qwt_simd_bounds.h ***/
+#ifndef QWT_SIMD_BOUNDS_H
+#define QWT_SIMD_BOUNDS_H
+
+
+/*** Start of inlined file: qwt_raw_point_data.h ***/
+#ifndef QWT_RAW_POINT_DATA_H
+#define QWT_RAW_POINT_DATA_H
+
+#include <climits>
+#include <cstddef>
+#include <typeinfo>
+
+/*
+  Internal, non-owning view onto the contiguous storage of the concrete
+  QwtSeriesData<QPointF> point containers.
+
+  The view is valid only while the source series is alive and is not
+  modified. It is deliberately not part of the installed public interface.
+ */
+struct QwtRawPointView
+{
+	enum Format
+	{
+		None,
+		Aos,
+		SoaDouble,
+		SoaFloat,
+		YOnlyDouble,
+		YOnlyFloat
+	};
+
+	QwtRawPointView()
+		: format(None)
+		, points(nullptr)
+		, xDouble(nullptr)
+		, yDouble(nullptr)
+		, xFloat(nullptr)
+		, yFloat(nullptr)
+		, size(0)
+	{
+	}
+
+	bool isValid() const
+	{
+		return format != None;
+	}
+
+	bool hasX() const
+	{
+		return format == Aos || format == SoaDouble || format == SoaFloat;
+	}
+
+	bool isFloat() const
+	{
+		return format == SoaFloat || format == YOnlyFloat;
+	}
+
+	Format format;
+	const QPointF* points;
+	const double* xDouble;
+	const double* yDouble;
+	const float* xFloat;
+	const float* yFloat;
+	int size;
+
+	// QwtArraySeriesData::samples() returns an implicitly shared copy. Keeping
+	// it here retains the reference while the view is in use without copying
+	// the point buffer.
+	QVector< QPointF > retainedPoints;
+};
+
+inline bool qwtRawPointViewSizeIsValid(size_t size)
+{
+	return size <= static_cast< size_t >(INT_MAX);
+}
+
+// Convenience accessors for cold paths and scalar tails. Hot loops should
+// switch on format once and stay inside a typed loop.
+inline double qwtRawPointXAt(const QwtRawPointView& view, int index)
+{
+	switch (view.format) {
+	case QwtRawPointView::Aos:
+		return view.points[ index ].x();
+	case QwtRawPointView::SoaDouble:
+		return view.xDouble[ index ];
+	case QwtRawPointView::SoaFloat:
+		return static_cast< double >(view.xFloat[ index ]);
+	default:
+		return static_cast< double >(index);
+	}
+}
+
+inline double qwtRawPointYAt(const QwtRawPointView& view, int index)
+{
+	switch (view.format) {
+	case QwtRawPointView::Aos:
+		return view.points[ index ].y();
+	case QwtRawPointView::SoaDouble:
+	case QwtRawPointView::YOnlyDouble:
+		return view.yDouble[ index ];
+	case QwtRawPointView::SoaFloat:
+	case QwtRawPointView::YOnlyFloat:
+		return static_cast< double >(view.yFloat[ index ]);
+	default:
+		return 0.0;
+	}
+}
+
+/*!
+  @brief Build a raw view for the concrete point data containers.
+  @details Only exact dynamic types are accepted. A QwtPointSeriesData
+  subclass that overrides sample()/size() must not be treated as an AoS
+  array; the same applies to custom subclasses of the SoA containers.
+ */
+inline QwtRawPointView qwtRawPointView(const QwtSeriesData< QPointF >* series)
+{
+	QwtRawPointView view;
+	if (series == nullptr)
+		return view;
+
+	const size_t sampleCount = series->size();
+	if (!qwtRawPointViewSizeIsValid(sampleCount))
+		return view;
+
+	const std::type_info& type = typeid(*series);
+	const int count = static_cast< int >(sampleCount);
+
+	if (type == typeid(QwtPointArrayData< double >)) {
+		const QwtPointArrayData< double >* data =
+			static_cast< const QwtPointArrayData< double >* >(series);
+		view.format  = QwtRawPointView::SoaDouble;
+		view.xDouble = data->xData().constData();
+		view.yDouble = data->yData().constData();
+		view.size    = count;
+	} else if (type == typeid(QwtPointArrayData< float >)) {
+		const QwtPointArrayData< float >* data =
+			static_cast< const QwtPointArrayData< float >* >(series);
+		view.format = QwtRawPointView::SoaFloat;
+		view.xFloat = data->xData().constData();
+		view.yFloat = data->yData().constData();
+		view.size   = count;
+	} else if (type == typeid(QwtCPointerData< double >)) {
+		const QwtCPointerData< double >* data =
+			static_cast< const QwtCPointerData< double >* >(series);
+		view.format  = QwtRawPointView::SoaDouble;
+		view.xDouble = data->xData();
+		view.yDouble = data->yData();
+		view.size    = count;
+	} else if (type == typeid(QwtCPointerData< float >)) {
+		const QwtCPointerData< float >* data =
+			static_cast< const QwtCPointerData< float >* >(series);
+		view.format = QwtRawPointView::SoaFloat;
+		view.xFloat = data->xData();
+		view.yFloat = data->yData();
+		view.size   = count;
+	} else if (type == typeid(QwtValuePointData< double >)) {
+		const QwtValuePointData< double >* data =
+			static_cast< const QwtValuePointData< double >* >(series);
+		view.format  = QwtRawPointView::YOnlyDouble;
+		view.yDouble = data->yData().constData();
+		view.size    = count;
+	} else if (type == typeid(QwtValuePointData< float >)) {
+		const QwtValuePointData< float >* data =
+			static_cast< const QwtValuePointData< float >* >(series);
+		view.format = QwtRawPointView::YOnlyFloat;
+		view.yFloat = data->yData().constData();
+		view.size   = count;
+	} else if (type == typeid(QwtCPointerValueData< double >)) {
+		const QwtCPointerValueData< double >* data =
+			static_cast< const QwtCPointerValueData< double >* >(series);
+		view.format  = QwtRawPointView::YOnlyDouble;
+		view.yDouble = data->yData();
+		view.size    = count;
+	} else if (type == typeid(QwtCPointerValueData< float >)) {
+		const QwtCPointerValueData< float >* data =
+			static_cast< const QwtCPointerValueData< float >* >(series);
+		view.format = QwtRawPointView::YOnlyFloat;
+		view.yFloat = data->yData();
+		view.size   = count;
+	} else if (type == typeid(QwtPointSeriesData)) {
+		const QwtArraySeriesData< QPointF >* data =
+			static_cast< const QwtArraySeriesData< QPointF >* >(series);
+		view.retainedPoints = data->samples();
+		view.format         = QwtRawPointView::Aos;
+		view.points         = view.retainedPoints.constData();
+		view.size           = count;
+	}
+
+	return view;
+}
+
+#endif  // QWT_RAW_POINT_DATA_H
+
+/*** End of inlined file: qwt_raw_point_data.h ***/
+
+/*
+  Internal scan result for the mathematical extrema of a raw point view.
+  This header is not installed and is not part of the public API.
+ */
+struct QwtSimdBounds
+{
+	QwtSimdBounds()
+		: valid(false)
+		, minX(0.0)
+		, maxX(0.0)
+		, minY(0.0)
+		, maxY(0.0)
+	{
+	}
+
+	bool valid;
+	double minX;
+	double maxX;
+	double minY;
+	double maxY;
+};
+
+Q_DECL_HIDDEN QwtSimdBounds qwtSimdPointBoundsScalar(const QwtRawPointView& view);
+Q_DECL_HIDDEN QwtSimdBounds qwtSimdPointBounds(const QwtRawPointView& view);
+
+#if defined(QWT_SIMD_X86)
+Q_DECL_HIDDEN QwtSimdBounds qwtSimdPointBoundsSSE42(const QwtRawPointView& view);
+Q_DECL_HIDDEN QwtSimdBounds qwtSimdPointBoundsAVX2(const QwtRawPointView& view);
+#endif
+
+#endif  // QWT_SIMD_BOUNDS_H
+
+/*** End of inlined file: qwt_simd_bounds.h ***/
+
+#include <cmath>
+#include <limits>
+
+namespace
+{
+
+inline void qwtSimdBoundsUpdate(double x, double y,
+								bool& valid, double& minX, double& maxX,
+								double& minY, double& maxY)
+{
+	if (!std::isfinite(x) || !std::isfinite(y))
+		return;
+
+	if (!valid) {
+		valid = true;
+		minX = maxX = x;
+		minY = maxY = y;
+		return;
+	}
+
+	if (x < minX)
+		minX = x;
+	if (x > maxX)
+		maxX = x;
+	if (y < minY)
+		minY = y;
+	if (y > maxY)
+		maxY = y;
+}
+
+}  // namespace
+
+QwtSimdBounds qwtSimdPointBoundsScalar(const QwtRawPointView& view)
+{
+	QwtSimdBounds bounds;
+	if (!view.isValid() || view.size <= 0)
+		return bounds;
+
+	bool valid = false;
+	double minX = std::numeric_limits< double >::infinity();
+	double maxX = -minX;
+	double minY = minX;
+	double maxY = -minX;
+
+	const int count = view.size;
+
+	switch (view.format) {
+	case QwtRawPointView::Aos:
+		for (int i = 0; i < count; i++) {
+			const QPointF& p = view.points[ i ];
+			qwtSimdBoundsUpdate(p.x(), p.y(), valid, minX, maxX, minY, maxY);
+		}
+		break;
+	case QwtRawPointView::SoaDouble:
+		for (int i = 0; i < count; i++) {
+			qwtSimdBoundsUpdate(view.xDouble[ i ], view.yDouble[ i ],
+								valid, minX, maxX, minY, maxY);
+		}
+		break;
+	case QwtRawPointView::SoaFloat:
+		for (int i = 0; i < count; i++) {
+			qwtSimdBoundsUpdate(static_cast< double >(view.xFloat[ i ]),
+								static_cast< double >(view.yFloat[ i ]),
+								valid, minX, maxX, minY, maxY);
+		}
+		break;
+	case QwtRawPointView::YOnlyDouble:
+		for (int i = 0; i < count; i++) {
+			qwtSimdBoundsUpdate(static_cast< double >(i), view.yDouble[ i ],
+								valid, minX, maxX, minY, maxY);
+		}
+		break;
+	case QwtRawPointView::YOnlyFloat:
+		for (int i = 0; i < count; i++) {
+			qwtSimdBoundsUpdate(static_cast< double >(i),
+								static_cast< double >(view.yFloat[ i ]),
+								valid, minX, maxX, minY, maxY);
+		}
+		break;
+	default:
+		break;
+	}
+
+	if (valid) {
+		bounds.valid = true;
+		bounds.minX = minX;
+		bounds.maxX = maxX;
+		bounds.minY = minY;
+		bounds.maxY = maxY;
+	}
+
+	return bounds;
+}
+
+QwtSimdBounds qwtSimdPointBounds(const QwtRawPointView& view)
+{
+#if defined(QWT_SIMD_X86)
+	switch (QwtSimd::activeLevel()) {
+	case QwtSimd::Avx2:
+		return qwtSimdPointBoundsAVX2(view);
+	case QwtSimd::Sse42:
+		return qwtSimdPointBoundsSSE42(view);
+	default:
+		break;
+	}
+#endif
+
+	return qwtSimdPointBoundsScalar(view);
+}
+
+/*** End of inlined file: qwt_simd_bounds.cpp ***/
+
+
+/*** Start of inlined file: qwt_simd_bounds_sse42.cpp ***/
+#include <cfloat>
+#include <cmath>
+#include <limits>
+
+#if defined(QWT_SIMD_X86)
+
+#if defined(_MSC_VER)
+#include <intrin.h>
+#else
+#include <x86intrin.h>
+#endif
+
+namespace
+{
+
+struct QwtSseBoundsAccumulator
+{
+	QwtSseBoundsAccumulator()
+		: minX(_mm_set1_pd(std::numeric_limits< double >::infinity()))
+		, maxX(_mm_set1_pd(-std::numeric_limits< double >::infinity()))
+		, minY(minX)
+		, maxY(maxX)
+		, anyValid(_mm_setzero_pd())
+		, dblMax(_mm_set1_pd(DBL_MAX))
+		, signMask(_mm_set1_pd(-0.0))
+	{
+	}
+
+	inline __m128d finiteMask(__m128d values) const
+	{
+		return _mm_cmp_pd(_mm_andnot_pd(signMask, values), dblMax, _CMP_LE_OQ);
+	}
+
+	inline void update(__m128d x, __m128d y)
+	{
+		const __m128d valid = _mm_and_pd(finiteMask(x), finiteMask(y));
+		anyValid            = _mm_or_pd(anyValid, valid);
+
+		minX = _mm_blendv_pd(minX, x, _mm_and_pd(valid, _mm_cmp_pd(x, minX, _CMP_LT_OQ)));
+		maxX = _mm_blendv_pd(maxX, x, _mm_and_pd(valid, _mm_cmp_pd(x, maxX, _CMP_GT_OQ)));
+		minY = _mm_blendv_pd(minY, y, _mm_and_pd(valid, _mm_cmp_pd(y, minY, _CMP_LT_OQ)));
+		maxY = _mm_blendv_pd(maxY, y, _mm_and_pd(valid, _mm_cmp_pd(y, maxY, _CMP_GT_OQ)));
+	}
+
+	inline bool hasAnyValid() const
+	{
+		return _mm_movemask_pd(anyValid) != 0;
+	}
+
+	inline void merge(double& minXOut, double& maxXOut,
+					  double& minYOut, double& maxYOut) const
+	{
+		double minXArr[ 2 ], maxXArr[ 2 ], minYArr[ 2 ], maxYArr[ 2 ];
+		_mm_storeu_pd(minXArr, minX);
+		_mm_storeu_pd(maxXArr, maxX);
+		_mm_storeu_pd(minYArr, minY);
+		_mm_storeu_pd(maxYArr, maxY);
+
+		minXOut = minXArr[ 0 ];
+		maxXOut = maxXArr[ 0 ];
+		minYOut = minYArr[ 0 ];
+		maxYOut = maxYArr[ 0 ];
+		for (int lane = 1; lane < 2; lane++) {
+			if (minXArr[ lane ] < minXOut)
+				minXOut = minXArr[ lane ];
+			if (maxXArr[ lane ] > maxXOut)
+				maxXOut = maxXArr[ lane ];
+			if (minYArr[ lane ] < minYOut)
+				minYOut = minYArr[ lane ];
+			if (maxYArr[ lane ] > maxYOut)
+				maxYOut = maxYArr[ lane ];
+		}
+	}
+
+	__m128d minX;
+	__m128d maxX;
+	__m128d minY;
+	__m128d maxY;
+	__m128d anyValid;
+	const __m128d dblMax;
+	const __m128d signMask;
+};
+
+inline void qwtSseBoundsFinishTail(const QwtRawPointView& view, int from,
+								   bool& valid, double& minX, double& maxX,
+								   double& minY, double& maxY)
+{
+	for (int i = from; i < view.size; i++) {
+		const double x = qwtRawPointXAt(view, i);
+		const double y = qwtRawPointYAt(view, i);
+		if (!std::isfinite(x) || !std::isfinite(y))
+			continue;
+
+		if (!valid) {
+			valid = true;
+			minX = maxX = x;
+			minY = maxY = y;
+		} else {
+			if (x < minX)
+				minX = x;
+			if (x > maxX)
+				maxX = x;
+			if (y < minY)
+				minY = y;
+			if (y > maxY)
+				maxY = y;
+		}
+	}
+}
+
+inline void qwtSseBoundsFinish(const QwtSseBoundsAccumulator& accumulator, int nextIndex,
+							   const QwtRawPointView& view, QwtSimdBounds& result)
+{
+	bool valid = false;
+	double minX = 0.0, maxX = 0.0, minY = 0.0, maxY = 0.0;
+	if (accumulator.hasAnyValid()) {
+		valid = true;
+		accumulator.merge(minX, maxX, minY, maxY);
+	}
+	qwtSseBoundsFinishTail(view, nextIndex, valid, minX, maxX, minY, maxY);
+
+	if (valid) {
+		result.valid = true;
+		result.minX  = minX;
+		result.maxX  = maxX;
+		result.minY  = minY;
+		result.maxY  = maxY;
+	}
+}
+
+QwtSimdBounds qwtSimdBoundsSseAos(const QwtRawPointView& view)
+{
+	QwtSseBoundsAccumulator accumulator;
+	int i = 0;
+	for (; view.size - i >= 2; i += 2) {
+		const double* p = reinterpret_cast< const double* >(view.points + i);
+		const __m128d a = _mm_loadu_pd(p);
+		const __m128d b = _mm_loadu_pd(p + 2);
+		const __m128d x = _mm_unpacklo_pd(a, b);
+		const __m128d y = _mm_unpackhi_pd(a, b);
+		accumulator.update(x, y);
+	}
+
+	QwtSimdBounds result;
+	qwtSseBoundsFinish(accumulator, i, view, result);
+	return result;
+}
+
+QwtSimdBounds qwtSimdBoundsSseSoaDouble(const QwtRawPointView& view)
+{
+	QwtSseBoundsAccumulator accumulator;
+	int i = 0;
+	for (; view.size - i >= 2; i += 2) {
+		const __m128d x = _mm_loadu_pd(view.xDouble + i);
+		const __m128d y = _mm_loadu_pd(view.yDouble + i);
+		accumulator.update(x, y);
+	}
+
+	QwtSimdBounds result;
+	qwtSseBoundsFinish(accumulator, i, view, result);
+	return result;
+}
+
+QwtSimdBounds qwtSimdBoundsSseSoaFloat(const QwtRawPointView& view)
+{
+	QwtSseBoundsAccumulator accumulator;
+	int i = 0;
+	for (; view.size - i >= 2; i += 2) {
+		const __m128 fx = _mm_castsi128_ps(
+			_mm_loadl_epi64(reinterpret_cast< const __m128i* >(view.xFloat + i)));
+		const __m128 fy = _mm_castsi128_ps(
+			_mm_loadl_epi64(reinterpret_cast< const __m128i* >(view.yFloat + i)));
+		accumulator.update(_mm_cvtps_pd(fx), _mm_cvtps_pd(fy));
+	}
+
+	QwtSimdBounds result;
+	qwtSseBoundsFinish(accumulator, i, view, result);
+	return result;
+}
+
+}  // namespace
+
+Q_DECL_HIDDEN QwtSimdBounds qwtSimdPointBoundsSSE42(const QwtRawPointView& view)
+{
+	if (!view.isValid() || view.size <= 0)
+		return QwtSimdBounds();
+
+	switch (view.format) {
+	case QwtRawPointView::Aos:
+		return qwtSimdBoundsSseAos(view);
+	case QwtRawPointView::SoaDouble:
+		return qwtSimdBoundsSseSoaDouble(view);
+	case QwtRawPointView::SoaFloat:
+		return qwtSimdBoundsSseSoaFloat(view);
+	default:
+		return qwtSimdPointBoundsScalar(view);
+	}
+}
+
+#endif  // QWT_SIMD_X86
+
+/*** End of inlined file: qwt_simd_bounds_sse42.cpp ***/
+
+
+/*** Start of inlined file: qwt_simd_bounds_avx2.cpp ***/
+#include <cfloat>
+#include <cmath>
+#include <limits>
+
+#if defined(QWT_SIMD_X86)
+
+#if defined(_MSC_VER)
+#include <intrin.h>
+#else
+#include <x86intrin.h>
+#endif
+
+namespace
+{
+
+struct QwtAvx2BoundsAccumulator
+{
+	QwtAvx2BoundsAccumulator()
+		: minX(_mm256_set1_pd(std::numeric_limits< double >::infinity()))
+		, maxX(_mm256_set1_pd(-std::numeric_limits< double >::infinity()))
+		, minY(minX)
+		, maxY(maxX)
+		, anyValid(_mm256_setzero_pd())
+		, dblMax(_mm256_set1_pd(DBL_MAX))
+		, signMask(_mm256_set1_pd(-0.0))
+	{
+	}
+
+	inline __m256d finiteMask(__m256d values) const
+	{
+		return _mm256_cmp_pd(_mm256_andnot_pd(signMask, values), dblMax, _CMP_LE_OQ);
+	}
+
+	inline void update(__m256d x, __m256d y)
+	{
+		const __m256d valid = _mm256_and_pd(finiteMask(x), finiteMask(y));
+		anyValid            = _mm256_or_pd(anyValid, valid);
+
+		minX = _mm256_blendv_pd(minX, x, _mm256_and_pd(valid, _mm256_cmp_pd(x, minX, _CMP_LT_OQ)));
+		maxX = _mm256_blendv_pd(maxX, x, _mm256_and_pd(valid, _mm256_cmp_pd(x, maxX, _CMP_GT_OQ)));
+		minY = _mm256_blendv_pd(minY, y, _mm256_and_pd(valid, _mm256_cmp_pd(y, minY, _CMP_LT_OQ)));
+		maxY = _mm256_blendv_pd(maxY, y, _mm256_and_pd(valid, _mm256_cmp_pd(y, maxY, _CMP_GT_OQ)));
+	}
+
+	inline bool hasAnyValid() const
+	{
+		return _mm256_movemask_pd(anyValid) != 0;
+	}
+
+	inline void merge(double& minXOut, double& maxXOut,
+					  double& minYOut, double& maxYOut) const
+	{
+		double minXArr[ 4 ], maxXArr[ 4 ], minYArr[ 4 ], maxYArr[ 4 ];
+		_mm256_storeu_pd(minXArr, minX);
+		_mm256_storeu_pd(maxXArr, maxX);
+		_mm256_storeu_pd(minYArr, minY);
+		_mm256_storeu_pd(maxYArr, maxY);
+
+		minXOut = minXArr[ 0 ];
+		maxXOut = maxXArr[ 0 ];
+		minYOut = minYArr[ 0 ];
+		maxYOut = maxYArr[ 0 ];
+		for (int lane = 1; lane < 4; lane++) {
+			if (minXArr[ lane ] < minXOut)
+				minXOut = minXArr[ lane ];
+			if (maxXArr[ lane ] > maxXOut)
+				maxXOut = maxXArr[ lane ];
+			if (minYArr[ lane ] < minYOut)
+				minYOut = minYArr[ lane ];
+			if (maxYArr[ lane ] > maxYOut)
+				maxYOut = maxYArr[ lane ];
+		}
+	}
+
+	__m256d minX;
+	__m256d maxX;
+	__m256d minY;
+	__m256d maxY;
+	__m256d anyValid;
+	const __m256d dblMax;
+	const __m256d signMask;
+};
+
+inline void qwtAvx2BoundsFinishTail(const QwtRawPointView& view, int from,
+									bool& valid, double& minX, double& maxX,
+									double& minY, double& maxY)
+{
+	for (int i = from; i < view.size; i++) {
+		const double x = qwtRawPointXAt(view, i);
+		const double y = qwtRawPointYAt(view, i);
+		if (!std::isfinite(x) || !std::isfinite(y))
+			continue;
+
+		if (!valid) {
+			valid = true;
+			minX = maxX = x;
+			minY = maxY = y;
+		} else {
+			if (x < minX)
+				minX = x;
+			if (x > maxX)
+				maxX = x;
+			if (y < minY)
+				minY = y;
+			if (y > maxY)
+				maxY = y;
+		}
+	}
+}
+
+inline void qwtAvx2BoundsFinish(const QwtAvx2BoundsAccumulator& accumulator, int nextIndex,
+								const QwtRawPointView& view, QwtSimdBounds& result)
+{
+	bool valid = false;
+	double minX = 0.0, maxX = 0.0, minY = 0.0, maxY = 0.0;
+	if (accumulator.hasAnyValid()) {
+		valid = true;
+		accumulator.merge(minX, maxX, minY, maxY);
+	}
+	qwtAvx2BoundsFinishTail(view, nextIndex, valid, minX, maxX, minY, maxY);
+
+	if (valid) {
+		result.valid = true;
+		result.minX  = minX;
+		result.maxX  = maxX;
+		result.minY  = minY;
+		result.maxY  = maxY;
+	}
+}
+
+QwtSimdBounds qwtSimdBoundsAvx2Aos(const QwtRawPointView& view)
+{
+	QwtAvx2BoundsAccumulator accumulator;
+	int i = 0;
+	for (; view.size - i >= 4; i += 4) {
+		const double* p = reinterpret_cast< const double* >(view.points + i);
+		const __m256d a = _mm256_loadu_pd(p);
+		const __m256d b = _mm256_loadu_pd(p + 4);
+
+		const __m256d unpackLo = _mm256_unpacklo_pd(a, b);
+		const __m256d unpackHi = _mm256_unpackhi_pd(a, b);
+		const __m256d x = _mm256_permute4x64_pd(unpackLo, 0xD8);
+		const __m256d y = _mm256_permute4x64_pd(unpackHi, 0xD8);
+		accumulator.update(x, y);
+	}
+
+	QwtSimdBounds result;
+	qwtAvx2BoundsFinish(accumulator, i, view, result);
+	return result;
+}
+
+QwtSimdBounds qwtSimdBoundsAvx2SoaDouble(const QwtRawPointView& view)
+{
+	QwtAvx2BoundsAccumulator accumulator;
+	int i = 0;
+	for (; view.size - i >= 4; i += 4) {
+		const __m256d x = _mm256_loadu_pd(view.xDouble + i);
+		const __m256d y = _mm256_loadu_pd(view.yDouble + i);
+		accumulator.update(x, y);
+	}
+
+	QwtSimdBounds result;
+	qwtAvx2BoundsFinish(accumulator, i, view, result);
+	return result;
+}
+
+QwtSimdBounds qwtSimdBoundsAvx2SoaFloat(const QwtRawPointView& view)
+{
+	QwtAvx2BoundsAccumulator accumulator;
+	int i = 0;
+	for (; view.size - i >= 4; i += 4) {
+		const __m128 fx = _mm_loadu_ps(view.xFloat + i);
+		const __m128 fy = _mm_loadu_ps(view.yFloat + i);
+		accumulator.update(_mm256_cvtps_pd(fx), _mm256_cvtps_pd(fy));
+	}
+
+	QwtSimdBounds result;
+	qwtAvx2BoundsFinish(accumulator, i, view, result);
+	return result;
+}
+
+}  // namespace
+
+Q_DECL_HIDDEN QwtSimdBounds qwtSimdPointBoundsAVX2(const QwtRawPointView& view)
+{
+	if (!view.isValid() || view.size <= 0)
+		return QwtSimdBounds();
+
+	switch (view.format) {
+	case QwtRawPointView::Aos:
+		return qwtSimdBoundsAvx2Aos(view);
+	case QwtRawPointView::SoaDouble:
+		return qwtSimdBoundsAvx2SoaDouble(view);
+	case QwtRawPointView::SoaFloat:
+		return qwtSimdBoundsAvx2SoaFloat(view);
+	default:
+		return qwtSimdPointBoundsScalar(view);
+	}
+}
+
+#endif  // QWT_SIMD_X86
+
+/*** End of inlined file: qwt_simd_bounds_avx2.cpp ***/
 
 
 /*** Start of inlined file: qwt_box_statistics.cpp ***/
@@ -7554,8 +8561,30 @@ QwtPointSeriesData::QwtPointSeriesData(const QVector< QPointF >& samples) : QwtA
  */
 QRectF QwtPointSeriesData::boundingRect() const
 {
-	if (cachedBoundingRect.width() < 0.0)
-		cachedBoundingRect = qwtBoundingRect(*this);
+	if (cachedBoundingRect.width() < 0.0) {
+		const QwtRawPointView raw = qwtRawPointView(this);
+		if (raw.isValid()) {
+			/*
+			  The direct scan returns the mathematical extrema and builds the
+			  rectangle once. The generic qwtBoundingRect() path updates a
+			  QRectF per sample, whose setters round at every step; tiny ULP
+			  differences in the last bits are therefore intentional.
+			 */
+			const QwtSimdBounds bounds = qwtSimdPointBounds(raw);
+			if (bounds.valid) {
+				QRectF rect;
+				rect.setLeft(bounds.minX);
+				rect.setRight(bounds.maxX);
+				rect.setTop(bounds.minY);
+				rect.setBottom(bounds.maxY);
+				cachedBoundingRect = rect;
+			} else {
+				cachedBoundingRect = QRectF(1.0, 1.0, -2.0, -2.0);
+			}
+		} else {
+			cachedBoundingRect = qwtBoundingRect(*this);
+		}
+	}
 
 	return cachedBoundingRect;
 }
@@ -33899,18 +34928,194 @@ QwtText QwtTextScaleDraw::label(double value) const
 /*** End of inlined file: qwt_point_data.h ***/
 
 
-/*** Start of inlined file: qwt_simd_argminmax.h ***/
-#ifndef QWT_PLOT_SIMD_ARGMINMAX_FWD_H
-#define QWT_PLOT_SIMD_ARGMINMAX_FWD_H
+/*** Start of inlined file: qwt_simd_point_reduce.h ***/
+#ifndef QWT_SIMD_POINT_REDUCE_H
+#define QWT_SIMD_POINT_REDUCE_H
 
+#include <algorithm>
+#include <cfloat>
+#include <cmath>
+
+/*
+  Internal plot-library kernels for the raw point reductions.
+  This header is not installed and is not part of the public API.
+ */
+
+struct QwtMappedBucketExtremum
+{
+	QwtMappedBucketExtremum()
+		: minIndex(-1)
+		, maxIndex(-1)
+		, minY(DBL_MAX)
+		, maxY(-DBL_MAX)
+	{
+	}
+
+	int minIndex;
+	int maxIndex;
+	double minY;  // mapped py of minIndex
+	double maxY;  // mapped py of maxIndex
+};
+
+// Below this many samples the per-bucket SIMD setup is more expensive than
+// the scalar loop (measured with the mapper benchmark; see SIMD-06 report).
+const int QWT_MINMAX_SIMD_MIN_BUCKET = 16;
+
+template< typename YAccessor >
+inline void qwtMinMaxBucketScalarTyped(int start, int end, YAccessor yAt,
+									   double yCnv, double yOff,
+									   QwtMappedBucketExtremum& result)
+{
+	result = QwtMappedBucketExtremum();
+
+	for (int i = start; i <= end; i++) {
+		const double y = yAt(i);
+		if (!std::isfinite(y))
+			continue;
+
+		const double py = y * yCnv + yOff;
+		if (result.minIndex < 0) {
+			result.minIndex = result.maxIndex = i;
+			result.minY = result.maxY = py;
+		} else {
+			if (py < result.minY) {
+				result.minY = py;
+				result.minIndex = i;
+			}
+			if (py > result.maxY) {
+				result.maxY = py;
+				result.maxIndex = i;
+			}
+		}
+	}
+}
+
+inline void qwtMinMaxBucketScalar(const QwtRawPointView& view, int start, int end,
+								  double yCnv, double yOff,
+								  QwtMappedBucketExtremum& result)
+{
+	switch (view.format) {
+	case QwtRawPointView::Aos: {
+		auto yAt = [ &view ](int i) { return view.points[ i ].y(); };
+		qwtMinMaxBucketScalarTyped(start, end, yAt, yCnv, yOff, result);
+		break;
+	}
+	case QwtRawPointView::SoaDouble:
+	case QwtRawPointView::YOnlyDouble: {
+		auto yAt = [ &view ](int i) { return view.yDouble[ i ]; };
+		qwtMinMaxBucketScalarTyped(start, end, yAt, yCnv, yOff, result);
+		break;
+	}
+	case QwtRawPointView::SoaFloat:
+	case QwtRawPointView::YOnlyFloat: {
+		auto yAt = [ &view ](int i) { return static_cast< double >(view.yFloat[ i ]); };
+		qwtMinMaxBucketScalarTyped(start, end, yAt, yCnv, yOff, result);
+		break;
+	}
+	default:
+		result = QwtMappedBucketExtremum();
+		break;
+	}
+}
+
+inline void qwtMinMaxConsiderCandidate(int index, double mappedY,
+									   QwtMappedBucketExtremum& result)
+{
+	if (result.minIndex < 0) {
+		result.minIndex = result.maxIndex = index;
+		result.minY = result.maxY = mappedY;
+		return;
+	}
+
+	if (mappedY < result.minY || (mappedY == result.minY && index < result.minIndex)) {
+		result.minY = mappedY;
+		result.minIndex = index;
+	}
+	if (mappedY > result.maxY || (mappedY == result.maxY && index < result.maxIndex)) {
+		result.maxY = mappedY;
+		result.maxIndex = index;
+	}
+}
+
+Q_DECL_HIDDEN void qwtMinMaxBucketExtrema(const QwtRawPointView& view,
+										  int visFrom, int visTo,
+										  int numBuckets, double bucketSize,
+										  double yCnv, double yOff,
+										  QwtMappedBucketExtremum* result);
+
+struct QwtLttbAreaResult
+{
+	QwtLttbAreaResult()
+		: index(-1)
+		, area(-1.0)
+		, ok(false)
+	{
+	}
+
+	int index;
+	double area;
+	bool ok;  // false: caller must use its scalar loop
+};
+
+// Below this many candidates the SIMD setup is not worthwhile.
+const int QWT_LTTB_SIMD_MIN_BUCKET = 16;
+
+/*
+  Scalar reference for pass 2 of one bucket. Non-finite raw or mapped
+  coordinates are skipped. When hasNext is false every candidate gets
+  area = 0, which selects the first valid sample, like the original loop.
+ */
+Q_DECL_HIDDEN QwtLttbAreaResult qwtLttbAreaBestScalar(const QwtRawPointView& view,
+													  int start, int end,
+													  double xCnv, double xOff,
+													  double yCnv, double yOff,
+													  double prevX, double prevY,
+													  double nextAvgX, double nextAvgY,
+													  bool hasNext);
+
+Q_DECL_HIDDEN QwtLttbAreaResult qwtLttbAreaBest(const QwtRawPointView& view,
+												int start, int end,
+												double xCnv, double xOff,
+												double yCnv, double yOff,
+												double prevX, double prevY,
+												double nextAvgX, double nextAvgY,
+												bool hasNext);
+
+#if defined(QWT_SIMD_X86)
+Q_DECL_HIDDEN void qwtMinMaxBucketExtremaSSE42(const QwtRawPointView& view,
+											   int visFrom, int visTo,
+											   int numBuckets, double bucketSize,
+											   double yCnv, double yOff,
+											   QwtMappedBucketExtremum* result);
+Q_DECL_HIDDEN void qwtMinMaxBucketExtremaAVX2(const QwtRawPointView& view,
+											  int visFrom, int visTo,
+											  int numBuckets, double bucketSize,
+											  double yCnv, double yOff,
+											  QwtMappedBucketExtremum* result);
+Q_DECL_HIDDEN QwtLttbAreaResult qwtLttbAreaBestSSE42(const QwtRawPointView& view,
+													 int start, int end,
+													 double xCnv, double xOff,
+													 double yCnv, double yOff,
+													 double prevX, double prevY,
+													 double nextAvgX, double nextAvgY);
+Q_DECL_HIDDEN QwtLttbAreaResult qwtLttbAreaBestAVX2(const QwtRawPointView& view,
+													int start, int end,
+													double xCnv, double xOff,
+													double yCnv, double yOff,
+													double prevX, double prevY,
+													double nextAvgX, double nextAvgY);
 #endif
 
-/*** End of inlined file: qwt_simd_argminmax.h ***/
+#endif  // QWT_SIMD_POINT_REDUCE_H
+
+/*** End of inlined file: qwt_simd_point_reduce.h ***/
 
 #include <qpolygon.h>
 #include <qimage.h>
 #include <qpen.h>
 #include <qpainter.h>
+
+#include <algorithm>
 
 #include <qthread.h>
 #include <qfuture.h>
@@ -34429,7 +35634,8 @@ qwtPixelColumnReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap, const Qwt
 	return polyline;
 }
 
-// Try to extract raw contiguous X/Y double pointers from the series data.
+// Try to extract raw contiguous X/Y double pointers for the legacy paths
+// that are not part of the MinMax/LTTB raw view migration (Adaptive).
 // Returns {nullptr, nullptr} if the series type does not support direct access.
 struct QwtRawPointData
 {
@@ -34533,20 +35739,20 @@ qwtMinMaxBucketReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
 	Point* outPts = polyline.data();
 	int n         = 0;
 
-	const QwtRawPointData raw = qwtTryGetRawPointData(series);
+	const QwtRawPointView raw = qwtRawPointView(series);
 
-	if (linearPath && raw.y != nullptr) {
+	if (linearPath && raw.isValid()) {
 		const double xCnv = xMap.cnv(), xOff = xMap.p1() - xMap.ts1() * xCnv;
 		const double yCnv = yMap.cnv(), yOff = yMap.p1() - yMap.ts1() * yCnv;
 
-		const bool hasRawX = raw.x != nullptr;
+		const bool hasRawX = raw.hasX();
 
 		/*
 			Scalar reduction of one bucket, skipping samples with a
 			non-finite x or y like the generic path does. Used for the
-			whole range, when the pre-scan found non-finite y values,
-			and per bucket, when a SIMD bucket extremum sits on a
-			sample with a non-finite x.
+			buckets whose SIMD extremum sits on a sample with a non-finite
+			x and for buckets whose mapped extrema need the generic scalar
+			initialisation order.
 		 */
 		auto reduceBucketScalar = [ & ](int b)
 		{
@@ -34558,13 +35764,16 @@ qwtMinMaxBucketReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
 			int minIdx = -1, maxIdx = -1;
 
 			for (int i = start; i <= qMin(end, visTo); i++) {
-				const double y = raw.y[ i ];
+				const double y = qwtRawPointYAt(raw, i);
 				if (!std::isfinite(y))
 					continue;
 
-				const double x = hasRawX ? raw.x[ i ] : i;
-				if (!std::isfinite(x))
-					continue;
+				double x = static_cast< double >(i);
+				if (hasRawX) {
+					x = qwtRawPointXAt(raw, i);
+					if (!std::isfinite(x))
+						continue;
+				}
 
 				const double px = x * xCnv + xOff;
 				const double py = y * yCnv + yOff;
@@ -34596,56 +35805,46 @@ qwtMinMaxBucketReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
 		};
 
 		/*
-			Non-finite pre-scan of the y values only: scanning the x
-			array as well would double the memory traffic of the scan
-			( ~10% frame time on 1M clean points, measured ). Samples
-			with a non-finite x are caught per bucket in the SIMD path
-			below instead.
+			The mapped kernel filters non-finite raw y values per sample and
+			compares the mapped py values, not the raw y values. A winner
+			with a non-finite raw x still needs the scalar fallback, because
+			the generic path drops such a sample.
 		 */
-		bool hasNonFinite = false;
-		for (int i = visFrom; i <= visTo; ++i) {
-			if (!std::isfinite(raw.y[ i ])) {
-				hasNonFinite = true;
-				break;
+		QVector< QwtMappedBucketExtremum > extrema(numBuckets);
+		qwtMinMaxBucketExtrema(raw, visFrom, visTo, numBuckets, bucketSize,
+							   yCnv, yOff, extrema.data());
+
+		for (int b = 0; b < numBuckets; b++) {
+			const QwtMappedBucketExtremum& e = extrema[ b ];
+			if (e.minIndex < 0 || e.maxIndex < 0) {
+				reduceBucketScalar(b);
+				continue;
 			}
-		}
 
-		if (!hasNonFinite) {
-			// ===== SIMD fast path: all y values are finite =====
-			for (int b = 0; b < numBuckets; b++) {
-				const int start = visFrom + static_cast< int >(b * bucketSize);
-				const int end   = visFrom + static_cast< int >((b + 1) * bucketSize) - 1;
-				const int bEnd  = qMin(end, visTo);
-				const int count = bEnd - start + 1;
-				if (count <= 0)
-					continue;
+			double xMinRaw = 0.0, xMaxRaw = 0.0;
+			if (hasRawX) {
+				xMinRaw = qwtRawPointXAt(raw, e.minIndex);
+				xMaxRaw = qwtRawPointXAt(raw, e.maxIndex);
 
-				const QwtArgMinMaxResult r = qwtSimdArgMinMax(raw.y + start, count);
-				const int minI             = start + r.minIdx;
-				const int maxI             = start + r.maxIdx;
-
-				if (hasRawX && (!std::isfinite(raw.x[ minI ]) || !std::isfinite(raw.x[ maxI ]))) {
-					// a bucket extremum sits on a sample with NaN/Inf x:
-					// qRound(NaN) == 0 would emit a phantom vertex at
-					// column 0 - redo the bucket without those samples
+				if (!std::isfinite(xMinRaw) || !std::isfinite(xMaxRaw)) {
+					// qRound(NaN) == 0 would emit a phantom vertex at column 0;
+					// redo the bucket without the non-finite samples.
 					reduceBucketScalar(b);
 					continue;
 				}
-
-				const double xMin = hasRawX ? raw.x[ minI ] * xCnv + xOff : minI * xCnv + xOff;
-				const double xMax = hasRawX ? raw.x[ maxI ] * xCnv + xOff : maxI * xCnv + xOff;
-				const double yMin = r.minVal * yCnv + yOff;
-				const double yMax = r.maxVal * yCnv + yOff;
-
-				if (minI <= maxI)
-					qwtAppendMinMaxPair< Point >(outPts, n, roundPoints, dpr, xMin, yMin, xMax, yMax);
-				else
-					qwtAppendMinMaxPair< Point >(outPts, n, roundPoints, dpr, xMax, yMax, xMin, yMin);
 			}
-		} else {
-			// ===== Scalar path with raw pointers (has non-finite y) =====
-			for (int b = 0; b < numBuckets; b++)
-				reduceBucketScalar(b);
+
+			const double xMin = hasRawX ? xMinRaw * xCnv + xOff
+										: e.minIndex * xCnv + xOff;
+			const double xMax = hasRawX ? xMaxRaw * xCnv + xOff
+										: e.maxIndex * xCnv + xOff;
+
+			if (e.minIndex <= e.maxIndex)
+				qwtAppendMinMaxPair< Point >(outPts, n, roundPoints, dpr,
+											 xMin, e.minY, xMax, e.maxY);
+			else
+				qwtAppendMinMaxPair< Point >(outPts, n, roundPoints, dpr,
+											 xMax, e.maxY, xMin, e.minY);
 		}
 	} else if (linearPath) {
 		// ===== Scalar path with virtual sample() access =====
@@ -34742,12 +35941,119 @@ qwtMinMaxBucketReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
 	return polyline;
 }
 
+// Per-bucket state of the LTTB reduction. In addition to the bucket average
+// used by the area selection it carries the y-extremes recorded for the
+// extreme guard and the selected base point. Keeping the fields in one
+// struct avoids a dozen small heap allocations per frame.
+struct QwtLttbBucket
+{
+	QwtLttbBucket()
+		: avgX(0.0)
+		, avgY(0.0)
+		, minX(0.0)
+		, minY(0.0)
+		, maxX(0.0)
+		, maxY(0.0)
+		, selectedX(0.0)
+		, selectedY(0.0)
+		, minIndex(-1)
+		, maxIndex(-1)
+		, count(0)
+		, nextValid(-1)
+		, selectedIndex(-1)
+		, prevSelected(-1)
+		, nextSelected(-1)
+	{
+	}
+
+	double avgX;
+	double avgY;
+	double minX;
+	double minY;
+	double maxX;
+	double maxY;
+	double selectedX;
+	double selectedY;
+	int minIndex;
+	int maxIndex;
+	int count;
+	int nextValid;
+	int selectedIndex;
+	int prevSelected;
+	int nextSelected;
+};
+
+// A bucket extreme that is missing from the base LTTB polyline. The
+// error is the vertical deviation in paint coordinates; globalExtreme
+// marks the minimum / maximum of the whole visible range, which is
+// always kept when the extra budget is assigned.
+struct QwtLttbExtra
+{
+	QwtLttbExtra()
+		: bucket(-1)
+		, index(-1)
+		, x(0.0)
+		, y(0.0)
+		, error(0.0)
+		, globalExtreme(false)
+	{
+	}
+
+	QwtLttbExtra(int bucket_, int index_, double x_, double y_, double error_, bool global_)
+		: bucket(bucket_)
+		, index(index_)
+		, x(x_)
+		, y(y_)
+		, error(error_)
+		, globalExtreme(global_)
+	{
+	}
+
+	int bucket;
+	int index;
+	double x;
+	double y;
+	double error;
+	bool globalExtreme;
+};
+
+// Vertical distance of ( px, py ) from the segment between two base
+// points. The data is normally x-monotone, so the segment is evaluated
+// at the candidate's x; degenerate or non-monotone segments fall back
+// to the nearer endpoint.
+static double qwtLttbDeviation(double px, double py,
+							   double ax, double ay, double bx, double by)
+{
+	const double dx = bx - ax;
+	if (qAbs(dx) > 1.0e-12) {
+		const double t = (px - ax) / dx;
+		if (t >= 0.0 && t <= 1.0)
+			return qAbs(py - (ay + t * (by - ay)));
+	} else if (py >= qMin(ay, by) && py <= qMax(ay, by)) {
+		return 0.0;
+	}
+
+	return qMin(qAbs(py - ay), qAbs(py - by));
+}
+
 // Largest-Triangle-Three-Buckets ( LTTB ) downsampling: divide the data
 // into N equal-count buckets and keep the sample of each bucket, that
 // forms the largest triangle with the previously selected point and the
 // average of the next bucket. The first and last sample are always kept,
 // so that the curve always spans the full data range.
 // O(n) time, O(N) output.
+//
+// Classic LTTB gives no guarantee for local extremes: a narrow peak that
+// fits into one bucket can be skipped when a neighboring shoulder forms
+// the larger triangle. This reduction therefore adds an extreme guard:
+// during the first pass the minimum and maximum sample of every bucket
+// are recorded. After the area selection, an extreme that deviates from
+// the polyline of its neighboring selected points by more than one
+// device pixel is added as an extra point, in sample order. Global
+// extremes are always preferred and the total number of extra points is
+// limited to one per device pixel column, so the base budget of
+// 4*xPixels points still bounds the output (at most 5*xPixels points, or
+// the unreduced count below the activation threshold).
 //
 // When roundPoints is false, the mapped coordinates keep their sub pixel
 // precision - what is the better choice for paint devices, where
@@ -34788,19 +36094,20 @@ qwtLttbReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
 	const double yCnv = linearPath ? yMap.cnv() : 0.0;
 	const double yOff = linearPath ? yMap.p1() - yMap.ts1() * yCnv : 0.0;
 
-	const QwtRawPointData raw = qwtTryGetRawPointData(series);
-	const bool useRaw         = linearPath && (raw.y != nullptr);
+	const QwtRawPointView raw = qwtRawPointView(series);
+	const bool useRaw         = linearPath && raw.isValid();
 
 	// map sample i to pixel coordinates, returns false for NaN/Inf samples
 	auto mapSample = [ & ](int i, double& px, double& py)->bool {
 		if (useRaw) {
-			const double y = raw.y[ i ];
-			if (std::isnan(y))
+			const double y = qwtRawPointYAt(raw, i);
+			const double x = raw.hasX() ? qwtRawPointXAt(raw, i)
+										: static_cast< double >(i);
+			if (!std::isfinite(x) || !std::isfinite(y))
 				return false;
 
-			const double x = (raw.x != nullptr) ? raw.x[ i ] : i;
-			px             = x * xCnv + xOff;
-			py             = y * yCnv + yOff;
+			px = x * xCnv + xOff;
+			py = y * yCnv + yOff;
 		} else {
 			const QPointF sample = series->sample(i);
 			if (qwt_is_nan_or_inf(sample))
@@ -34812,16 +36119,16 @@ qwtLttbReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
 		return true;
 	};
 
-	// pass 1: average of the mapped coordinates per bucket
-	QVector< double > avgX(numBuckets, 0.0), avgY(numBuckets, 0.0);
-	QVector< int > cnt(numBuckets, 0);
+	QVector< QwtLttbBucket > buckets(numBuckets);
 
+	// pass 1: average of the mapped coordinates per bucket and the
+	// y-extremes needed by the guard after the area selection
 	for (int b = 0; b < numBuckets; b++) {
 		const int start = visFrom + static_cast< int >(b * bucketSize);
 		const int end   = visFrom + static_cast< int >((b + 1) * bucketSize) - 1;
 
 		double sx = 0.0, sy = 0.0;
-		int c     = 0;
+		QwtLttbBucket& bucket = buckets[ b ];
 
 		for (int i = start; i <= qMin(end, visTo); i++) {
 			double px, py;
@@ -34830,59 +36137,54 @@ qwtLttbReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
 
 			sx += px;
 			sy += py;
-			c++;
+			bucket.count++;
+
+			if (bucket.minIndex < 0) {
+				bucket.minIndex = bucket.maxIndex = i;
+				bucket.minX = bucket.maxX = px;
+				bucket.minY = bucket.maxY = py;
+			} else {
+				if (py < bucket.minY) {
+					bucket.minIndex = i;
+					bucket.minX     = px;
+					bucket.minY     = py;
+				}
+				if (py > bucket.maxY) {
+					bucket.maxIndex = i;
+					bucket.maxX     = px;
+					bucket.maxY     = py;
+				}
+			}
 		}
 
-		if (c > 0) {
-			avgX[ b ] = sx / c;
-			avgY[ b ] = sy / c;
+		if (bucket.count > 0) {
+			bucket.avgX = sx / bucket.count;
+			bucket.avgY = sy / bucket.count;
 		}
-		cnt[ b ] = c;
 	}
 
 	// index of the next bucket, that holds valid samples
-	QVector< int > nextValidBucket(numBuckets, -1);
 	{
 		int next = -1;
 		for (int b = numBuckets - 1; b >= 0; b--) {
-			nextValidBucket[ b ] = next;
-			if (cnt[ b ] > 0)
+			buckets[ b ].nextValid = next;
+			if (buckets[ b ].count > 0)
 				next = b;
 		}
 	}
 
-	polyline.resize(numBuckets);
-	Point* outPts = polyline.data();
-	int n         = 0;
-
-	double lastX = 0.0, lastY = 0.0;  // coordinates of the last emitted point
-	bool haveLast = false;
-
-	auto appendPoint = [ & ](double px, double py) {
-		if (roundPoints) {
-			// round to the device pixel grid
-			px = qwtRoundValueF(px * dpr) / dpr;
-			py = qwtRoundValueF(py * dpr) / dpr;
-		}
-		if (haveLast && px == lastX && py == lastY)
-			return;
-
-		outPts[ n++ ] = qwtMakePointD< Point >(px, py);
-		lastX         = px;
-		lastY         = py;
-		haveLast      = true;
-	};
-
 	// bucket 0: keep the first valid sample of the data
 	double prevX = 0.0, prevY = 0.0;
 	bool havePrev = false;
+	int firstValid = -1;
 
 	for (int i = visFrom; i <= visTo; i++) {
 		double px, py;
 		if (mapSample(i, px, py)) {
-			prevX    = px;
-			prevY    = py;
-			havePrev = true;
+			prevX      = px;
+			prevY      = py;
+			havePrev   = true;
+			firstValid = i;
 			break;
 		}
 	}
@@ -34892,7 +36194,9 @@ qwtLttbReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
 		return polyline;
 	}
 
-	appendPoint(prevX, prevY);
+	buckets[ 0 ].selectedIndex = firstValid;
+	buckets[ 0 ].selectedX     = prevX;
+	buckets[ 0 ].selectedY     = prevY;
 
 	// middle buckets: keep the sample forming the largest triangle with
 	// the previous selection and the average of the next valid bucket
@@ -34900,34 +36204,66 @@ qwtLttbReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
 		const int start = visFrom + static_cast< int >(b * bucketSize);
 		const int end   = visFrom + static_cast< int >((b + 1) * bucketSize) - 1;
 
-		const int nb = nextValidBucket[ b ];
+		const int nextValid = buckets[ b ].nextValid;
 
 		double bestX = 0.0, bestY = 0.0;
 		double bestArea = -1.0;
+		int bestIndex   = -1;
 
-		for (int i = start; i <= qMin(end, visTo); i++) {
-			double px, py;
-			if (!mapSample(i, px, py))
-				continue;
+		const int bucketEnd = qMin(end, visTo);
+		bool areaEvaluated = false;
 
-			double area = 0.0;
-			if (nb >= 0) {
-				// twice the area of the triangle ( prev, point, avgNext )
-				area = qAbs( (px - prevX) * (avgY[ nb ] - prevY)
-							 - (py - prevY) * (avgX[ nb ] - prevX) );
-			}
+		if (useRaw && nextValid >= 0 && bucketEnd >= start) {
+			const QwtLttbAreaResult areaResult = qwtLttbAreaBest(
+				raw, start, bucketEnd, xCnv, xOff, yCnv, yOff,
+				prevX, prevY, buckets[ nextValid ].avgX, buckets[ nextValid ].avgY,
+				true);
 
-			if (area > bestArea) {
-				bestArea = area;
-				bestX    = px;
-				bestY    = py;
+			if (areaResult.ok) {
+				areaEvaluated = true;
+				bestIndex     = areaResult.index;
+				bestArea      = areaResult.area;
+
+				if (bestIndex >= 0) {
+					if (mapSample(bestIndex, bestX, bestY)) {
+						// mapped coordinates recomputed with the scalar formula
+					} else {
+						areaEvaluated = false;
+						bestIndex = -1;
+						bestArea = -1.0;
+					}
+				}
 			}
 		}
 
-		if (bestArea >= 0.0) {
+		if (!areaEvaluated) {
+			for (int i = start; i <= bucketEnd; i++) {
+				double px, py;
+				if (!mapSample(i, px, py))
+					continue;
+
+				double area = 0.0;
+				if (nextValid >= 0) {
+					// twice the area of the triangle ( prev, point, avgNext )
+					area = qAbs( (px - prevX) * (buckets[ nextValid ].avgY - prevY)
+								 - (py - prevY) * (buckets[ nextValid ].avgX - prevX) );
+				}
+
+				if (area > bestArea) {
+					bestArea  = area;
+					bestX     = px;
+					bestY     = py;
+					bestIndex = i;
+				}
+			}
+		}
+
+		if (bestIndex >= 0) {
+			buckets[ b ].selectedIndex = bestIndex;
+			buckets[ b ].selectedX     = bestX;
+			buckets[ b ].selectedY     = bestY;
 			prevX = bestX;
 			prevY = bestY;
-			appendPoint(prevX, prevY);
 		}
 	}
 
@@ -34939,13 +36275,182 @@ qwtLttbReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
 		for (int i = visTo; i >= qMax(start, visFrom); i--) {
 			double px, py;
 			if (mapSample(i, px, py)) {
-				appendPoint(px, py);
+				buckets[ numBuckets - 1 ].selectedIndex = i;
+				buckets[ numBuckets - 1 ].selectedX     = px;
+				buckets[ numBuckets - 1 ].selectedY     = py;
 				break;
 			}
 		}
 	}
 
-	polyline.resize(n);
+	// Extreme guard: every bucket's y-min/y-max is compared with the base
+	// polyline formed by the area-selected points of the neighboring
+	// buckets. Only extremes that stick out by more than one device pixel
+	// are worth an extra point.
+	const double tolerance = 1.0 / qMax( dpr, 1.0e-9 );
+	const int maxExtraPoints = qMax( 2, xPixels );
+
+	{
+		int previous = -1;
+		for (int b = 0; b < numBuckets; b++) {
+			buckets[ b ].prevSelected = previous;
+			if (buckets[ b ].selectedIndex >= 0)
+				previous = b;
+		}
+
+		int next = -1;
+		for (int b = numBuckets - 1; b >= 0; b--) {
+			buckets[ b ].nextSelected = next;
+			if (buckets[ b ].selectedIndex >= 0)
+				next = b;
+		}
+	}
+
+	int globalMinIndex = -1, globalMaxIndex = -1;
+	double globalMinY = 0.0, globalMaxY = 0.0;
+	for (int b = 0; b < numBuckets; b++) {
+		const QwtLttbBucket& bucket = buckets[ b ];
+		if (bucket.minIndex < 0)
+			continue;
+
+		if (globalMinIndex < 0 || bucket.minY < globalMinY) {
+			globalMinIndex = bucket.minIndex;
+			globalMinY     = bucket.minY;
+		}
+		if (globalMaxIndex < 0 || bucket.maxY > globalMaxY) {
+			globalMaxIndex = bucket.maxIndex;
+			globalMaxY     = bucket.maxY;
+		}
+	}
+
+	// Prefer the global extremes, then the visually largest deviations.
+	// The extra budget is bounded by one point per device pixel column;
+	// the base 4*xPixels budget is therefore increased by at most xPixels.
+	// Only the best maxExtraPoints candidates are kept, in a heap whose
+	// root is the worst one, so candidate memory is bounded as well.
+	auto better = [](const QwtLttbExtra& a, const QwtLttbExtra& b) {
+		if (a.globalExtreme != b.globalExtreme)
+			return a.globalExtreme;
+		if (a.error != b.error)
+			return a.error > b.error;
+		if (a.bucket != b.bucket)
+			return a.bucket < b.bucket;
+		return a.index < b.index;
+	};
+
+	QVector< QwtLttbExtra > extras;
+	extras.reserve( maxExtraPoints );
+
+	for (int b = 0; b < numBuckets; b++) {
+		const QwtLttbBucket& bucket = buckets[ b ];
+		if (bucket.selectedIndex < 0 || bucket.minIndex < 0)
+			continue;
+
+		const int candidates[ 2 ] = { bucket.minIndex, bucket.maxIndex };
+
+		for (int c = 0; c < 2; c++) {
+			const int index = candidates[ c ];
+			if (c == 1 && index == candidates[ 0 ])
+				continue;
+			if (index == bucket.selectedIndex || index == buckets[ 0 ].selectedIndex
+				|| index == buckets[ numBuckets - 1 ].selectedIndex) {
+				continue;
+			}
+
+			const double px = (c == 0) ? bucket.minX : bucket.maxX;
+			const double py = (c == 0) ? bucket.minY : bucket.maxY;
+
+			const bool before = index < bucket.selectedIndex;
+			int neighbor = before ? bucket.prevSelected : bucket.nextSelected;
+			while (neighbor >= 0 && buckets[ neighbor ].selectedIndex == bucket.selectedIndex)
+				neighbor = before ? buckets[ neighbor ].prevSelected : buckets[ neighbor ].nextSelected;
+
+			double error = 0.0;
+			if (neighbor < 0) {
+				// no base point on this side of the selected sample
+				error = qAbs( py - bucket.selectedY );
+			} else if (before) {
+				error = qwtLttbDeviation( px, py, buckets[ neighbor ].selectedX,
+										  buckets[ neighbor ].selectedY,
+										  bucket.selectedX, bucket.selectedY );
+			} else {
+				error = qwtLttbDeviation( px, py, bucket.selectedX, bucket.selectedY,
+										  buckets[ neighbor ].selectedX, buckets[ neighbor ].selectedY );
+			}
+
+			if (error <= tolerance)
+				continue;
+
+			const bool global = (index == globalMinIndex) || (index == globalMaxIndex);
+			const QwtLttbExtra candidate( b, index, px, py, error, global );
+			if (extras.size() < maxExtraPoints) {
+				extras.append( candidate );
+				std::push_heap( extras.begin(), extras.end(), better );
+			} else if (better( candidate, extras.first() )) {
+				std::pop_heap( extras.begin(), extras.end(), better );
+				extras.last() = candidate;
+				std::push_heap( extras.begin(), extras.end(), better );
+			}
+		}
+	}
+
+	std::sort( extras.begin(), extras.end(),
+			   [](const QwtLttbExtra& a, const QwtLttbExtra& b) {
+				   if (a.bucket != b.bucket)
+					   return a.bucket < b.bucket;
+				   return a.index < b.index;
+			   } );
+
+	// Merge the chosen extras into the base selections in sample order.
+	const int extraCount = extras.size();
+	polyline.reserve( numBuckets + extraCount );
+
+	double lastOutX = 0.0, lastOutY = 0.0;
+	bool haveOutput = false;
+
+	auto appendPoint = [ & ](double px, double py) {
+		if (roundPoints) {
+			// round to the device pixel grid
+			px = qwtRoundValueF(px * dpr) / dpr;
+			py = qwtRoundValueF(py * dpr) / dpr;
+		}
+		if (haveOutput && px == lastOutX && py == lastOutY)
+			return;
+
+		polyline.append( qwtMakePointD< Point >(px, py) );
+		lastOutX  = px;
+		lastOutY  = py;
+		haveOutput = true;
+	};
+
+	int extra = 0;
+	for (int b = 0; b < numBuckets; b++) {
+		const QwtLttbBucket& bucket = buckets[ b ];
+		if (bucket.selectedIndex < 0)
+			continue;
+
+		while (extra < extraCount && extras[ extra ].bucket < b)
+			extra++;
+
+		int extraEnd = extra;
+		while (extraEnd < extraCount && extras[ extraEnd ].bucket == b)
+			extraEnd++;
+
+		int k = extra;
+		while (k < extraEnd && extras[ k ].index < bucket.selectedIndex) {
+			appendPoint(extras[ k ].x, extras[ k ].y);
+			k++;
+		}
+
+		appendPoint(bucket.selectedX, bucket.selectedY);
+
+		while (k < extraEnd) {
+			appendPoint(extras[ k ].x, extras[ k ].y);
+			k++;
+		}
+		extra = extraEnd;
+	}
+
 	return polyline;
 }
 
@@ -35981,6 +37486,1167 @@ QImage QwtPointMapper::toImage(const QwtScaleMap& xMap,
 }
 
 /*** End of inlined file: qwt_point_mapper.cpp ***/
+
+
+/*** Start of inlined file: qwt_simd_point_reduce.cpp ***/
+#include <algorithm>
+
+namespace
+{
+
+template< typename XAccessor, typename YAccessor >
+QwtLttbAreaResult qwtLttbAreaBestScalarTyped(int start, int end,
+											 XAccessor xAt, YAccessor yAt,
+											 double xCnv, double xOff,
+											 double yCnv, double yOff,
+											 double prevX, double prevY,
+											 double nextAvgX, double nextAvgY,
+											 bool hasNext)
+{
+	QwtLttbAreaResult result;
+	result.ok = true;
+
+	const double a = hasNext ? nextAvgY - prevY : 0.0;
+	const double b = hasNext ? nextAvgX - prevX : 0.0;
+
+	for (int i = start; i <= end; i++) {
+		const double x = xAt(i);
+		const double y = yAt(i);
+		if (!std::isfinite(x) || !std::isfinite(y))
+			continue;
+
+		const double px = x * xCnv + xOff;
+		const double py = y * yCnv + yOff;
+		const double area = hasNext
+			? std::fabs((px - prevX) * a - (py - prevY) * b)
+			: 0.0;
+
+		if (area > result.area) {
+			result.area = area;
+			result.index = i;
+		}
+	}
+
+	return result;
+}
+
+void qwtMinMaxBucketExtremaScalar(const QwtRawPointView& view,
+								  int visFrom, int visTo,
+								  int numBuckets, double bucketSize,
+								  double yCnv, double yOff,
+								  QwtMappedBucketExtremum* result)
+{
+	for (int b = 0; b < numBuckets; b++) {
+		const int start = visFrom + static_cast< int >(b * bucketSize);
+		const int end   = std::min(visFrom + static_cast< int >((b + 1) * bucketSize) - 1, visTo);
+
+		if (start > end) {
+			result[ b ] = QwtMappedBucketExtremum();
+			continue;
+		}
+		qwtMinMaxBucketScalar(view, start, end, yCnv, yOff, result[ b ]);
+	}
+}
+
+}  // namespace
+
+QwtLttbAreaResult qwtLttbAreaBestScalar(const QwtRawPointView& view,
+										int start, int end,
+										double xCnv, double xOff,
+										double yCnv, double yOff,
+										double prevX, double prevY,
+										double nextAvgX, double nextAvgY,
+										bool hasNext)
+{
+	switch (view.format) {
+	case QwtRawPointView::Aos: {
+		auto xAt = [ &view ](int i) { return view.points[ i ].x(); };
+		auto yAt = [ &view ](int i) { return view.points[ i ].y(); };
+		return qwtLttbAreaBestScalarTyped(start, end, xAt, yAt,
+										  xCnv, xOff, yCnv, yOff,
+										  prevX, prevY, nextAvgX, nextAvgY, hasNext);
+	}
+	case QwtRawPointView::SoaDouble: {
+		auto xAt = [ &view ](int i) { return view.xDouble[ i ]; };
+		auto yAt = [ &view ](int i) { return view.yDouble[ i ]; };
+		return qwtLttbAreaBestScalarTyped(start, end, xAt, yAt,
+										  xCnv, xOff, yCnv, yOff,
+										  prevX, prevY, nextAvgX, nextAvgY, hasNext);
+	}
+	case QwtRawPointView::SoaFloat: {
+		auto xAt = [ &view ](int i) { return static_cast< double >(view.xFloat[ i ]); };
+		auto yAt = [ &view ](int i) { return static_cast< double >(view.yFloat[ i ]); };
+		return qwtLttbAreaBestScalarTyped(start, end, xAt, yAt,
+										  xCnv, xOff, yCnv, yOff,
+										  prevX, prevY, nextAvgX, nextAvgY, hasNext);
+	}
+	case QwtRawPointView::YOnlyDouble: {
+		auto xAt = [](int i) { return static_cast< double >(i); };
+		auto yAt = [ &view ](int i) { return view.yDouble[ i ]; };
+		return qwtLttbAreaBestScalarTyped(start, end, xAt, yAt,
+										  xCnv, xOff, yCnv, yOff,
+										  prevX, prevY, nextAvgX, nextAvgY, hasNext);
+	}
+	case QwtRawPointView::YOnlyFloat: {
+		auto xAt = [](int i) { return static_cast< double >(i); };
+		auto yAt = [ &view ](int i) { return static_cast< double >(view.yFloat[ i ]); };
+		return qwtLttbAreaBestScalarTyped(start, end, xAt, yAt,
+										  xCnv, xOff, yCnv, yOff,
+										  prevX, prevY, nextAvgX, nextAvgY, hasNext);
+	}
+	default: {
+		QwtLttbAreaResult result;
+		result.ok = true;
+		return result;
+	}
+	}
+}
+
+void qwtMinMaxBucketExtrema(const QwtRawPointView& view,
+							int visFrom, int visTo,
+							int numBuckets, double bucketSize,
+							double yCnv, double yOff,
+							QwtMappedBucketExtremum* result)
+{
+#if defined(QWT_SIMD_X86)
+	switch (QwtSimd::activeLevel()) {
+	case QwtSimd::Avx2:
+		qwtMinMaxBucketExtremaAVX2(view, visFrom, visTo, numBuckets, bucketSize,
+								   yCnv, yOff, result);
+		return;
+	case QwtSimd::Sse42:
+		qwtMinMaxBucketExtremaSSE42(view, visFrom, visTo, numBuckets, bucketSize,
+									yCnv, yOff, result);
+		return;
+	default:
+		break;
+	}
+#endif
+
+	qwtMinMaxBucketExtremaScalar(view, visFrom, visTo, numBuckets, bucketSize,
+								 yCnv, yOff, result);
+}
+
+QwtLttbAreaResult qwtLttbAreaBest(const QwtRawPointView& view,
+								  int start, int end,
+								  double xCnv, double xOff,
+								  double yCnv, double yOff,
+								  double prevX, double prevY,
+								  double nextAvgX, double nextAvgY,
+								  bool hasNext)
+{
+	if (!view.isValid() || start > end || !hasNext)
+		return qwtLttbAreaBestScalar(view, start, end, xCnv, xOff, yCnv, yOff,
+									 prevX, prevY, nextAvgX, nextAvgY, hasNext);
+
+#if defined(QWT_SIMD_X86)
+	switch (QwtSimd::activeLevel()) {
+	case QwtSimd::Avx2:
+		return qwtLttbAreaBestAVX2(view, start, end, xCnv, xOff, yCnv, yOff,
+								   prevX, prevY, nextAvgX, nextAvgY);
+	case QwtSimd::Sse42:
+		return qwtLttbAreaBestSSE42(view, start, end, xCnv, xOff, yCnv, yOff,
+									prevX, prevY, nextAvgX, nextAvgY);
+	default:
+		break;
+	}
+#endif
+
+	return qwtLttbAreaBestScalar(view, start, end, xCnv, xOff, yCnv, yOff,
+								 prevX, prevY, nextAvgX, nextAvgY, hasNext);
+}
+
+/*** End of inlined file: qwt_simd_point_reduce.cpp ***/
+
+
+/*** Start of inlined file: qwt_simd_point_reduce_sse42.cpp ***/
+#if defined(_MSC_VER)
+#pragma fp_contract(off)
+#endif
+
+#include <cfloat>
+#include <cmath>
+
+#if defined(QWT_SIMD_X86)
+
+#if defined(_MSC_VER)
+#include <intrin.h>
+#else
+#include <x86intrin.h>
+#endif
+
+namespace
+{
+
+struct QwtSseAosYLoader
+{
+	explicit QwtSseAosYLoader(const QwtRawPointView& v)
+		: points(v.points)
+	{
+	}
+
+	double yAt(int i) const
+	{
+		return points[ i ].y();
+	}
+
+	__m128d load2(int i) const
+	{
+		const double* p = reinterpret_cast< const double* >(points + i);
+		const __m128d a = _mm_loadu_pd(p);
+		const __m128d b = _mm_loadu_pd(p + 2);
+		return _mm_unpackhi_pd(a, b);
+	}
+
+	const QPointF* points;
+};
+
+struct QwtSseDoubleYLoader
+{
+	explicit QwtSseDoubleYLoader(const QwtRawPointView& v)
+		: y(v.yDouble)
+	{
+	}
+
+	double yAt(int i) const
+	{
+		return y[ i ];
+	}
+
+	__m128d load2(int i) const
+	{
+		return _mm_loadu_pd(y + i);
+	}
+
+	const double* y;
+};
+
+struct QwtSseFloatYLoader
+{
+	explicit QwtSseFloatYLoader(const QwtRawPointView& v)
+		: y(v.yFloat)
+	{
+	}
+
+	double yAt(int i) const
+	{
+		return static_cast< double >(y[ i ]);
+	}
+
+	__m128d load2(int i) const
+	{
+		const __m128 f = _mm_castsi128_ps(
+			_mm_loadl_epi64(reinterpret_cast< const __m128i* >(y + i)));
+		return _mm_cvtps_pd(f);
+	}
+
+	const float* y;
+};
+
+template< typename Loader >
+void qwtMinMaxBucketsSseTyped(const QwtRawPointView& view, const Loader& loader,
+							  int visFrom, int visTo,
+							  int numBuckets, double bucketSize,
+							  double yCnv, double yOff,
+							  QwtMappedBucketExtremum* result)
+{
+	const __m128d dblMax = _mm_set1_pd(DBL_MAX);
+	const __m128d signMask = _mm_set1_pd(-0.0);
+	const __m128d vectorCnv = _mm_set1_pd(yCnv);
+	const __m128d vectorOff = _mm_set1_pd(yOff);
+
+	for (int b = 0; b < numBuckets; b++) {
+		const int start = visFrom + static_cast< int >(b * bucketSize);
+		const int end   = std::min(visFrom + static_cast< int >((b + 1) * bucketSize) - 1, visTo);
+
+		if (start > end) {
+			result[ b ] = QwtMappedBucketExtremum();
+			continue;
+		}
+
+		const int count = end - start + 1;
+		if (count < QWT_MINMAX_SIMD_MIN_BUCKET) {
+			qwtMinMaxBucketScalar(view, start, end, yCnv, yOff, result[ b ]);
+			continue;
+		}
+
+		int first = start;
+		double firstY = loader.yAt(first);
+		while (first <= end && !std::isfinite(firstY)) {
+			first++;
+			if (first <= end)
+				firstY = loader.yAt(first);
+		}
+		if (first > end) {
+			result[ b ] = QwtMappedBucketExtremum();
+			continue;
+		}
+
+		const double firstPy = firstY * yCnv + yOff;
+		if (std::isnan(firstPy)) {
+			// The generic scalar path initialises from the first valid sample
+			// even when its mapped value is NaN; let the caller's scalar
+			// fallback reproduce that exact behaviour.
+			result[ b ] = QwtMappedBucketExtremum();
+			continue;
+		}
+
+		QwtMappedBucketExtremum reduction;
+		reduction.minIndex = reduction.maxIndex = first;
+		reduction.minY = reduction.maxY = firstPy;
+
+		__m128d minVec = _mm_set1_pd(firstPy);
+		__m128d maxVec = _mm_set1_pd(firstPy);
+		__m128d minIdxVec = _mm_set1_pd(static_cast< double >(first));
+		__m128d maxIdxVec = _mm_set1_pd(static_cast< double >(first));
+
+		int i = first + 1;
+		for (; end - i >= 1; i += 2) {
+			const __m128d values = loader.load2(i);
+			const __m128d finite = _mm_cmp_pd(
+				_mm_andnot_pd(signMask, values), dblMax, _CMP_LE_OQ);
+			const __m128d mapped = _mm_add_pd(_mm_mul_pd(values, vectorCnv), vectorOff);
+			const __m128d curIdx = _mm_set_pd(static_cast< double >(i + 1),
+											  static_cast< double >(i));
+
+			const __m128d cmpMin = _mm_and_pd(finite, _mm_cmp_pd(mapped, minVec, _CMP_LT_OQ));
+			minIdxVec            = _mm_blendv_pd(minIdxVec, curIdx, cmpMin);
+			minVec               = _mm_blendv_pd(minVec, mapped, cmpMin);
+
+			const __m128d cmpMax = _mm_and_pd(finite, _mm_cmp_pd(mapped, maxVec, _CMP_GT_OQ));
+			maxIdxVec            = _mm_blendv_pd(maxIdxVec, curIdx, cmpMax);
+			maxVec               = _mm_blendv_pd(maxVec, mapped, cmpMax);
+		}
+
+		double minArr[ 2 ], maxArr[ 2 ], minIdxArr[ 2 ], maxIdxArr[ 2 ];
+		_mm_storeu_pd(minArr, minVec);
+		_mm_storeu_pd(maxArr, maxVec);
+		_mm_storeu_pd(minIdxArr, minIdxVec);
+		_mm_storeu_pd(maxIdxArr, maxIdxVec);
+
+		for (int lane = 0; lane < 2; lane++) {
+			qwtMinMaxConsiderCandidate(static_cast< int >(minIdxArr[ lane ]),
+									   minArr[ lane ], reduction);
+			qwtMinMaxConsiderCandidate(static_cast< int >(maxIdxArr[ lane ]),
+									   maxArr[ lane ], reduction);
+		}
+
+		for (; i <= end; i++) {
+			const double y = loader.yAt(i);
+			if (!std::isfinite(y))
+				continue;
+			const double py = y * yCnv + yOff;
+			qwtMinMaxConsiderCandidate(i, py, reduction);
+		}
+
+		result[ b ] = reduction;
+	}
+}
+
+}  // namespace
+
+Q_DECL_HIDDEN void qwtMinMaxBucketExtremaSSE42(const QwtRawPointView& view,
+								  int visFrom, int visTo,
+								  int numBuckets, double bucketSize,
+								  double yCnv, double yOff,
+								  QwtMappedBucketExtremum* result)
+{
+	switch (view.format) {
+	case QwtRawPointView::Aos: {
+		const QwtSseAosYLoader loader(view);
+		qwtMinMaxBucketsSseTyped(view, loader, visFrom, visTo, numBuckets,
+								 bucketSize, yCnv, yOff, result);
+		break;
+	}
+	case QwtRawPointView::SoaDouble:
+	case QwtRawPointView::YOnlyDouble: {
+		const QwtSseDoubleYLoader loader(view);
+		qwtMinMaxBucketsSseTyped(view, loader, visFrom, visTo, numBuckets,
+								 bucketSize, yCnv, yOff, result);
+		break;
+	}
+	case QwtRawPointView::SoaFloat:
+	case QwtRawPointView::YOnlyFloat: {
+		const QwtSseFloatYLoader loader(view);
+		qwtMinMaxBucketsSseTyped(view, loader, visFrom, visTo, numBuckets,
+								 bucketSize, yCnv, yOff, result);
+		break;
+	}
+	default:
+		for (int b = 0; b < numBuckets; b++)
+			result[ b ] = QwtMappedBucketExtremum();
+		break;
+	}
+}
+
+namespace
+{
+
+struct QwtSseAosXyAccessor
+{
+	explicit QwtSseAosXyAccessor(const QwtRawPointView& v)
+		: points(v.points)
+	{
+	}
+
+	double xAt(int i) const { return points[ i ].x(); }
+	double yAt(int i) const { return points[ i ].y(); }
+
+	void load2(int i, __m128d& x, __m128d& y) const
+	{
+		const double* p = reinterpret_cast< const double* >(points + i);
+		const __m128d a = _mm_loadu_pd(p);
+		const __m128d b = _mm_loadu_pd(p + 2);
+		x = _mm_unpacklo_pd(a, b);
+		y = _mm_unpackhi_pd(a, b);
+	}
+
+	const QPointF* points;
+};
+
+struct QwtSseSoaDoubleXyAccessor
+{
+	explicit QwtSseSoaDoubleXyAccessor(const QwtRawPointView& v)
+		: x(v.xDouble)
+		, y(v.yDouble)
+	{
+	}
+
+	double xAt(int i) const { return x[ i ]; }
+	double yAt(int i) const { return y[ i ]; }
+
+	void load2(int i, __m128d& xOut, __m128d& yOut) const
+	{
+		xOut = _mm_loadu_pd(x + i);
+		yOut = _mm_loadu_pd(y + i);
+	}
+
+	const double* x;
+	const double* y;
+};
+
+struct QwtSseSoaFloatXyAccessor
+{
+	explicit QwtSseSoaFloatXyAccessor(const QwtRawPointView& v)
+		: x(v.xFloat)
+		, y(v.yFloat)
+	{
+	}
+
+	double xAt(int i) const { return static_cast< double >(x[ i ]); }
+	double yAt(int i) const { return static_cast< double >(y[ i ]); }
+
+	void load2(int i, __m128d& xOut, __m128d& yOut) const
+	{
+		const __m128 fx = _mm_castsi128_ps(
+			_mm_loadl_epi64(reinterpret_cast< const __m128i* >(x + i)));
+		const __m128 fy = _mm_castsi128_ps(
+			_mm_loadl_epi64(reinterpret_cast< const __m128i* >(y + i)));
+		xOut = _mm_cvtps_pd(fx);
+		yOut = _mm_cvtps_pd(fy);
+	}
+
+	const float* x;
+	const float* y;
+};
+
+struct QwtSseYOnlyDoubleAccessor
+{
+	explicit QwtSseYOnlyDoubleAccessor(const QwtRawPointView& v)
+		: y(v.yDouble)
+	{
+	}
+
+	double xAt(int i) const { return static_cast< double >(i); }
+	double yAt(int i) const { return y[ i ]; }
+
+	void load2(int i, __m128d& xOut, __m128d& yOut) const
+	{
+		xOut = _mm_set_pd(static_cast< double >(i + 1), static_cast< double >(i));
+		yOut = _mm_loadu_pd(y + i);
+	}
+
+	const double* y;
+};
+
+struct QwtSseYOnlyFloatAccessor
+{
+	explicit QwtSseYOnlyFloatAccessor(const QwtRawPointView& v)
+		: y(v.yFloat)
+	{
+	}
+
+	double xAt(int i) const { return static_cast< double >(i); }
+	double yAt(int i) const { return static_cast< double >(y[ i ]); }
+
+	void load2(int i, __m128d& xOut, __m128d& yOut) const
+	{
+		xOut = _mm_set_pd(static_cast< double >(i + 1), static_cast< double >(i));
+		const __m128 fy = _mm_castsi128_ps(
+			_mm_loadl_epi64(reinterpret_cast< const __m128i* >(y + i)));
+		yOut = _mm_cvtps_pd(fy);
+	}
+
+	const float* y;
+};
+
+inline QwtLttbAreaResult qwtLttbAreaFallback()
+{
+	return QwtLttbAreaResult();
+}
+
+template< typename Accessor >
+QwtLttbAreaResult qwtLttbAreaBestSseTyped(const QwtRawPointView& view,
+										  const Accessor& accessor,
+										  int start, int end,
+										  double xCnv, double xOff,
+										  double yCnv, double yOff,
+										  double prevX, double prevY,
+										  double nextAvgX, double nextAvgY)
+{
+	const int count = end - start + 1;
+	if (count < QWT_LTTB_SIMD_MIN_BUCKET) {
+		return qwtLttbAreaBestScalar(view, start, end, xCnv, xOff, yCnv, yOff,
+									 prevX, prevY, nextAvgX, nextAvgY, true);
+	}
+
+	const __m128d dblMax = _mm_set1_pd(DBL_MAX);
+	const __m128d signMask = _mm_set1_pd(-0.0);
+	const __m128d vCnvX = _mm_set1_pd(xCnv);
+	const __m128d vOffX = _mm_set1_pd(xOff);
+	const __m128d vCnvY = _mm_set1_pd(yCnv);
+	const __m128d vOffY = _mm_set1_pd(yOff);
+	const __m128d vPrevX = _mm_set1_pd(prevX);
+	const __m128d vPrevY = _mm_set1_pd(prevY);
+	const __m128d vA = _mm_set1_pd(nextAvgY - prevY);
+	const __m128d vB = _mm_set1_pd(nextAvgX - prevX);
+
+	__m128d bestArea = _mm_set1_pd(-1.0);
+	__m128d bestIdx = _mm_set1_pd(-1.0);
+
+	int i = start;
+	for (; i + 2 <= end + 1; i += 2) {
+		__m128d x, y;
+		accessor.load2(i, x, y);
+
+		const __m128d rawValid = _mm_and_pd(
+			_mm_cmp_pd(_mm_andnot_pd(signMask, x), dblMax, _CMP_LE_OQ),
+			_mm_cmp_pd(_mm_andnot_pd(signMask, y), dblMax, _CMP_LE_OQ));
+		if (_mm_movemask_pd(rawValid) != 0x3)
+			return qwtLttbAreaFallback();
+
+		const __m128d px = _mm_add_pd(_mm_mul_pd(x, vCnvX), vOffX);
+		const __m128d py = _mm_add_pd(_mm_mul_pd(y, vCnvY), vOffY);
+		const __m128d mappedValid = _mm_and_pd(
+			_mm_cmp_pd(_mm_andnot_pd(signMask, px), dblMax, _CMP_LE_OQ),
+			_mm_cmp_pd(_mm_andnot_pd(signMask, py), dblMax, _CMP_LE_OQ));
+		if (_mm_movemask_pd(mappedValid) != 0x3)
+			return qwtLttbAreaFallback();
+
+		const __m128d dx = _mm_sub_pd(px, vPrevX);
+		const __m128d dy = _mm_sub_pd(py, vPrevY);
+		const __m128d term1 = _mm_mul_pd(dx, vA);
+		const __m128d term2 = _mm_mul_pd(dy, vB);
+		const __m128d area = _mm_andnot_pd(signMask, _mm_sub_pd(term1, term2));
+
+		const __m128d curIdx = _mm_set_pd(static_cast< double >(i + 1),
+										  static_cast< double >(i));
+		const __m128d better = _mm_cmp_pd(area, bestArea, _CMP_GT_OQ);
+		bestArea = _mm_blendv_pd(bestArea, area, better);
+		bestIdx  = _mm_blendv_pd(bestIdx, curIdx, better);
+	}
+
+	double areaArr[ 2 ], idxArr[ 2 ];
+	_mm_storeu_pd(areaArr, bestArea);
+	_mm_storeu_pd(idxArr, bestIdx);
+
+	QwtLttbAreaResult result;
+	result.ok = true;
+	for (int lane = 0; lane < 2; lane++) {
+		const int index = static_cast< int >(idxArr[ lane ]);
+		if (index < 0)
+			continue;
+		if (areaArr[ lane ] > result.area
+			|| (areaArr[ lane ] == result.area && index < result.index)) {
+			result.area = areaArr[ lane ];
+			result.index = index;
+		}
+	}
+
+	const double a = nextAvgY - prevY;
+	const double b = nextAvgX - prevX;
+
+	for (; i <= end; i++) {
+		const double x = accessor.xAt(i);
+		const double y = accessor.yAt(i);
+		if (!std::isfinite(x) || !std::isfinite(y))
+			return qwtLttbAreaFallback();
+
+		const double px = x * xCnv + xOff;
+		const double py = y * yCnv + yOff;
+		if (!std::isfinite(px) || !std::isfinite(py))
+			return qwtLttbAreaFallback();
+
+		const double area = std::fabs((px - prevX) * a - (py - prevY) * b);
+		if (area > result.area) {
+			result.area = area;
+			result.index = i;
+		}
+	}
+
+	if (result.index < 0)
+		return qwtLttbAreaFallback();
+
+	return result;
+}
+
+}  // namespace
+
+Q_DECL_HIDDEN QwtLttbAreaResult qwtLttbAreaBestSSE42(const QwtRawPointView& view,
+									   int start, int end,
+									   double xCnv, double xOff,
+									   double yCnv, double yOff,
+									   double prevX, double prevY,
+									   double nextAvgX, double nextAvgY)
+{
+	switch (view.format) {
+	case QwtRawPointView::Aos: {
+		const QwtSseAosXyAccessor accessor(view);
+		return qwtLttbAreaBestSseTyped(view, accessor, start, end,
+									   xCnv, xOff, yCnv, yOff,
+									   prevX, prevY, nextAvgX, nextAvgY);
+	}
+	case QwtRawPointView::SoaDouble: {
+		const QwtSseSoaDoubleXyAccessor accessor(view);
+		return qwtLttbAreaBestSseTyped(view, accessor, start, end,
+									   xCnv, xOff, yCnv, yOff,
+									   prevX, prevY, nextAvgX, nextAvgY);
+	}
+	case QwtRawPointView::SoaFloat: {
+		const QwtSseSoaFloatXyAccessor accessor(view);
+		return qwtLttbAreaBestSseTyped(view, accessor, start, end,
+									   xCnv, xOff, yCnv, yOff,
+									   prevX, prevY, nextAvgX, nextAvgY);
+	}
+	case QwtRawPointView::YOnlyDouble: {
+		const QwtSseYOnlyDoubleAccessor accessor(view);
+		return qwtLttbAreaBestSseTyped(view, accessor, start, end,
+									   xCnv, xOff, yCnv, yOff,
+									   prevX, prevY, nextAvgX, nextAvgY);
+	}
+	case QwtRawPointView::YOnlyFloat: {
+		const QwtSseYOnlyFloatAccessor accessor(view);
+		return qwtLttbAreaBestSseTyped(view, accessor, start, end,
+									   xCnv, xOff, yCnv, yOff,
+									   prevX, prevY, nextAvgX, nextAvgY);
+	}
+	default:
+		return qwtLttbAreaBestScalar(view, start, end, xCnv, xOff, yCnv, yOff,
+									 prevX, prevY, nextAvgX, nextAvgY, true);
+	}
+}
+
+#endif  // QWT_SIMD_X86
+
+/*** End of inlined file: qwt_simd_point_reduce_sse42.cpp ***/
+
+
+/*** Start of inlined file: qwt_simd_point_reduce_avx2.cpp ***/
+#if defined(_MSC_VER)
+// MSVC 2019 contracts mul+add intrinsics under /arch:AVX2 even with
+// /fp:precise. The mapped coordinates and pass-2 areas must round exactly
+// like the scalar expression, so contract formation is disabled explicitly.
+#pragma fp_contract(off)
+#endif
+
+#include <cfloat>
+#include <cmath>
+
+#if defined(QWT_SIMD_X86)
+
+#if defined(_MSC_VER)
+#include <intrin.h>
+#else
+#include <x86intrin.h>
+#endif
+
+namespace
+{
+
+struct QwtAvx2AosYLoader
+{
+	explicit QwtAvx2AosYLoader(const QwtRawPointView& v)
+		: points(v.points)
+	{
+	}
+
+	double yAt(int i) const
+	{
+		return points[ i ].y();
+	}
+
+	__m256d load4(int i) const
+	{
+		const double* p = reinterpret_cast< const double* >(points + i);
+		const __m256d a = _mm256_loadu_pd(p);
+		const __m256d b = _mm256_loadu_pd(p + 4);
+		const __m256d unpackLo = _mm256_unpacklo_pd(a, b);
+		const __m256d unpackHi = _mm256_unpackhi_pd(a, b);
+		return _mm256_permute4x64_pd(unpackHi, 0xD8);
+	}
+
+	const QPointF* points;
+};
+
+struct QwtAvx2DoubleYLoader
+{
+	explicit QwtAvx2DoubleYLoader(const QwtRawPointView& v)
+		: y(v.yDouble)
+	{
+	}
+
+	double yAt(int i) const
+	{
+		return y[ i ];
+	}
+
+	__m256d load4(int i) const
+	{
+		return _mm256_loadu_pd(y + i);
+	}
+
+	const double* y;
+};
+
+struct QwtAvx2FloatYLoader
+{
+	explicit QwtAvx2FloatYLoader(const QwtRawPointView& v)
+		: y(v.yFloat)
+	{
+	}
+
+	double yAt(int i) const
+	{
+		return static_cast< double >(y[ i ]);
+	}
+
+	__m256d load4(int i) const
+	{
+		return _mm256_cvtps_pd(_mm_loadu_ps(y + i));
+	}
+
+	const float* y;
+};
+
+template< typename Loader >
+void qwtMinMaxBucketsAvx2Typed(const QwtRawPointView& view, const Loader& loader,
+							   int visFrom, int visTo,
+							   int numBuckets, double bucketSize,
+							   double yCnv, double yOff,
+							   QwtMappedBucketExtremum* result)
+{
+	const __m256d dblMax = _mm256_set1_pd(DBL_MAX);
+	const __m256d signMask = _mm256_set1_pd(-0.0);
+	const __m256d vectorCnv = _mm256_set1_pd(yCnv);
+	const __m256d vectorOff = _mm256_set1_pd(yOff);
+
+	for (int b = 0; b < numBuckets; b++) {
+		const int start = visFrom + static_cast< int >(b * bucketSize);
+		const int end   = std::min(visFrom + static_cast< int >((b + 1) * bucketSize) - 1, visTo);
+
+		if (start > end) {
+			result[ b ] = QwtMappedBucketExtremum();
+			continue;
+		}
+
+		const int count = end - start + 1;
+		if (count < QWT_MINMAX_SIMD_MIN_BUCKET) {
+			qwtMinMaxBucketScalar(view, start, end, yCnv, yOff, result[ b ]);
+			continue;
+		}
+
+		int first = start;
+		double firstY = loader.yAt(first);
+		while (first <= end && !std::isfinite(firstY)) {
+			first++;
+			if (first <= end)
+				firstY = loader.yAt(first);
+		}
+		if (first > end) {
+			result[ b ] = QwtMappedBucketExtremum();
+			continue;
+		}
+
+		const double firstPy = firstY * yCnv + yOff;
+		if (std::isnan(firstPy)) {
+			result[ b ] = QwtMappedBucketExtremum();
+			continue;
+		}
+
+		QwtMappedBucketExtremum reduction;
+		reduction.minIndex = reduction.maxIndex = first;
+		reduction.minY = reduction.maxY = firstPy;
+
+		__m256d minVec = _mm256_set1_pd(firstPy);
+		__m256d maxVec = _mm256_set1_pd(firstPy);
+		__m256d minIdxVec = _mm256_set1_pd(static_cast< double >(first));
+		__m256d maxIdxVec = _mm256_set1_pd(static_cast< double >(first));
+
+		int i = first + 1;
+		for (; end - i >= 3; i += 4) {
+			const __m256d values = loader.load4(i);
+			const __m256d finite = _mm256_cmp_pd(
+				_mm256_andnot_pd(signMask, values), dblMax, _CMP_LE_OQ);
+			const __m256d mapped = _mm256_add_pd(_mm256_mul_pd(values, vectorCnv), vectorOff);
+			const __m256d curIdx = _mm256_set_pd(static_cast< double >(i + 3),
+												 static_cast< double >(i + 2),
+												 static_cast< double >(i + 1),
+												 static_cast< double >(i));
+
+			const __m256d cmpMin = _mm256_and_pd(finite, _mm256_cmp_pd(mapped, minVec, _CMP_LT_OQ));
+			minIdxVec            = _mm256_blendv_pd(minIdxVec, curIdx, cmpMin);
+			minVec               = _mm256_blendv_pd(minVec, mapped, cmpMin);
+
+			const __m256d cmpMax = _mm256_and_pd(finite, _mm256_cmp_pd(mapped, maxVec, _CMP_GT_OQ));
+			maxIdxVec            = _mm256_blendv_pd(maxIdxVec, curIdx, cmpMax);
+			maxVec               = _mm256_blendv_pd(maxVec, mapped, cmpMax);
+		}
+
+		double minArr[ 4 ], maxArr[ 4 ], minIdxArr[ 4 ], maxIdxArr[ 4 ];
+		_mm256_storeu_pd(minArr, minVec);
+		_mm256_storeu_pd(maxArr, maxVec);
+		_mm256_storeu_pd(minIdxArr, minIdxVec);
+		_mm256_storeu_pd(maxIdxArr, maxIdxVec);
+
+		for (int lane = 0; lane < 4; lane++) {
+			qwtMinMaxConsiderCandidate(static_cast< int >(minIdxArr[ lane ]),
+									   minArr[ lane ], reduction);
+			qwtMinMaxConsiderCandidate(static_cast< int >(maxIdxArr[ lane ]),
+									   maxArr[ lane ], reduction);
+		}
+
+		for (; i <= end; i++) {
+			const double y = loader.yAt(i);
+			if (!std::isfinite(y))
+				continue;
+			const double py = y * yCnv + yOff;
+			qwtMinMaxConsiderCandidate(i, py, reduction);
+		}
+
+		result[ b ] = reduction;
+	}
+}
+
+}  // namespace
+
+Q_DECL_HIDDEN void qwtMinMaxBucketExtremaAVX2(const QwtRawPointView& view,
+								int visFrom, int visTo,
+								int numBuckets, double bucketSize,
+								double yCnv, double yOff,
+								QwtMappedBucketExtremum* result)
+{
+	switch (view.format) {
+	case QwtRawPointView::Aos: {
+		const QwtAvx2AosYLoader loader(view);
+		qwtMinMaxBucketsAvx2Typed(view, loader, visFrom, visTo, numBuckets,
+								  bucketSize, yCnv, yOff, result);
+		break;
+	}
+	case QwtRawPointView::SoaDouble:
+	case QwtRawPointView::YOnlyDouble: {
+		const QwtAvx2DoubleYLoader loader(view);
+		qwtMinMaxBucketsAvx2Typed(view, loader, visFrom, visTo, numBuckets,
+								  bucketSize, yCnv, yOff, result);
+		break;
+	}
+	case QwtRawPointView::SoaFloat:
+	case QwtRawPointView::YOnlyFloat: {
+		const QwtAvx2FloatYLoader loader(view);
+		qwtMinMaxBucketsAvx2Typed(view, loader, visFrom, visTo, numBuckets,
+								  bucketSize, yCnv, yOff, result);
+		break;
+	}
+	default:
+		for (int b = 0; b < numBuckets; b++)
+			result[ b ] = QwtMappedBucketExtremum();
+		break;
+	}
+}
+
+namespace
+{
+
+struct QwtAvx2AosXyAccessor
+{
+	explicit QwtAvx2AosXyAccessor(const QwtRawPointView& v)
+		: points(v.points)
+	{
+	}
+
+	double xAt(int i) const { return points[ i ].x(); }
+	double yAt(int i) const { return points[ i ].y(); }
+
+	void load4(int i, __m256d& x, __m256d& y) const
+	{
+		const double* p = reinterpret_cast< const double* >(points + i);
+		const __m256d a = _mm256_loadu_pd(p);
+		const __m256d b = _mm256_loadu_pd(p + 4);
+		const __m256d unpackLo = _mm256_unpacklo_pd(a, b);
+		const __m256d unpackHi = _mm256_unpackhi_pd(a, b);
+		x = _mm256_permute4x64_pd(unpackLo, 0xD8);
+		y = _mm256_permute4x64_pd(unpackHi, 0xD8);
+	}
+
+	const QPointF* points;
+};
+
+struct QwtAvx2SoaDoubleXyAccessor
+{
+	explicit QwtAvx2SoaDoubleXyAccessor(const QwtRawPointView& v)
+		: x(v.xDouble)
+		, y(v.yDouble)
+	{
+	}
+
+	double xAt(int i) const { return x[ i ]; }
+	double yAt(int i) const { return y[ i ]; }
+
+	void load4(int i, __m256d& xOut, __m256d& yOut) const
+	{
+		xOut = _mm256_loadu_pd(x + i);
+		yOut = _mm256_loadu_pd(y + i);
+	}
+
+	const double* x;
+	const double* y;
+};
+
+struct QwtAvx2SoaFloatXyAccessor
+{
+	explicit QwtAvx2SoaFloatXyAccessor(const QwtRawPointView& v)
+		: x(v.xFloat)
+		, y(v.yFloat)
+	{
+	}
+
+	double xAt(int i) const { return static_cast< double >(x[ i ]); }
+	double yAt(int i) const { return static_cast< double >(y[ i ]); }
+
+	void load4(int i, __m256d& xOut, __m256d& yOut) const
+	{
+		xOut = _mm256_cvtps_pd(_mm_loadu_ps(x + i));
+		yOut = _mm256_cvtps_pd(_mm_loadu_ps(y + i));
+	}
+
+	const float* x;
+	const float* y;
+};
+
+struct QwtAvx2YOnlyDoubleAccessor
+{
+	explicit QwtAvx2YOnlyDoubleAccessor(const QwtRawPointView& v)
+		: y(v.yDouble)
+	{
+	}
+
+	double xAt(int i) const { return static_cast< double >(i); }
+	double yAt(int i) const { return y[ i ]; }
+
+	void load4(int i, __m256d& xOut, __m256d& yOut) const
+	{
+		xOut = _mm256_set_pd(static_cast< double >(i + 3),
+							 static_cast< double >(i + 2),
+							 static_cast< double >(i + 1),
+							 static_cast< double >(i));
+		yOut = _mm256_loadu_pd(y + i);
+	}
+
+	const double* y;
+};
+
+struct QwtAvx2YOnlyFloatAccessor
+{
+	explicit QwtAvx2YOnlyFloatAccessor(const QwtRawPointView& v)
+		: y(v.yFloat)
+	{
+	}
+
+	double xAt(int i) const { return static_cast< double >(i); }
+	double yAt(int i) const { return static_cast< double >(y[ i ]); }
+
+	void load4(int i, __m256d& xOut, __m256d& yOut) const
+	{
+		xOut = _mm256_set_pd(static_cast< double >(i + 3),
+							 static_cast< double >(i + 2),
+							 static_cast< double >(i + 1),
+							 static_cast< double >(i));
+		yOut = _mm256_cvtps_pd(_mm_loadu_ps(y + i));
+	}
+
+	const float* y;
+};
+
+inline QwtLttbAreaResult qwtLttbAreaFallback()
+{
+	return QwtLttbAreaResult();
+}
+
+template< typename Accessor >
+QwtLttbAreaResult qwtLttbAreaBestAvx2Typed(const QwtRawPointView& view,
+										   const Accessor& accessor,
+										   int start, int end,
+										   double xCnv, double xOff,
+										   double yCnv, double yOff,
+										   double prevX, double prevY,
+										   double nextAvgX, double nextAvgY)
+{
+	const int count = end - start + 1;
+	if (count < QWT_LTTB_SIMD_MIN_BUCKET) {
+		return qwtLttbAreaBestScalar(view, start, end, xCnv, xOff, yCnv, yOff,
+									 prevX, prevY, nextAvgX, nextAvgY, true);
+	}
+
+	const __m256d dblMax = _mm256_set1_pd(DBL_MAX);
+	const __m256d signMask = _mm256_set1_pd(-0.0);
+	const __m256d vCnvX = _mm256_set1_pd(xCnv);
+	const __m256d vOffX = _mm256_set1_pd(xOff);
+	const __m256d vCnvY = _mm256_set1_pd(yCnv);
+	const __m256d vOffY = _mm256_set1_pd(yOff);
+	const __m256d vPrevX = _mm256_set1_pd(prevX);
+	const __m256d vPrevY = _mm256_set1_pd(prevY);
+	const __m256d vA = _mm256_set1_pd(nextAvgY - prevY);
+	const __m256d vB = _mm256_set1_pd(nextAvgX - prevX);
+
+	__m256d bestArea = _mm256_set1_pd(-1.0);
+	__m256d bestIdx = _mm256_set1_pd(-1.0);
+
+	int i = start;
+	for (; i + 4 <= end + 1; i += 4) {
+		__m256d x, y;
+		accessor.load4(i, x, y);
+
+		const __m256d rawValid = _mm256_and_pd(
+			_mm256_cmp_pd(_mm256_andnot_pd(signMask, x), dblMax, _CMP_LE_OQ),
+			_mm256_cmp_pd(_mm256_andnot_pd(signMask, y), dblMax, _CMP_LE_OQ));
+		if (_mm256_movemask_pd(rawValid) != 0xF)
+			return qwtLttbAreaFallback();
+
+		const __m256d px = _mm256_add_pd(_mm256_mul_pd(x, vCnvX), vOffX);
+		const __m256d py = _mm256_add_pd(_mm256_mul_pd(y, vCnvY), vOffY);
+		const __m256d mappedValid = _mm256_and_pd(
+			_mm256_cmp_pd(_mm256_andnot_pd(signMask, px), dblMax, _CMP_LE_OQ),
+			_mm256_cmp_pd(_mm256_andnot_pd(signMask, py), dblMax, _CMP_LE_OQ));
+		if (_mm256_movemask_pd(mappedValid) != 0xF)
+			return qwtLttbAreaFallback();
+
+		const __m256d dx = _mm256_sub_pd(px, vPrevX);
+		const __m256d dy = _mm256_sub_pd(py, vPrevY);
+		const __m256d term1 = _mm256_mul_pd(dx, vA);
+		const __m256d term2 = _mm256_mul_pd(dy, vB);
+		const __m256d area = _mm256_andnot_pd(signMask, _mm256_sub_pd(term1, term2));
+
+		const __m256d curIdx = _mm256_set_pd(static_cast< double >(i + 3),
+											 static_cast< double >(i + 2),
+											 static_cast< double >(i + 1),
+											 static_cast< double >(i));
+		const __m256d better = _mm256_cmp_pd(area, bestArea, _CMP_GT_OQ);
+		bestArea = _mm256_blendv_pd(bestArea, area, better);
+		bestIdx  = _mm256_blendv_pd(bestIdx, curIdx, better);
+	}
+
+	double areaArr[ 4 ], idxArr[ 4 ];
+	_mm256_storeu_pd(areaArr, bestArea);
+	_mm256_storeu_pd(idxArr, bestIdx);
+
+	QwtLttbAreaResult result;
+	result.ok = true;
+	for (int lane = 0; lane < 4; lane++) {
+		const int index = static_cast< int >(idxArr[ lane ]);
+		if (index < 0)
+			continue;
+		if (areaArr[ lane ] > result.area
+			|| (areaArr[ lane ] == result.area && index < result.index)) {
+			result.area = areaArr[ lane ];
+			result.index = index;
+		}
+	}
+
+	const double a = nextAvgY - prevY;
+	const double b = nextAvgX - prevX;
+
+	for (; i <= end; i++) {
+		const double x = accessor.xAt(i);
+		const double y = accessor.yAt(i);
+		if (!std::isfinite(x) || !std::isfinite(y))
+			return qwtLttbAreaFallback();
+
+		const double px = x * xCnv + xOff;
+		const double py = y * yCnv + yOff;
+		if (!std::isfinite(px) || !std::isfinite(py))
+			return qwtLttbAreaFallback();
+
+		const double area = std::fabs((px - prevX) * a - (py - prevY) * b);
+		if (area > result.area) {
+			result.area = area;
+			result.index = i;
+		}
+	}
+
+	if (result.index < 0)
+		return qwtLttbAreaFallback();
+
+	return result;
+}
+
+}  // namespace
+
+Q_DECL_HIDDEN QwtLttbAreaResult qwtLttbAreaBestAVX2(const QwtRawPointView& view,
+									  int start, int end,
+									  double xCnv, double xOff,
+									  double yCnv, double yOff,
+									  double prevX, double prevY,
+									  double nextAvgX, double nextAvgY)
+{
+	switch (view.format) {
+	case QwtRawPointView::Aos: {
+		const QwtAvx2AosXyAccessor accessor(view);
+		return qwtLttbAreaBestAvx2Typed(view, accessor, start, end,
+										xCnv, xOff, yCnv, yOff,
+										prevX, prevY, nextAvgX, nextAvgY);
+	}
+	case QwtRawPointView::SoaDouble: {
+		const QwtAvx2SoaDoubleXyAccessor accessor(view);
+		return qwtLttbAreaBestAvx2Typed(view, accessor, start, end,
+										xCnv, xOff, yCnv, yOff,
+										prevX, prevY, nextAvgX, nextAvgY);
+	}
+	case QwtRawPointView::SoaFloat: {
+		const QwtAvx2SoaFloatXyAccessor accessor(view);
+		return qwtLttbAreaBestAvx2Typed(view, accessor, start, end,
+										xCnv, xOff, yCnv, yOff,
+										prevX, prevY, nextAvgX, nextAvgY);
+	}
+	case QwtRawPointView::YOnlyDouble: {
+		const QwtAvx2YOnlyDoubleAccessor accessor(view);
+		return qwtLttbAreaBestAvx2Typed(view, accessor, start, end,
+										xCnv, xOff, yCnv, yOff,
+										prevX, prevY, nextAvgX, nextAvgY);
+	}
+	case QwtRawPointView::YOnlyFloat: {
+		const QwtAvx2YOnlyFloatAccessor accessor(view);
+		return qwtLttbAreaBestAvx2Typed(view, accessor, start, end,
+										xCnv, xOff, yCnv, yOff,
+										prevX, prevY, nextAvgX, nextAvgY);
+	}
+	default:
+		return qwtLttbAreaBestScalar(view, start, end, xCnv, xOff, yCnv, yOff,
+									 prevX, prevY, nextAvgX, nextAvgY, true);
+	}
+}
+
+#endif  // QWT_SIMD_X86
+
+/*** End of inlined file: qwt_simd_point_reduce_avx2.cpp ***/
 
 
 /*** Start of inlined file: qwt_picker_machine.cpp ***/
@@ -43151,9 +45817,13 @@ void QwtPlotOpenGLCanvas::paintGL()
 			d->fbo->bind();
 
 			QOpenGLPaintDevice pd(fboSize);
+			// Report the real device ratio to QPaintDevice consumers such as
+			// QwtPointMapper through QwtPainter::devicePixelRatio(). Scaling
+			// the painter alone leaves the device at 1.0, so curve reduction
+			// and rounding would keep using logical pixels on high-DPI screens.
+			pd.setDevicePixelRatio(pixelRatio);
 
 			QPainter fboPainter(&pd);
-			fboPainter.scale(pixelRatio, pixelRatio);
 
 			/*
 				The FBO is sized to round( size * ratio ) device pixels, which

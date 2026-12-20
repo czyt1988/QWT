@@ -1,4 +1,4 @@
-## Unreleased
+## tag:v7.7.1 (2026-12-20)
 
 ### Bug Fixes
 
@@ -19,13 +19,20 @@
     - A private raw point view recognises the exact concrete point containers without copying samples; derived and synthetic series keep the virtual `sample()` path. MinMax now compares the mapped `py` instead of raw `y`, drops the global non-finite pre-scan and runs mapped kernels for AoS, double/float SoA and y-only inputs. LTTB reads all raw layouts directly, skips non-finite x/y in the bucketed path, and vectorises pass-2 area selection only when the bucket has a valid next bucket. First/last buckets, the extreme guard, output budgets, rounding, DPR handling and below-threshold pass-through are unchanged. Finite outputs match the previous canonical hashes bit for bit; the four old SoA raw double tie cases on MinMax now match the AoS canonical hashes instead of the defective baseline values.
     - `QwtPointSeriesData::boundingRect()` now scans all raw point containers directly with SSE4.2/AVX2 kernels and constructs the rectangle once from the mathematical extrema. The generic path is kept for synthetic and custom series and all other data types. Cache, skip rules and invalid/empty results are unchanged; last bits may differ by a few ULP from the old incremental `QRectF` setters (2 ULP height / 4 ULP bottom on a 100k benchmark case, identical bits on the 1M cases).
     - On the recorded i7-1260P / Windows 11 / MSVC 2019 / Qt 6.7.3 setup (1M points, 900×600, mapper-only, median of 9 after 3 warmups), new mapper medians are 1.09 ms for AoS MinMax and 0.82 ms for double SoA MinMax (baseline 4.64 / 1.39 ms), and 4.79 ms for AoS LTTB and 4.85 ms for double SoA LTTB (baseline 15.84 / 10.48 ms). Cold `boundingRect()` falls from 18.6 / 19.5 ms to 1.50 / 1.03 ms for AoS / SoA. AVX2 and SSE4.2 kernel objects were checked for absent `vfmadd*`/`vfmsub*`; GCC/Clang and ARM were not run on this machine.
-    - New `tests/simd_test` covers the argminmax contract, raw views, all bound containers, derived/synthetic fallbacks, MinMax/LTTB mapped and non-finite cases, `nextValid < 0`, DPR/rounding and golden baseline hashes for the finite/NaN/tie corpus. No public API or ABI was changed; the new internal headers are not installed, and release-amalgamation integration of the new translation units remains a maintainer follow-up.
+    - New `tests/simd_test` covers the argminmax contract, raw views, all bound containers, derived/synthetic fallbacks, MinMax/LTTB mapped and non-finite cases, `nextValid < 0`, DPR/rounding and golden baseline hashes for the finite/NaN/tie corpus. No public API or ABI was changed; the new internal headers are not installed, and the new translation units are included in the regenerated single-file amalgamation (see Build).
+
+### Build
+
+- **The single-file amalgamation is regenerated for 7.7.1 with the new SIMD translation units**
+    - `src-amalgamate/QwtPlot.h` and `src-amalgamate/QwtPlot.cpp` were regenerated after the release version bump. The amalgamation template now includes the new argmin/argmax, point-bounds and MinMax/LTTB reduction translation units, so the merged pair keeps all internal helpers instead of leaving unresolved symbols
+    - The regenerated pair was compile-verified as a single translation unit with `/bigobj` through `examples/staticExample`. The per-file SSE4.2/AVX2 compile options remain supplied by the CMake library targets; the amalgamated build keeps the scalar path
 
 ### Documentation
 
 - **Downsampling guides now explain the algorithms, their measured performance and which one to choose**
     - `docs/use-guide/2d/rendering-performance.md` and its Chinese counterpart describe the logic and output budget of `FilterPointsLTTB` (with the extreme guard), `FilterPointsAdaptive`, `FilterPointsMinMaxLTTB`, `FilterPointsPixel` and the legacy filters, publish full-frame timings for the current implementation relative to the default LTTB, and give a scenario-based selection table plus sample code for switching attributes.
     - `docs/tech-report/curve-downsampling.md` and its Chinese counterpart add the AdaptiveColumnReduce design (density gate, column clusters, ordered tolerance selection, noise fallback, data-dependent output), the extreme-guard design and verification, and the current mapper-only/full-frame comparison. The outdated "two workhorses" flowchart, priority text and "LTTB has no extreme guarantee" statements now distinguish the classic algorithm from QWT's guarded default. The library benchmark report notes that its historical table predates the guard and does not include Adaptive.
+    - The SIMD technical report (EN/ZH) marks its historical NaN and GCC/Clang behavior as pre-update context and points to the current runtime checks, non-finite handling and mapped MinMax/LTTB kernels.
 
 ## tag:v7.7.0 (2026-12-19)
 

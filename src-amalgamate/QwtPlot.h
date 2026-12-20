@@ -32,14 +32,14 @@
  * @def Qwt numeric version MAJ.MIN.{PAT}
  */
 #ifndef QWT_VERSION_PAT
-#define QWT_VERSION_PAT 0
+#define QWT_VERSION_PAT 1
 #endif
 
 /**
  * @def Version string
  */
 #ifndef QWT_VERSION_STR
-#define QWT_VERSION_STR "7.7.0"
+#define QWT_VERSION_STR "7.7.1"
 #endif
 
 #endif // QWT_VERSION_INFO_H
@@ -819,7 +819,8 @@ Iter qwtSelectNextIterator(Iter begin, Iter end, typename std::iterator_traits< 
   @brief Result of SIMD-accelerated argmin + argmax search.
   @details Contains local indices (0-based relative to input pointer)
 		   and values of the minimum and maximum elements found.
-		   For all-NaN input arrays, min_val = DBL_MAX, max_val = -DBL_MAX.
+		   minIdx/maxIdx are -1 when no finite element exists, while
+		   minVal/maxVal are DBL_MAX/-DBL_MAX as placeholders.
  */
 struct QwtArgMinMaxResult
 {
@@ -833,12 +834,15 @@ struct QwtArgMinMaxResult
   @brief Find argmin and argmax in a double array using SIMD acceleration.
   @details Uses runtime CPU feature detection to select the optimal
 		   implementation: AVX2 -> SSE4.2 -> Scalar fallback.
-		   NaN values are naturally ignored via IEEE 754 comparison semantics.
-  @param data Pointer to double array (must not be null)
-  @param count Number of elements (must be >= 1)
+		   Non-finite samples (NaN and +/-Inf) are ignored by every path.
+		   Ties are resolved by the smallest index.
+  @param data Pointer to double array, or nullptr
+  @param count Number of elements; values <= 0 are accepted
   @return QwtArgMinMaxResult with min/max indices and values
-  @note For all-NaN arrays, returns {0, 0, DBL_MAX, -DBL_MAX}
-  @note Preconditions: data != nullptr && count >= 1
+  @note If data is nullptr, count <= 0, or no finite element exists, returns
+		{-1, -1, DBL_MAX, -DBL_MAX}. Callers must test minIdx < 0 instead of
+		comparing values against DBL_MAX.
+  @note DBL_MAX and -DBL_MAX are valid finite samples.
  */
 QWTCORE_EXPORT QwtArgMinMaxResult qwtSimdArgMinMax(const double* data, int count);
 
@@ -13784,15 +13788,20 @@ public:
 		PixelColumnReduce = 0x08,
 
 		/**
-		 * @brief Largest-Triangle-Three-Buckets (LTTB) downsampling
+		 * @brief Largest-Triangle-Three-Buckets (LTTB) downsampling with extreme guard
 		 *
 		 * @details Divides the visible data into equal-count buckets and keeps
 		 *          the sample of each bucket, that forms the largest triangle
 		 *          with the previously selected point and the average of the
 		 *          next bucket. The first and last sample are always kept.
 		 *          Target bucket count is 4 * boundingRect() width in device
-		 *          pixels ( see devicePixelRatio() ), the output is at most
-		 *          one point per bucket.
+		 *          pixels ( see devicePixelRatio() ). Every bucket's y-minimum
+		 *          and y-maximum are recorded as well; an extreme that deviates
+		 *          by more than one device pixel from the base polyline of the
+		 *          neighboring selected points is inserted in sample order.
+		 *          Global visible extremes are prioritized. At most
+		 *          max( 2, xPixels ) extra points are added, so the output is
+		 *          bounded by 4 * xPixels + max( 2, xPixels ).
 		 *          Overrides WeedOutIntermediatePoints when both are set.
 		 */
 		LTTBReduce = 0x20,
@@ -13837,6 +13846,13 @@ public:
 		 *          features of at least 1 device pixel ( including in-column
 		 *          extrema and spikes ) are kept in sample order. For smooth
 		 *          data the output size is roughly the vertical pixel travel.
+		 *          This is not a fixed multiple of the canvas width: multi-peak
+		 *          or high frequency data can produce many more points, and
+		 *          more rasterization time, than the default LTTBReduce. Use
+		 *          AdaptiveColumnReduce for oversampled smooth spectra where
+		 *          the best fidelity is worth that data-dependent cost, and
+		 *          LTTBReduce / MinMaxReduce when the output budget must have a
+		 *          hard upper bound.
 		 *
 		 *          Overrides all other reduction flags when set.
 		 */
@@ -16995,7 +17011,7 @@ public:
 		FilterPointsPixel = 0x20,
 
 		/**
-		 * Largest-Triangle-Three-Buckets (LTTB) downsampling.
+		 * Largest-Triangle-Three-Buckets (LTTB) downsampling with extreme guard.
 		 *
 		 * Divides the visible data range into N equal-count buckets and keeps
 		 * the sample of each bucket, that forms the largest triangle with the
@@ -17003,10 +17019,23 @@ public:
 		 * The first and last sample are always kept.
 		 * N is auto-calculated as 4 * canvasWidth.
 		 *
-		 * Output size: ~N points. O(n) time complexity.
+		 * Classic LTTB does not guarantee that local extremes survive. The
+		 * implementation therefore records the y-minimum and y-maximum of
+		 * every bucket during the first pass and inserts an extreme in sample
+		 * order when it deviates by more than one device pixel from the base
+		 * polyline of its neighboring selected points. Global visible extremes
+		 * are always prioritized. At most one extra point per device pixel
+		 * column is added, so the output size is bounded by
+		 * 4 * xPixels + max( 2, xPixels ) - at most about 5 * width points.
+		 *
+		 * Output size: ~N points + a bounded number of guarded extremes.
+		 * O(n) time complexity (two passes over the samples + O(N) guard).
 		 * Preserves the visual shape of the curve ( f.e. narrow peaks )
 		 * much better than the MinMax bucket algorithm, at the cost of
-		 * being slightly slower.
+		 * being somewhat slower than the SIMD accelerated MinMax buckets.
+		 * Unlike FilterPointsAdaptive its output budget is fixed and does not
+		 * depend on the vertical travel of the curve, which makes it the
+		 * predictable default for dense scientific data.
 		 *
 		 * @note Implemented for QwtPlotCurve::Lines only
 		 * @note Overrides FilterPointsAggressive when both are set
@@ -17057,7 +17086,12 @@ public:
 		 * vertically and one column horizontally. For smooth data the output
 		 * size is roughly the vertical pixel travel - typically larger than
 		 * FilterPointsLTTB ( the price of the shape preservation ), but far
-		 * below the unreduced point count.
+		 * below the unreduced point count. The output budget is not a fixed
+		 * multiple of the canvas width: multi-peak or high frequency data can
+		 * emit many more points and take longer to rasterize than the default
+		 * LTTB. Use it for oversampled smooth spectra and whenever the highest
+		 * fidelity is worth that data-dependent cost; use FilterPointsLTTB or
+		 * FilterPointsMinMaxLTTB when a hard output / frame-time bound matters.
 		 *
 		 * @note Implemented for QwtPlotCurve::Lines only
 		 * @note Overrides all other FilterPoints reductions when both are set
