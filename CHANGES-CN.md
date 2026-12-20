@@ -12,6 +12,15 @@
     - `qwtLttbReduce()` 现在在第 1 趟同时记录每桶 y 最小/最大样本；面积选择之后，若极值相对相邻选中点连线的竖直偏离超过 1 设备像素，就按原样本顺序把它补回。全局可见极值优先，补点总数不超过 `max(2, xPixels)`，即基础 `4*xPixels` 预算最多再增加每设备像素列 1 个点（正常宽度下不超过 5W）。
     - `tests/downsampling_test` 新增跨桶边界相位的窄脉冲峰顶用例（覆盖 DPR 1 与 2），以及噪声数据的输出预算断言（覆盖亚像素与取整路径）。在该测试数据与含 50 个窄峰的合成百万点信号上，守卫版在测试过的宽度扫描中不再丢失跟踪的峰顶（经典 LTTB 会丢，且只保住 47/50 个合成窄峰），输出保持在 4W+W 上限内。
 
+### 性能优化
+
+- **x86-64 SIMD 现在也覆盖 MinMax、点数据包围盒与 LTTB 面积选择**
+    - `qwtSimdArgMinMax` 现在使用可移植的运行时（带 OSXSAVE/XGETBV 状态检查的 AVX2、SSE4.2 与标量），并提供 GCC/Clang 默认构建所需的按文件 ISA 标志与派发接线（本机未实测该构建）。所有路径统一忽略非有限样本、平局取最小索引，无有效样本或空输入时返回 `{-1, -1, DBL_MAX, -DBL_MAX}`；Doxygen 契约已同步更新。私有的 `QWT_SIMD_LEVEL=scalar|sse42|avx2` 覆盖仅作为诊断开关。
+    - 新增私有 raw 点视图，在不复制样本的前提下识别具体点容器；派生类与合成数据仍走虚 `sample()` 路径。MinMax 改为比较映射后的 `py` 而非原始 `y`，去掉全局非有限 y 预扫描，并为 AoS、double/float SoA 与 y-only 输入提供映射后的向量内核。LTTB 直接读取全部 raw 布局，桶化路径中 x 或 y 任一非有限即跳过，仅在后继桶有效时向量化第 2 趟面积选择。首/尾桶、极值守卫、输出预算、取整、DPR 处理和低于阈值时的直通路径均保持不变。有限数据输出与旧 canonical 哈希逐位一致；旧 SoA raw double 的 4 个平局 MinMax 哈希由缺陷值修正为与 AoS canonical 一致。
+    - `QwtPointSeriesData::boundingRect()` 现在对所有 raw 点容器做直接扫描，并使用 SSE4.2/AVX2 内核；矩形由数学极值一次构造。合成数据、自定义数据及其他数据类型仍走通用路径。缓存、跳过规则和无效/空结果不变；末位可能与旧逐样本 `QRectF` setter 差数 ULP（100k 用例高度差 2 ULP、下界差 4 ULP，1M 用例逐位相同）。
+    - 在记录的 i7-1260P / Windows 11 / MSVC 2019 / Qt 6.7.3 环境（1M 点、900×600、仅 mapper、3 次预热后 9 次中位数）下，新 mapper 中位数为 AoS MinMax 1.09 ms、double SoA MinMax 0.82 ms（基线 4.64 / 1.39 ms），AoS LTTB 4.79 ms、double SoA LTTB 4.85 ms（基线 15.84 / 10.48 ms）；AoS / SoA 的冷 `boundingRect()` 从 18.6 / 19.5 ms 降到 1.50 / 1.03 ms。AVX2 与 SSE4.2 内核目标文件已检查不含 `vfmadd*`/`vfmsub*`；GCC/Clang 与 ARM 未在本机实测。
+    - 新增 `tests/simd_test`，覆盖 argminmax 契约、raw 视图、全部包围盒容器、派生/合成数据回退、MinMax/LTTB 的映射与非有限用例、`nextValid < 0`、DPR/取整以及有限/NaN/平局语料的基线金哈希。未改动公共 API/ABI；新增内部头不安装，新翻译单元的发布/合成流程集成仍留待维护者按流程处理。
+
 ### 文档
 
 - **降采样文档补齐算法逻辑、实测性能与选型指南**

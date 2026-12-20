@@ -1,5 +1,7 @@
 # SIMD argmin/argmax 向量化基准：qwtSimdArgMinMax 的三路运行时派发
 
+> **实现更新（v7.7.0 之后）。** 本文记录历史的三路派发实现及其基准数据来源，包括 v7.5.1 的独立编译单元修复。此后该内核已加固：运行时也会在 GCC/Clang 默认构建中启用对应的派发路径，AVX2 之前增加了 OSXSAVE/XGETBV 的 OS 状态检查；所有路径统一忽略全部非有限值、平局取最小索引，空输入或全无效时返回 `{-1, -1, DBL_MAX, -DBL_MAX}`。`QWT_SIMD_LEVEL` 可用于诊断性地强制 scalar/sse42/avx2。MinMax 现在按映射后的 `py`（而非原始 `y`）比较并使用映射后的 SIMD 内核，LTTB 第 2 趟面积选择已向量化，点数据包围盒也改为直接 SIMD 扫描。下文关于“NaN 只是被偶然忽略”、MinMax 全局 NaN 预扫描或 GCC/Clang 默认构建没有 SIMD 的表述均指更新前的实现，仅作为历史背景保留；当前契约见 `src/core/qwt_simd_argminmax.h` 与 `tests/simd_test`。
+
 > **摘要** —— QWT7 的 MinMax 桶降采样每个桶都要做一次 argmin/argmax，`qwtSimdArgMinMax`（派发方 `src/core/qwt_simd_argminmax.cpp`，AVX2 内核自 v7.5.1 起在 `src/core/qwt_simd_argminmax_avx2.cpp`）通过 AVX2 / SSE4.2 / 标量三路运行时派发承担这个内核。在 i7-14700 + MSVC 发行版编译配置下的微基准（`docs/assets/algorithms/simd_bench.cpp`，原始数据 `simd_bench_results.csv`，min-of-7 协议、0 个重测点）实测了三路速度随数组长度（8 到 16M 元素）的变化、缓存层级与 roofline 位置，并按 MinMax 桶的真实调用方式（连续小分块）扫描每桶成本，给出"桶多小 SIMD 才划算"的定量判据。一组对照探针（vzeroupper 变体、/arch:AVX2 重编译 TU、rdtsc 五段计时、E-core 对照）把发行构建中 AVX2 路径每次调用约 325 ns 的固定开销定位到默认编译 TU 的水平归约尾声与 P-core 的组合效应。NaN 语义矩阵的实测结果表明，"NaN 被天然忽略"的说法在 NaN 污染 lane 的场景不成立，这解释了 `qwtMinMaxBucketReduce` 的 NaN 预扫描为什么是正确性防线而非可选优化。
 
 > **摘要 — 核心结论**
