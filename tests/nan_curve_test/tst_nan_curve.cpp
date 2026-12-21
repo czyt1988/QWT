@@ -151,7 +151,8 @@ CanvasProbe renderCanvas(QwtPlotCurve::CurveStyle style,
                          const QVector< double >& x,
                          const QVector< double >& y,
                          bool breakAtNan,
-                         const QBrush& brush = QBrush())
+                         const QBrush& brush = QBrush(),
+                         bool antialiased = false)
 {
     QwtPlot plot;
     plot.setCanvasBackground(Qt::white);
@@ -161,7 +162,7 @@ CanvasProbe renderCanvas(QwtPlotCurve::CurveStyle style,
     QwtPlotCurve* curve = new QwtPlotCurve();
     curve->setSamples(x, y);
     curve->setPen(QPen(Qt::black, 2));
-    curve->setRenderHint(QwtPlotItem::RenderAntialiased, false);
+    curve->setRenderHint(QwtPlotItem::RenderAntialiased, antialiased);
     curve->setStyle(style);
     if (brush.style() != Qt::NoBrush)
         curve->setBrush(brush);
@@ -195,10 +196,12 @@ private Q_SLOTS:
     void filterPoints_allNan_emptyPolygon();
     void filterPoints_leadingNan_singleFinite();
     void bridgeSemantics_anchor();
+    void lttb_antialiasSkipsInvalidSamples();
     // curve level
     void allNan_fill_noCrash();
     void breakAtNan_gapBlank();
     void default_bridgePresent();
+    void default_bridgePresent_antialiased();
     void steps_breakAtNan();
     void fill_breakAtNan();
     void breakAtNan_cleanData_identical();
@@ -421,6 +424,44 @@ void TestNanCurve::bridgeSemantics_anchor()
 }
 
 /*
+    Antialiased painters keep sub-pixel precision (RoundPoints off). When
+    LTTB falls back to the unreduced mapper, non-finite samples must be
+    skipped just like in the rounded path: passing NaN/Inf through to
+    QPainter::drawPolyline breaks antialiased line stroking.
+ */
+void TestNanCurve::lttb_antialiasSkipsInvalidSamples()
+{
+    const int n = 400;
+    QVector< double > x(n), y(n);
+    for (int i = 0; i < n; i++) {
+        x[ i ] = i;
+        y[ i ] = std::sin(i * 0.05) * 0.5;
+    }
+    y[ 120 ] = qQNaN();
+    y[ 200 ] = std::numeric_limits< double >::infinity();
+    x[ 240 ] = qQNaN();
+
+    QwtScaleMap xMap, yMap;
+    xMap.setScaleInterval(0.0, n - 1);
+    xMap.setPaintInterval(0.0, 600.0);
+    yMap.setScaleInterval(-1.0, 1.0);
+    yMap.setPaintInterval(300.0, 0.0);
+
+    QwtPointMapper mapper;
+    mapper.setFlag(QwtPointMapper::LTTBReduce, true);
+    mapper.setFlag(QwtPointMapper::RoundPoints, false);
+
+    QwtPointArrayData< double > series(x, y);
+    const QPolygonF poly = mapper.toPolygonF(xMap, yMap, &series, 0, n - 1);
+
+    QCOMPARE(poly.size(), n - 3);
+    for (const QPointF& p : poly) {
+        QVERIFY2(std::isfinite(p.x()), qPrintable(QString("non-finite x=%1").arg(p.x())));
+        QVERIFY2(std::isfinite(p.y()), qPrintable(QString("non-finite y=%1").arg(p.y())));
+    }
+}
+
+/*
     An all-NaN curve with a brush must render as a blank canvas without
     crashing ( empty polygon through fillCurve/closePolyline ).
  */
@@ -490,6 +531,24 @@ void TestNanCurve::default_bridgePresent()
 
     const CanvasProbe cp = renderCanvas(QwtPlotCurve::Lines, x, y, false);
 
+    QVERIFY(probePainted(cp.image, cp.pos(100.0, 0.5), 2));
+    QVERIFY(probePainted(cp.image, cp.pos(40.0, 0.8), 2));
+    QVERIFY(probePainted(cp.image, cp.pos(160.0, 0.2), 2));
+}
+
+/*
+    Same default bridge semantics with antialiasing enabled: the
+    antialiased LTTB/no-round path must not pass NaN samples into
+    QPainter and must still paint the bridging chord across the gap.
+ */
+void TestNanCurve::default_bridgePresent_antialiased()
+{
+    QVector< double > x, y;
+    makeGapData(x, y, 200, 80, 119);
+
+    const CanvasProbe cp = renderCanvas(QwtPlotCurve::Lines, x, y, false, QBrush(), true);
+
+    QVERIFY(!cp.image.isNull());
     QVERIFY(probePainted(cp.image, cp.pos(100.0, 0.5), 2));
     QVERIFY(probePainted(cp.image, cp.pos(40.0, 0.8), 2));
     QVERIFY(probePainted(cp.image, cp.pos(160.0, 0.2), 2));

@@ -580,8 +580,10 @@ static QwtRawPointData qwtTryGetRawPointData(const QwtSeriesData< QPointF >* ser
 }
 
 // Map all samples to pixel coordinates, keeping their sub pixel precision.
-// NaN/Inf samples are kept, so that gaps of the polyline are painted
-// the same way as without any downsampling.
+// NaN/Inf samples are skipped like in the rounded mapper paths:
+// non-finite points break antialiased line stroking in QPainter.
+// Curves with BreakAtNan are split into finite runs before mapping,
+// so their gap semantics are unaffected.
 template< class Polygon, class Point >
 static Polygon qwtMapPointsNoRound(const QwtScaleMap& xMap,
                                    const QwtScaleMap& yMap,
@@ -596,7 +598,15 @@ static Polygon qwtMapPointsNoRound(const QwtScaleMap& xMap,
 
     for (int i = from; i <= to; i++) {
         const QPointF sample = series->sample(i);
-        polyline += qwtMakePointD< Point >(xMap.transform(sample.x()), yMap.transform(sample.y()));
+        if (qwt_is_nan_or_inf(sample))
+            continue;
+
+        const double px = xMap.transform(sample.x());
+        const double py = yMap.transform(sample.y());
+        if (!std::isfinite(px) || !std::isfinite(py))
+            continue;
+
+        polyline += qwtMakePointD< Point >(px, py);
     }
 
     return polyline;

@@ -1,3 +1,11 @@
+## 未发布
+
+### Bug 修复
+
+- **抗锯齿曲线不再把非有限样本传给 `QPainter`**
+    - 开启 `RenderAntialiased` 后，LTTB/MinMax 在低于削减阈值时会回退到亚像素映射路径（`qwtMapPointsNoRound`），该路径原先会保留缺失数据中的 NaN/Inf 样本。把这些点交给 `QPainter::drawPolyline` 会破坏线条描边：Debug 版 Qt 在 `QLineF::setLength` 中触发 `qIsFinite(oldLength)` 断言，Release 版则可能绘制出未定义几何。现在与取整映射路径一致跳过 NaN 样本；`BreakAtNan` 曲线仍会先拆分为有限样本段再映射，缺测断口语义不变。
+    - `tests/nan_curve_test` 新增抗锯齿映射与整条曲线回归用例（`lttb_antialiasSkipsInvalidSamples`、`default_bridgePresent_antialiased`）。
+
 ## tag:v7.7.1 (2026-12-20)
 
 ### Bug 修复

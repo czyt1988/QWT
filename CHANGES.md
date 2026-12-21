@@ -1,3 +1,11 @@
+## Unreleased
+
+### Bug Fixes
+
+- **Antialiased curves no longer pass non-finite samples to `QPainter`**
+    - With `RenderAntialiased` enabled, the LTTB/MinMax fallback to the sub-pixel mapper (`qwtMapPointsNoRound`) kept NaN/Inf samples from missing data. Passing those points to `QPainter::drawPolyline` breaks line stroking: debug Qt asserts on `qIsFinite(oldLength)` inside `QLineF::setLength`, while release builds paint undefined geometry. NaN samples are now skipped like in the rounded mapper paths; `BreakAtNan` curves still split into finite runs first and keep their gap semantics.
+    - `tests/nan_curve_test` adds antialiased mapper and curve coverage (`lttb_antialiasSkipsInvalidSamples`, `default_bridgePresent_antialiased`).
+
 ## tag:v7.7.1 (2026-12-20)
 
 ### Bug Fixes
