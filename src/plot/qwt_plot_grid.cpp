@@ -354,7 +354,7 @@ void QwtPlotGrid::drawLines(QPainter* painter,
     for (int i = 0; i < values.count(); i++) {
         double value = scaleMap.transform(values[ i ]);
         if (doAlign)
-            value = qRound(value);
+            value = qwtSafeRoundF(value);
 
         if (orientation == Qt::Horizontal) {
             if (qwtFuzzyGreaterOrEqual(value, y1) && qwtFuzzyGreaterOrEqual(y2, value)) {

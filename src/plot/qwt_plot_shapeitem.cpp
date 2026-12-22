@@ -50,8 +50,8 @@ static QPainterPath qwtTransformPath(const QwtScaleMap& xMap, const QwtScaleMap&
         switch (element.type) {
         case QPainterPath::MoveToElement: {
             if (doAlign) {
-                x = qRound(x);
-                y = qRound(y);
+                x = qwtSafeRoundF(x);
+                y = qwtSafeRoundF(y);
             }
 
             shape.moveTo(x, y);
@@ -59,8 +59,8 @@ static QPainterPath qwtTransformPath(const QwtScaleMap& xMap, const QwtScaleMap&
         }
         case QPainterPath::LineToElement: {
             if (doAlign) {
-                x = qRound(x);
-                y = qRound(y);
+                x = qwtSafeRoundF(x);
+                y = qwtSafeRoundF(y);
             }
 
             shape.lineTo(x, y);

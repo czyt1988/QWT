@@ -291,10 +291,10 @@ void QwtColumnSymbol::drawBox(QPainter* painter, const QwtColumnRect& rect) cons
     QWT_DC(d);
     QRectF r = rect.toRect();
     if (QwtPainter::roundingAlignment(painter)) {
-        r.setLeft(qRound(r.left()));
-        r.setRight(qRound(r.right()));
-        r.setTop(qRound(r.top()));
-        r.setBottom(qRound(r.bottom()));
+        r.setLeft(qwtSafeRoundF(r.left()));
+        r.setRight(qwtSafeRoundF(r.right()));
+        r.setTop(qwtSafeRoundF(r.top()));
+        r.setBottom(qwtSafeRoundF(r.bottom()));
     }
 
     switch (d->frameStyle) {

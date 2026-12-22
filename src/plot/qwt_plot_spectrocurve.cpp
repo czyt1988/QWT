@@ -327,8 +327,8 @@ void QwtPlotSpectroCurve::drawDots(QPainter* painter,
         double xi = xMap.transform(sample.x());
         double yi = yMap.transform(sample.y());
         if (doAlign) {
-            xi = qRound(xi);
-            yi = qRound(yi);
+            xi = qwtSafeRoundF(xi);
+            yi = qwtSafeRoundF(yi);
         }
 
         if (d->paintAttributes & QwtPlotSpectroCurve::ClipPoints) {

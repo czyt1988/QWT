@@ -30,6 +30,7 @@
 #include "qwt_series_data.h"
 #include "qwt_point_data.h"
 #include "qwt_math.h"
+#include "qwt_painter.h"
 #include "qwt_raw_point_data.h"
 #include "qwt_simd_point_reduce.h"
 
@@ -52,17 +53,12 @@ static QRectF qwtInvalidRect(0.0, 0.0, -1.0, -1.0);
 
 static inline int qwtRoundValue(double value)
 {
-    return qRound(value);
+    return qwtSafeRound(value);
 }
 
 static inline double qwtRoundValueF(double value)
 {
-#if 1
-    // MS Windows and at least IRIX does not have C99's nearbyint() function
-    return (value >= 0.0) ? std::floor(value + 0.5) : std::ceil(value - 0.5);
-#else
-    return nearbyint(value);
-#endif
+    return qwtSafeRoundF(value);
 }
 
 // Create a point of the output polygon from pixel positions,
@@ -79,7 +75,7 @@ inline QPointF qwtMakePointD< QPointF >(double x, double y)
 template<>
 inline QPoint qwtMakePointD< QPoint >(double x, double y)
 {
-    return QPoint(qRound(x), qRound(y));
+    return QPoint(qwtSafeRound(x), qwtSafeRound(y));
 }
 
 static Qt::Orientation qwtProbeOrientation(const QwtSeriesData< QPointF >* series, int from, int to)
@@ -269,8 +265,8 @@ static Polygon qwtMapPointsQuad(const QwtScaleMap& xMap,
             const QPointF sample = series->sample(i);
             if (qwt_is_nan_or_inf(sample))
                 continue;
-            const int x = qRound((sample.x() * xCnv + xOff) * dpr);
-            const int y = qRound((sample.y() * yCnv + yOff) * dpr);
+            const int x = qwtSafeRound((sample.x() * xCnv + xOff) * dpr);
+            const int y = qwtSafeRound((sample.y() * yCnv + yOff) * dpr);
 
             if (!q.append(x, y)) {
                 q.flush(polyline);
@@ -337,8 +333,8 @@ qwtMapPointsQuad(const QwtScaleMap& xMap, const QwtScaleMap& yMap, const QwtSeri
         return polyline;
 
     // estimate reserve sizes: 4 points per pixel dimension
-    const int xPixels  = qAbs(qRound((xMap.p2() - xMap.p1()) * dpr)) + 1;
-    const int yPixels  = qAbs(qRound((yMap.p2() - yMap.p1()) * dpr)) + 1;
+    const int xPixels  = qAbs(qwtSafeRound((xMap.p2() - xMap.p1()) * dpr)) + 1;
+    const int yPixels  = qAbs(qwtSafeRound((yMap.p2() - yMap.p1()) * dpr)) + 1;
     const int reserve1 = 4 * qMax(xPixels, yPixels) + 16;
     const int reserve2 = 4 * qMin(xPixels, yPixels) + 16;
 
@@ -450,7 +446,7 @@ qwtPixelColumnReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap, const Qwt
     qwtFindVisibleRange(xMap, series, from, to, visFrom, visTo);
 
     // bins are indexed by device pixel columns/rows
-    const int xPixels = qAbs(qRound((xMap.p2() - xMap.p1()) * dpr)) + 1;
+    const int xPixels = qAbs(qwtSafeRound((xMap.p2() - xMap.p1()) * dpr)) + 1;
     if (xPixels <= 0)
         return polyline;
 
@@ -462,7 +458,7 @@ qwtPixelColumnReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap, const Qwt
 
     QVector< Bin > bins(xPixels, Bin { 0, 0, 0, 0, 0 });
 
-    const int xMin        = qRound(xMap.p1() * dpr);
+    const int xMin        = qwtSafeRound(xMap.p1() * dpr);
     const bool linearPath = xMap.isLinear() && yMap.isLinear();
     if (linearPath) {
         const double xCnv = xMap.cnv(), xOff = xMap.p1() - xMap.ts1() * xCnv;
@@ -472,8 +468,8 @@ qwtPixelColumnReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap, const Qwt
             const QPointF sample = series->sample(i);
             if (qwt_is_nan_or_inf(sample))
                 continue;
-            const int x   = qRound((sample.x() * xCnv + xOff) * dpr);
-            const int y   = qRound((sample.y() * yCnv + yOff) * dpr);
+            const int x   = qwtSafeRound((sample.x() * xCnv + xOff) * dpr);
+            const int y   = qwtSafeRound((sample.y() * yCnv + yOff) * dpr);
             const int col = x - xMin;
             if (col < 0 || col >= xPixels)
                 continue;
@@ -645,7 +641,7 @@ qwtMinMaxBucketReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
         return polyline;
 
     // buckets are sized in device pixels
-    const int xPixels    = qAbs(qRound((xMap.p2() - xMap.p1()) * dpr)) + 1;
+    const int xPixels    = qAbs(qwtSafeRound((xMap.p2() - xMap.p1()) * dpr)) + 1;
     const int numBuckets = qMax(2, 2 * xPixels);  // 2 points per bucket (min + max)
 
     if (numPoints <= numBuckets * 2) {
@@ -998,7 +994,7 @@ qwtLttbReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
         return polyline;
 
     // buckets are sized in device pixels
-    const int xPixels    = qAbs(qRound((xMap.p2() - xMap.p1()) * dpr)) + 1;
+    const int xPixels    = qAbs(qwtSafeRound((xMap.p2() - xMap.p1()) * dpr)) + 1;
     const int numBuckets = qMax(2, 4 * xPixels);  // 1 point per bucket
 
     if (numPoints <= numBuckets) {
@@ -1418,7 +1414,7 @@ qwtAdaptiveColumnReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
         return polyline;
 
     // columns are device pixel columns
-    const int xPixels = qAbs(qRound((xMap.p2() - xMap.p1()) * dpr)) + 1;
+    const int xPixels = qAbs(qwtSafeRound((xMap.p2() - xMap.p1()) * dpr)) + 1;
     if (xPixels <= 0)
         return polyline;
 
@@ -1512,7 +1508,7 @@ qwtAdaptiveColumnReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
             continue;
         }
 
-        const int col = qRound(headX * dpr);
+        const int col = qwtSafeRound(headX * dpr);
 
         /*
             Pass 1: find the extent of the cluster of samples mapped into
@@ -1533,7 +1529,7 @@ qwtAdaptiveColumnReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
             if (!mapSample(j, px, py))
                 continue;
 
-            if (qRound(px * dpr) != col)
+            if (qwtSafeRound(px * dpr) != col)
                 break;
 
             clusterEnd = j;
@@ -1562,7 +1558,7 @@ qwtAdaptiveColumnReduce(const QwtScaleMap& xMap, const QwtScaleMap& yMap,
             appendPoint(headX, headY);
         } else {
             // upper bound for the number of emitted points of the cluster
-            const int cap = 4 + qRound(span);
+            const int cap = 4 + qwtSafeRound(span);
 
             /*
                 Pass 2: ordered selection - keep the first sample and every
