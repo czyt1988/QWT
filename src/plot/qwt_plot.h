@@ -472,7 +472,7 @@ public:
     void saveAutoReplotState();
     // Restore auto replot state
     void restoreAutoReplotState();
-    // Pan axis by pixels
+    // Pan axis by canvas pixels
     void panAxis(QwtAxisId axisId, int deltaPixels);
     // Pan canvas
     void panCanvas(const QPoint& offset);

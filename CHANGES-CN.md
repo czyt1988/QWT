@@ -2,6 +2,11 @@
 
 ### Bug 修复
 
+- **隐藏坐标轴时，拖动画布现在会严格跟随鼠标像素位移**
+    - `QwtPlot::panAxis()` 原先通过坐标轴刻度绘制对象的映射计算像素到数值的换算。坐标轴隐藏后其刻度控件不参与布局，映射仍保留过期的绘制区间（例如默认的 100 像素长度）而非画布实际尺寸。因此未显示 x 或 y 坐标轴的图表拖动时，内容会按错误倍率移动，显示坐标轴的图表则正常。
+    - `panAxis()` 现改用 `canvasMap()`：无论坐标轴是否显示，都按实际画布几何计算绘制区间（寄生绘图则使用宿主绘图的几何）。绘制区间或数值区间退化为零时直接忽略。
+    - 新增 `tests/plot_panner_test`，覆盖显示/隐藏 x、y 轴的平移以及隐藏 x 轴时的 `QwtPlotPanner` 鼠标拖动。
+
 - **抗锯齿曲线不再把非有限样本传给 `QPainter`**
     - 开启 `RenderAntialiased` 后，LTTB/MinMax 在低于削减阈值时会回退到亚像素映射路径（`qwtMapPointsNoRound`），该路径原先会保留缺失数据中的 NaN/Inf 样本。把这些点交给 `QPainter::drawPolyline` 会破坏线条描边：Debug 版 Qt 在 `QLineF::setLength` 中触发 `qIsFinite(oldLength)` 断言，Release 版则可能绘制出未定义几何。现在与取整映射路径一致跳过 NaN 样本；`BreakAtNan` 曲线仍会先拆分为有限样本段再映射，缺测断口语义不变。
     - `tests/nan_curve_test` 新增抗锯齿映射与整条曲线回归用例（`lttb_antialiasSkipsInvalidSamples`、`default_bridgePresent_antialiased`）。

@@ -2,6 +2,11 @@
 
 ### Bug Fixes
 
+- **Canvas panning now follows the pointer when an axis is hidden**
+    - `QwtPlot::panAxis()` derived its pixel-to-scale conversion from the axis scale draw map. A hidden axis has no laid-out scale widget, so that map kept a stale paint interval (for example its default 100 px span) instead of the canvas size. Panning a plot without a visible x or y axis therefore moved the content several times farther than the pointer, while plots with visible axes panned normally.
+    - `panAxis()` now uses `canvasMap()`, which computes the paint interval from the actual canvas geometry for both visible and hidden axes (and from the host plot for parasite plots). Degenerate mappings with zero paint or scale span are ignored.
+    - New `tests/plot_panner_test` covers visible and hidden x/y axis panning and a `QwtPlotPanner` drag with a hidden x axis.
+
 - **Antialiased curves no longer pass non-finite samples to `QPainter`**
     - With `RenderAntialiased` enabled, the LTTB/MinMax fallback to the sub-pixel mapper (`qwtMapPointsNoRound`) kept NaN/Inf samples from missing data. Passing those points to `QPainter::drawPolyline` breaks line stroking: debug Qt asserts on `qIsFinite(oldLength)` inside `QLineF::setLength`, while release builds paint undefined geometry. NaN samples are now skipped like in the rounded mapper paths; `BreakAtNan` curves still split into finite runs first and keep their gap semantics.
     - `tests/nan_curve_test` adds antialiased mapper and curve coverage (`lttb_antialiasSkipsInvalidSamples`, `default_bridgePresent_antialiased`).

@@ -2573,10 +2573,12 @@ void QwtPlot::restoreAutoReplotState()
 /**
  * @brief Pan the specified axis by a given number of pixels
  * @param axisId Axis ID (QwtPlot::xBottom, QwtPlot::yLeft, etc.)
- * @param deltaPixels Number of pixels to move
+ * @param[in] deltaPixels Number of canvas pixels to move
  *
  * Positive values move right/down, negative values move left/up.
  * For logarithmic axes, coordinate transformations are handled automatically.
+ * The pixel-to-scale conversion uses the canvas mapping, so it is also correct
+ * for axes whose scale widgets are hidden and therefore not laid out.
  *
  * @note This function does not trigger a repaint; the caller must manually call @ref replot
  */
@@ -2587,9 +2589,12 @@ void QwtPlot::panAxis(QwtAxisId axisId, int deltaPixels)
         return;
     }
 
-    // Get the axis mapping and current range
-    const QwtScaleDraw* sd      = axisScaleDraw(axisId);
-    const QwtScaleMap& scaleMap = sd->scaleMap();
+    // Use the canvas mapping: the scale draw map of a hidden axis is stale
+    // because its scale widget is not part of the layout.
+    const QwtScaleMap scaleMap = canvasMap(axisId);
+    if (qFuzzyIsNull(scaleMap.pDist()) || qFuzzyIsNull(scaleMap.sDist()))
+        return;
+
     // p1 and p2 are the boundaries of the plot dimension
     double minValue = scaleMap.p1();
     double maxValue = scaleMap.p2();
