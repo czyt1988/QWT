@@ -694,7 +694,7 @@ void QwtPlotBoxChart::drawSeries(QPainter* painter,
 
         double posPixel = posMap->transform(sample.position);
         if (doAlign)
-            posPixel = qRound(posPixel);
+            posPixel = qwtSafeRoundF(posPixel);
 
         if (d->boxStyle != NoBox) {
             painter->setBrush(d->brush);
@@ -712,7 +712,7 @@ void QwtPlotBoxChart::drawSeries(QPainter* painter,
         if (d->meanVisible && d->meanSymbol && sample.hasMean()) {
             double meanPixel = valueMap->transform(sample.mean);
             if (doAlign)
-                meanPixel = qRound(meanPixel);
+                meanPixel = qwtSafeRoundF(meanPixel);
 
             d->meanSymbol->drawSymbol(
                 painter, (orient == Qt::Vertical) ? QPointF(posPixel, meanPixel) : QPointF(meanPixel, posPixel));
@@ -741,7 +741,7 @@ void QwtPlotBoxChart::drawBox(QPainter* painter,
     const double medianPixel = valueMap.transform(sample.median);
 
     if (doAlign) {
-        const double aligned = qRound(posPixel);
+        const double aligned = qwtSafeRoundF(posPixel);
         posPixel             = aligned;
     }
 
@@ -945,12 +945,12 @@ void QwtPlotBoxChart::drawOutliers(QPainter* painter,
 
         double basePosPixel = posMap.transform(outlierSample.boxPosition);
         if (doAlign)
-            basePosPixel = qRound(basePosPixel);
+            basePosPixel = qwtSafeRoundF(basePosPixel);
 
         for (int j = 0; j < outlierSample.count(); ++j) {
             double valuePixel = valueMap.transform(outlierSample.values[ j ]);
             if (doAlign)
-                valuePixel = qRound(valuePixel);
+                valuePixel = qwtSafeRoundF(valuePixel);
 
             double posPixel = basePosPixel;
 #if QT_VERSION >= QT_VERSION_CHECK(5, 10, 0)

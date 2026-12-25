@@ -427,7 +427,7 @@ void QwtPlotHistogram::drawOutline(QPainter* painter, const QwtScaleMap& xMap, c
 
     double v0 = (orientation() == Qt::Horizontal) ? xMap.transform(baseline()) : yMap.transform(baseline());
     if (doAlign)
-        v0 = qRound(v0);
+        v0 = qwtSafeRoundF(v0);
 
     QwtIntervalSample previous;
 
@@ -457,9 +457,9 @@ void QwtPlotHistogram::drawOutline(QPainter* painter, const QwtScaleMap& xMap, c
             double x2 = xMap.transform(sample.interval.maxValue());
             double y  = yMap.transform(sample.value);
             if (doAlign) {
-                x1 = qRound(x1);
-                x2 = qRound(x2);
-                y  = qRound(y);
+                x1 = qwtSafeRoundF(x1);
+                x2 = qwtSafeRoundF(x2);
+                y  = qwtSafeRoundF(y);
             }
 
             if (polygon.size() == 0)
@@ -472,9 +472,9 @@ void QwtPlotHistogram::drawOutline(QPainter* painter, const QwtScaleMap& xMap, c
             double y2 = yMap.transform(sample.interval.maxValue());
             double x  = xMap.transform(sample.value);
             if (doAlign) {
-                y1 = qRound(y1);
-                y2 = qRound(y2);
-                x  = qRound(x);
+                y1 = qwtSafeRoundF(y1);
+                y2 = qwtSafeRoundF(y2);
+                x  = qwtSafeRoundF(x);
             }
 
             if (polygon.size() == 0)
@@ -547,10 +547,10 @@ void QwtPlotHistogram::drawLines(QPainter* painter, const QwtScaleMap& xMap, con
 
             QRectF r = rect.toRect();
             if (doAlign) {
-                r.setLeft(qRound(r.left()));
-                r.setRight(qRound(r.right()));
-                r.setTop(qRound(r.top()));
-                r.setBottom(qRound(r.bottom()));
+                r.setLeft(qwtSafeRoundF(r.left()));
+                r.setRight(qwtSafeRoundF(r.right()));
+                r.setTop(qwtSafeRoundF(r.top()));
+                r.setBottom(qwtSafeRoundF(r.bottom()));
             }
 
             switch (rect.direction) {
@@ -676,10 +676,10 @@ void QwtPlotHistogram::drawColumn(QPainter* painter, const QwtColumnRect& rect, 
     } else {
         QRectF r = rect.toRect();
         if (QwtPainter::roundingAlignment(painter)) {
-            r.setLeft(qRound(r.left()));
-            r.setRight(qRound(r.right()));
-            r.setTop(qRound(r.top()));
-            r.setBottom(qRound(r.bottom()));
+            r.setLeft(qwtSafeRoundF(r.left()));
+            r.setRight(qwtSafeRoundF(r.right()));
+            r.setTop(qwtSafeRoundF(r.top()));
+            r.setBottom(qwtSafeRoundF(r.bottom()));
         }
 
         QwtPainter::drawRect(painter, r);

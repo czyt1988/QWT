@@ -33,6 +33,8 @@
 #include <qpolygon.h>
 #include <qpen.h>
 
+#include <cmath>
+
 class QwtScaleMap;
 class QwtColorMap;
 class QwtInterval;
@@ -229,6 +231,47 @@ inline qreal QwtPainter::effectivePenWidth(const QPen& pen)
 {
     const qreal width = pen.widthF();
     return (width < 1.0) ? 1.0 : width;
+}
+
+/**
+ * @brief Overflow-safe rounding of a floating-point coordinate to int
+ *
+ * Returns 0 for NaN or +/-Inf, clamps the coordinate to [-1.0e8, 1.0e8]
+ * (safe for both 32-bit signed integers and QRasterPaintEngine 24.8
+ * fixed-point coordinates), and rounds half away from zero without calling
+ * unchecked qRound() on out-of-range values.
+ *
+ * @param value Coordinate value to round
+ * @return Clamped and rounded integer coordinate
+ */
+inline int qwtSafeRound(double value)
+{
+    if (!std::isfinite(value))
+        return 0;
+
+    constexpr double maxCoord = 1.0e8;
+    const double clamped      = (value > maxCoord) ? maxCoord : ((value < -maxCoord) ? -maxCoord : value);
+    return static_cast< int >((clamped >= 0.0) ? std::floor(clamped + 0.5) : std::ceil(clamped - 0.5));
+}
+
+/**
+ * @brief Overflow-safe rounding of a floating-point coordinate to double
+ *
+ * Returns 0.0 for NaN or +/-Inf, clamps the coordinate to [-1.0e8, 1.0e8],
+ * and rounds half away from zero directly in double precision without
+ * converting through int.
+ *
+ * @param value Coordinate value to round
+ * @return Clamped and rounded double coordinate
+ */
+inline double qwtSafeRoundF(double value)
+{
+    if (!std::isfinite(value))
+        return 0.0;
+
+    constexpr double maxCoord = 1.0e8;
+    const double clamped      = (value > maxCoord) ? maxCoord : ((value < -maxCoord) ? -maxCoord : value);
+    return (clamped >= 0.0) ? std::floor(clamped + 0.5) : std::ceil(clamped - 0.5);
 }
 
 #endif

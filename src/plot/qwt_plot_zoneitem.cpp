@@ -252,8 +252,8 @@ void QwtPlotZoneItem::draw(QPainter* painter, const QwtScaleMap& xMap, const Qwt
         double y2 = yMap.transform(d->interval.maxValue());
 
         if (doAlign) {
-            y1 = qRound(y1);
-            y2 = qRound(y2);
+            y1 = qwtSafeRoundF(y1);
+            y2 = qwtSafeRoundF(y2);
         }
 
         QRectF r(canvasRect.left(), y1, canvasRect.width(), y2 - y1);
@@ -274,8 +274,8 @@ void QwtPlotZoneItem::draw(QPainter* painter, const QwtScaleMap& xMap, const Qwt
         double x2 = xMap.transform(d->interval.maxValue());
 
         if (doAlign) {
-            x1 = qRound(x1);
-            x2 = qRound(x2);
+            x1 = qwtSafeRoundF(x1);
+            x2 = qwtSafeRoundF(x2);
         }
 
         QRectF r(x1, canvasRect.top(), x2 - x1, canvasRect.height());
