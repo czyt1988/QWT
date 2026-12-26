@@ -4,7 +4,7 @@
 
 - **合并文件现在可以按模块选择引入**
     - `src-amalgamate/modules/` 提供三组独立文件：`QwtCore.h/.cpp`、`QwtPlot2D.h/.cpp`（包含 widgets）和 `QwtPlot3D.h/.cpp`。只使用 2D 的工程可以不引入 3D；只使用 3D 的工程不需要 2D 和 widgets。
-    - 每个 `.h` 已包含其依赖的头文件，共享的 core 实现由 `QwtCore.cpp` 提供。将需要的 `.h/.cpp` 加入目标并开启 `AUTOMOC`；MSVC 下使用 `/bigobj`。完整的选择说明和 CMake 示例见 `src-amalgamate/README.md`。
+    - 每个 `.h` 已包含其依赖的头文件，共享的 core 实现由 `QwtCore.cpp` 提供。将需要的 `.h/.cpp` 加入目标并开启 `AUTOMOC`；MSVC 下使用 `/bigobj`。完整的选择说明和 CMake 示例见 `src-amalgamate/README-CN.md`。
     - 原有的全量 `QwtPlot.h/.cpp` 入口继续保留，现在由这六个分量文件重新合并生成，全量与分量共用同一份源码清单。
 
 ### Bug 修复
