@@ -14,8 +14,13 @@
 #include <QIcon>
 #include <QLayout>
 
+namespace QwtExamples
+{
+namespace Legends
+{
+
 MainWindow::MainWindow( QWidget* parent )
-    : QMainWindow( parent )
+    : QwtExampleWindow( parent )
 {
     m_plot = new Plot();
 
@@ -71,3 +76,7 @@ void MainWindow::exportPlot()
 }
 
 #include "moc_MainWindow.cpp"
+
+}
+}
+

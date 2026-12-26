@@ -6,14 +6,20 @@
 #ifndef MAIN_WINDOW_H
 #define MAIN_WINDOW_H
 
-#include <QMainWindow>
+#include "../../common/qwt_example_window.h"
 
 class QwtPlot;
 class QwtPlotCurve;
 class QCheckBox;
 class QDoubleSpinBox;
 
-class MainWindow : public QMainWindow
+namespace QwtExamples
+{
+namespace TicksInside
+{
+
+
+class MainWindow : public QwtExampleWindow
 {
     Q_OBJECT
 
@@ -48,5 +54,9 @@ private:
     QCheckBox* m_chkInvertedYLeft;   // Toggle inverted scale for YLeft
     QDoubleSpinBox* m_spinPenWidth;  // Backbone pen width of all axes
 };
+
+
+}
+}
 
 #endif // MAIN_WINDOW_H

@@ -20,6 +20,11 @@
 #include <QwtText>
 #include <QwtPlotCanvas>
 
+namespace QwtExamples
+{
+namespace Bode
+{
+
 static void logSpace(double* array, int size, double xmin, double xmax)
 {
     if ((xmin <= 0.0) || (xmax <= 0.0) || (size <= 0))
@@ -188,3 +193,7 @@ void Plot::setDamp(double damping)
 }
 
 #include "moc_Plot.cpp"
+
+}
+}
+

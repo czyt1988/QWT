@@ -14,6 +14,12 @@
 class QwtPlotCurve;
 class QwtPlotMarker;
 
+namespace QwtExamples
+{
+namespace Bode
+{
+
+
 class Plot : public QwtPlot
 {
     Q_OBJECT
@@ -35,3 +41,7 @@ class Plot : public QwtPlot
     QwtPlotMarker* m_marker1;
     QwtPlotMarker* m_marker2;
 };
+
+}
+}
+

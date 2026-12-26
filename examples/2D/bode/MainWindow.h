@@ -9,15 +9,21 @@
 
 #pragma once
 
-#include <QMainWindow>
+#include "../../common/qwt_example_window.h"
 
 class QwtPlotAxisZoomer;
 class QwtPlotPicker;
 class QwtPlotPanner;
-class Plot;
 class QPolygon;
 
-class MainWindow : public QMainWindow
+namespace QwtExamples
+{
+namespace Bode
+{
+
+class Plot;
+
+class MainWindow : public QwtExampleWindow
 {
     Q_OBJECT
 
@@ -44,3 +50,7 @@ class MainWindow : public QMainWindow
     QwtPlotPicker* m_picker;
     QwtPlotPanner* m_panner;
 };
+
+}
+}
+

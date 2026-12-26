@@ -7,6 +7,11 @@
 
 #include <QString>
 
+namespace QwtExamples
+{
+namespace Legends
+{
+
 class Settings
 {
   public:
@@ -47,3 +52,7 @@ class Settings
         QString title;
     } curve;
 };
+
+}
+}
+

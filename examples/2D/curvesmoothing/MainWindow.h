@@ -9,7 +9,6 @@
 class QwtPlot;
 class QwtPlotCanvasZoomer;
 class QwtPlotCurve;
-
 class QCheckBox;
 class QComboBox;
 class QDoubleSpinBox;
@@ -17,6 +16,13 @@ class QGridLayout;
 class QLabel;
 class QPushButton;
 class QSpinBox;
+
+namespace QwtExamples
+{
+namespace Curvesmoothing
+{
+
+
 
 /*
     Compares the render smoothing of QwtPlotCurve:
@@ -158,5 +164,9 @@ private:
     RenderStats m_plainStats;
     RenderStats m_smoothStats;
 };
+
+
+}
+}
 
 #endif

@@ -9,6 +9,11 @@
 
 #pragma once
 
+namespace QwtExamples
+{
+namespace Bode
+{
+
 class ComplexNumber
 {
   public:
@@ -85,3 +90,7 @@ inline ComplexNumber operator/(
         ( x1.m_imag * x2.m_real - x2.m_imag * x1.m_real ) / denom
         );
 }
+
+}
+}
+

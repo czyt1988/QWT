@@ -1,4 +1,4 @@
-﻿/*****************************************************************************
+/*****************************************************************************
  * Qwt Examples
  * Copyright (C) 1997   Josef Wilgen
  * Copyright (C) 2002   Uwe Rathmann
@@ -27,6 +27,11 @@
 #include <QPrintDialog>
 #include <QPen>
 
+namespace QwtExamples
+{
+namespace Bode
+{
+
 namespace
 {
 class Zoomer : public QwtPlotAxisZoomer
@@ -46,7 +51,7 @@ public:
 };
 }
 
-MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent)
+MainWindow::MainWindow(QWidget* parent) : QwtExampleWindow(parent)
 {
     m_plot = new Plot(this);
 
@@ -226,3 +231,7 @@ void MainWindow::selected(const QPolygon&)
 }
 
 #include "moc_MainWindow.cpp"
+
+}
+}
+

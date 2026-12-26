@@ -16,6 +16,11 @@
 
 #include <QPen>
 
+namespace QwtExamples
+{
+namespace Legends
+{
+
 namespace
 {
     class LegendItem : public QwtPlotLegendItem
@@ -270,3 +275,7 @@ void Plot::replot()
 }
 
 #include "moc_Plot.cpp"
+
+}
+}
+

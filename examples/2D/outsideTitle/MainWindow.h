@@ -1,10 +1,16 @@
 #ifndef OUTSIDETITLE_MAINWINDOW_H
 #define OUTSIDETITLE_MAINWINDOW_H
 
-#include <QMainWindow>
+#include "../../common/qwt_example_window.h"
 #include <QList>
 
 class QwtPlot;
+
+namespace QwtExamples
+{
+namespace OutsideTitle
+{
+
 
 /**
  * @brief Demo for outside axis titles (QwtScaleWidget::TitleOutside)
@@ -18,7 +24,7 @@ class QwtPlot;
  *          single plot to PNG/SVG to verify that QwtPlotRenderer paints the
  *          captions as well.
  */
-class MainWindow : public QMainWindow
+class MainWindow : public QwtExampleWindow
 {
     Q_OBJECT
 public:
@@ -45,5 +51,9 @@ private:
     QwtPlot* m_singlePlot;
     QwtPlot* m_hostPlot;
 };
+
+
+}
+}
 
 #endif  // OUTSIDETITLE_MAINWINDOW_H

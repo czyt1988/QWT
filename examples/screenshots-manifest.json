@@ -44,7 +44,7 @@
             ]
         },
         {
-            "name": "bode",
+            "page": "2d/bode",
             "shots": [
                 { "output": "screenshots/bode.png", "size": "542x473" }
             ]
@@ -86,13 +86,13 @@
             ]
         },
         {
-            "name": "curvedemo",
+            "page": "2d/curvedemo",
             "shots": [
                 { "output": "screenshots/curvedemo.png", "size": "302x632" }
             ]
         },
         {
-            "name": "curvesmoothing",
+            "page": "2d/curvesmoothing",
             "shots": [
                 { "output": "screenshots/curvesmoothing.png", "size": "1434x832", "delay": 2500 }
             ]
@@ -136,7 +136,7 @@
             ]
         },
         {
-            "name": "legends",
+            "page": "2d/legends",
             "shots": [
                 { "output": "screenshots/legends.png", "size": "702x532" }
             ]
@@ -155,7 +155,7 @@
             ]
         },
         {
-            "name": "outsideTitle",
+            "page": "2d/outsidetitle",
             "shots": [
                 { "output": "screenshots/outside-title.png", "size": "1216x599" }
             ]
@@ -179,7 +179,8 @@
             ]
         },
         {
-            "name": "pyplot_demo",
+            "page": "2d/pyplot",
+            "aliases": [ "pyplot_demo" ],
             "shots": [
                 { "output": "screenshots/pyplot.png", "size": "902x632", "delay": 2500 }
             ]
@@ -211,13 +212,13 @@
             ]
         },
         {
-            "name": "scatterplot",
+            "page": "2d/scatterplot",
             "shots": [
                 { "output": "screenshots/scatterplot.png", "size": "802x632" }
             ]
         },
         {
-            "name": "simpleplot",
+            "page": "2d/simpleplot",
             "shots": [
                 { "output": "screenshots/simpleplot.png", "size": "602x432" }
             ]
@@ -260,7 +261,7 @@
             ]
         },
         {
-            "name": "ticks_inside",
+            "page": "2d/ticks_inside",
             "shots": [
                 { "output": "screenshots/ticks_inside.png", "size": "802x632" }
             ]

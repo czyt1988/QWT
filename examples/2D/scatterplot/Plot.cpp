@@ -14,6 +14,11 @@
 
 #include <QPen>
 
+namespace QwtExamples
+{
+namespace Scatterplot
+{
+
 namespace
 {
 class DistancePicker : public QwtPlotPicker
@@ -92,3 +97,7 @@ void Plot::setSamples(const QVector< QPointF >& samples)
 }
 
 #include "moc_Plot.cpp"
+
+}
+}
+

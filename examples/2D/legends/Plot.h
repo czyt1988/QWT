@@ -7,9 +7,15 @@
 
 #include <QwtPlot>
 
-class Settings;
 class QwtPlotLegendItem;
 class QwtLegend;
+
+namespace QwtExamples
+{
+namespace Legends
+{
+
+class Settings;
 
 class Plot : public QwtPlot
 {
@@ -32,3 +38,7 @@ private:
     QwtPlotLegendItem* m_legendItem;
     bool m_isDirty;
 };
+
+}
+}
+

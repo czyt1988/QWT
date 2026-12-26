@@ -13,9 +13,13 @@
 #include <QwtMath>
 
 #include <QPainter>
-#include <QApplication>
 #include <QFrame>
-#include "../../common/qwt_example_screenshot.h"
+#include "../../common/qwt_example_page.h"
+
+namespace QwtExamples
+{
+namespace Curvedemo
+{
 
 const int Size    = 27;
 const int CurvCnt = 6;
@@ -159,16 +163,18 @@ void CurveBox::drawCurves(QPainter* painter)
     painter->drawText(0, r.top(), r.width(), painter->fontMetrics().height(), alignment, "Style: NoCurve, Symbol: XCross");
 }
 
-int main(int argc, char* argv[])
+QWidget* createPage(QWidget* parent)
 {
-    QApplication app(argc, argv);
-
-    CurveBox curveBox;
-
-    curveBox.resize(300, 600);
-    curveBox.show();
-
-    QwtExampleScreenshot::start( &curveBox );
-
-    return app.exec();
+    CurveBox* curveBox = new CurveBox();
+    curveBox->setParent(parent);
+    curveBox->resize(300, 600);
+    return curveBox;
 }
+
+}
+}
+
+QWT_EXAMPLE_PAGE(
+    "2d/curvedemo", "Curve Styles", "Core Plotting",
+    "examples/2D/curvedemo/", QwtExampleFeature::Plot,
+    QwtExamples::Curvedemo::createPage, nullptr, nullptr, false )

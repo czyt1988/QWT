@@ -6,8 +6,12 @@
 #include "Plot.h"
 
 #include <QwtMath>
-#include <QApplication>
-#include "../../common/qwt_example_screenshot.h"
+#include "../../common/qwt_example_page.h"
+
+namespace QwtExamples
+{
+namespace Scatterplot
+{
 
 static inline double randomValue()
 {
@@ -42,15 +46,18 @@ class ScatterPlot : public Plot
     }
 };
 
-int main( int argc, char* argv[] )
+QWidget* createPage( QWidget* parent )
 {
-    QApplication app( argc, argv );
-
-    ScatterPlot plot;
-    plot.resize( 800, 600 );
-    plot.show();
-
-    QwtExampleScreenshot::start( &plot );
-
-    return app.exec();
+    ScatterPlot* plot = new ScatterPlot();
+    plot->setParent( parent );
+    plot->resize( 800, 600 );
+    return plot;
 }
+
+}
+}
+
+QWT_EXAMPLE_PAGE(
+    "2d/scatterplot", "Scatter Plot", "Core Plotting",
+    "examples/2D/scatterplot/", QwtExampleFeature::Plot,
+    QwtExamples::Scatterplot::createPage, nullptr, nullptr, false )

@@ -21,8 +21,13 @@
 
 #include <cmath>
 
+namespace QwtExamples
+{
+namespace TicksInside
+{
+
 MainWindow::MainWindow(QWidget* parent)
-    : QMainWindow(parent)
+    : QwtExampleWindow(parent)
     , m_plot(nullptr)
     , m_curve(nullptr)
     , m_curveLog(nullptr)
@@ -308,3 +313,7 @@ void MainWindow::onInvertedYLeftToggled(bool checked)
     }
     m_plot->replot();
 }
+
+}
+}
+

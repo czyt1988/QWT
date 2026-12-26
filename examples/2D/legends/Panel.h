@@ -13,6 +13,12 @@ class QComboBox;
 class QSpinBox;
 class QLineEdit;
 
+namespace QwtExamples
+{
+namespace Legends
+{
+
+
 class Panel : public QWidget
 {
     Q_OBJECT
@@ -52,3 +58,7 @@ class Panel : public QWidget
 
     } m_curve;
 };
+
+}
+}
+

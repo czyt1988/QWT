@@ -5,12 +5,17 @@
 
 #pragma once
 
-#include <QMainWindow>
+#include "../../common/qwt_example_window.h"
+
+namespace QwtExamples
+{
+namespace Legends
+{
 
 class Plot;
 class Panel;
 
-class MainWindow : public QMainWindow
+class MainWindow : public QwtExampleWindow
 {
     Q_OBJECT
 
@@ -25,3 +30,7 @@ class MainWindow : public QMainWindow
     Plot* m_plot;
     Panel* m_panel;
 };
+
+}
+}
+

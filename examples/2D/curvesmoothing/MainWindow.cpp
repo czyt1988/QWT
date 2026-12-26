@@ -25,6 +25,11 @@
 #include <qwt_plot_grid.h>
 #include <qwt_plot_item.h>
 
+namespace QwtExamples
+{
+namespace Curvesmoothing
+{
+
 namespace
 {
     const int kNumPoints = 100000;
@@ -780,3 +785,7 @@ void MainWindow::resizeEvent(QResizeEvent* event)
     if (isVisible())
         remeasureAll();
 }
+
+}
+}
+

@@ -17,6 +17,11 @@
 #include <QLabel>
 #include <QLineEdit>
 
+namespace QwtExamples
+{
+namespace Legends
+{
+
 Panel::Panel( QWidget* parent )
     : QWidget( parent )
 {
@@ -223,3 +228,7 @@ Settings Panel::settings() const
 }
 
 #include "moc_Panel.cpp"
+
+}
+}
+

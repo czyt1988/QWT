@@ -20,6 +20,11 @@
 #include <QToolBar>
 #include <QtMath>
 
+namespace QwtExamples
+{
+namespace OutsideTitle
+{
+
 namespace
 {
 // Generate sine sample data
@@ -46,7 +51,7 @@ QwtPlotCurve* attachCurve(QwtPlot* plot, const QString& name, const QVector< QPo
 }
 }
 
-MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), m_singlePlot(nullptr), m_hostPlot(nullptr)
+MainWindow::MainWindow(QWidget* parent) : QwtExampleWindow(parent), m_singlePlot(nullptr), m_hostPlot(nullptr)
 {
     setWindowTitle("Outside Axis Titles");
 
@@ -269,3 +274,7 @@ bool MainWindow::runSelfTest(const QString& dir)
 
     return ok;
 }
+
+}
+}
+

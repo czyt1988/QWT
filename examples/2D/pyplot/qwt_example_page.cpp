@@ -4,7 +4,6 @@
  * This file may be used under the terms of the 3-clause BSD License
  *****************************************************************************/
 
-#include <QApplication>
 #include <QTabWidget>
 #include <QVBoxLayout>
 #include <QWidget>
@@ -17,7 +16,7 @@
 #include <cmath>
 #include <QVector>
 #include <QPointF>
-#include "../../common/qwt_example_screenshot.h"
+#include "../../common/qwt_example_page.h"
 
 #ifndef M_PI
 #define M_PI 3.14159265358979323846
@@ -26,6 +25,12 @@
 /**
  * @brief Create a simple single-plot demo
  */
+
+namespace QwtExamples
+{
+namespace Pyplot
+{
+
 QWidget* createSimplePlotDemo()
 {
     auto* widget = new QWidget;
@@ -317,27 +322,29 @@ QWidget* createAnnotationDemo()
     return widget;
 }
 
-int main(int argc, char* argv[])
+QWidget* createPage(QWidget* parent)
 {
-    QApplication app(argc, argv);
-    
-    QTabWidget tabWidget;
-    tabWidget.setWindowTitle("QwtPyPlot Demo - Matplotlib-like API for Qwt");
-    tabWidget.resize(900, 600);
+    QTabWidget* tabWidget = new QTabWidget(parent);
+    tabWidget->setWindowTitle("QwtPyPlot Demo - Matplotlib-like API for Qwt");
+    tabWidget->resize(900, 600);
     
     // Add all demo tabs
-    tabWidget.addTab(createSimplePlotDemo(), "Simple Plot");
-    tabWidget.addTab(createSubplotDemo(), "Subplots");
-    tabWidget.addTab(createScatterDemo(), "Scatter");
-    tabWidget.addTab(createHistogramDemo(), "Histogram");
-    tabWidget.addTab(createHeatmapDemo(), "Heatmap");
-    tabWidget.addTab(createFillBetweenDemo(), "Fill Between");
-    tabWidget.addTab(createTwinAxisDemo(), "Twin Axis");
-    tabWidget.addTab(createAnnotationDemo(), "Annotations");
-    
-    tabWidget.show();
+    tabWidget->addTab(createSimplePlotDemo(), "Simple Plot");
+    tabWidget->addTab(createSubplotDemo(), "Subplots");
+    tabWidget->addTab(createScatterDemo(), "Scatter");
+    tabWidget->addTab(createHistogramDemo(), "Histogram");
+    tabWidget->addTab(createHeatmapDemo(), "Heatmap");
+    tabWidget->addTab(createFillBetweenDemo(), "Fill Between");
+    tabWidget->addTab(createTwinAxisDemo(), "Twin Axis");
+    tabWidget->addTab(createAnnotationDemo(), "Annotations");
 
-    QwtExampleScreenshot::start( &tabWidget );
-    
-    return app.exec();
+    return tabWidget;
 }
+
+}
+}
+
+QWT_EXAMPLE_PAGE(
+    "2d/pyplot", "PyPlot API", "Core Plotting",
+    "examples/2D/pyplot/", QwtExampleFeature::Plot,
+    QwtExamples::Pyplot::createPage, nullptr, nullptr, false )

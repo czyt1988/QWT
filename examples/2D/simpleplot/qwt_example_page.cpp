@@ -9,21 +9,23 @@
 #include <QwtSymbol>
 #include <QwtLegend>
 
-#include <QApplication>
-#include "../../common/qwt_example_screenshot.h"
+#include "../../common/qwt_example_page.h"
 
-int main( int argc, char* argv[] )
+namespace QwtExamples
 {
-    QApplication app( argc, argv );
+namespace Simpleplot
+{
 
-    QwtPlot plot;
-    plot.setTitle( "Plot Demo" );
-    plot.setCanvasBackground( Qt::white );
-    plot.setAxisScale( QwtAxis::YLeft, 0.0, 10.0 );
-    plot.insertLegend( new QwtLegend() );
+QWidget* createPage( QWidget* parent )
+{
+    QwtPlot* plot = new QwtPlot( parent );
+    plot->setTitle( "Plot Demo" );
+    plot->setCanvasBackground( Qt::white );
+    plot->setAxisScale( QwtAxis::YLeft, 0.0, 10.0 );
+    plot->insertLegend( new QwtLegend() );
 
     QwtPlotGrid* grid = new QwtPlotGrid();
-    grid->attach( &plot );
+    grid->attach( plot );
 
     QwtPlotCurve* curve = new QwtPlotCurve();
     curve->setTitle( "Some Points" );
@@ -40,12 +42,16 @@ int main( int argc, char* argv[] )
            << QPointF( 4.0, 7.9 ) << QPointF( 5.0, 7.1 );
     curve->setSamples( points );
 
-    curve->attach( &plot );
+    curve->attach( plot );
 
-    plot.resize( 600, 400 );
-    plot.show();
-
-    QwtExampleScreenshot::start( &plot );
-
-    return app.exec();
+    plot->resize( 600, 400 );
+    return plot;
 }
+
+}
+}
+
+QWT_EXAMPLE_PAGE(
+    "2d/simpleplot", "Simple Plot", "Core Plotting",
+    "examples/2D/simpleplot/", QwtExampleFeature::Plot,
+    QwtExamples::Simpleplot::createPage, nullptr, nullptr, false )

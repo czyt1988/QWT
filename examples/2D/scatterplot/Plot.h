@@ -10,6 +10,12 @@
 class QwtPlotCurve;
 class QwtSymbol;
 
+namespace QwtExamples
+{
+namespace Scatterplot
+{
+
+
 class Plot : public QwtPlot
 {
     Q_OBJECT
@@ -23,3 +29,7 @@ class Plot : public QwtPlot
   private:
     QwtPlotCurve* m_curve;
 };
+
+}
+}
+
