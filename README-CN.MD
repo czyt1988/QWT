@@ -102,11 +102,19 @@ target_link_libraries(${YOUR_APP_TARGET} PRIVATE qwt::core)
 
 三个库的依赖关系刻意保持简单：`qwt::plot` 与 `qwt::plot3d` 都依赖 `qwt::core`，彼此之间互不依赖。
 
-### 单一头文件和源文件
+### 合并源文件
 
-参考 `QCustomPlot` 的做法，整个库（2D 和 3D）也被合并为 `QwtPlot.h` 与 `QwtPlot.cpp`。把这两个文件加入工程即可使用——参见 [`src-amalgamate/`](./src-amalgamate) 和 [`staticExample`](./examples/staticExample)：
+Qwt 提供两种自动生成的合并源文件：
+
+- **全量入口** —— `QwtPlot.h` 和 `QwtPlot.cpp` 包含整个库（core + 2D（含 widgets）+ 3D）。这是原有入口，继续保留。
+- **分模块入口** —— `src-amalgamate/modules/` 下有三组文件：`QwtCore.h/.cpp`、`QwtPlot2D.h/.cpp`（完整的 2D 模块，包含 widgets、极坐标、SVG 和 OpenGL 画布）和 `QwtPlot3D.h/.cpp`（只依赖 core）。2D 工程编译 Core + 2D；3D 工程编译 Core + 3D。
+
+同一个目标中只能使用全量入口或分模块文件之一，不要同时加入。选择方式和完整 CMake 示例见 [`src-amalgamate/README-CN.md`](./src-amalgamate/README-CN.md)。
+
+下面的示例使用**全量入口**：
 
 ```cmake
+# 全量入口：core + 2D（含 widgets）+ 3D
 # QwtPlot 依赖 Core Gui Widgets Svg Concurrent OpenGL PrintSupport
 find_package(QT NAMES Qt6 Qt5 COMPONENTS Core REQUIRED)
 find_package(Qt${QT_VERSION_MAJOR} 5.12 COMPONENTS Core Gui Widgets Svg Concurrent OpenGL PrintSupport REQUIRED)
@@ -143,9 +151,7 @@ if(MSVC)
 endif()
 ```
 
-MSVC 下合并后的 `QwtPlot.cpp` 需要 `/bigobj`：单一翻译单元超过默认的 65536 个段（error C1128）。完整目标配置见 [`examples/staticExample`](./examples/staticExample)。
-
-如果不需要全部模块，[`src-amalgamate/modules/`](./src-amalgamate/modules/) 还分别提供 core、2D（含 widgets）和 3D 的合并文件。选择方式和 CMake 配置见 [`src-amalgamate/README-CN.md`](./src-amalgamate/README-CN.md)。原有的全量入口继续保留，并由这六个分量文件生成。
+MSVC 下合并后的 `QwtPlot.cpp` 需要 `/bigobj`：单一翻译单元超过默认的 65536 个段（error C1128）。全量入口的完整目标配置见 [`examples/staticExample`](./examples/staticExample)。全量入口由上述六个分量文件生成；两种形式都由 `tools/Amalgamate.sh` 生成。
 
 ### 第一个绘图
 
@@ -258,7 +264,7 @@ git submodule update --init --recursive examples/bench/chartbench/qim
 | **交互** | 实时画布平移、与坐标轴数量无关的画布缩放、坐标轴拖动/滚轮缩放、覆盖所有系列类型的数据拾取 |
 | **外观** | 现代化的扁平风格、10 种内置 3D 主题 + 5 种光照预设、22 种科学 colormap 预设、扁平风格控件 |
 | **架构** | 三个清晰的库（`qwt::core`、`qwt::plot`、`qwt::plot3d`）、统一 PIMPL 模式、C++11/17、不使用 legacy OpenGL |
-| **集成** | CMake package target、单头文件合成版本、完整 `qmake` 支持、兼容 Qt 5.12+ 与 Qt 6 |
+| **集成** | CMake package target、全量与分模块合并源文件、完整 `qmake` 支持、兼容 Qt 5.12+ 与 Qt 6 |
 
 ## Qwt 7 的新特性
 
@@ -266,9 +272,9 @@ git submodule update --init --recursive examples/bench/chartbench/qim
 
 Qwt 7 以 **CMake** 作为主构建系统，不再维护 `.pro` 工程文件，同时仍完整支持 `qmake` 集成。安装后会提供 `qwt::core`、`qwt::plot`、`qwt::plot3d` 三个 CMake target，两行即可引入，具体见[快速开始](#cmake推荐)。
 
-### 单一头文件和源文件
+### 合并头文件和源文件
 
-参考 `QCustomPlot` 的做法，整个库被合并为 `QwtPlot.h` 和 `QwtPlot.cpp`，把这两个文件引入项目即可使用，2D 与 3D 绘图均已包含。
+参考 `QCustomPlot` 的做法，整个库被合并为 `QwtPlot.h` 和 `QwtPlot.cpp`，把这两个文件引入项目即可使用，2D 与 3D 绘图均已包含。若只需要部分模块，`src-amalgamate/modules/` 还提供 core、2D（含 widgets）和 3D 的分模块合并文件；选择方式和 CMake 配置见 [合并文件使用说明](./src-amalgamate/README-CN.md)。
 
 具体参阅：[QWT 库的引入](https://czyt1988.github.io/QWT/zh/use-guide/import-qwt/)，示例见 [`staticExample`](./examples/staticExample)。
 
@@ -654,7 +660,7 @@ target_link_libraries(${YOUR_APP_TARGET} PUBLIC qwt::core)
 - [x] CMake 支持
 - [x] 支持 Qt 6
 - [x] C++11 现代化
-- [x] 合并为单一头文件/源文件，简化引入
+- [x] 合并为全量或分模块的源文件，简化引入
 - [x] 提供集成的交互辅助，简化使用
 - [x] 现代化的视觉风格
 - [x] `QwtFigure` 布局管理类

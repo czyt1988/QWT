@@ -102,11 +102,19 @@ target_link_libraries(${YOUR_APP_TARGET} PRIVATE qwt::core)
 
 The three libraries have a deliberately simple dependency graph: `qwt::plot` and `qwt::plot3d` both depend on `qwt::core`, and never on each other.
 
-### Single header & source
+### Amalgamated sources
 
-Following the example of QCustomPlot, the whole library (2D and 3D) is also amalgamated into `QwtPlot.h` and `QwtPlot.cpp`. Drop the two files into your project and you are ready to go — see [`src-amalgamate/`](./src-amalgamate) and the [`staticExample`](./examples/staticExample):
+Qwt ships two forms of generated amalgamated sources:
+
+- **All-in-one** — `QwtPlot.h` and `QwtPlot.cpp` contain the whole library (core + 2D including widgets + 3D). This is the original entry point and remains available unchanged.
+- **Per module** — `src-amalgamate/modules/` contains three pairs: `QwtCore.h/.cpp`, `QwtPlot2D.h/.cpp` (2D including widgets, polar plots, SVG and OpenGL canvases) and `QwtPlot3D.h/.cpp` (depends only on core). A 2D project compiles Core + 2D; a 3D project compiles Core + 3D.
+
+Use either the all-in-one pair or the module files in a target, never both. For the selection table and complete CMake examples, see [`src-amalgamate/README.md`](./src-amalgamate/README.md).
+
+The example below uses the **all-in-one** entry:
 
 ```cmake
+# All-in-one amalgamated entry: core + 2D (including widgets) + 3D
 # QwtPlot requires Core Gui Widgets Svg Concurrent OpenGL PrintSupport
 find_package(QT NAMES Qt6 Qt5 COMPONENTS Core REQUIRED)
 find_package(Qt${QT_VERSION_MAJOR} 5.12 COMPONENTS Core Gui Widgets Svg Concurrent OpenGL PrintSupport REQUIRED)
@@ -143,9 +151,7 @@ if(MSVC)
 endif()
 ```
 
-On MSVC the amalgamated `QwtPlot.cpp` needs `/bigobj` — one translation unit exceeds the default limit of 65536 sections (error C1128). See [`examples/staticExample`](./examples/staticExample) for a complete target.
-
-If you do not need every module, [`src-amalgamate/modules/`](./src-amalgamate/modules/) also provides separate amalgamated pairs for core, 2D (including widgets), and 3D. See [`src-amalgamate/README.md`](./src-amalgamate/README.md) for the selection table and CMake setup. The original all-in-one pair remains available and is generated from those six module files.
+On MSVC the amalgamated `QwtPlot.cpp` needs `/bigobj` — one translation unit exceeds the default limit of 65536 sections (error C1128). See [`examples/staticExample`](./examples/staticExample) for a complete all-in-one target. The all-in-one pair is generated from the six module files; both forms are produced by `tools/Amalgamate.sh`.
 
 ### Your first plot
 
@@ -261,7 +267,7 @@ with a missing backend.
 | **Interaction** | Real-time canvas panner, axis-agnostic canvas zoomer, axis drag/zoom, data picking for every series type |
 | **Look & feel** | Modernized flat style, 10 built-in 3D themes with 5 lighting presets, 22 scientific colormap presets, flat-style control widgets |
 | **Architecture** | Three clean libraries (`qwt::core`, `qwt::plot`, `qwt::plot3d`), unified PIMPL pattern, C++11/17, no legacy OpenGL |
-| **Integration** | CMake package targets, single-header amalgamation, full `qmake` support, Qt 5.12+ and Qt 6 |
+| **Integration** | CMake package targets, all-in-one and per-module amalgamated sources, full `qmake` support, Qt 5.12+ and Qt 6 |
 
 ## What's New in Qwt 7
 
@@ -269,9 +275,9 @@ with a missing backend.
 
 Qwt 7 uses **CMake** as its primary build system and no longer maintains `.pro` project files, while `qmake` integration remains fully supported. It installs a proper CMake package with the `qwt::core`, `qwt::plot` and `qwt::plot3d` targets — see [Quick Start](#cmake-recommended) for the two-line usage.
 
-### Single header & source file
+### Amalgamated header & source file
 
-Following the example of `QCustomPlot`, the entire library is merged into `QwtPlot.h` and `QwtPlot.cpp`. Drop these two files into your project and you are ready to go — both 2D and 3D plotting are included.
+Following the example of `QCustomPlot`, the entire library is merged into `QwtPlot.h` and `QwtPlot.cpp`. Drop these two files into your project and you are ready to go — both 2D and 3D plotting are included. For a smaller footprint, `src-amalgamate/modules/` also provides per-module pairs for core, 2D (with widgets) and 3D; see the [amalgamated files guide](./src-amalgamate/README.md) for the selection table and CMake setup.
 
 See [Importing Qwt](https://czyt1988.github.io/QWT/use-guide/import-qwt/) and the [`staticExample`](./examples/staticExample).
 
@@ -657,7 +663,7 @@ target_link_libraries(${YOUR_APP_TARGET} PUBLIC qwt::core)
 - [x] CMake support
 - [x] Qt 6 support
 - [x] C++11 modernization
-- [x] Merged into a single header/source for easier inclusion
+- [x] Amalgamated sources for easier inclusion (all-in-one and per-module)
 - [x] Integrated interaction helpers for simpler usage
 - [x] Modernized visual style
 - [x] `QwtFigure` class for layout management

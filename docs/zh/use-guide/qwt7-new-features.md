@@ -129,9 +129,13 @@ Qwt 7.0 还可以把整个库合并成两个文件：
 
 把这两个文件加入项目即可，无需构建配置，适合小型项目和快速原型开发。
 
+> **更新 — 分模块合并文件**
+>
+> 后续版本还在 `src-amalgamate/modules/` 下提供了分模块合并文件对：`QwtCore.h/.cpp`、`QwtPlot2D.h/.cpp`（2D，含 widgets）和 `QwtPlot3D.h/.cpp`（只依赖 core）。2D 工程编译 Core + 2D，3D 工程编译 Core + 3D。选择方式和 CMake 配置见 [合并文件使用说明](https://github.com/czyt1988/QWT/blob/dev/src-amalgamate/README-CN.md)。上面介绍的全量 `QwtPlot.h/.cpp` 继续保留。
+
 > **警告 — 自动生成文件**
 >
-> 单文件是由工具自动合成的，请勿直接编辑 `QwtPlot.h` 和 `QwtPlot.cpp` 文件。
+> 合并文件——`QwtPlot.h`、`QwtPlot.cpp` 以及 `src-amalgamate/modules/` 下的文件——由工具自动合成，请勿直接编辑。
 
 ## QwtFigure — 多绘图布局容器
 
@@ -534,7 +538,7 @@ Qwt 7.0 的变化可以分为以下几类：
 
 | 类别 | 新特性 |
 |------|--------|
-| **架构升级** | C++11/17、CMake构建、单文件引入 |
+| **架构升级** | C++11/17、CMake构建、合并源文件引入（全量与分模块） |
 | **2D/3D一体化** | QwtPlot3D融合、统一库支持2D和3D绘图 |
 | **布局功能** | QwtFigure多绘图容器、寄生绘图多坐标轴 |
 | **交互改进** | 实时平移、整体画布缩放、坐标轴内置交互 |

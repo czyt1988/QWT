@@ -19,13 +19,13 @@ Qt 生态里能画图的库不多，主流的有 `QCustomPlot`、`Qwt`、`Qt Cha
 | **Qt Charts** | GPL | Qt 官方模块 | 渲染性能较低，GPL 协议 |
 | **KDChart** | MIT (3.0+) | 商业友好 | 渲染效果一般 |
 
-本项目基于 Qwt 6.2.0 维护，保留原有架构，并加入 CMake 支持、Qt 6 兼容、单文件引入、3D 绘图和大数据量渲染等改进与修复。
+本项目基于 Qwt 6.2.0 维护，保留原有架构，并加入 CMake 支持、Qt 6 兼容、全量与分模块的合并源文件、3D 绘图和大数据量渲染等改进与修复。
 
 ## Qwt 7.0 新特性
 
 - 支持 CMake：一行 `find_package(qwt)` 即可引入
 - 支持 Qt 6，兼容 Qt 5.12+ 和 Qt 6.x
-- 单文件引入：把 `QwtPlot.h` 和 `QwtPlot.cpp` 加入工程即可
+- 合并源文件引入：可以加入全量的 `QwtPlot.h` + `QwtPlot.cpp`，也可以只从 `src-amalgamate/modules/` 中选取需要的 core、2D 和 3D 模块（[使用说明](https://github.com/czyt1988/QWT/blob/dev/src-amalgamate/README-CN.md)）
 - 扁平化视觉风格，去掉旧版浮雕效果
 - Figure 容器，支持类似 matplotlib 的多绘图布局
 - 寄生轴架构，坐标轴数量不受限制
@@ -49,16 +49,18 @@ target_link_libraries(${PROJECT_NAME} PRIVATE qwt::plot)
 target_link_libraries(${PROJECT_NAME} PRIVATE qwt::plot3d)
 ```
 
-使用单文件合并版本：
+使用全量合并版本：
 
 
 ```cpp
-// 将 src-amalgamate/QwtPlot.h 和 QwtPlot.cpp 加入项目
+// 全量入口：将 src-amalgamate/QwtPlot.h 和 QwtPlot.cpp 加入项目
 #include "QwtPlot.h"
 
 auto* plot = new QwtPlot("My Plot");
 auto* curve = new QwtPlotCurve("Data");
 ```
+
+想按模块引入？`src-amalgamate/modules/` 还提供 `QwtCore`、`QwtPlot2D`（2D，含 widgets）和 `QwtPlot3D`（只依赖 core）三组文件。选择方式和 CMake 配置见 [合并文件使用说明](https://github.com/czyt1988/QWT/blob/dev/src-amalgamate/README-CN.md)。
 
 ## 项目地址
 

@@ -2,9 +2,9 @@
 
 > **Tip**
 >
-> You don't have to build QWT as a dynamic library. Simply add `QwtPlot.h` and `QwtPlot.cpp` (located in the `src-amalgamate` directory) to your project.
+> You don't have to build QWT as a dynamic library. You can compile the generated amalgamated sources instead: the all-in-one `QwtPlot.h` + `QwtPlot.cpp` pair, or just the module pairs you need under `src-amalgamate/modules/` (`QwtCore`, `QwtPlot2D` and `QwtPlot3D`). See the [amalgamated files guide](https://github.com/czyt1988/QWT/blob/dev/src-amalgamate/README.md) for the selection table and CMake setup.
 
-Building QWT as a dynamic library requires a C++ build system. If you are not familiar with one, simply add `QwtPlot.h` and `QwtPlot.cpp` to your project.
+Building QWT as a dynamic library requires a C++ build system. If you are not familiar with one, compile the amalgamated sources directly into your project instead: either the all-in-one pair or the per-module files. See [Import Qwt](../use-guide/import-qwt.md) for a direct-import CMake example.
 
 ## CMake Build Instructions
 

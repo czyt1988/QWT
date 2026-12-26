@@ -2,25 +2,49 @@
 
 ## Direct Import
 
-Direct import simply requires adding `QwtPlot.h` and `QwtPlot.cpp` to your project.
+Direct import compiles the generated amalgamated sources from `src-amalgamate/` together with your application, without building or linking the `qwt::core` / `qwt::plot` / `qwt::plot3d` libraries. There are two ways to do it:
 
-Here is a CMake example for direct import:
+- **All-in-one** — add `QwtPlot.h` and `QwtPlot.cpp` to your project. This is the original entry point, and includes core, 2D plotting (with widgets, polar plots, SVG and OpenGL canvases) and 3D plotting.
+- **Per module** — add only the pairs you need from `src-amalgamate/modules/`: `QwtCore.h/.cpp`, `QwtPlot2D.h/.cpp` and `QwtPlot3D.h/.cpp`. A 2D project compiles Core + 2D, and a 3D project compiles Core + 3D. 3D does not depend on 2D; 2D includes widgets.
 
-```cmake hl_lines="8 9"
-# QwtPlot depends on Core Gui Widgets Svg Concurrent OpenGL PrintSupport modules
+Use either the all-in-one pair or the module files in a target, never both — they contain the same implementations. For the full selection table, the required Qt modules and complete CMake examples, see [`src-amalgamate/README.md`](https://github.com/czyt1988/QWT/blob/dev/src-amalgamate/README.md).
+
+The example below uses the **all-in-one** entry. It enables `CMAKE_AUTOMOC` and sets `/bigobj` on MSVC, both required by the generated sources:
+
+```cmake
+# All-in-one amalgamated entry: core + 2D (including widgets) + 3D
+cmake_minimum_required(VERSION 3.10)
+project(your_app LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+
 find_package(QT NAMES Qt6 Qt5 COMPONENTS Core REQUIRED)
-find_package(Qt${QT_VERSION_MAJOR} 5.12 COMPONENTS Core Gui Widgets Svg Concurrent OpenGL PrintSupport REQUIRED)
-
+find_package(Qt${QT_VERSION_MAJOR} 5.12 REQUIRED COMPONENTS
+    Core
+    Gui
+    Widgets
+    Svg
+    Concurrent
+    OpenGL
+    PrintSupport
+)
+find_package(OpenGL REQUIRED)
+if(QT_VERSION_MAJOR EQUAL 6)
+    find_package(Qt6 REQUIRED COMPONENTS OpenGLWidgets)
+endif()
 
 add_executable(YOU_APP_TARGET
     main.cpp
-    QwtPlot.h
-    QwtPlot.cpp
+    src-amalgamate/QwtPlot.h
+    src-amalgamate/QwtPlot.cpp
     # Your other project files
 )
 
-target_link_libraries(YOU_APP_TARGET
-    PUBLIC
+target_include_directories(YOU_APP_TARGET PRIVATE src-amalgamate)
+
+target_link_libraries(YOU_APP_TARGET PRIVATE
     Qt${QT_VERSION_MAJOR}::Core
     Qt${QT_VERSION_MAJOR}::Gui
     Qt${QT_VERSION_MAJOR}::Widgets
@@ -28,20 +52,19 @@ target_link_libraries(YOU_APP_TARGET
     Qt${QT_VERSION_MAJOR}::Concurrent
     Qt${QT_VERSION_MAJOR}::OpenGL
     Qt${QT_VERSION_MAJOR}::PrintSupport
-    )
+    OpenGL::GLU
+)
 
-if(${QT_VERSION_MAJOR} EQUAL 6)
-   find_package(Qt${QT_VERSION_MAJOR} ${QWT_MIN_QT_VERSION} COMPONENTS
-       OpenGLWidgets
-       REQUIRED
-   )
-   target_link_libraries(YOU_APP_TARGET PRIVATE
-       Qt${QT_VERSION_MAJOR}::OpenGLWidgets
-   )
+if(QT_VERSION_MAJOR EQUAL 6)
+    target_link_libraries(YOU_APP_TARGET PRIVATE Qt6::OpenGLWidgets)
 endif()
-find_package(OpenGL COMPONENTS OpenGL REQUIRED)
-target_link_libraries(YOU_APP_TARGET PRIVATE OpenGL::GLU)
+
+if(MSVC)
+    target_compile_options(YOU_APP_TARGET PRIVATE /bigobj /utf-8)
+endif()
 ```
+
+`main.cpp` then includes `QwtPlot.h`.
 
 > **Tip — OpenGL Dependencies**
 >

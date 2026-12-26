@@ -2,9 +2,9 @@
 
 > **提示**
 >
-> 你可以不把QWT编译为动态库，只需把`QwtPlot.h`和`QwtPlot.cpp`（这两个文件位于`src-amalgamate`目录下）引入你的工程即可
+> 你可以不把QWT编译为动态库，而是直接把生成的合并源文件加入工程：既可以使用全量的`QwtPlot.h` + `QwtPlot.cpp`，也可以只使用`src-amalgamate/modules/`下需要的模块文件（`QwtCore`、`QwtPlot2D`、`QwtPlot3D`）。选择方式和 CMake 配置见 [合并文件使用说明](https://github.com/czyt1988/QWT/blob/dev/src-amalgamate/README-CN.md)。
 
-把 QWT 构建为动态库需要 C++ 构建工具。如果你不熟悉 C++ 的构建，只需把`QwtPlot.h`和`QwtPlot.cpp`引入你的工程即可使用
+把 QWT 构建为动态库需要 C++ 构建工具。如果你不熟悉 C++ 的构建，可以直接把合并源文件引入工程：全量入口或分模块文件均可，直接引入的 CMake 示例见[引入 Qwt](../use-guide/import-qwt.md)。
 
 ## CMake构建说明
 

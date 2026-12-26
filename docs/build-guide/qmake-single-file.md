@@ -1,26 +1,30 @@
-# qmake Single-File Build
+# qmake Single-File Build (All-in-One)
 
-Besides [building QWT as shared libraries](build-instructions.md), Qwt also ships an amalgamated single-file form that skips the build step entirely. The `src-amalgamate/` directory contains two generated files:
+Besides [building QWT as shared libraries](build-instructions.md), Qwt also ships amalgamated sources that skip the build step entirely. This page covers the **all-in-one** entry: `QwtPlot.h` and `QwtPlot.cpp`, which contain the whole library (core + 2D plotting + 3D plotting). These are two of the eight generated source files in `src-amalgamate/`; the other six are the module pairs under `modules/` (`QwtCore`, `QwtPlot2D`, `QwtPlot3D`).
 
 - `QwtPlot.h`: every Qwt header (core + 2D plotting + 3D plotting) merged into one file.
 - `QwtPlot.cpp`: every Qwt source file merged into one file.
 
 A single `#include "QwtPlot.h"` gives you the complete Qwt API. You compile these two files directly into your own program; no `qwtcore` / `qwtplot` / `qwtplot3d` library is linked at all.
 
-To use the two files in a qmake project, set the Qt modules and macros listed below and add them to a `.pro` file. A runnable example lives in `examples/qmakeExample/`.
+To use the all-in-one pair in a qmake project, set the Qt modules and macros listed below and add them to a `.pro` file. A runnable example lives in `examples/qmakeExample/`.
+
+> **Only need some modules?**
+>
+> If you use CMake, the per-module files under `src-amalgamate/modules/` let you leave out 2D or 3D. See the [amalgamated files guide](https://github.com/czyt1988/QWT/blob/dev/src-amalgamate/README.md) for the selection table and CMake setup. The qmake setup below applies to the all-in-one pair only.
 
 > **Tip**
 >
-> The single-file route suits quick integration, prototyping and single-file deployment. If you need shared libraries, follow the [CMake build instructions](build-instructions.md) and the [Import Qwt](../use-guide/import-qwt.md) guide instead.
+> The all-in-one single-file route suits quick integration, prototyping and single-file deployment. If you need shared libraries, follow the [CMake build instructions](build-instructions.md) and the [Import Qwt](../use-guide/import-qwt.md) guide instead.
 
 ## Prerequisites
 
 - Qt 5.12+ or Qt 6.x with `qmake` on the `PATH`.
-- The `src-amalgamate/` directory of this repository. In the examples below it sits two levels above the `.pro` file (`../../src-amalgamate`); in your own project, point the path wherever you keep the two files.
+- The `src-amalgamate/` directory of this repository. In the examples below it sits two levels above the `.pro` file (`../../src-amalgamate`); in your own project, point the path wherever you keep the all-in-one files.
 
 ## Required Dependencies
 
-The amalgamation inlines the whole Qwt project: core, 2D plotting, 3D plotting, SVG, OpenGL and polar support all end up in `QwtPlot.cpp`. Unlike the [library build](build-instructions.md) (where `QWT_CONFIG_*` options can switch SVG, OpenGL or 3D off), the single file has no such switches: every feature is always present, so every dependency listed below is mandatory.
+The all-in-one amalgamation inlines the whole Qwt project: core, 2D plotting, 3D plotting, SVG, OpenGL and polar support all end up in `QwtPlot.cpp`. Unlike the [library build](build-instructions.md) (where `QWT_CONFIG_*` options can switch SVG, OpenGL or 3D off), the all-in-one files have no such switches: every feature is always present, so every dependency listed below is mandatory. To omit modules, use the per-module files described in the [amalgamated files guide](https://github.com/czyt1988/QWT/blob/dev/src-amalgamate/README.md).
 
 | Dependency | Required | Notes |
 |------------|----------|-------|
@@ -47,7 +51,7 @@ Qwt's `*_global.h` headers turn the per-module `*_EXPORT` macros into `__declspe
 
 > **Warning**
 >
-> `QWT_CONFIG_*` (e.g. `QWT_CONFIG_QWTSVG`) are CMake build options, not C++ preprocessor macros. They have no effect on the amalgamated single file; it always contains the full feature set.
+> `QWT_CONFIG_*` (e.g. `QWT_CONFIG_QWTSVG`) are CMake build options, not C++ preprocessor macros. They have no effect on the all-in-one amalgamated files; the full pair always contains the full feature set.
 
 You also do not need `QT_NO_KEYWORDS` or `CONFIG += no_keywords`: Qwt uses the `Q_SIGNALS` / `Q_SLOTS` macros internally and works with or without Qt keywords.
 
@@ -125,9 +129,9 @@ greaterThan(QT_MAJOR_VERSION, 5) {
 }
 ```
 
-## CMake Single-File Build: staticExample
+## CMake All-in-One Build: staticExample
 
-Besides qmake, the repository ships a CMake version of the single-file build as `examples/staticExample/`: it adds `src-amalgamate/QwtPlot.h/.cpp` straight to `add_executable()` without depending on any qwt library target, so a program needs nothing beyond the two files:
+Besides qmake, the repository ships a CMake version of the all-in-one build as `examples/staticExample/`: it adds `src-amalgamate/QwtPlot.h/.cpp` straight to `add_executable()` without depending on any qwt library target, so a program needs nothing beyond the two files:
 
 ```cmake
 add_executable(${QWT_APP_NAME}
@@ -141,6 +145,8 @@ target_include_directories(${QWT_APP_NAME} PUBLIC "${CMAKE_CURRENT_LIST_DIR}/../
 Build it from the main project with `-DQWT_CONFIG_BUILD_STATIC_EXAMPLE=ON` (the default). Result:
 
 ![staticExample: statically linked single-file build example](../assets/screenshots/staticExample.png)
+
+For a CMake example that compiles only the modules you need, see the [amalgamated files guide](https://github.com/czyt1988/QWT/blob/dev/src-amalgamate/README.md).
 
 ## Troubleshooting
 

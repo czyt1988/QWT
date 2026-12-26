@@ -1,27 +1,31 @@
-# qmake 单文件构建
+# qmake 单文件构建（全量）
 
-除了[将 QWT 构建为动态库](build-instructions.md)之外，Qwt 还提供了一种合并单文件形式，可以完全跳过构建步骤。`src-amalgamate/` 目录下有两个自动生成的文件：
+除了[将 QWT 构建为动态库](build-instructions.md)之外，Qwt 还提供可以完全跳过构建步骤的合并源文件。本文只讲**全量入口**：`QwtPlot.h` 和 `QwtPlot.cpp`，它们包含整个库（core + 2D 绘图 + 3D 绘图）。这只是 `src-amalgamate/` 中八个自动生成源文件中的两个；另外六个是 `modules/` 下的分模块文件对（`QwtCore`、`QwtPlot2D`、`QwtPlot3D`）。
 
 - `QwtPlot.h`：所有 Qwt 头文件（core + 2D 绘图 + 3D 绘图）合并为一个文件。
 - `QwtPlot.cpp`：所有 Qwt 源文件合并为一个文件。
 
 只需一行 `#include "QwtPlot.h"` 即可获得完整的 Qwt API。你将这两个文件直接编译进自己的程序，无需链接 `qwtcore` / `qwtplot` / `qwtplot3d` 任何一个库。
 
-在 qmake 工程中使用这两个文件，需要设置下面列出的 Qt 模块和宏，并把它们加入 `.pro` 文件。可运行的示例位于 `examples/qmakeExample/`。
+在 qmake 工程中使用全量文件，需要设置下面列出的 Qt 模块和宏，并把它们加入 `.pro` 文件。可运行的示例位于 `examples/qmakeExample/`。
+
+> **只需要部分模块？**
+>
+> 如果你使用 CMake，`src-amalgamate/modules/` 下的分模块文件可以省去 2D 或 3D。选择方式和 CMake 配置见 [合并文件使用说明](https://github.com/czyt1988/QWT/blob/dev/src-amalgamate/README-CN.md)。下文的 qmake 配置仅适用于全量入口，不涵盖分模块文件。
 
 > **提示**
 >
-> 单文件方式适合快速集成、原型验证和单文件部署。如果你需要使用共享库，请按 [CMake 构建说明](build-instructions.md)和[引入 qwt](../use-guide/import-qwt.md) 指南操作。
+> 全量单文件方式适合快速集成、原型验证和单文件部署。如果你需要使用共享库，请按 [CMake 构建说明](build-instructions.md)和[引入 qwt](../use-guide/import-qwt.md) 指南操作。
 
 ## 前置条件
 
 - Qt 5.12+ 或 Qt 6.x，且 `qmake` 在 `PATH` 中。
 - 本仓库的 `src-amalgamate/` 目录。在下文示例中，该目录位于 `.pro` 文件往上两级
-  （`../../src-amalgamate`）；在你自己的工程中，只需把该路径指向你存放这两个文件的位置。
+  （`../../src-amalgamate`）；在你自己的工程中，只需把该路径指向你存放全量文件的位置。
 
 ## 需要引入的依赖
 
-合并文件内联了整个 Qwt 工程：core、2D 绘图、3D 绘图、SVG、OpenGL 和极坐标支持都进入 `QwtPlot.cpp`。与[库构建方式](build-instructions.md)不同（那里可以用 `QWT_CONFIG_*` 选项关闭 SVG、OpenGL 或 3D），单文件没有这种开关：所有功能始终存在， 因此下面列出的每一项依赖都是必须的。
+全量合并文件内联了整个 Qwt 工程：core、2D 绘图、3D 绘图、SVG、OpenGL 和极坐标支持都进入 `QwtPlot.cpp`。与[库构建方式](build-instructions.md)不同（那里可以用 `QWT_CONFIG_*` 选项关闭 SVG、OpenGL 或 3D），全量文件没有这种开关：所有功能始终存在，因此下面列出的每一项依赖都是必须的。需要省去模块时请使用分模块文件，见 [合并文件使用说明](https://github.com/czyt1988/QWT/blob/dev/src-amalgamate/README-CN.md)。
 
 | 依赖 | 是否必需 | 说明 |
 |------|----------|------|
@@ -48,7 +52,7 @@ Qwt 的 `*_global.h` 头文件仅在定义了对应 `*_DLL` 宏时，才会把�
 
 > **警告**
 >
-> `QWT_CONFIG_*`（例如 `QWT_CONFIG_QWTSVG`）是 CMake 构建选项，不是 C++ 预处理宏。 它们对合并单文件无效，单文件始终包含完整功能集。
+> `QWT_CONFIG_*`（例如 `QWT_CONFIG_QWTSVG`）是 CMake 构建选项，不是 C++ 预处理宏。它们对全量合并文件无效，全量入口始终包含完整功能集。
 
 你也不需要 `QT_NO_KEYWORDS` 或 `CONFIG += no_keywords`。Qwt 内部使用 `Q_SIGNALS` / `Q_SLOTS` 宏，无论 Qt 关键字是否启用都能正常工作。
 
@@ -126,9 +130,9 @@ greaterThan(QT_MAJOR_VERSION, 5) {
 }
 ```
 
-## CMake 单文件构建：staticExample
+## CMake 全量构建：staticExample
 
-qmake 之外，仓库还提供 CMake 版本的单文件构建示例 `examples/staticExample/`：它把 `src-amalgamate/QwtPlot.h/.cpp` 直接加入 `add_executable()`，不依赖任何 qwt 库目标，程序只需要这两个文件：
+qmake 之外，仓库还提供 CMake 版本的全量构建示例 `examples/staticExample/`：它把 `src-amalgamate/QwtPlot.h/.cpp` 直接加入 `add_executable()`，不依赖任何 qwt 库目标，程序只需要这两个文件：
 
 ```cmake
 add_executable(${QWT_APP_NAME}
@@ -142,6 +146,8 @@ target_include_directories(${QWT_APP_NAME} PUBLIC "${CMAKE_CURRENT_LIST_DIR}/../
 在主工程中以 `-DQWT_CONFIG_BUILD_STATIC_EXAMPLE=ON`（默认 ON）构建即可生成该示例。运行效果：
 
 ![staticExample：单文件构建的静态链接示例](../../assets/screenshots/staticExample.png)
+
+只编译所需模块的 CMake 示例见 [合并文件使用说明](https://github.com/czyt1988/QWT/blob/dev/src-amalgamate/README-CN.md)。
 
 
 ## 常见问题

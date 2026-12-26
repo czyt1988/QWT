@@ -68,7 +68,7 @@ plugins:
                     - First Plot: use-guide/first-plot.md
                 - Build Guide:
                     - Build Instructions: build-guide/build-instructions.md
-                    - Qmake Single-File Build: build-guide/qmake-single-file.md
+                    - Qmake Single-File Build (All-in-One): build-guide/qmake-single-file.md
                 - Development Guide:
                     - Dev Guide Home: dev-guide/index.md
                     - Coding Standards: dev-guide/coding-standards.md
@@ -165,7 +165,7 @@ plugins:
                     - 第一个绘图: use-guide/first-plot.md
                 - 构建指南:
                     - 构建说明: build-guide/build-instructions.md
-                    - qmake单文件构建: build-guide/qmake-single-file.md
+                    - qmake 单文件构建（全量）: build-guide/qmake-single-file.md
                 - 开发指引:
                     - 开发指引首页: dev-guide/index.md
                     - 编码规范: dev-guide/coding-standards.md

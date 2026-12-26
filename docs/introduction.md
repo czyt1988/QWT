@@ -19,13 +19,13 @@ There are only a handful of plotting libraries in the Qt ecosystem. The mainstre
 | **Qt Charts** | GPL | Official Qt module | Low rendering performance; GPL |
 | **KDChart** | MIT (3.0+) | Commercial-friendly license | Limited rendering quality |
 
-This project is based on Qwt 6.2.0. It keeps the original architecture and adds CMake support, Qt 6 compatibility, single-file inclusion, 3D plotting, large-data rendering and other fixes.
+This project is based on Qwt 6.2.0. It keeps the original architecture and adds CMake support, Qt 6 compatibility, amalgamated sources (all-in-one and per-module), 3D plotting, large-data rendering and other fixes.
 
 ## Qwt 7.0 New Features
 
 - CMake support: `find_package(qwt)` in one line
 - Qt 6 support, compatible with Qt 5.12+ and Qt 6.x
-- Single-file inclusion: add `QwtPlot.h` and `QwtPlot.cpp` to the project
+- Amalgamated sources: add the all-in-one `QwtPlot.h` + `QwtPlot.cpp` pair, or only the core, 2D and 3D modules you need from `src-amalgamate/modules/` ([guide](https://github.com/czyt1988/QWT/blob/dev/src-amalgamate/README.md))
 - Flat visual style, replacing the legacy embossed look
 - Figure container for matplotlib-style multi-plot layouts
 - Parasite axes, with no fixed limit on the number of axes
@@ -49,16 +49,18 @@ target_link_libraries(${PROJECT_NAME} PRIVATE qwt::plot)
 target_link_libraries(${PROJECT_NAME} PRIVATE qwt::plot3d)
 ```
 
-With the single-file amalgamation:
+With the all-in-one amalgamation:
 
 
 ```cpp
-// Add src-amalgamate/QwtPlot.h and QwtPlot.cpp to your project
+// All-in-one: add src-amalgamate/QwtPlot.h and QwtPlot.cpp to your project
 #include "QwtPlot.h"
 
 auto* plot = new QwtPlot("My Plot");
 auto* curve = new QwtPlotCurve("Data");
 ```
+
+Prefer modules? `src-amalgamate/modules/` provides `QwtCore`, `QwtPlot2D` (2D plus widgets) and `QwtPlot3D` (core only) pairs. See the [amalgamated files guide](https://github.com/czyt1988/QWT/blob/dev/src-amalgamate/README.md) for the selection table and CMake setup.
 
 ## Project Links
 

@@ -2,46 +2,69 @@
 
 ## 直接引入
 
-直接引入只需把`QwtPlot.h`和`QwtPlot.cpp`添加到工程里即可
+直接引入是把 `src-amalgamate/` 中的合并源文件与应用程序一起编译，无需构建或链接 `qwt::core` / `qwt::plot` / `qwt::plot3d` 库。现在有两种方式：
 
-直接引入的cmake示例如下：
+- **全量入口** —— 把 `QwtPlot.h` 和 `QwtPlot.cpp` 加入工程。这是原有入口，包含 core、2D 绘图（含 widgets、极坐标、SVG 和 OpenGL 画布）以及 3D 绘图。
+- **分模块入口** —— 只加入需要的分量文件对，它们位于 `src-amalgamate/modules/`：`QwtCore.h/.cpp`、`QwtPlot2D.h/.cpp` 和 `QwtPlot3D.h/.cpp`。2D 工程编译 Core + 2D，3D 工程编译 Core + 3D。3D 不依赖 2D，2D 包含 widgets。
 
-```cmake hl_lines="8 9"
-# QwtPlot依赖Core Gui Widgets Svg Concurrent OpenGL PrintSupport这几个模块，需要引入工程
+同一个目标中只能使用全量入口或分模块文件之一，不要同时加入——它们包含相同的实现。选择表、各组合所需的 Qt 模块和完整 CMake 示例见 [合并文件使用说明](https://github.com/czyt1988/QWT/blob/dev/src-amalgamate/README-CN.md)。
+
+下面的示例使用**全量入口**。它开启了 `CMAKE_AUTOMOC`，并在 MSVC 下设置 `/bigobj`，这些都是生成的源码所需要的：
+
+```cmake
+# 全量入口：core + 2D（含 widgets）+ 3D
+cmake_minimum_required(VERSION 3.10)
+project(your_app LANGUAGES CXX)
+
+set(CMAKE_CXX_STANDARD 17)
+set(CMAKE_CXX_STANDARD_REQUIRED ON)
+set(CMAKE_AUTOMOC ON)
+
 find_package(QT NAMES Qt6 Qt5 COMPONENTS Core REQUIRED)
-find_package(Qt${QT_VERSION_MAJOR} 5.12 COMPONENTS Core Gui Widgets Svg Concurrent OpenGL PrintSupport REQUIRED)
-
+find_package(Qt${QT_VERSION_MAJOR} 5.12 REQUIRED COMPONENTS
+    Core
+    Gui
+    Widgets
+    Svg
+    Concurrent
+    OpenGL
+    PrintSupport
+)
+find_package(OpenGL REQUIRED)
+if(QT_VERSION_MAJOR EQUAL 6)
+    find_package(Qt6 REQUIRED COMPONENTS OpenGLWidgets)
+endif()
 
 add_executable(YOU_APP_TARGET
     main.cpp
-    QwtPlot.h
-    QwtPlot.cpp
+    src-amalgamate/QwtPlot.h
+    src-amalgamate/QwtPlot.cpp
     # 你的项目其他文件
 )
 
-target_link_libraries(YOU_APP_TARGET 
-    PUBLIC
-    Qt${QT_VERSION_MAJOR}::Core 
-    Qt${QT_VERSION_MAJOR}::Gui 
+target_include_directories(YOU_APP_TARGET PRIVATE src-amalgamate)
+
+target_link_libraries(YOU_APP_TARGET PRIVATE
+    Qt${QT_VERSION_MAJOR}::Core
+    Qt${QT_VERSION_MAJOR}::Gui
     Qt${QT_VERSION_MAJOR}::Widgets
     Qt${QT_VERSION_MAJOR}::Svg
     Qt${QT_VERSION_MAJOR}::Concurrent
     Qt${QT_VERSION_MAJOR}::OpenGL
     Qt${QT_VERSION_MAJOR}::PrintSupport
-    )
+    OpenGL::GLU
+)
 
-if(${QT_VERSION_MAJOR} EQUAL 6)
-   find_package(Qt${QT_VERSION_MAJOR} ${QWT_MIN_QT_VERSION} COMPONENTS
-       OpenGLWidgets
-       REQUIRED
-   )
-   target_link_libraries(YOU_APP_TARGET PRIVATE
-       Qt${QT_VERSION_MAJOR}::OpenGLWidgets
-   )
+if(QT_VERSION_MAJOR EQUAL 6)
+    target_link_libraries(YOU_APP_TARGET PRIVATE Qt6::OpenGLWidgets)
 endif()
-find_package(OpenGL COMPONENTS OpenGL REQUIRED)
-target_link_libraries(YOU_APP_TARGET PRIVATE OpenGL::GLU)
+
+if(MSVC)
+    target_compile_options(YOU_APP_TARGET PRIVATE /bigobj /utf-8)
+endif()
 ```
+
+`main.cpp` 中再包含 `QwtPlot.h`。
 
 > **提示 — OpenGL 依赖**
 >
