@@ -2,7 +2,7 @@
 <img src="./docs/assets/brand/qwt-hero-en.png" alt="Qwt 7 — a high-performance 2D and 3D plotting library for Qt" width="100%">
 <p><b>English</b> &nbsp;&middot;&nbsp; <a href="./README-CN.MD">简体中文</a></p>
 <p><a href="https://github.com/czyt1988/QWT/releases/latest"><img src="https://img.shields.io/github/v/release/czyt1988/QWT?style=flat-square&amp;label=release&amp;color=2563eb" alt="Latest release"></a> <a href="https://github.com/czyt1988/QWT/actions/workflows/page.yml"><img src="https://img.shields.io/github/actions/workflow/status/czyt1988/QWT/page.yml?style=flat-square&amp;label=docs" alt="Documentation build"></a> <a href="./COPYING"><img src="https://img.shields.io/badge/license-Qwt%201.0%20%2F%20LGPL-3b82f6?style=flat-square" alt="Qwt License 1.0 (LGPL)"></a> <a href="https://github.com/czyt1988/QWT/stargazers"><img src="https://img.shields.io/github/stars/czyt1988/QWT?style=flat-square&amp;label=stars&amp;color=2563eb" alt="GitHub stars"></a></p>
-<p><a href="https://doc.qt.io/"><img src="https://img.shields.io/badge/Qt-5.12%2B%20%7C%206-41CD52?style=flat-square&amp;logo=qt&amp;logoColor=white" alt="Qt 5.12+ / Qt 6"></a> <a href="https://en.cppreference.com/w/cpp/11"><img src="https://img.shields.io/badge/C%2B%2B-11%20%2F%2017-00599C?style=flat-square&amp;logo=cplusplus&amp;logoColor=white" alt="C++11 / C++17"></a> <a href="https://czyt1988.github.io/QWT/"><img src="https://img.shields.io/badge/docs-English-2563eb?style=flat-square" alt="English documentation"></a></p>
+<p><a href="https://doc.qt.io/"><img src="https://img.shields.io/badge/Qt-5.12%2B%20%7C%206-41CD52?style=flat-square&amp;logo=qt&amp;logoColor=white" alt="Qt 5.12+ / Qt 6"></a> <a href="https://en.cppreference.com/w/cpp/11"><img src="https://img.shields.io/badge/C%2B%2B-11%20%2F%2017-00599C?style=flat-square&amp;logo=cplusplus&amp;logoColor=white" alt="C++11 / C++17"></a> <a href="https://czyt1988.github.io/QWT/"><img src="https://img.shields.io/badge/docs-2563eb?style=flat-square" alt="Documentation"></a></p>
 <h3>A modern, LGPL-friendly 2D/3D plotting library for Qt</h3>
 <p><sub>Qwt 7 continues the final official Qwt 6.2 release with CMake, Qt 5/6, modern C++, integrated 3D plotting and helpers that make scientific visualization easier.</sub></p>
 <p><a href="https://czyt1988.github.io/QWT/"><b>Documentation</b></a> &nbsp;&middot;&nbsp; <a href="https://czyt1988.github.io/QWT/use-guide/import-qwt/">Getting started</a> &nbsp;&middot;&nbsp; <a href="#quick-start">Quick start</a> &nbsp;&middot;&nbsp; <a href="#whats-new-in-qwt-7">Features</a> &nbsp;&middot;&nbsp; <a href="#gallery">Gallery</a> &nbsp;&middot;&nbsp; <a href="./CHANGES.md">Changelog</a></p>
@@ -36,7 +36,7 @@ When upstream maintenance stopped, I took over the final official release (**Qwt
 
 The full documentation is built with [MkDocs Material](https://squidfunk.github.io/mkdocs-material/) and deployed to **GitHub Pages** on every push to `master`:
 
-- **English documentation** — <https://czyt1988.github.io/QWT/>
+- **Documentation** — <https://czyt1988.github.io/QWT/>
 
 | Topic | Guide |
 |:------|:------|
@@ -55,7 +55,7 @@ The full documentation is built with [MkDocs Material](https://squidfunk.github.
 | Widgets & controls | [Widgets & controls](https://czyt1988.github.io/QWT/use-guide/general/widgets-controls/) |
 | Tech reports (internals) | [Tech reports](https://czyt1988.github.io/QWT/tech-report/) |
 | Developer guide | [Developer guide](https://czyt1988.github.io/QWT/dev-guide/) |
-| API reference | [Doxygen (English)](https://czyt1988.github.io/QWT/doxygen_en/index.html) |
+| API reference | [Doxygen](https://czyt1988.github.io/QWT/doxygen_en/index.html) |
 | Changelog | [CHANGES.md](./CHANGES.md) |
 
 The documentation sources live in [`docs/`](./docs) — English at the root, Chinese under [`docs/zh/`](./docs/zh). The API reference is generated from the source comments with Doxygen.

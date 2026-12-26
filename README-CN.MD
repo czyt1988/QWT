@@ -2,10 +2,10 @@
 <img src="./docs/assets/brand/qwt-hero-zh.png" alt="Qwt 7 — 基于 Qt 的高性能 2D/3D 绘图库" width="100%">
 <p><a href="./README.MD">English</a> &nbsp;&middot;&nbsp; <b>简体中文</b></p>
 <p><a href="https://github.com/czyt1988/QWT/releases/latest"><img src="https://img.shields.io/github/v/release/czyt1988/QWT?style=flat-square&amp;label=release&amp;color=2563eb" alt="最新版本"></a> <a href="https://github.com/czyt1988/QWT/actions/workflows/page.yml"><img src="https://img.shields.io/github/actions/workflow/status/czyt1988/QWT/page.yml?style=flat-square&amp;label=docs" alt="文档构建"></a> <a href="./COPYING"><img src="https://img.shields.io/badge/license-Qwt%201.0%20%2F%20LGPL-3b82f6?style=flat-square" alt="Qwt License 1.0（LGPL）"></a> <a href="https://github.com/czyt1988/QWT/stargazers"><img src="https://img.shields.io/github/stars/czyt1988/QWT?style=flat-square&amp;label=stars&amp;color=2563eb" alt="GitHub 星标"></a></p>
-<p><a href="https://doc.qt.io/"><img src="https://img.shields.io/badge/Qt-5.12%2B%20%7C%206-41CD52?style=flat-square&amp;logo=qt&amp;logoColor=white" alt="Qt 5.12+ / Qt 6"></a> <a href="https://en.cppreference.com/w/cpp/11"><img src="https://img.shields.io/badge/C%2B%2B-11%20%2F%2017-00599C?style=flat-square&amp;logo=cplusplus&amp;logoColor=white" alt="C++11 / C++17"></a> <a href="https://czyt1988.github.io/QWT/zh/"><img src="https://img.shields.io/badge/docs-%E4%B8%AD%E6%96%87-2563eb?style=flat-square" alt="中文文档"></a></p>
+<p><a href="https://doc.qt.io/"><img src="https://img.shields.io/badge/Qt-5.12%2B%20%7C%206-41CD52?style=flat-square&amp;logo=qt&amp;logoColor=white" alt="Qt 5.12+ / Qt 6"></a> <a href="https://en.cppreference.com/w/cpp/11"><img src="https://img.shields.io/badge/C%2B%2B-11%20%2F%2017-00599C?style=flat-square&amp;logo=cplusplus&amp;logoColor=white" alt="C++11 / C++17"></a> <a href="https://czyt1988.github.io/QWT/zh/"><img src="https://img.shields.io/badge/%E6%96%87%E6%A1%A3-2563eb?style=flat-square" alt="文档"></a></p>
 <h3>基于 Qt 的现代化、开源协议友好的 2D/3D 绘图库</h3>
 <p><sub>Qwt 7 在 Qwt 6.2.0 最终官方版本的基础上持续维护：CMake、Qt 5/6、现代 C++、集成 3D 绘图，以及更易用的科学可视化工具。</sub></p>
-<p><a href="https://czyt1988.github.io/QWT/zh/"><b>中文文档</b></a> &nbsp;&middot;&nbsp; <a href="https://czyt1988.github.io/QWT/zh/use-guide/import-qwt/">引入 Qwt</a> &nbsp;&middot;&nbsp; <a href="#快速开始">快速开始</a> &nbsp;&middot;&nbsp; <a href="#qwt-7-的新特性">新特性</a> &nbsp;&middot;&nbsp; <a href="#绘图展示">绘图展示</a> &nbsp;&middot;&nbsp; <a href="./CHANGES-CN.md">更新日志</a></p>
+<p><a href="https://czyt1988.github.io/QWT/zh/"><b>文档</b></a> &nbsp;&middot;&nbsp; <a href="https://czyt1988.github.io/QWT/zh/use-guide/import-qwt/">引入 Qwt</a> &nbsp;&middot;&nbsp; <a href="#快速开始">快速开始</a> &nbsp;&middot;&nbsp; <a href="#qwt-7-的新特性">新特性</a> &nbsp;&middot;&nbsp; <a href="#绘图展示">绘图展示</a> &nbsp;&middot;&nbsp; <a href="./CHANGES-CN.md">更新日志</a></p>
 </div>
 
 ## 为什么是 Qwt 7？
@@ -36,7 +36,7 @@ Qt 6.8 之后，原来的 Qt Charts（2D）与 Qt DataVisualization（3D）被�
 
 完整文档基于 [MkDocs Material](https://squidfunk.github.io/mkdocs-material/) 构建，每次推送到 `master` 分支都会自动部署到 **GitHub Pages**：
 
-- **中文文档** — <https://czyt1988.github.io/QWT/zh/>
+- **文档** — <https://czyt1988.github.io/QWT/zh/>
 
 | 主题 | 指南 |
 |:-----|:-----|
@@ -55,7 +55,7 @@ Qt 6.8 之后，原来的 Qt Charts（2D）与 Qt DataVisualization（3D）被�
 | 仪表盘与滑块 | [仪表盘与滑块](https://czyt1988.github.io/QWT/zh/use-guide/general/widgets-controls/) |
 | 技术报告（内部原理） | [技术报告](https://czyt1988.github.io/QWT/zh/tech-report/) |
 | 开发指引 | [开发指引](https://czyt1988.github.io/QWT/zh/dev-guide/) |
-| API 参考 | [Doxygen（中文）](https://czyt1988.github.io/QWT/doxygen_cn/index.html) |
+| API 参考 | [Doxygen](https://czyt1988.github.io/QWT/doxygen_cn/index.html) |
 | 更新日志 | [CHANGES-CN.md](./CHANGES-CN.md) |
 
 文档源码位于 [`docs/`](./docs) 目录：英文在根目录，中文在 [`docs/zh/`](./docs/zh)；API 参考由 Doxygen 从源码注释生成。
