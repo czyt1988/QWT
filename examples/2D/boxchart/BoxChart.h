@@ -9,6 +9,12 @@
 
 class QwtPlotBoxChart;
 
+namespace QwtExamples
+{
+namespace Boxchart
+{
+
+
 class BoxChart : public QwtPlot
 {
     Q_OBJECT
@@ -27,3 +33,7 @@ class BoxChart : public QwtPlot
     QwtPlotBoxChart* m_boxChartItem1;
     QwtPlotBoxChart* m_boxChartItem2;
 };
+
+}
+}
+

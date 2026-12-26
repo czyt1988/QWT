@@ -5,22 +5,26 @@
 
 #include "Plot.h"
 
-#include <QApplication>
-#include <QMainWindow>
+#include "../../common/qwt_example_window.h"
 #include <QToolBar>
 #include <QToolButton>
 #include <QComboBox>
 #include <QIcon>
 #include <QLabel>
-#include "../../common/qwt_example_screenshot.h"
+#include "../../common/qwt_example_page.h"
+
+namespace QwtExamples
+{
+namespace Rasterview
+{
 
 namespace
 {
-    class MainWindow : public QMainWindow
+    class MainWindow : public QwtExampleWindow
     {
       public:
         MainWindow( QWidget* parent = NULL )
-            : QMainWindow( parent )
+            : QwtExampleWindow( parent )
         {
             Plot* plot = new Plot( this );
             setCentralWidget( plot );
@@ -35,6 +39,7 @@ namespace
             toolBar->addSeparator();
 
             QComboBox* modeBox = new QComboBox( toolBar );
+            modeBox->setObjectName( "resampleModeBox" );
             modeBox->addItem( "Nearest Neighbour" );
             modeBox->addItem( "Bilinear Interpolation" );
             modeBox->addItem( "Bicubic Interpolation" );
@@ -56,30 +61,43 @@ namespace
             connect( modeBox, SIGNAL(activated(int)), plot, SLOT(setResampleMode(int)) );
             connect( btnExport, SIGNAL(clicked()), plot, SLOT(exportPlot()) );
 
-            // Visual variants for unattended screenshot generation. The combo
-            // is connected to activated() only, so apply the mode directly.
-            QwtExampleScreenshot::addVariant( "nearest", [modeBox, plot]() {
-                modeBox->setCurrentIndex( 0 ); plot->setResampleMode( 0 );
-            } );
-            QwtExampleScreenshot::addVariant( "bilinear", [modeBox, plot]() {
-                modeBox->setCurrentIndex( 1 ); plot->setResampleMode( 1 );
-            } );
-            QwtExampleScreenshot::addVariant( "bicubic", [modeBox, plot]() {
-                modeBox->setCurrentIndex( 2 ); plot->setResampleMode( 2 );
-            } );
         }
     };
 }
 
-int main( int argc, char* argv[] )
+QWidget* createPage( QWidget* parent )
 {
-    QApplication app( argc, argv );
-
-    MainWindow window;
-    window.resize( 600, 400 );
-    window.show();
-
-    QwtExampleScreenshot::start( &window );
-
-    return app.exec();
+    MainWindow* window = new MainWindow( parent );
+    window->resize( 600, 400 );
+    return window;
 }
+
+bool applyVariant( QWidget* page, const QString& variant )
+{
+    Plot* plot = page->findChild< Plot* >();
+    QComboBox* modeBox = page->findChild< QComboBox* >( "resampleModeBox" );
+    if ( !plot || !modeBox )
+        return false;
+
+    int mode = -1;
+    if ( variant == QLatin1String( "nearest" ) )
+        mode = 0;
+    else if ( variant == QLatin1String( "bilinear" ) )
+        mode = 1;
+    else if ( variant == QLatin1String( "bicubic" ) )
+        mode = 2;
+    else
+        return false;
+
+    modeBox->setCurrentIndex( mode );
+    plot->setResampleMode( mode );
+    return true;
+}
+
+}
+}
+
+QWT_EXAMPLE_PAGE(
+    "2d/rasterview", "Raster View", "Data & Analysis",
+    "examples/2D/rasterview/", QwtExampleFeature::Plot,
+    QwtExamples::Rasterview::createPage, QwtExamples::Rasterview::applyVariant, nullptr, false )

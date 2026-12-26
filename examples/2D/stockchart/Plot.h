@@ -7,6 +7,11 @@
 
 #include <QwtPlot>
 
+namespace QwtExamples
+{
+namespace Stockchart
+{
+
 class Plot : public QwtPlot
 {
     Q_OBJECT
@@ -24,3 +29,7 @@ class Plot : public QwtPlot
   private:
     void populate();
 };
+
+}
+}
+

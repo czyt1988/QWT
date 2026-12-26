@@ -10,6 +10,12 @@
 
 class QwtPlotBarChart;
 
+namespace QwtExamples
+{
+namespace Distrowatch
+{
+
+
 class BarChart : public QwtPlot
 {
     Q_OBJECT
@@ -30,3 +36,7 @@ class BarChart : public QwtPlot
     QwtPlotBarChart* m_chartItem;
     QStringList m_distros;
 };
+
+}
+}
+

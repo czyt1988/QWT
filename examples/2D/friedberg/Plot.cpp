@@ -21,6 +21,11 @@
 
 #include <QLocale>
 
+namespace QwtExamples
+{
+namespace Friedberg
+{
+
 namespace
 {
 class Grid : public QwtPlotGrid
@@ -202,3 +207,7 @@ void Plot::exportPlot()
 }
 
 #include "moc_Plot.cpp"
+
+}
+}
+

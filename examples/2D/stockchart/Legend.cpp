@@ -17,6 +17,11 @@
 #include <QPainter>
 #include <QMargins>
 
+namespace QwtExamples
+{
+namespace Stockchart
+{
+
 static void qwtRenderBackground(QPainter* painter, const QRectF& rect, const QWidget* widget)
 {
     if (widget->testAttribute(Qt::WA_StyledBackground)) {
@@ -314,3 +319,7 @@ void Legend::handleClick(const QModelIndex& index)
 }
 
 #include "moc_Legend.cpp"
+
+}
+}
+

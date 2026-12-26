@@ -6,6 +6,11 @@
 #include "ShapeFactory.h"
 #include <QPainterPath>
 
+namespace QwtExamples
+{
+namespace Itemeditor
+{
+
 QPainterPath ShapeFactory::path( Shape shape,
     const QPointF& pos, const QSizeF& size )
 {
@@ -117,3 +122,7 @@ QPainterPath ShapeFactory::path( Shape shape,
     path.closeSubpath();
     return path;
 }
+
+}
+}
+

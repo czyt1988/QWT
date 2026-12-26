@@ -9,6 +9,12 @@ class QPainterPath;
 class QPointF;
 class QSizeF;
 
+namespace QwtExamples
+{
+namespace Itemeditor
+{
+
+
 namespace ShapeFactory
 {
     enum Shape
@@ -23,3 +29,7 @@ namespace ShapeFactory
 
     QPainterPath path( Shape, const QPointF&, const QSizeF& );
 }
+
+}
+}
+

@@ -1,7 +1,7 @@
 #ifndef MAIN_WINDOW_H
 #define MAIN_WINDOW_H
 
-#include <QMainWindow>
+#include "../../common/qwt_example_window.h"
 
 #include <qwt_plot_renderer.h>
 
@@ -10,6 +10,12 @@ class QComboBox;
 class QCheckBox;
 class QLabel;
 class QToolButton;
+
+namespace QwtExamples
+{
+namespace Colormap
+{
+
 
 class Plot;
 
@@ -27,7 +33,7 @@ class Plot;
     screenshot of the window ), what can be used to document the presets
     without running the GUI.
  */
-class MainWindow : public QMainWindow
+class MainWindow : public QwtExampleWindow
 {
     Q_OBJECT
 
@@ -57,5 +63,9 @@ class MainWindow : public QMainWindow
 
     QwtPlotRenderer m_renderer;
 };
+
+
+}
+}
 
 #endif

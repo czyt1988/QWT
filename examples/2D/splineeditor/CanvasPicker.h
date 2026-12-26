@@ -12,6 +12,12 @@ class QPointF;
 class QwtPlot;
 class QwtPlotCurve;
 
+namespace QwtExamples
+{
+namespace Splineeditor
+{
+
+
 class CanvasPicker : public QObject
 {
 public:
@@ -29,3 +35,7 @@ private:
     int m_selectedPoint;
     const bool m_sortedX;
 };
+
+}
+}
+

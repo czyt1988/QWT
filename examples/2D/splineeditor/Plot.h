@@ -11,6 +11,12 @@ class QwtWheel;
 class QwtPlotMarker;
 class QwtPlotCurve;
 
+namespace QwtExamples
+{
+namespace Splineeditor
+{
+
+
 class Plot : public QwtPlot
 {
     Q_OBJECT
@@ -44,3 +50,7 @@ private:
 
     int m_boundaryCondition;
 };
+
+}
+}
+

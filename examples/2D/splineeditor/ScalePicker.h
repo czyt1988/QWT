@@ -13,6 +13,12 @@
 class QwtPlot;
 class QwtScaleWidget;
 
+namespace QwtExamples
+{
+namespace Splineeditor
+{
+
+
 class ScalePicker : public QObject
 {
     Q_OBJECT
@@ -28,3 +34,7 @@ private:
     void mouseClicked(const QwtScaleWidget*, const QPoint&);
     QRect scaleRect(const QwtScaleWidget*) const;
 };
+
+}
+}
+

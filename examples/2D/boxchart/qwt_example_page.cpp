@@ -5,18 +5,22 @@
 
 #include "BoxChart.h"
 
-#include <QApplication>
-#include <QMainWindow>
+#include "../../common/qwt_example_window.h"
 #include <QToolBar>
 #include <QToolButton>
 #include <QComboBox>
 #include <QIcon>
 #include <QLabel>
-#include "../../common/qwt_example_screenshot.h"
+#include "../../common/qwt_example_page.h"
+
+namespace QwtExamples
+{
+namespace Boxchart
+{
 
 namespace
 {
-    class MainWindow : public QMainWindow
+    class MainWindow : public QwtExampleWindow
     {
       public:
         MainWindow( QWidget* = NULL );
@@ -24,7 +28,7 @@ namespace
 }
 
 MainWindow::MainWindow( QWidget* parent )
-    : QMainWindow( parent )
+    : QwtExampleWindow( parent )
 {
     BoxChart* chart = new BoxChart();
     setCentralWidget( chart );
@@ -73,16 +77,17 @@ MainWindow::MainWindow( QWidget* parent )
         chart, SLOT(setOrientation(int)) );
 }
 
-int main( int argc, char* argv[] )
+QWidget* createPage( QWidget* parent )
 {
-    QApplication app( argc, argv );
-
-    MainWindow window;
-
-    window.resize( 700, 500 );
-    window.show();
-
-    QwtExampleScreenshot::start( &window );
-
-    return app.exec();
+    MainWindow* window = new MainWindow( parent );
+    window->resize( 700, 500 );
+    return window;
 }
+
+}
+}
+
+QWT_EXAMPLE_PAGE(
+    "2d/boxchart", "Box Chart", "Charts",
+    "examples/2D/boxchart/", QwtExampleFeature::Plot,
+    QwtExamples::Boxchart::createPage, nullptr, nullptr, false )

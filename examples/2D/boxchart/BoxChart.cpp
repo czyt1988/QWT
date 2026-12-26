@@ -16,6 +16,11 @@
 #include <QwtText>
 #include <QwtMath>
 
+namespace QwtExamples
+{
+namespace Boxchart
+{
+
 BoxChart::BoxChart( QWidget* parent )
     : QwtPlot( parent )
     , m_boxChartItem1( NULL )
@@ -172,3 +177,7 @@ void BoxChart::exportChart()
 }
 
 #include "moc_BoxChart.cpp"
+
+}
+}
+

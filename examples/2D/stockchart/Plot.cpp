@@ -21,6 +21,11 @@
 
 #include <QPen>
 
+namespace QwtExamples
+{
+namespace Stockchart
+{
+
 namespace
 {
 class Zoomer : public QwtPlotAxisZoomer
@@ -246,3 +251,7 @@ void Plot::exportPlot()
 }
 
 #include "moc_Plot.cpp"
+
+}
+}
+

@@ -10,6 +10,11 @@
 
 #include <QMouseEvent>
 
+namespace QwtExamples
+{
+namespace Splineeditor
+{
+
 CanvasPicker::CanvasPicker( bool sortedX, QwtPlot* plot )
     : QObject( plot )
     , m_selectedPoint( -1 )
@@ -178,3 +183,7 @@ void CanvasPicker::move( const QPointF& pos )
 
     plot()->replot();
 }
+
+}
+}
+

@@ -9,6 +9,12 @@
 
 class QwtPlotSpectrogram;
 
+namespace QwtExamples
+{
+namespace Rasterview
+{
+
+
 class Plot : public QwtPlot
 {
     Q_OBJECT
@@ -23,3 +29,7 @@ class Plot : public QwtPlot
   private:
     QwtPlotSpectrogram* m_spectrogram;
 };
+
+}
+}
+

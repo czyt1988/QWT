@@ -28,6 +28,11 @@
 #include <QPrintDialog>
 #include <QPainterPath>
 
+namespace QwtExamples
+{
+namespace Splineeditor
+{
+
 namespace
 {
 class Symbol : public QwtSymbol
@@ -547,3 +552,7 @@ void Plot::printPlot()
 #endif
 
 #include "moc_Plot.cpp"
+
+}
+}
+

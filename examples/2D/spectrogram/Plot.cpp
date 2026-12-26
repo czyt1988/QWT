@@ -22,6 +22,11 @@
 #include <QPrintDialog>
 #include <QElapsedTimer>
 
+namespace QwtExamples
+{
+namespace Spectrogram
+{
+
 namespace
 {
 class MyZoomer : public QwtPlotAxisZoomer
@@ -405,3 +410,7 @@ void Plot::printPlot()
 #endif
 
 #include "moc_Plot.cpp"
+
+}
+}
+

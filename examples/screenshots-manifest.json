@@ -50,16 +50,16 @@
             ]
         },
         {
-            "name": "BoxChart",
+            "page": "2d/boxchart",
             "shots": [
                 { "output": "screenshots/BoxChart.png", "size": "702x532" }
             ]
         },
         {
-            "name": "colormap",
+            "page": "2d/colormap",
             "$comment": "Own headless mode: writes one PNG per preset + overview.png + colormap.png into the given directory",
             "raw": {
-                "args": [ "--screenshot", "{assets}/screenshots/colormap" ],
+                "args": [ "--colormap-export", "{assets}/screenshots/colormap" ],
                 "outputs": [
                     "screenshots/colormap/overview.png",
                     "screenshots/colormap/viridis.png",
@@ -105,7 +105,7 @@
             ]
         },
         {
-            "name": "distrowatch",
+            "page": "2d/distrowatch",
             "shots": [
                 { "output": "screenshots/distrowatch.png", "size": "600x567" }
             ]
@@ -123,14 +123,14 @@
             ]
         },
         {
-            "name": "friedberg",
+            "page": "2d/friedberg",
             "shots": [
                 { "output": "screenshots/friedberg-bar.png", "size": "600x409", "variant": "bar" },
                 { "output": "screenshots/friedberg-tube.png", "size": "600x409", "variant": "tube" }
             ]
         },
         {
-            "name": "itemeditor",
+            "page": "2d/itemeditor",
             "shots": [
                 { "output": "screenshots/itemeditor.png", "size": "602x494" }
             ]
@@ -192,7 +192,7 @@
             ]
         },
         {
-            "name": "rasterview",
+            "page": "2d/rasterview",
             "$comment": "-1: Nearest Neighbour resampling, -2: Bicubic resampling",
             "shots": [
                 { "output": "screenshots/rasterview-1.png", "size": "602x477", "variant": "nearest" },
@@ -230,14 +230,14 @@
             ]
         },
         {
-            "name": "spectrogram",
+            "page": "2d/spectrogram",
             "shots": [
                 { "output": "screenshots/spectrogram.png", "size": "602x432", "delay": 2500 },
                 { "output": "screenshots/spectrogram-contour.png", "size": "602x432", "delay": 2500, "variant": "contour" }
             ]
         },
         {
-            "name": "splineeditor",
+            "page": "2d/splineeditor",
             "shots": [
                 { "output": "screenshots/splineeditor.png", "size": "802x632" }
             ]
@@ -249,7 +249,7 @@
             ]
         },
         {
-            "name": "stockchart",
+            "page": "2d/stockchart",
             "shots": [
                 { "output": "screenshots/stockchart.png", "size": "602x432" }
             ]
@@ -267,7 +267,7 @@
             ]
         },
         {
-            "name": "tvplot",
+            "page": "2d/tvplot",
             "shots": [
                 { "output": "screenshots/tvplot.png", "size": "602x461", "delay": 2500 }
             ]

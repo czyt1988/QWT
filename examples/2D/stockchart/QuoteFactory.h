@@ -10,6 +10,12 @@
 class QwtOHLCSample;
 class QString;
 
+namespace QwtExamples
+{
+namespace Stockchart
+{
+
+
 #if QT_VERSION < 0x060000
 template< typename T > class QVector;
 #endif
@@ -28,3 +34,7 @@ namespace QuoteFactory
     QVector< QwtOHLCSample > samples2010( Stock );
     QString title( Stock );
 }
+
+}
+}
+

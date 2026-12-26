@@ -9,6 +9,12 @@
 
 class QwtPlotSpectrogram;
 
+namespace QwtExamples
+{
+namespace Spectrogram
+{
+
+
 class Plot : public QwtPlot
 {
     Q_OBJECT
@@ -52,3 +58,7 @@ private:
     int m_alpha;
     QString m_presetName;
 };
+
+}
+}
+

@@ -15,6 +15,11 @@
 #include <QPainter>
 #include <QPainterPath>
 
+namespace QwtExamples
+{
+namespace Itemeditor
+{
+
 namespace
 {
 class Overlay : public QwtWidgetOverlay
@@ -330,3 +335,7 @@ void Editor::setItemVisible(QwtPlotShapeItem* item, bool on)
 }
 
 #include "moc_Editor.cpp"
+
+}
+}
+

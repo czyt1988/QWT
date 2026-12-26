@@ -7,6 +7,11 @@
 
 #include <QwtPlot>
 
+namespace QwtExamples
+{
+namespace Tvplot
+{
+
 class TVPlot : public QwtPlot
 {
     Q_OBJECT
@@ -24,3 +29,7 @@ class TVPlot : public QwtPlot
   private Q_SLOTS:
     void showItem( const QVariant&, bool on );
 };
+
+}
+}
+

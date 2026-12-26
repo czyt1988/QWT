@@ -16,6 +16,11 @@
 #include <qwt_raster_data.h>
 #include <qwt_scale_widget.h>
 
+namespace QwtExamples
+{
+namespace Colormap
+{
+
 namespace
 {
     /**
@@ -162,3 +167,7 @@ void Plot::applyTheme()
 }
 
 #include "moc_Plot.cpp"
+
+}
+}
+

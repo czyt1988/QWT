@@ -31,6 +31,11 @@
 #include <qwt_colormap.h>
 #include <qwt_colormap_preset.h>
 
+namespace QwtExamples
+{
+namespace Colormap
+{
+
 namespace
 {
     /**
@@ -95,7 +100,7 @@ namespace
 }
 
 MainWindow::MainWindow(QWidget* parent)
-    : QMainWindow(parent)
+    : QwtExampleWindow(parent)
 {
     m_presetList = new QListWidget();
     m_presetList->setMinimumWidth(200);
@@ -327,3 +332,7 @@ void MainWindow::chooseScreenshotDirectory()
 }
 
 #include "moc_MainWindow.cpp"
+
+}
+}
+

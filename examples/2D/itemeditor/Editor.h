@@ -14,9 +14,15 @@
 class QwtPlot;
 class QwtPlotShapeItem;
 class QwtWidgetOverlay;
-
 class QPainter;
 class QRegion;
+
+namespace QwtExamples
+{
+namespace Itemeditor
+{
+
+
 
 class Editor : public QObject
 {
@@ -69,3 +75,7 @@ private:
 
     Mode m_mode;
 };
+
+}
+}
+

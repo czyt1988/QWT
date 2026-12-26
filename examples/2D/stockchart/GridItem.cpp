@@ -11,6 +11,11 @@
 #include <QPainter>
 #include <algorithm>
 
+namespace QwtExamples
+{
+namespace Stockchart
+{
+
 GridItem::GridItem()
     : QwtPlotItem( "Grid" )
     , m_orientations( Qt::Horizontal | Qt::Vertical )
@@ -284,3 +289,7 @@ QBrush GridItem::brush( int row, int column, const QRectF& ) const
     else
         return QBrush( m_palette.brush( QPalette::AlternateBase ) );
 }
+
+}
+}
+

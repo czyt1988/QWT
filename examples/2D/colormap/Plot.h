@@ -5,6 +5,12 @@
 
 class QwtPlotSpectrogram;
 
+namespace QwtExamples
+{
+namespace Colormap
+{
+
+
 /**
     Gallery plot for the scientific colormap presets.
 
@@ -42,5 +48,9 @@ class Plot : public QwtPlot
     QString m_preset;
     bool m_dark;
 };
+
+
+}
+}
 
 #endif

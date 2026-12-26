@@ -5,28 +5,32 @@
 
 #include "Plot.h"
 
-#include <QApplication>
-#include <QMainWindow>
+#include "../../common/qwt_example_window.h"
 #include <QComboBox>
 #include <QToolBar>
 #include <QToolButton>
 #include <QIcon>
-#include "../../common/qwt_example_screenshot.h"
+#include "../../common/qwt_example_page.h"
+
+namespace QwtExamples
+{
+namespace Stockchart
+{
 
 namespace
 {
-    class MainWindow : public QMainWindow
+    class MainWindow : public QwtExampleWindow
     {
       public:
         MainWindow( QWidget* parent = NULL )
-            : QMainWindow( parent )
+            : QwtExampleWindow( parent )
         {
-            Plot* plot = new Plot();
+            Plot* plot = new Plot( this );
             setCentralWidget( plot );
 
             QComboBox* typeBox = new QComboBox();
             typeBox->addItem( "Bars" );
-            typeBox->addItem( "Tube" );
+            typeBox->addItem( "CandleSticks" );
             typeBox->setCurrentIndex( 1 );
             typeBox->setSizePolicy( QSizePolicy::Fixed, QSizePolicy::Fixed );
 
@@ -43,27 +47,23 @@ namespace
             addToolBar( toolBar );
 
             plot->setMode( typeBox->currentIndex() );
-
             connect( typeBox, SIGNAL(currentIndexChanged(int)),
                 plot, SLOT(setMode(int)) );
-
-            // Visual variants for unattended screenshot generation
-            QwtExampleScreenshot::addVariant( "bar", [typeBox]() { typeBox->setCurrentIndex( 0 ); } );
-            QwtExampleScreenshot::addVariant( "tube", [typeBox]() { typeBox->setCurrentIndex( 1 ); } );
         }
     };
 }
 
-int main( int argc, char* argv[] )
+QWidget* createPage( QWidget* parent )
 {
-    QApplication app( argc, argv );
-
-    MainWindow window;
-    window.setObjectName( "MainWindow" );
-    window.resize( 600, 400 );
-    window.show();
-
-    QwtExampleScreenshot::start( &window );
-
-    return app.exec();
+    MainWindow* window = new MainWindow( parent );
+    window->resize( 600, 400 );
+    return window;
 }
+
+}
+}
+
+QWT_EXAMPLE_PAGE(
+    "2d/stockchart", "Stock Chart", "Charts",
+    "examples/2D/stockchart/", QwtExampleFeature::Plot,
+    QwtExamples::Stockchart::createPage, nullptr, nullptr, false )

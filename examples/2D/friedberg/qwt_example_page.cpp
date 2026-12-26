@@ -5,28 +5,33 @@
 
 #include "Plot.h"
 
-#include <QApplication>
-#include <QMainWindow>
+#include "../../common/qwt_example_window.h"
 #include <QComboBox>
 #include <QToolBar>
 #include <QToolButton>
 #include <QIcon>
-#include "../../common/qwt_example_screenshot.h"
+#include "../../common/qwt_example_page.h"
+
+namespace QwtExamples
+{
+namespace Friedberg
+{
 
 namespace
 {
-    class MainWindow : public QMainWindow
+    class MainWindow : public QwtExampleWindow
     {
       public:
         MainWindow( QWidget* parent = NULL )
-            : QMainWindow( parent )
+            : QwtExampleWindow( parent )
         {
-            Plot* plot = new Plot( this );
+            Plot* plot = new Plot();
             setCentralWidget( plot );
 
             QComboBox* typeBox = new QComboBox();
+            typeBox->setObjectName( "typeBox" );
             typeBox->addItem( "Bars" );
-            typeBox->addItem( "CandleSticks" );
+            typeBox->addItem( "Tube" );
             typeBox->setCurrentIndex( 1 );
             typeBox->setSizePolicy( QSizePolicy::Fixed, QSizePolicy::Fixed );
 
@@ -43,21 +48,41 @@ namespace
             addToolBar( toolBar );
 
             plot->setMode( typeBox->currentIndex() );
+
             connect( typeBox, SIGNAL(currentIndexChanged(int)),
                 plot, SLOT(setMode(int)) );
+
         }
     };
 }
 
-int main( int argc, char* argv[] )
+QWidget* createPage( QWidget* parent )
 {
-    QApplication app( argc, argv );
-
-    MainWindow window;
-    window.resize( 600, 400 );
-    window.show();
-
-    QwtExampleScreenshot::start( &window );
-
-    return app.exec();
+    MainWindow* window = new MainWindow( parent );
+    window->resize( 600, 400 );
+    return window;
 }
+
+bool applyVariant( QWidget* page, const QString& variant )
+{
+    QComboBox* typeBox = page->findChild< QComboBox* >( "typeBox" );
+    if ( !typeBox )
+        return false;
+
+    if ( variant == QLatin1String( "bar" ) )
+        typeBox->setCurrentIndex( 0 );
+    else if ( variant == QLatin1String( "tube" ) )
+        typeBox->setCurrentIndex( 1 );
+    else
+        return false;
+
+    return true;
+}
+
+}
+}
+
+QWT_EXAMPLE_PAGE(
+    "2d/friedberg", "Friedberg 2007", "Charts",
+    "examples/2D/friedberg/", QwtExampleFeature::Plot,
+    QwtExamples::Friedberg::createPage, QwtExamples::Friedberg::applyVariant, nullptr, false )

@@ -7,6 +7,12 @@
 
 #include <QByteArray>
 #include <QString>
+#include "../../common/qwt_example_page.h"
+
+namespace QwtExamples
+{
+namespace Colormap
+{
 
 namespace
 {
@@ -66,41 +72,36 @@ namespace
     }
 }
 
-int main(int argc, char* argv[])
+QWidget* createPage(QWidget* parent)
 {
-    for (int i = 1; i < argc; i++)
-    {
-        const QString argument = QString::fromLocal8Bit(argv[ i ]);
-        if (argument == QLatin1String("--help") || argument == QLatin1String("-h"))
-        {
-            printUsage();
-            return 0;
-        }
-    }
-
-    const QString directory = screenshotDirectory(argc, argv);
-
-    // The platform plugin has to be selected before the QApplication
-    if (!directory.isEmpty())
-        preparePlatformForScreenshotMode();
-
-    QApplication app(argc, argv);
-
-    MainWindow window;
-    window.resize(1500, 900);
-    window.show();
-
-    if (!directory.isEmpty())
-    {
-        // Screenshots are written without running the event loop, but
-        // the layout of the window has to be activated first
-        QApplication::processEvents();
-
-        if (!window.exportScreenshots(directory))
-            return 1;
-
-        return 0;
-    }
-
-    return app.exec();
+    MainWindow* window = new MainWindow(parent);
+    window->resize(1500, 900);
+    return window;
 }
+
+bool runHeadless(QWidget* page, const QStringList& args, int* exitCode)
+{
+    MainWindow* window = qobject_cast<MainWindow*>(page);
+    if (!window)
+        return false;
+
+    const int index = args.indexOf("--colormap-export");
+    if (index < 0)
+        return false;
+
+    const QString directory = (index + 1 < args.size())
+        ? args.at(index + 1) : QStringLiteral("colormap_out");
+
+    window->resize(1500, 900);
+    QApplication::processEvents();
+    *exitCode = window->exportScreenshots(directory) ? 0 : 1;
+    return true;
+}
+
+}
+}
+
+QWT_EXAMPLE_PAGE(
+    "2d/colormap", "Color Maps", "Data & Analysis",
+    "examples/2D/colormap/", QwtExampleFeature::Plot,
+    QwtExamples::Colormap::createPage, nullptr, QwtExamples::Colormap::runHeadless, false )

@@ -5,14 +5,18 @@
 
 #include "Plot.h"
 
-#include <QApplication>
-#include <QMainWindow>
+#include "../../common/qwt_example_window.h"
 #include <QToolBar>
 #include <QToolButton>
 #include <QComboBox>
 #include <QIcon>
 #include <QTabWidget>
-#include "../../common/qwt_example_screenshot.h"
+#include "../../common/qwt_example_page.h"
+
+namespace QwtExamples
+{
+namespace Splineeditor
+{
 
 namespace
 {
@@ -28,11 +32,11 @@ namespace
         }
     };
 
-    class PlotTab : public QMainWindow
+    class PlotTab : public QwtExampleWindow
     {
       public:
         PlotTab( bool parametric,  QWidget* parent )
-            : QMainWindow( parent )
+            : QwtExampleWindow( parent )
         {
             Plot* plot = new Plot( parametric, this );
             setCentralWidget( plot );
@@ -101,19 +105,19 @@ namespace
     };
 }
 
-int main( int argc, char* argv[] )
+QWidget* createPage( QWidget* parent )
 {
-    QApplication app( argc, argv );
-    app.setStyle( "Windows" );
-
-    QTabWidget tabWidget;
-    tabWidget.addTab( new PlotTab( false, &tabWidget ), "Non Parametric" );
-    tabWidget.addTab( new PlotTab( true, &tabWidget ), "Parametric" );
-
-    tabWidget.resize( 800, 600 );
-    tabWidget.show();
-
-    QwtExampleScreenshot::start( &tabWidget );
-
-    return app.exec();
+    QTabWidget* tabWidget = new QTabWidget( parent );
+    tabWidget->addTab( new PlotTab( false, tabWidget ), "Non Parametric" );
+    tabWidget->addTab( new PlotTab( true, tabWidget ), "Parametric" );
+    tabWidget->resize( 800, 600 );
+    return tabWidget;
 }
+
+}
+}
+
+QWT_EXAMPLE_PAGE(
+    "2d/splineeditor", "Spline Editor", "Editing & Interaction",
+    "examples/2D/splineeditor/", QwtExampleFeature::Plot | QwtExampleFeature::Widgets,
+    QwtExamples::Splineeditor::createPage, nullptr, nullptr, false )

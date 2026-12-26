@@ -9,6 +9,11 @@
 #include <QwtScaleDiv>
 #include <QPalette>
 
+namespace QwtExamples
+{
+namespace Stockchart
+{
+
 class GridItem : public QwtPlotItem
 {
 public:
@@ -67,3 +72,7 @@ private:
 };
 
 Q_DECLARE_OPERATORS_FOR_FLAGS(GridItem::GridAttributes)
+
+}
+}
+

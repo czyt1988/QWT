@@ -15,6 +15,11 @@
 #include <QPen>
 #include <QPainterPath>
 
+namespace QwtExamples
+{
+namespace Itemeditor
+{
+
 namespace
 {
 class Legend : public QwtLegend
@@ -116,3 +121,7 @@ void Plot::setMode(int mode)
 }
 
 #include "moc_Plot.cpp"
+
+}
+}
+

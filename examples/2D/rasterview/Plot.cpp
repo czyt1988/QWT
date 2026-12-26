@@ -17,6 +17,11 @@
 #include <QwtPlotCanvas>
 #include <QwtInterval>
 
+namespace QwtExamples
+{
+namespace Rasterview
+{
+
 namespace
 {
 class RasterData : public QwtMatrixRasterData
@@ -112,3 +117,7 @@ void Plot::setResampleMode(int mode)
 }
 
 #include "moc_Plot.cpp"
+
+}
+}
+

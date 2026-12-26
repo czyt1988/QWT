@@ -5,21 +5,25 @@
 
 #include "Plot.h"
 
-#include <QApplication>
-#include <QMainWindow>
+#include "../../common/qwt_example_window.h"
 #include <QToolBar>
 #include <QToolButton>
 #include <QComboBox>
 #include <QIcon>
-#include "../../common/qwt_example_screenshot.h"
+#include "../../common/qwt_example_page.h"
+
+namespace QwtExamples
+{
+namespace Itemeditor
+{
 
 namespace
 {
-    class MainWindow : public QMainWindow
+    class MainWindow : public QwtExampleWindow
     {
       public:
         MainWindow( QWidget* parent = nullptr )
-            : QMainWindow( parent )
+            : QwtExampleWindow( parent )
         {
             Plot* plot = new Plot( this );
             setCentralWidget( plot );
@@ -52,15 +56,17 @@ namespace
     };
 }
 
-int main( int argc, char* argv[] )
+QWidget* createPage( QWidget* parent )
 {
-    QApplication app( argc, argv );
-
-    MainWindow window;
-    window.resize( 600, 400 );
-    window.show();
-
-    QwtExampleScreenshot::start( &window );
-
-    return app.exec();
+    MainWindow* window = new MainWindow( parent );
+    window->resize( 600, 400 );
+    return window;
 }
+
+}
+}
+
+QWT_EXAMPLE_PAGE(
+    "2d/itemeditor", "Item Editor", "Editing & Interaction",
+    "examples/2D/itemeditor/", QwtExampleFeature::Plot,
+    QwtExamples::Itemeditor::createPage, nullptr, nullptr, false )

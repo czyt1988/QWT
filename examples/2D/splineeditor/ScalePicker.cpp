@@ -12,6 +12,11 @@
 #include <QMouseEvent>
 #include <qmath.h>
 
+namespace QwtExamples
+{
+namespace Splineeditor
+{
+
 ScalePicker::ScalePicker( QwtPlot* plot )
     : QObject( plot )
 {
@@ -127,3 +132,7 @@ QRect ScalePicker::scaleRect( const QwtScaleWidget* scale ) const
 }
 
 #include "moc_ScalePicker.cpp"
+
+}
+}
+

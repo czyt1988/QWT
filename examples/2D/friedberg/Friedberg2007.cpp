@@ -8,6 +8,11 @@
 // Temperature 2007 from Friedberg somewhere in Germany
 // See: http://wetter61169.de
 
+namespace QwtExamples
+{
+namespace Friedberg
+{
+
 Temperature friedberg2007[] =
 {
     /* 01.01 */ Temperature( 2.6, 9.8, 7.07862 ),
@@ -387,3 +392,7 @@ Temperature friedberg2007[] =
     /* 30.12 */ Temperature( 0.9, 5.2, 2.83437 ),
     /* 31.12 */ Temperature( -1, 8.3, 2.27093 )
 };
+
+}
+}
+

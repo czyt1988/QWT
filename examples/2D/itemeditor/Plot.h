@@ -11,6 +11,12 @@
 class QColor;
 class QSizeF;
 class QPointF;
+
+namespace QwtExamples
+{
+namespace Itemeditor
+{
+
 class Editor;
 
 class Plot : public QwtPlot
@@ -33,3 +39,7 @@ class Plot : public QwtPlot
 
     Editor* m_editor;
 };
+
+}
+}
+

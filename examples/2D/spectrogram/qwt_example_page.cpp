@@ -5,8 +5,7 @@
 
 #include "Plot.h"
 
-#include <QApplication>
-#include <QMainWindow>
+#include "../../common/qwt_example_window.h"
 #include <QToolBar>
 #include <QStatusBar>
 #include <QToolButton>
@@ -18,11 +17,16 @@
 #include <QVariant>
 
 #include <QwtColorMapPreset>
-#include "../../common/qwt_example_screenshot.h"
+#include "../../common/qwt_example_page.h"
+
+namespace QwtExamples
+{
+namespace Spectrogram
+{
 
 namespace
 {
-    class MainWindow : public QMainWindow
+    class MainWindow : public QwtExampleWindow
     {
       public:
         MainWindow( QWidget* = NULL );
@@ -30,7 +34,7 @@ namespace
 }
 
 MainWindow::MainWindow( QWidget* parent )
-    : QMainWindow( parent )
+    : QwtExampleWindow( parent )
 {
     Plot* plot = new Plot();
     plot->setContentsMargins( 0, 5, 0, 10 );
@@ -94,6 +98,7 @@ MainWindow::MainWindow( QWidget* parent )
         plot, SLOT(showSpectrogram(bool)) );
 
     QCheckBox* btnContour = new QCheckBox( "Contour" );
+    btnContour->setObjectName( "contourCheckBox" );
     btnContour->setChecked( false );
     connect( btnContour, SIGNAL(toggled(bool)),
         plot, SLOT(showContour(bool)) );
@@ -123,20 +128,32 @@ MainWindow::MainWindow( QWidget* parent )
         statusBar(), SLOT(showMessage(const QString&)),
         Qt::QueuedConnection );
 
-    // Visual variant for unattended screenshot generation
-    QwtExampleScreenshot::addVariant( "contour", [btnContour]() { btnContour->setChecked( true ); } );
 }
 
-int main( int argc, char* argv[] )
+QWidget* createPage( QWidget* parent )
 {
-    QApplication app( argc, argv );
-    app.setStyle( "Windows" );
-
-    MainWindow window;
-    window.resize( 600, 400 );
-    window.show();
-
-    QwtExampleScreenshot::start( &window );
-
-    return app.exec();
+    MainWindow* window = new MainWindow( parent );
+    window->resize( 600, 400 );
+    return window;
 }
+
+bool applyVariant( QWidget* page, const QString& variant )
+{
+    if ( variant != QLatin1String( "contour" ) )
+        return false;
+
+    QCheckBox* btnContour = page->findChild< QCheckBox* >( "contourCheckBox" );
+    if ( !btnContour )
+        return false;
+
+    btnContour->setChecked( true );
+    return true;
+}
+
+}
+}
+
+QWT_EXAMPLE_PAGE(
+    "2d/spectrogram", "Spectrogram", "Data & Analysis",
+    "examples/2D/spectrogram/", QwtExampleFeature::Plot,
+    QwtExamples::Spectrogram::createPage, QwtExamples::Spectrogram::applyVariant, nullptr, false )

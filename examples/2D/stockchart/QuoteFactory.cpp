@@ -10,6 +10,11 @@
 
 #include <QVector>
 
+namespace QwtExamples
+{
+namespace Stockchart
+{
+
 typedef struct
 {
     int day;
@@ -863,3 +868,7 @@ QString QuoteFactory::title( Stock stock )
 
     return "Unknown";
 }
+
+}
+}
+

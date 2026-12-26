@@ -5,6 +5,11 @@
 
 #pragma once
 
+namespace QwtExamples
+{
+namespace Friedberg
+{
+
 class Temperature
 {
   public:
@@ -28,3 +33,7 @@ class Temperature
 };
 
 extern Temperature friedberg2007[];
+
+}
+}
+

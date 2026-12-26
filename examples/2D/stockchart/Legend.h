@@ -7,10 +7,16 @@
 
 #include <QwtAbstractLegend>
 
-class LegendTreeView;
 class QStandardItem;
 class QModelIndex;
 class QwtPlotItem;
+
+namespace QwtExamples
+{
+namespace Stockchart
+{
+
+class LegendTreeView;
 
 class Legend : public QwtAbstractLegend
 {
@@ -40,3 +46,7 @@ private:
 
     LegendTreeView* m_treeView;
 };
+
+}
+}
+

@@ -1,4 +1,4 @@
-﻿/*****************************************************************************
+/*****************************************************************************
  * Qwt Examples - Copyright (C) 2002 Uwe Rathmann
  * This file may be used under the terms of the 3-clause BSD License
  *****************************************************************************/
@@ -16,6 +16,11 @@
 #include "qwt_series_data.h"
 #include <QPen>
 #include <cstdlib>
+
+namespace QwtExamples
+{
+namespace Tvplot
+{
 
 namespace
 {
@@ -155,3 +160,7 @@ void TVPlot::showItem(const QVariant& itemInfo, bool on)
 }
 
 #include "moc_TVPlot.cpp"
+
+}
+}
+

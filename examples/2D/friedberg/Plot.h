@@ -1,4 +1,4 @@
-﻿/*****************************************************************************
+/*****************************************************************************
  * Qwt Examples - Copyright (C) 2002 Uwe Rathmann
  * This file may be used under the terms of the 3-clause BSD License
  *****************************************************************************/
@@ -16,6 +16,11 @@ class QwtIntervalSample;
 template< typename T >
 class QVector;
 #endif
+
+namespace QwtExamples
+{
+namespace Friedberg
+{
 
 class Plot : public QwtPlot
 {
@@ -44,3 +49,6 @@ private:
     QwtPlotIntervalCurve* m_intervalCurve;
     QwtPlotCurve* m_curve;
 };
+
+}
+}
