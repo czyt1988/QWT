@@ -145,6 +145,8 @@ endif()
 
 MSVC 下合并后的 `QwtPlot.cpp` 需要 `/bigobj`：单一翻译单元超过默认的 65536 个段（error C1128）。完整目标配置见 [`examples/staticExample`](./examples/staticExample)。
 
+如果不需要全部模块，[`src-amalgamate/modules/`](./src-amalgamate/modules/) 还分别提供 core、2D（含 widgets）和 3D 的合并文件。选择方式和 CMake 配置见 [`src-amalgamate/README.md`](./src-amalgamate/README.md)。原有的全量入口继续保留，并由这六个分量文件生成。
+
 ### 第一个绘图
 
 ```cpp

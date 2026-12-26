@@ -312,6 +312,7 @@ theme.apply(plot);  // plot 是 Qwt3DPlot* 指针
 |------|------|
 | `src-amalgamate/QwtPlot.h` | 自动合成，不要手动编辑 |
 | `src-amalgamate/QwtPlot.cpp` | 自动合成，不要手动编辑 |
+| `src-amalgamate/modules/` | 六个自动生成的模块合并文件，不要手动编辑 |
 | `tools/` | 合成脚本，非核心库代码 |
 
 ## 测试
@@ -355,7 +356,7 @@ theme.apply(plot);  // plot 是 Qwt3DPlot* 指针
 
 1. **改版本号**：`CMakeLists.txt` 的 `QWT_VERSION_MINOR`/`QWT_VERSION_PATCH`，以及 `src/qwt_version_info.h` 的 `QWT_VERSION_MIN`/`QWT_VERSION_PAT`/`QWT_VERSION_STR`（三个数值加一个字符串，共四处）。
 2. **定稿 changelog**：把 `CHANGES.md` 与 `CHANGES-CN.md` 顶部的 `## Unreleased` 改成 `## tag:vX.Y.Z (YYYY-MM-DD)`，并补齐自上一个 tag 以来的所有提交（用 `git log --oneline --no-merges <上一个tag>..HEAD` 逐条核对），按 `### New Features` / `### Breaking Changes` / `### Bug Fixes` / `### Performance` / `### Build` / `### Documentation`（中文为 `新功能` / `破坏性变更` / `Bug 修复` / `性能优化` / `构建` / `文档`）分节，两份文件的分节一一对应。
-3. **重新生成合成文件**：进入 `tools/` 按 `Amalgamate.sh` 里的两条命令生成 `src-amalgamate/QwtPlot.h` 与 `QwtPlot.cpp`，再删掉 `QwtPlot.cpp` 中的 `#include "gl2ps.h"` 行。这两个文件只由工具生成，不手工编辑。
+3. **重新生成合成文件**：进入 `tools/` 运行 `Amalgamate.sh`（Git Bash）。脚本先生成 `src-amalgamate/modules/` 下的 `QwtCore`、`QwtPlot2D`、`QwtPlot3D` 三组文件，再由这六个文件合成全量 `src-amalgamate/QwtPlot.h` 与 `QwtPlot.cpp`。所有生成文件只由工具生成，不手工编辑。
 4. **验证**：编译通过（`.\build.ps1 build`）；改动了 `src-amalgamate` 时要确认合成文件能按单一翻译单元编译（`/bigobj`）。
 5. **打标签与推送**：发布提交合并进 `dev` 后把 `master` 快进到它，在该提交上打 `vX.Y.Z` 标签，把 `master`、`dev` 和标签推到 `github`（GitHub）与 `origin`（Gitee）两个远端。
 6. **发布**：创建 GitHub Release，标题 `QwtPlot vX.Y.Z`，`target_commitish` 用 `master`，正文按下面的格式。Gitee 侧由 `.github/workflows/sync-gitee.yml` 在 release 事件后自动同步分支、标签、Release 与合成文件，不用手工操作。

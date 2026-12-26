@@ -145,6 +145,8 @@ endif()
 
 On MSVC the amalgamated `QwtPlot.cpp` needs `/bigobj` — one translation unit exceeds the default limit of 65536 sections (error C1128). See [`examples/staticExample`](./examples/staticExample) for a complete target.
 
+If you do not need every module, [`src-amalgamate/modules/`](./src-amalgamate/modules/) also provides separate amalgamated pairs for core, 2D (including widgets), and 3D. See [`src-amalgamate/README.md`](./src-amalgamate/README.md) for the selection table and CMake setup. The original all-in-one pair remains available and is generated from those six module files.
+
 ### Your first plot
 
 ```cpp

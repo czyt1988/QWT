@@ -1,5 +1,12 @@
 ## Unreleased
 
+### New Features
+
+- **Amalgamated sources can now be included module by module**
+    - `src-amalgamate/modules/` provides three independent pairs: `QwtCore.h/.cpp`, `QwtPlot2D.h/.cpp` (including widgets), and `QwtPlot3D.h/.cpp`. Projects using only 2D can leave out the 3D pair; projects using only 3D do not need the 2D/widgets pair.
+    - Each `.h` includes the headers it depends on, while `QwtCore.cpp` provides the shared core implementation. Add the required `.h/.cpp` files to the target, enable `AUTOMOC`, and use `/bigobj` on MSVC. The full selection table and CMake example are in `src-amalgamate/README.md`.
+    - The existing full `QwtPlot.h/.cpp` entry remains available and is now generated from the six module files, so there is only one source of truth for both forms.
+
 ### Bug Fixes
 
 - **Canvas panning now follows the pointer when an axis is hidden**
