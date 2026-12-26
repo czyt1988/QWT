@@ -11,6 +11,13 @@
 #define HISTORY 60  // seconds
 
 class QwtPlotCurve;
+class QTimer;
+
+namespace QwtExamples
+{
+namespace Cpuplot
+{
+
 
 class CpuPlot : public QwtPlot
 {
@@ -32,9 +39,6 @@ public:
         return m_data[ id ].curve;
     }
 
-protected:
-    void timerEvent(QTimerEvent*) override;
-
 private Q_SLOTS:
     void legendChecked(const QVariant&, bool on);
 
@@ -51,4 +55,8 @@ private:
 
     int m_dataCount;
     CpuStat m_cpuStat;
+    QTimer* m_updateTimer;
 };
+
+}
+}

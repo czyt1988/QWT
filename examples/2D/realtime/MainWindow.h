@@ -5,15 +5,21 @@
 
 #pragma once
 
-#include <QMainWindow>
-
-class RandomPlot;
-class Counter;
+#include "../../common/qwt_example_window.h"
 
 class QCheckBox;
 class QAction;
 
-class MainWindow : public QMainWindow
+namespace QwtExamples
+{
+namespace Realtime
+{
+
+class RandomPlot;
+class Counter;
+
+
+class MainWindow : public QwtExampleWindow
 {
     Q_OBJECT
   public:
@@ -36,3 +42,7 @@ class MainWindow : public QMainWindow
     QAction* m_clearAction;
     RandomPlot* m_plot;
 };
+
+}
+}
+

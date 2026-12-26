@@ -2,7 +2,7 @@
 #define GRIDWINDOW_H
 
 // Qt
-#include <QMainWindow>
+#include "../../common/qwt_example_window.h"
 #include <QPointer>
 #include <QVector>
 
@@ -17,6 +17,12 @@ class QwtFigure;
 class QwtFigureGrid;
 class QwtFigureGridSplitter;
 class QwtPlot;
+
+namespace QwtExamples
+{
+namespace FigureGrid
+{
+
 
 /**
  * @class GridWindow
@@ -47,7 +53,7 @@ class QwtPlot;
  * The class also exposes a few hooks used by the unattended screenshot variants
  * ( see examples/screenshots-manifest.json ).
  */
-class GridWindow : public QMainWindow
+class GridWindow : public QwtExampleWindow
 {
     Q_OBJECT
 
@@ -153,5 +159,9 @@ private:
     QPushButton* m_activeCellsButton { nullptr };
     QPushButton* m_leaveGridButton { nullptr };
 };
+
+
+}
+}
 
 #endif  // GRIDWINDOW_H

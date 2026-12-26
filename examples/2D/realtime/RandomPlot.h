@@ -10,6 +10,12 @@
 
 class QTimer;
 
+namespace QwtExamples
+{
+namespace Realtime
+{
+
+
 class RandomPlot : public IncrementalPlot
 {
     Q_OBJECT
@@ -39,3 +45,7 @@ private:
 
     QElapsedTimer m_timeStamp;
 };
+
+}
+}
+

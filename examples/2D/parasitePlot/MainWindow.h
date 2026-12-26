@@ -1,8 +1,9 @@
-﻿#ifndef MAINWINDOW_H
+#ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
-#include <QMainWindow>
+#include "../../common/qwt_example_window.h"
 #include "qwt_plot.h"
+
 class QLabel;
 class QActionGroup;
 class QwtPlotSeriesDataPicker;
@@ -10,12 +11,18 @@ class QwtPlotPanner;
 class QwtPlotCanvasZoomer;
 class QwtPlotMagnifier;
 class QwtPlotAxisWheelInteraction;
+
 namespace Ui
 {
 class MainWindow;
 }
 
-class MainWindow : public QMainWindow
+namespace QwtExamples
+{
+namespace ParasitePlot
+{
+
+class MainWindow : public QwtExampleWindow
 {
     Q_OBJECT
 
@@ -44,5 +51,9 @@ private:
 
     void applyTitleSettings();
 };
+
+
+}
+}
 
 #endif  // MAINWINDOW_H

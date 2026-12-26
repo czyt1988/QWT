@@ -8,6 +8,11 @@
 #include <QString>
 #include <QwtDial>
 
+namespace QwtExamples
+{
+namespace Dials
+{
+
 class SpeedoMeter : public QwtDial
 {
 public:
@@ -22,3 +27,7 @@ protected:
 private:
     QString m_label;
 };
+
+}
+}
+

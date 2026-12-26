@@ -27,9 +27,16 @@
 //
 #include "qwt_plot_series_data_picker_group.h"
 
-MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWindow)
+namespace QwtExamples
 {
-    ui->setupUi(this);
+namespace Figure
+{
+
+MainWindow::MainWindow(QWidget* parent) : QwtExampleWindow(parent), ui(new Ui::MainWindow)
+{
+    QWidget* uiRoot = new QWidget(this);
+    ui->setupUi(uiRoot);
+    setCentralWidget(uiRoot);
     QVBoxLayout* mainLayout = new QVBoxLayout(ui->centralwidget);
     // 创建 QwtFigure
     QwtFigure* figure = new QwtFigure(ui->centralwidget);
@@ -189,7 +196,7 @@ void MainWindow::initFigure(QwtFigure* figure)
 
         // Add the info label to the main layout (after figure)
         // Find the parent layout that contains the figure
-        if (QWidget* central = this->centralWidget()) {
+        if (QWidget* central = ui->centralwidget) {
             if (QVBoxLayout* mainLayout = qobject_cast< QVBoxLayout* >(central->layout())) {
                 mainLayout->addWidget(m_clickInfoLabel);
             }
@@ -577,4 +584,7 @@ QVector< QPointF > MainWindow::generateSampleDataWithNan()
         data.append(QPointF(x, y));
     }
     return data;
+}
+
+}
 }

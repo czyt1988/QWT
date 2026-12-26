@@ -9,6 +9,12 @@
 
 class QwtCompass;
 
+namespace QwtExamples
+{
+namespace Dials
+{
+
+
 class CompassGrid : public QFrame
 {
   public:
@@ -17,3 +23,7 @@ class CompassGrid : public QFrame
   private:
     QwtCompass* createCompass( int pos );
 };
+
+}
+}
+

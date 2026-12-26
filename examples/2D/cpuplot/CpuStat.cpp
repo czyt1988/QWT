@@ -9,6 +9,11 @@
 #include <QFile>
 #include <QTextStream>
 
+namespace QwtExamples
+{
+namespace Cpuplot
+{
+
 CpuStat::CpuStat()
 {
     lookUp( m_procValues );
@@ -232,3 +237,7 @@ void CpuStat::lookUp( double values[NValues] ) const
         while( !textStream.atEnd() );
     }
 }
+
+}
+}
+

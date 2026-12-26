@@ -16,6 +16,12 @@
 #include <QwtPlotCanvas>
 
 #include <QPainter>
+#include <QTimer>
+
+namespace QwtExamples
+{
+namespace Cpuplot
+{
 
 namespace
 {
@@ -73,7 +79,7 @@ public:
 };
 }
 
-CpuPlot::CpuPlot(QWidget* parent) : QwtPlot(parent), m_dataCount(0)
+CpuPlot::CpuPlot(QWidget* parent) : QwtPlot(parent), m_dataCount(0), m_updateTimer(nullptr)
 {
     using namespace QwtAxis;
 
@@ -152,38 +158,37 @@ CpuPlot::CpuPlot(QWidget* parent) : QwtPlot(parent), m_dataCount(0)
     for (int i = 0; i < HISTORY; i++)
         m_timeData[ HISTORY - 1 - i ] = i;
 
-    (void)startTimer(1000);  // 1 second
+    m_updateTimer = new QTimer(this);
+    connect(m_updateTimer, &QTimer::timeout, this, [this]() {
+        for (int i = m_dataCount; i > 0; i--) {
+            for (int c = 0; c < NCpuData; c++) {
+                if (i < HISTORY)
+                    m_data[ c ].data[ i ] = m_data[ c ].data[ i - 1 ];
+            }
+        }
+
+        m_cpuStat.statistic(m_data[ User ].data[ 0 ], m_data[ System ].data[ 0 ]);
+
+        m_data[ Total ].data[ 0 ] = m_data[ User ].data[ 0 ] + m_data[ System ].data[ 0 ];
+        m_data[ Idle ].data[ 0 ]  = 100.0 - m_data[ Total ].data[ 0 ];
+
+        if (m_dataCount < HISTORY)
+            m_dataCount++;
+
+        for (int j = 0; j < HISTORY; j++)
+            m_timeData[ j ]++;
+
+        setAxisScale(QwtAxis::XBottom, m_timeData[ HISTORY - 1 ], m_timeData[ 0 ]);
+
+        for (int c = 0; c < NCpuData; c++) {
+            m_data[ c ].curve->setRawSamples(m_timeData, m_data[ c ].data, m_dataCount);
+        }
+
+        replot();
+    });
+    m_updateTimer->start(1000);  // 1 second
 
     connect(legend, SIGNAL(checked(const QVariant&, bool, int)), SLOT(legendChecked(const QVariant&, bool)));
-}
-
-void CpuPlot::timerEvent(QTimerEvent*)
-{
-    for (int i = m_dataCount; i > 0; i--) {
-        for (int c = 0; c < NCpuData; c++) {
-            if (i < HISTORY)
-                m_data[ c ].data[ i ] = m_data[ c ].data[ i - 1 ];
-        }
-    }
-
-    m_cpuStat.statistic(m_data[ User ].data[ 0 ], m_data[ System ].data[ 0 ]);
-
-    m_data[ Total ].data[ 0 ] = m_data[ User ].data[ 0 ] + m_data[ System ].data[ 0 ];
-    m_data[ Idle ].data[ 0 ]  = 100.0 - m_data[ Total ].data[ 0 ];
-
-    if (m_dataCount < HISTORY)
-        m_dataCount++;
-
-    for (int j = 0; j < HISTORY; j++)
-        m_timeData[ j ]++;
-
-    setAxisScale(QwtAxis::XBottom, m_timeData[ HISTORY - 1 ], m_timeData[ 0 ]);
-
-    for (int c = 0; c < NCpuData; c++) {
-        m_data[ c ].curve->setRawSamples(m_timeData, m_data[ c ].data, m_dataCount);
-    }
-
-    replot();
 }
 
 void CpuPlot::legendChecked(const QVariant& itemInfo, bool on)
@@ -212,3 +217,6 @@ void CpuPlot::showCurve(QwtPlotItem* item, bool on)
 }
 
 #include "moc_CpuPlot.cpp"
+
+}
+}

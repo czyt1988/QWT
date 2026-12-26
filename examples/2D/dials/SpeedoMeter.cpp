@@ -10,6 +10,11 @@
 
 #include <QPainter>
 
+namespace QwtExamples
+{
+namespace Dials
+{
+
 SpeedoMeter::SpeedoMeter( QWidget* parent )
     : QwtDial( parent )
     , m_label( "km/h" )
@@ -57,3 +62,7 @@ void SpeedoMeter::drawScaleContents( QPainter* painter,
     const int flags = Qt::AlignBottom | Qt::AlignHCenter;
     painter->drawText( rect, flags, m_label );
 }
+
+}
+}
+

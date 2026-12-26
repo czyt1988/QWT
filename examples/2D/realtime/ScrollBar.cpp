@@ -8,6 +8,11 @@
 #include <QStyle>
 #include <QStyleOption>
 
+namespace QwtExamples
+{
+namespace Realtime
+{
+
 ScrollBar::ScrollBar( QWidget* parent )
     : QScrollBar( parent )
 {
@@ -177,3 +182,7 @@ int ScrollBar::extent() const
 }
 
 #include "moc_ScrollBar.cpp"
+
+}
+}
+

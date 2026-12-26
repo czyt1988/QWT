@@ -80,7 +80,7 @@
             ]
         },
         {
-            "name": "cpuplot",
+            "page": "2d/cpuplot",
             "shots": [
                 { "output": "screenshots/cpuplot.png", "size": "602x444", "delay": 3000 }
             ]
@@ -98,7 +98,7 @@
             ]
         },
         {
-            "name": "dials",
+            "page": "2d/dials",
             "shots": [
                 { "output": "screenshots/dials-compass.png", "size": "454x296", "variant": "compass" },
                 { "output": "screenshots/dials-cockpit.png", "size": "454x296", "variant": "cockpit" }
@@ -111,13 +111,13 @@
             ]
         },
         {
-            "name": "figure",
+            "page": "2d/figure",
             "shots": [
                 { "output": "screenshots/qwt_figure.png", "size": "1200x756", "delay": 2500 }
             ]
         },
         {
-            "name": "figureGrid",
+            "page": "2d/figuregrid",
             "shots": [
                 { "output": "screenshots/figure-grid.png", "size": "1280x820", "delay": 2500 }
             ]
@@ -161,7 +161,7 @@
             ]
         },
         {
-            "name": "parasitePlot",
+            "page": "2d/parasiteplot",
             "shots": [
                 { "output": "screenshots/parasite-plot.png", "size": "1182x738", "delay": 2500 }
             ]
@@ -186,7 +186,7 @@
             ]
         },
         {
-            "name": "radio",
+            "page": "2d/radio",
             "shots": [
                 { "output": "screenshots/radio.png", "size": "616x234" }
             ]
@@ -200,7 +200,7 @@
             ]
         },
         {
-            "name": "realtime",
+            "page": "2d/realtime",
             "shots": [
                 { "output": "screenshots/realtime.png", "size": "798x502", "delay": 3000 }
             ]
@@ -255,7 +255,7 @@
             ]
         },
         {
-            "name": "sysinfo",
+            "page": "2d/sysinfo",
             "shots": [
                 { "output": "screenshots/sysinfo.png", "size": "602x432" }
             ]

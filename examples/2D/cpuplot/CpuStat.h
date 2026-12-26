@@ -7,6 +7,11 @@
 
 #include <QTime>
 
+namespace QwtExamples
+{
+namespace Cpuplot
+{
+
 class CpuStat
 {
   public:
@@ -31,3 +36,7 @@ class CpuStat
 
     double m_procValues[NValues];
 };
+
+}
+}
+

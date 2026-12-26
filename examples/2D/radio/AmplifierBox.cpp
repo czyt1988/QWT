@@ -33,8 +33,14 @@
 
 #include <QLayout>
 #include <QLabel>
+#include <QTimer>
 #include <QResizeEvent>
 #include <qmath.h>
+
+namespace QwtExamples
+{
+namespace Radio
+{
 
 class Knob : public QWidget
 {
@@ -163,46 +169,45 @@ AmplifierBox::AmplifierBox(QWidget* p) : QFrame(p)
     layout->addWidget(m_gaugeRight);
 
     m_knobVolume->setValue(7.0);
-    (void)startTimer(50);
-}
+    QTimer* timer = new QTimer(this);
+    connect(timer, &QTimer::timeout, this, [this]() {
+        static double phase = 0;
 
-void AmplifierBox::timerEvent(QTimerEvent*)
-{
-    static double phase = 0;
+        // This amplifier generates its own input signal...
 
-    // This amplifier generates its own input signal...
+        const double sig_bass   = (1.0 + 0.1 * m_knobBass->value()) * std::sin(13.0 * phase);
+        const double sig_mim_l  = std::sin(17.0 * phase);
+        const double sig_mim_r  = std::cos(17.5 * phase);
+        const double sig_trbl_l = 0.5 * (1.0 + 0.1 * m_knobTreble->value()) * std::sin(35.0 * phase);
+        const double sig_trbl_r = 0.5 * (1.0 + 0.1 * m_knobTreble->value()) * std::sin(34.0 * phase);
 
-    const double sig_bass   = (1.0 + 0.1 * m_knobBass->value()) * std::sin(13.0 * phase);
-    const double sig_mim_l  = std::sin(17.0 * phase);
-    const double sig_mim_r  = std::cos(17.5 * phase);
-    const double sig_trbl_l = 0.5 * (1.0 + 0.1 * m_knobTreble->value()) * std::sin(35.0 * phase);
-    const double sig_trbl_r = 0.5 * (1.0 + 0.1 * m_knobTreble->value()) * std::sin(34.0 * phase);
+        double sig_l = 0.05 * m_master * m_knobVolume->value() * qwtSqr(sig_bass + sig_mim_l + sig_trbl_l);
+        double sig_r = 0.05 * m_master * m_knobVolume->value() * qwtSqr(sig_bass + sig_mim_r + sig_trbl_r);
 
-    double sig_l = 0.05 * m_master * m_knobVolume->value() * qwtSqr(sig_bass + sig_mim_l + sig_trbl_l);
-    double sig_r = 0.05 * m_master * m_knobVolume->value() * qwtSqr(sig_bass + sig_mim_r + sig_trbl_r);
+        double balance = 0.1 * m_knobBalance->value();
+        if (balance > 0)
+            sig_l *= (1.0 - balance);
+        else
+            sig_r *= (1.0 + balance);
 
-    double balance = 0.1 * m_knobBalance->value();
-    if (balance > 0)
-        sig_l *= (1.0 - balance);
-    else
-        sig_r *= (1.0 + balance);
+        if (sig_l > 0.01)
+            sig_l = 20.0 * log10(sig_l);
+        else
+            sig_l = -40.0;
 
-    if (sig_l > 0.01)
-        sig_l = 20.0 * log10(sig_l);
-    else
-        sig_l = -40.0;
+        if (sig_r > 0.01)
+            sig_r = 20.0 * log10(sig_r);
+        else
+            sig_r = -40.0;
 
-    if (sig_r > 0.01)
-        sig_r = 20.0 * log10(sig_r);
-    else
-        sig_r = -40.0;
+        m_gaugeLeft->setValue(sig_l);
+        m_gaugeRight->setValue(sig_r);
 
-    m_gaugeLeft->setValue(sig_l);
-    m_gaugeRight->setValue(sig_r);
-
-    phase += M_PI / 100;
-    if (phase > M_PI)
-        phase = 0;
+        phase += M_PI / 100;
+        if (phase > M_PI)
+            phase = 0;
+    });
+    timer->start(50);
 }
 
 void AmplifierBox::setMaster(double v)
@@ -211,3 +216,6 @@ void AmplifierBox::setMaster(double v)
 }
 
 #include "moc_AmplifierBox.cpp"
+
+}
+}

@@ -12,6 +12,11 @@
 #include <QLayout>
 #include <QMap>
 
+namespace QwtExamples
+{
+namespace Dials
+{
+
 CompassGrid::CompassGrid( QWidget* parent )
     : QFrame( parent )
 {
@@ -226,3 +231,7 @@ QwtCompass* CompassGrid::createCompass( int pos )
 
     return compass;
 }
+
+}
+}
+

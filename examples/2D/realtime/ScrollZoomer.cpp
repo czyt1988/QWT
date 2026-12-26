@@ -12,6 +12,11 @@
 #include <QResizeEvent>
 #include <QMargins>
 
+namespace QwtExamples
+{
+namespace Realtime
+{
+
 class ScrollData
 {
   public:
@@ -501,3 +506,7 @@ int ScrollZoomer::oppositeAxis( int axis ) const
 }
 
 #include "moc_ScrollZoomer.cpp"
+
+}
+}
+

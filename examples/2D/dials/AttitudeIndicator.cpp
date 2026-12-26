@@ -13,6 +13,11 @@
 #include <QPainter>
 #include <QPainterPath>
 
+namespace QwtExamples
+{
+namespace Dials
+{
+
 namespace
 {
 class Needle : public QwtDialNeedle
@@ -132,3 +137,7 @@ void AttitudeIndicator::keyPressEvent(QKeyEvent* event)
 }
 
 #include "moc_AttitudeIndicator.cpp"
+
+}
+}
+

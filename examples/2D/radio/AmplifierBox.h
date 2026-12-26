@@ -12,6 +12,11 @@
 #include <QwtGlobal>
 #include <QFrame>
 
+namespace QwtExamples
+{
+namespace Radio
+{
+
 class Knob;
 class Thermo;
 
@@ -25,9 +30,6 @@ public:
 public Q_SLOTS:
     void setMaster(double v);
 
-protected:
-    virtual void timerEvent(QTimerEvent*) override;
-
 private:
     Knob* m_knobVolume;
     Knob* m_knobBalance;
@@ -39,3 +41,6 @@ private:
 
     double m_master;
 };
+
+}
+}

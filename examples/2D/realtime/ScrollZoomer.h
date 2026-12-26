@@ -8,6 +8,11 @@
 #include "qwt_plot_axis_zoomer.h"
 #include <QwtPlot>
 
+namespace QwtExamples
+{
+namespace Realtime
+{
+
 class ScrollData;
 class ScrollBar;
 
@@ -66,3 +71,7 @@ private:
     bool m_inZoom;
     bool m_alignCanvasToScales[ QwtAxis::AxisPositions ];
 };
+
+}
+}
+

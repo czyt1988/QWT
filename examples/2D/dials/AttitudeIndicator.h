@@ -7,6 +7,11 @@
 
 #include <QwtDial>
 
+namespace QwtExamples
+{
+namespace Dials
+{
+
 class AttitudeIndicator : public QwtDial
 {
     Q_OBJECT
@@ -40,3 +45,7 @@ protected:
 private:
     double m_gradient;
 };
+
+}
+}
+

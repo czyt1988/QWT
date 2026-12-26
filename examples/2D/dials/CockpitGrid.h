@@ -9,6 +9,12 @@
 
 class QwtDial;
 
+namespace QwtExamples
+{
+namespace Dials
+{
+
+
 class CockpitGrid : public QFrame
 {
   public:
@@ -17,3 +23,7 @@ class CockpitGrid : public QFrame
   private:
     QwtDial* createDial( int pos );
 };
+
+}
+}
+

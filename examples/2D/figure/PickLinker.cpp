@@ -1,6 +1,12 @@
 #include "PickLinker.h"
 #include <QWidget>
 #include <QDebug>
+
+namespace QwtExamples
+{
+namespace Figure
+{
+
 PickLinker::PickLinker(QObject* par) : QObject(par)
 {
 }
@@ -64,3 +70,7 @@ void PickLinker::onPickerDestroy(QObject* obj)
     QwtPlotSeriesDataPicker* pick = (QwtPlotSeriesDataPicker*)obj;
     m_pickers.removeAll(pick);
 }
+
+}
+}
+

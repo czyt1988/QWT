@@ -11,6 +11,11 @@
 
 #include <QPainter>
 
+namespace QwtExamples
+{
+namespace Cpuplot
+{
+
 CpuPieMarker::CpuPieMarker()
 {
     setZ( 1000 );
@@ -59,3 +64,7 @@ void CpuPieMarker::draw( QPainter* painter,
         }
     }
 }
+
+}
+}
+

@@ -16,12 +16,17 @@
 #include <QCheckBox>
 #include <QWhatsThis>
 
+namespace QwtExamples
+{
+namespace Realtime
+{
+
 namespace
 {
     class ToolBar : public QToolBar
     {
       public:
-        ToolBar( QMainWindow* parent )
+        ToolBar( QwtExampleWindow* parent )
             : QToolBar( parent )
         {
         }
@@ -204,3 +209,7 @@ void MainWindow::initWhatsThis()
 }
 
 #include "moc_MainWindow.cpp"
+
+}
+}
+

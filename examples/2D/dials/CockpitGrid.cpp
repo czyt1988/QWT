@@ -15,6 +15,11 @@
 #include <QTimer>
 #include <QTimerEvent>
 
+namespace QwtExamples
+{
+namespace Dials
+{
+
 static QPalette colorTheme(const QColor& base)
 {
     QPalette palette;
@@ -73,18 +78,9 @@ public:
         setScale(0.0, 240.0);
         scaleDraw()->setPenWidthF(2);
 
-        m_timerId = startTimer(50);
-    }
-
-protected:
-    virtual void timerEvent(QTimerEvent* event) override
-    {
-        if (event->timerId() == m_timerId) {
-            changeSpeed();
-            return;
-        }
-
-        SpeedoMeter::timerEvent(event);
+        QTimer* timer = new QTimer(this);
+        connect(timer, &QTimer::timeout, this, [this]() { changeSpeed(); });
+        timer->start(50);
     }
 
 private:
@@ -110,8 +106,6 @@ private:
             setValue(speed + offset);
         }
     }
-
-    int m_timerId;
 };
 
 class AttitudeInstrument : public AttitudeIndicator
@@ -120,20 +114,12 @@ public:
     AttitudeInstrument(QWidget* parent = NULL) : AttitudeIndicator(parent)
     {
         scaleDraw()->setPenWidthF(3);
-        m_timerId = startTimer(100);
-    }
-
-protected:
-    virtual void timerEvent(QTimerEvent* event) override
-    {
-        if (event->timerId() == m_timerId) {
+        QTimer* timer = new QTimer(this);
+        connect(timer, &QTimer::timeout, this, [this]() {
             changeAngle();
             changeGradient();
-
-            return;
-        }
-
-        AttitudeIndicator::timerEvent(event);
+        });
+        timer->start(100);
     }
 
 private:
@@ -164,8 +150,6 @@ private:
 
         setGradient(gradient + offset);
     }
-
-    int m_timerId;
 };
 }
 
@@ -214,4 +198,7 @@ QwtDial* CockpitGrid::createDial(int pos)
     }
 
     return dial;
+}
+
+}
 }

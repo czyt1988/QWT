@@ -34,6 +34,11 @@
 #include <QLayout>
 #include <QLabel>
 
+namespace QwtExamples
+{
+namespace Radio
+{
+
 class TuningThermo : public QWidget
 {
   public:
@@ -136,3 +141,7 @@ void TunerBox::setFreq( double frq )
 }
 
 #include "moc_TunerBox.cpp"
+
+}
+}
+

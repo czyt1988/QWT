@@ -7,6 +7,11 @@
 
 #include <QwtPlotItem>
 
+namespace QwtExamples
+{
+namespace Cpuplot
+{
+
 class CpuPieMarker : public QwtPlotItem
 {
 public:
@@ -16,3 +21,7 @@ public:
 
     virtual void draw(QPainter*, const QwtScaleMap&, const QwtScaleMap&, const QRectF&) const override;
 };
+
+}
+}
+

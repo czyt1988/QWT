@@ -89,6 +89,11 @@
 #include "qwt_symbol.h"
 #include "qwt_text.h"
 
+namespace QwtExamples
+{
+namespace FigureGrid
+{
+
 namespace
 {
 // Colors shared by the plots, kept in the muted palette of the other examples
@@ -293,7 +298,7 @@ private:
 };
 }  // namespace
 
-GridWindow::GridWindow(QWidget* parent) : QMainWindow(parent)
+GridWindow::GridWindow(QWidget* parent) : QwtExampleWindow(parent)
 {
     setWindowTitle(tr("QwtFigure retained grid layout example"));
     resize(1280, 820);
@@ -1363,3 +1368,7 @@ void GridWindow::setLiveDragPreview(bool on)
     updateStatus();
     updateNotesPanel();
 }
+
+}
+}
+

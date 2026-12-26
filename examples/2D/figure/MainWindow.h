@@ -1,7 +1,8 @@
 #ifndef MAINWINDOW_H
 #define MAINWINDOW_H
 
-#include <QMainWindow>
+#include "../../common/qwt_example_window.h"
+
 class QAction;
 class QLabel;
 class QwtFigure;
@@ -15,7 +16,13 @@ namespace Ui
 class MainWindow;
 }
 
-class MainWindow : public QMainWindow
+namespace QwtExamples
+{
+namespace Figure
+{
+
+
+class MainWindow : public QwtExampleWindow
 {
     Q_OBJECT
 
@@ -61,5 +68,9 @@ private:
     QAction* m_actionGridDemo { nullptr };
     bool m_gridDemo { false };
 };
+
+
+}
+}
 
 #endif  // MAINWINDOW_H

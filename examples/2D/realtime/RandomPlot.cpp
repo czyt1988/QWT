@@ -16,6 +16,11 @@
 #include <QPen>
 #include <QTimer>
 
+namespace QwtExamples
+{
+namespace Realtime
+{
+
 namespace
 {
 const unsigned int c_rangeMax = 1000;
@@ -140,3 +145,7 @@ void RandomPlot::clear()
 }
 
 #include "moc_RandomPlot.cpp"
+
+}
+}
+

@@ -12,6 +12,11 @@
 #include <QwtPlotDirectPainter>
 #include <QwtPainter>
 
+namespace QwtExamples
+{
+namespace Realtime
+{
+
 namespace
 {
 class CurveData : public QwtArraySeriesData< QPointF >
@@ -115,3 +120,7 @@ void IncrementalPlot::showSymbols(bool on)
 }
 
 #include "moc_IncrementalPlot.cpp"
+
+}
+}
+

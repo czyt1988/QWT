@@ -2,6 +2,12 @@
 #define PICKLINKER_H
 #include "qwt_plot_series_data_picker.h"
 #include <QPointer>
+
+namespace QwtExamples
+{
+namespace Figure
+{
+
 class PickLinker : public QObject
 {
     Q_OBJECT
@@ -19,5 +25,9 @@ public Q_SLOTS:
 private:
     QList< QwtPlotSeriesDataPicker* > m_pickers;
 };
+
+
+}
+}
 
 #endif  // PCIKLINKER_H

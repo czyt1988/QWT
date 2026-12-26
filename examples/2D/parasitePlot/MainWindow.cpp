@@ -1,4 +1,4 @@
-﻿#include "MainWindow.h"
+#include "MainWindow.h"
 #include "ui_MainWindow.h"
 #include "qwt_plot_curve.h"
 #include "qwt_plot_grid.h"
@@ -18,6 +18,7 @@
 #include <QAction>
 #include <QIcon>
 #include <QLabel>
+#include <QStatusBar>
 
 #include "qwt_plot_series_data_picker.h"
 #include "qwt_plot_panner.h"
@@ -25,6 +26,12 @@
 #include "qwt_plot_magnifier.h"
 #include "qwt_plot_axis_wheel_interaction.h"
 // 生成示例数据
+
+namespace QwtExamples
+{
+namespace ParasitePlot
+{
+
 QVector< QPointF > generateSampleData(int count = 100, double amplitude = 1.0, double frequency = 1.0)
 {
     QVector< QPointF > data;
@@ -65,11 +72,13 @@ void setupPlotStyle(QwtPlot* plot, const QString& title, const QColor& color)
     plot->replot();
 }
 
-MainWindow::MainWindow(QWidget* parent) : QMainWindow(parent), ui(new Ui::MainWindow)
+MainWindow::MainWindow(QWidget* parent) : QwtExampleWindow(parent), ui(new Ui::MainWindow)
 {
-    ui->setupUi(this);
+    QWidget* uiRoot = new QWidget(this);
+    ui->setupUi(uiRoot);
+    setCentralWidget(uiRoot);
     mStatusBarLabel = new QLabel();
-    ui->statusbar->addWidget(mStatusBarLabel);
+    statusBar()->addWidget(mStatusBarLabel);
     // create plot
     QPalette pal = ui->centralwidget->palette();
     pal.setColor(QPalette::Window, Qt::white);
@@ -434,4 +443,7 @@ void MainWindow::applyTitleSettings()
 
     mStatusBarLabel->setText(tr("Title applied — axis: %1 | pos: %2 | align: %3")
         .arg(axisAction->text(), posAction->text(), alignAction->text()));
+}
+
+}
 }

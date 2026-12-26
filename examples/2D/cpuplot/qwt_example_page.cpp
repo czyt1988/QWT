@@ -5,19 +5,21 @@
 
 #include "CpuPlot.h"
 
-#include <QApplication>
 #include <QLayout>
 #include <QLabel>
-#include "../../common/qwt_example_screenshot.h"
+#include "../../common/qwt_example_page.h"
 
-int main( int argc, char** argv )
+namespace QwtExamples
 {
-    QApplication app( argc, argv );
+namespace Cpuplot
+{
 
-    QWidget vBox;
-    vBox.setWindowTitle( "Cpu Plot" );
+QWidget* createPage( QWidget* parent )
+{
+    QWidget* vBox = new QWidget( parent );
+    vBox->setWindowTitle( "Cpu Plot" );
 
-    CpuPlot* plot = new CpuPlot( &vBox );
+    CpuPlot* plot = new CpuPlot( vBox );
     plot->setTitle( "History" );
 
     const int margin = 5;
@@ -25,16 +27,20 @@ int main( int argc, char** argv )
 
     QString info( "Press the legend to en/disable a curve" );
 
-    QLabel* label = new QLabel( info, &vBox );
+    QLabel* label = new QLabel( info, vBox );
 
-    QVBoxLayout* layout = new QVBoxLayout( &vBox );
+    QVBoxLayout* layout = new QVBoxLayout( vBox );
     layout->addWidget( plot );
     layout->addWidget( label );
 
-    vBox.resize( 600, 400 );
-    vBox.show();
-
-    QwtExampleScreenshot::start( &vBox );
-
-    return app.exec();
+    vBox->resize( 600, 400 );
+    return vBox;
 }
+
+}
+}
+
+QWT_EXAMPLE_PAGE(
+    "2d/cpuplot", "CPU Plot", "Realtime & Animation",
+    "examples/2D/cpuplot/", QwtExampleFeature::Plot,
+    QwtExamples::Cpuplot::createPage, nullptr, nullptr, false )

@@ -7,6 +7,11 @@
 
 #include <QScrollBar>
 
+namespace QwtExamples
+{
+namespace Realtime
+{
+
 class ScrollBar : public QScrollBar
 {
     Q_OBJECT
@@ -53,3 +58,7 @@ class ScrollBar : public QScrollBar
     double m_maxBase;
     int m_baseTicks;
 };
+
+}
+}
+

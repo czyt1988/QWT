@@ -27,12 +27,15 @@
 #include "TunerBox.h"
 #include "AmplifierBox.h"
 
-#include <QApplication>
-
 #include <QwtGlobal>
 #include <QWidget>
 #include <QLayout>
-#include "../../common/qwt_example_screenshot.h"
+#include "../../common/qwt_example_page.h"
+
+namespace QwtExamples
+{
+namespace Radio
+{
 
 namespace
 {
@@ -80,14 +83,17 @@ public:
 };
 }
 
-int main(int argc, char* argv[])
+QWidget* createPage(QWidget* parent)
 {
-    QApplication app(argc, argv);
-
-    MainWindow window;
-    window.show();
-
-    QwtExampleScreenshot::start( &window );
-
-    return app.exec();
+    MainWindow* window = new MainWindow();
+    window->setParent(parent);
+    return window;
 }
+
+}
+}
+
+QWT_EXAMPLE_PAGE(
+    "2d/radio", "Radio", "Instruments & Controls",
+    "examples/2D/radio/", QwtExampleFeature::Widgets,
+    QwtExamples::Radio::createPage, nullptr, nullptr, false )

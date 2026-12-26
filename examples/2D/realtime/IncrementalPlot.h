@@ -10,6 +10,12 @@
 class QwtPlotCurve;
 class QwtPlotDirectPainter;
 
+namespace QwtExamples
+{
+namespace Realtime
+{
+
+
 class IncrementalPlot : public QwtPlot
 {
     Q_OBJECT
@@ -28,3 +34,7 @@ class IncrementalPlot : public QwtPlot
     QwtPlotCurve* m_curve;
     QwtPlotDirectPainter* m_directPainter;
 };
+
+}
+}
+

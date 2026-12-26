@@ -10,13 +10,17 @@
 #include <QwtThermo>
 #include <QwtColorMap>
 
-#include <QApplication>
 #include <QWidget>
 #include <QFont>
 #include <QLabel>
 #include <QGroupBox>
 #include <QLayout>
-#include "../../common/qwt_example_screenshot.h"
+#include "../../common/qwt_example_page.h"
+
+namespace QwtExamples
+{
+namespace Sysinfo
+{
 
 namespace
 {
@@ -157,15 +161,17 @@ namespace
     };
 }
 
-int main( int argc, char* argv[] )
+QWidget* createPage( QWidget* parent )
 {
-    QApplication app( argc, argv );
-
-    SystemBox box;
-    box.resize( box.sizeHint().expandedTo( QSize( 600, 400 ) ) );
-    box.show();
-
-    QwtExampleScreenshot::start( &box );
-
-    return app.exec();
+    SystemBox* box = new SystemBox( parent );
+    box->resize( box->sizeHint().expandedTo( QSize( 600, 400 ) ) );
+    return box;
 }
+
+}
+}
+
+QWT_EXAMPLE_PAGE(
+    "2d/sysinfo", "System Info", "Instruments & Controls",
+    "examples/2D/sysinfo/", QwtExampleFeature::Widgets,
+    QwtExamples::Sysinfo::createPage, nullptr, nullptr, false )

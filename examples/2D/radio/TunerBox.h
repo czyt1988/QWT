@@ -13,6 +13,12 @@
 
 class QwtWheel;
 class QwtSlider;
+
+namespace QwtExamples
+{
+namespace Radio
+{
+
 class TuningThermo;
 
 class TunerBox : public QFrame
@@ -36,3 +42,7 @@ class TunerBox : public QFrame
     TuningThermo* m_thermoTune;
     QwtSlider* m_sliderFrequency;
 };
+
+}
+}
+
