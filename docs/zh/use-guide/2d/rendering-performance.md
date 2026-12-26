@@ -62,7 +62,7 @@ QWT 7 的 `QwtPlotCurve` 默认开启 `ClipPolygons | FilterPointsLTTB`。`Filte
 
 ### 性能一览
 
-测试条件：当前开发版、Qt 6.7.3、MSVC Release；离屏 `QwtPlot` 984×802（canvas 935×777），2 px 蓝色抗锯齿折线、点线网格、`QVector<QPointF>` 数据源；每个值为 9–21 帧中位数。表中是**相对当前默认 `FilterPointsLTTB` 的整帧耗时（括号内为本次运行的绝对 ms）**。绝对毫秒受机器和负载影响；请比较同一张表内的相对值，也不要与旧的 Qt 5 表格混比。
+测试条件：当前开发版、Qt 6.7.3、MSVC Release；离屏 `QwtPlot` 984×802（canvas 935×777），2 px 蓝色抗锯齿折线、点线网格、`QVector<QPointF>` 数据源；每个值为 9–21 帧中位数。表中是**相对当前默认 `FilterPointsLTTB` 的整帧耗时（括号内为本次运行的绝对 ms）**。绝对毫秒受机器和负载影响；请比较同一张表内的相对值，也不要与旧的 Qt 5 表格混比。`chartbench 1M` 行是对比基准程序 [`chartbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/chartbench) 生成的数据集名称，该程序现位于独立仓库 [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark)。
 
 | 数据 | `FilterPointsLTTB`（默认） | `FilterPointsMinMaxLTTB` | `FilterPointsAdaptive` | `FilterPointsPixel` | 无降采样 |
 |---|---:|---:|---:|---:|---:|
@@ -127,7 +127,7 @@ curve->setPaintAttribute(QwtPlotCurve::FilterPointsLTTB, true);
 
 ### 亲手验证
 
-- `examples/bench/renderbench` 是专门的耗时基准：可调点数（1,000–10,000,000）、帧数与波形；覆盖 `FilterPoints`、`FilterPointsAggressive`、`FilterPointsPixel`、`FilterPointsLTTB`、`FilterPointsMinMaxLTTB`（不含 Adaptive）。
+- [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench)（现位于独立仓库 [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark)）是专门的耗时基准：可调点数（1,000–10,000,000）、帧数与波形；覆盖 `FilterPoints`、`FilterPointsAggressive`、`FilterPointsPixel`、`FilterPointsLTTB`、`FilterPointsMinMaxLTTB`（不含 Adaptive）。
 - `examples/2D/downsample_demo` 能切换包括 **`FilterPointsAdaptive`** 在内的全部现代削减，显示实际映射点数，并报告当前「数据集/算法/视图」组合的绘制耗时，是比较 Adaptive 与 LTTB 的最快入口。
 - 在同一数据上切换 `Method`，可以直接看到窄峰与斜坡保留方式的差异；再用 `pixel align` 开关对比默认 LTTB 的两种情况，可以看到独立的像素对齐阶段（见下方提示）。
 
@@ -254,7 +254,7 @@ directPainter->draw(curve, fromIndex, toIndex);
 
 ## 7. 调优清单
 
-按顺序检查，做完一步测一步（`renderbench` / `Run Benchmark` 都能给出数字）：
+按顺序检查，做完一步测一步（[`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) / `Run Benchmark` 都能给出数字）：
 
 1. 数据量超过画布宽度的 10 倍？→ 确认降采样开启（默认已开，别被 `setPaintAttribute(QwtPlotCurve::FilterPoints, ...)` 之类的旧代码覆盖掉）；
 2. x 是否单调？数据源是否为原始指针容器？→ 否则先改数据侧（第 6 节）；
@@ -267,7 +267,7 @@ directPainter->draw(curve, fromIndex, toIndex);
 
 | 示例 | 演示内容 |
 |------|---------|
-| `examples/bench/renderbench` | 各降采样方法的耗时基准与肉眼对比（不含 `FilterPointsAdaptive`） |
+| [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench)（独立仓库） | 各降采样方法的耗时基准与肉眼对比（不含 `FilterPointsAdaptive`） |
 | `examples/2D/curvesmoothing` | 渲染平滑全参数交互调参与基准 |
 | `examples/2D/nanperf` | NaN 比例 × 过滤属性的性能扫描 |
 | `examples/2D/oscilloscope` | `QwtPlotDirectPainter` 增量绘制示波器 |

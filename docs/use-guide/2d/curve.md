@@ -459,7 +459,7 @@ Below is a real-world performance comparison with 1,000,000 data points (canvas 
 
 > **Note — Run Your Own Tests**
 >
-> You can run the `examples/bench/renderbench` example to benchmark rendering methods on your own hardware. The tool supports configurable data size, frame count, and waveform type, with both single-method and batch comparison modes. It generates a detailed Markdown report upon completion.
+> You can run the [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) tool from the standalone [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark) repository to benchmark rendering methods on your own hardware. The tool supports configurable data size, frame count, and waveform type, with both single-method and batch comparison modes. It generates a detailed Markdown report upon completion.
 
 ### 7. Legend Style Configuration
 

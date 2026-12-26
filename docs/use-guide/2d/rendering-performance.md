@@ -62,7 +62,7 @@ All four modern reductions respect the device pixel ratio (`setDevicePixelRatio(
 
 ### Performance at a glance
 
-Measured on the current development build with Qt 6.7.3, MSVC Release, an offscreen `QwtPlot` of 984×802 (935×777 canvas), a 2 px antialiased blue line, a dotted grid and `QVector<QPointF>` samples; each value is the median of 9–21 frames. The table shows **full-frame time relative to the current default `FilterPointsLTTB` (the bracketed number is the absolute ms of that run)**. Absolute milliseconds depend on the machine and its load; compare the ratios, not the raw numbers, and do not mix them with older Qt 5 tables.
+Measured on the current development build with Qt 6.7.3, MSVC Release, an offscreen `QwtPlot` of 984×802 (935×777 canvas), a 2 px antialiased blue line, a dotted grid and `QVector<QPointF>` samples; each value is the median of 9–21 frames. The table shows **full-frame time relative to the current default `FilterPointsLTTB` (the bracketed number is the absolute ms of that run)**. Absolute milliseconds depend on the machine and its load; compare the ratios, not the raw numbers, and do not mix them with older Qt 5 tables. The `chartbench 1M` row is a data-set name from the comparison harness, [`chartbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/chartbench), which now lives in the standalone [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark) repository.
 
 | Dataset | `FilterPointsLTTB` (default) | `FilterPointsMinMaxLTTB` | `FilterPointsAdaptive` | `FilterPointsPixel` | No reduction |
 |---|---:|---:|---:|---:|---:|
@@ -127,7 +127,7 @@ If several filter attributes are on at once, the internals resolve them by the f
 
 ### Verify it yourself
 
-- `examples/bench/renderbench` is the dedicated timing benchmark: adjustable point count (1,000–10,000,000), frame count and waveform; it covers `FilterPoints`, `FilterPointsAggressive`, `FilterPointsPixel`, `FilterPointsLTTB` and `FilterPointsMinMaxLTTB` (it does not include Adaptive).
+- [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) (now in the standalone [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark) repository) is the dedicated timing benchmark: adjustable point count (1,000–10,000,000), frame count and waveform; it covers `FilterPoints`, `FilterPointsAggressive`, `FilterPointsPixel`, `FilterPointsLTTB` and `FilterPointsMinMaxLTTB` (it does not include Adaptive).
 - `examples/2D/downsample_demo` switches all modern reductions including **`FilterPointsAdaptive`**, shows the number of mapped points, and reports the paint time of the current dataset/algorithm/view combination, so it is the quickest place to compare Adaptive against LTTB on your signal shape.
 - Toggling `Method` on the same data shows how differently narrow peaks and ramps survive; selecting `FilterPointsLTTB` with and without the pixel-alignment switch also demonstrates the separate alignment stage (next tip).
 
@@ -254,7 +254,7 @@ The full menu of data ingestion options (`setSamples` overloads, custom `QwtSeri
 
 ## 7. Tuning Checklist
 
-Work through it in order, measuring after each step (`renderbench` and the `Run Benchmark` buttons both give numbers):
+Work through it in order, measuring after each step ([`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) and the `Run Benchmark` buttons both give numbers):
 
 1. More than 10× as many points as canvas columns? → Confirm downsampling is on (default; make sure legacy calls like `setPaintAttribute(QwtPlotCurve::FilterPoints, ...)` did not override it);
 2. Is x monotonic? Is the data source a raw-pointer container? → Fix the data side first (Section 6);
@@ -267,7 +267,7 @@ Work through it in order, measuring after each step (`renderbench` and the `Run 
 
 | Example | What it shows |
 |---------|---------------|
-| `examples/bench/renderbench` | Timing benchmark and visual comparison of the reduction methods (not including `FilterPointsAdaptive`) |
+| [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) (standalone repository) | Timing benchmark and visual comparison of the reduction methods (not including `FilterPointsAdaptive`) |
 | `examples/2D/curvesmoothing` | Interactive tuning and benchmarking of all smoothing parameters |
 | `examples/2D/nanperf` | NaN ratio × filter attribute performance sweep |
 | `examples/2D/oscilloscope` | `QwtPlotDirectPainter` incremental oscilloscope |

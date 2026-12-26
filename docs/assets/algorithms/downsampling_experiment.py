@@ -4,7 +4,9 @@ Numerical experiments for the curve downsampling article.
 The four reduction strategies are replicated exactly as they are implemented
 in src/plot/qwt_point_mapper.cpp ( same bucket arithmetic, same rounding ).
 Only the fidelity is measured here - the timings quoted in the article come
-from the C++ implementation ( examples/bench/renderbench ).
+from the C++ implementation ( the renderbench example, now in the standalone
+qt-plot-benchmark repository:
+https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench ).
 
 Metrics ( all defined on the paint device, i.e. in pixel rows ):
 

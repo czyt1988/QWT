@@ -449,7 +449,7 @@ debugCurve->setPaintAttribute(QwtPlotCurve::FilterPointsLTTB, false);
 
 > **说明 — 自行测试**
 >
-> 你可以运行 `examples/bench/renderbench` 示例来测试不同渲染方法的性能。该工具支持配置数据量、帧数、波形类型，并提供单方法测试和批量对比模式，运行结束后会生成详细的 Markdown 格式报告。
+> 你可以运行独立仓库 [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark) 中的 [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) 工具来测试不同渲染方法的性能。该工具支持配置数据量、帧数、波形类型，并提供单方法测试和批量对比模式，运行结束后会生成详细的 Markdown 格式报告。
 
 ### 7. 图例样式配置
 

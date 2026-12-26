@@ -138,7 +138,7 @@ downsample_demo --batch out_noround --noround
 | 示例 | 展示内容 |
 |---------|---------------|
 | `examples/2D/downsample_demo` | 密集与稀疏谱线、全部降采样属性、实时像素对齐开关 |
-| `examples/bench/renderbench` | 各降采样算法的耗时基准 |
+| [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench)（独立仓库） | 各降采样算法的耗时基准 |
 | `examples/2D/curvesmoothing` | 去除降采样后残留的像素噪声 |
 
 ## 深入了解

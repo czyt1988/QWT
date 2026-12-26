@@ -26,7 +26,7 @@ QWT 技术报告面向希望深入理解库内部原理的开发者，按学术�
 3. 基准注明环境：性能数据必须注明 QWT/Qt 版本、编译配置、画布尺寸与硬件类别，并声明"绝对数值随硬件变化、相对关系稳定"。
 4. 图表分工：数据图（曲线、散点、热力图、对比条形图）用 matplotlib 生成 PNG；流程图、架构图、时序图用 mermaid 内嵌。图片统一放 `docs/assets/algorithms/`，文件名以 `fig_` 开头。
 5. 诚实的失效分析：每篇报告必须包含方法/实现的失效模式清单，不回避负面数据。
-6. 引用具体：引用源码给出文件路径（如 `src/plot/qwt_point_mapper.cpp`），引用示例给出目录（如 `examples/bench/renderbench`）。
+6. 引用具体：引用源码给出文件路径（如 `src/plot/qwt_point_mapper.cpp`），引用示例给出目录（如 `examples/2D/nanperf`；基准程序位于独立仓库 [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark)，例如 [`renderbench/`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench)）。
 
 ## 现有报告
 
@@ -36,10 +36,10 @@ QWT 技术报告面向希望深入理解库内部原理的开发者，按学术�
 
 | 报告 | 主题 | 关键源码 | 配套示例 |
 |------|------|----------|----------|
-| [LTTB 降采样算法原理与 QWT7 的 MinMax 桶实现](curve-downsampling.md) | 可视化带宽瓶颈、经典 LTTB 推导、MinMax 桶变体的三条性质、SIMD argmin/argmax、像素级保真度实验 | `src/plot/qwt_point_mapper.cpp`、`src/core/qwt_simd_argminmax.cpp` | `examples/bench/renderbench`、`examples/2D/nanperf` |
+| [LTTB 降采样算法原理与 QWT7 的 MinMax 桶实现](curve-downsampling.md) | 可视化带宽瓶颈、经典 LTTB 推导、MinMax 桶变体的三条性质、SIMD argmin/argmax、像素级保真度实验 | `src/plot/qwt_point_mapper.cpp`、`src/core/qwt_simd_argminmax.cpp` | [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench)、`examples/2D/nanperf` |
 | [曲线管线中的像素吸附：`QwtPointMapper::RoundPoints` 与密集曲线阶梯](point-mapper-rounding.md) | 顶点吸附到设备像素格点的形式化、为何密集抗锯齿曲线退化而稀疏曲线不受影响、逐路径映射器开销与折线几何统计、渲染混合比例实验、AA 感知的对齐规则 | `src/plot/qwt_point_mapper.cpp`、`src/plot/qwt_plot_curve.cpp`、`src/plot/qwt_painter.cpp` | `examples/2D/downsample_demo` |
 | [曲线渲染平滑：高斯卷积、Savitzky-Golay 回归与特征保护](curve-smoothing.md) | 偏差-方差分解、两种滤波核的完整推导（矩条件、噪声增益恒等式）、MAD 特征保护、端到端像素实验 | `src/plot/qwt_curve_smoothing.cpp` | `examples/2D/curvesmoothing` |
-| [SIMD argmin/argmax 向量化基准](simd-argminmax.md) | AVX2 / SSE4.2 / 标量三路运行时派发实测：加速比-数组长度、缓存层级带宽与 roofline、桶大小敏感性与"SIMD 是否划算"的定量判据、三路 NaN 语义差异矩阵 | `src/core/qwt_simd_argminmax.*`、`src/plot/qwt_point_mapper.cpp` | `examples/bench/renderbench` |
+| [SIMD argmin/argmax 向量化基准](simd-argminmax.md) | AVX2 / SSE4.2 / 标量三路运行时派发实测：加速比-数组长度、缓存层级带宽与 roofline、桶大小敏感性与"SIMD 是否划算"的定量判据、三路 NaN 语义差异矩阵 | `src/core/qwt_simd_argminmax.*`、`src/plot/qwt_point_mapper.cpp` | [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) |
 | [Raster 与 OpenGL 渲染管线](raster-vs-opengl.md) | 两条画布管线的帧时间分解（变换/光栅化/合成/blit）、GL canvas 的 QPainter-on-FBO 真实结构、点数×曲线数×画布尺寸矩阵与选型交叉点判据 | `src/plot/qwt_plot_canvas.*`、`src/plot/qwt_plot_opengl_canvas.*` | `examples/2D/refreshtest`、`examples/2D/realtime` |
 | [NaN 数据的渲染语义与性能代价](nan-rendering.md) | NaN"跳过而非切段"的桥接语义矩阵（5 种绘制属性 × NaN 分布模式）、视觉伪差像素级扫描、NaN 比例-帧时间曲线族与 boundingRect 分解 | `src/plot/qwt_point_mapper.cpp`、`src/plot/qwt_plot_curve.cpp` | `examples/2D/nanperf` |
 | [实时流式数据渲染策略](realtime-streaming.md) | 环形缓冲 / WindowedSeriesData / 全量 setData 三种数据通路的成本剖析、DirectPainter 增量重绘的真实边界、帧预算与端到端延迟模型（144 个配置实测） | `src/plot/qwt_plot_directpainter.*`、`src/core/qwt_series_data.h` | `examples/2D/oscilloscope`、`examples/2D/realtime`、`examples/2D/cpuplot` |
@@ -47,11 +47,11 @@ QWT 技术报告面向希望深入理解库内部原理的开发者，按学术�
 
 ### 与其他库的横向对比
 
-上面各组报告都是在 QWT 内部做自我测量：同一套实现、不同配置。下面这篇把 QWT 与备选方案放在一起测，由 `examples/bench/chartbench` 中的基准程序按相同的协议驱动四个库。
+上面各组报告都是在 QWT 内部做自我测量：同一套实现、不同配置。下面这篇把 QWT 与备选方案放在一起测，由独立仓库 [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark) 中 [`chartbench/`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/chartbench) 的基准程序按相同的协议驱动四个库。基准程序、完整报告、原始数据与分析脚本均在该仓库维护；[原 URL 上的页面](plot-library-benchmark.md)保留为迁移说明与摘要。
 
 | 报告 | 主题 | 关键源码 | 配套示例 |
 |------|------|----------|----------|
-| [Qt 绘图库渲染性能对比](plot-library-benchmark.md) | Qwt 与 QCustomPlot 2.1、Qt Charts 6.7、QIm（ImPlot）的八维对比（点数、曲线数、画布尺寸、数据交接与重绘、降采样的代价*与*逐像素保真度、帧时间分布、每采样内存、启动开销），外加栅格与 OpenGL 后端对比，以及 Qt Charts OpenGL 序列路径的实测阴性结果 | `src/plot/qwt_point_mapper.cpp`、`src/plot/qwt_plot_curve.cpp`、`examples/bench/chartbench/`、QCustomPlot `QCPGraph::getOptimizedLineData`、ImPlot `RendererLineStrip` | `examples/bench/chartbench` |
+| [Qt 绘图库渲染性能对比](https://github.com/czyt1988/qt-plot-benchmark/blob/main/docs/zh/tech-report/plot-library-benchmark.md)（已迁移；[摘要页](plot-library-benchmark.md)保留在原 URL） | Qwt 与 QCustomPlot 2.1、Qt Charts 6.7、QIm（ImPlot）的八维对比（点数、曲线数、画布尺寸、数据交接与重绘、降采样的代价*与*逐像素保真度、帧时间分布、每采样内存、启动开销），外加栅格与 OpenGL 后端对比，以及 Qt Charts OpenGL 序列路径的实测阴性结果 | `src/plot/qwt_point_mapper.cpp`、`src/plot/qwt_plot_curve.cpp`、[`chartbench/`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/chartbench)、QCustomPlot `QCPGraph::getOptimizedLineData`、ImPlot `RendererLineStrip` | [`chartbench/`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/chartbench) |
 
 ### 算法与数据语义
 
@@ -91,16 +91,6 @@ python roundpoints_experiment.py      # 由 roundpoints_*.csv 生成像素吸附
 python roundpoints_render_metrics.py  # 从 downsample_demo 批处理图像计算像素指标
 ```
 
-横向对比那篇读的不是一次性采集的 CSV，它自己会运行程序，因此复现路径是：
-
-```bash
-pip install matplotlib numpy pandas pillow
-git submodule update --init examples/bench/chartbench/qim
-cmake -S . -B build -DCMAKE_PREFIX_PATH=<Qt>            # 然后:
-cmake --build build --config Release --target chartbench chartbench_qcpgl
-examples/bench/chartbench/run-bench.sh build docs/assets/bench/data
-python docs/assets/bench/chartbench_fidelity.py          # 由导出的渲染图算像素指标
-python docs/assets/bench/chartbench_experiment.py        # 全部插图 + 文中引用的数值
-```
+横向对比那篇读的不是一次性采集的 CSV，它自己会运行程序，因此其复现流程随基准程序一起在独立仓库 [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark) 维护，不再属于 Qwt 的构建或本文档树。构建、运行与复现说明见新仓库的 [README-CN.md](https://github.com/czyt1988/qt-plot-benchmark/blob/main/README-CN.md)（英文：[README.md](https://github.com/czyt1988/qt-plot-benchmark/blob/main/README.md)）；完整报告见 [docs/zh/tech-report/plot-library-benchmark.md](https://github.com/czyt1988/qt-plot-benchmark/blob/main/docs/zh/tech-report/plot-library-benchmark.md)（[英文](https://github.com/czyt1988/qt-plot-benchmark/blob/main/docs/tech-report/plot-library-benchmark.md)）。报告的[摘要页](plot-library-benchmark.md)仍保留在原 URL。
 
 性能类报告另附 C++ 基准与本机原始数据：`simd_bench.cpp`、`raster_opengl_bench.cpp`、`nan_bench.cpp`、`streaming_bench.cpp`、`surface3d_bench.cpp`（计时）、`roundpoints_bench.cpp`、`roundpoints_render_check.cpp`（计时 / 渲染探针）与 `clipper_check.cpp`、`scaleengine_check.cpp`、`surface_export_check.cpp`、`lighting_render_check.cpp`、`boxstats_check.cpp`、`nan_mapper_check.cpp`（正确性交叉验证，不计时）。编译命令写在各 `.cpp` 文件头部注释（MSVC 2019 + Qt 5.15，依赖仓库构建产物）；`*_results.csv` 的 `#` 头注记录了采集机器的硬件、编译配置与计时协议。在另一台机器上复现的路径：重新编译运行 bench 得到新 CSV，再重跑对应 Python 脚本重新生成插图与分析数值；交叉验证 harness 可直接运行比对语义。新增报告的实验脚本也应放入此目录，命名与报告主题对应，并在报告"实验"一节注明脚本名。

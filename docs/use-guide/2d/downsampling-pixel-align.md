@@ -138,7 +138,7 @@ The two directories differ only in the global alignment switch, which makes the 
 | Example | What it shows |
 |---------|---------------|
 | `examples/2D/downsample_demo` | Dense vs sparse spectra, all reduction attributes, live pixel-align switch |
-| `examples/bench/renderbench` | Timing benchmark of the reduction algorithms |
+| [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) (standalone repository) | Timing benchmark of the reduction algorithms |
 | `examples/2D/curvesmoothing` | Removing pixel noise that survives reduction |
 
 ## Deep Dives

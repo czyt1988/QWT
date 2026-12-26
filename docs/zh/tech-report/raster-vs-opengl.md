@@ -412,7 +412,7 @@ plot->setCanvas(canvas);
 
 ### 7.2 增量重绘与流式数据
 
-`examples/2D/oscilloscope`（`Plot.cpp:118, 187-212`）是 DirectPainter 的标准用法：只画新增采样段，并按数据包围盒设置裁剪区域以减少 backing store 拷贝量；`examples/2D/realtime/IncrementalPlot.cpp:44, 92` 是生长曲线的同款模式。前提条件写在类注释里（`qwt_plot_directpainter.h:51-53`）：期间不能有任何触发 replot 的操作、也没有需要擦除的内容。滚动窗口场景（数据回卷）应改用整帧 replot 或 `examples/bench/renderbench` 的 `WindowedSeriesData` 模式，本文 4.8 节的 window 数据即该模式的成本画像。
+`examples/2D/oscilloscope`（`Plot.cpp:118, 187-212`）是 DirectPainter 的标准用法：只画新增采样段，并按数据包围盒设置裁剪区域以减少 backing store 拷贝量；`examples/2D/realtime/IncrementalPlot.cpp:44, 92` 是生长曲线的同款模式。前提条件写在类注释里（`qwt_plot_directpainter.h:51-53`）：期间不能有任何触发 replot 的操作、也没有需要擦除的内容。滚动窗口场景（数据回卷）应改用整帧 replot 或独立仓库 [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark) 中 [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) 的 [`WindowedSeriesData`](https://github.com/czyt1988/qt-plot-benchmark/blob/main/renderbench/WindowedSeriesData.h) 模式，本文 4.8 节的 window 数据即该模式的成本画像。
 
 ```cpp
 #include <qwt_plot_directpainter.h>
@@ -452,13 +452,13 @@ dp->drawSeries(curve, m_paintedPoints - 1, numPoints - 1);
 
 ## 8. 小结
 
-GL 画布在 QWT 7 中是 QPainter-on-FBO：它把折线光栅化从 CPU 搬到 GPU（重载区 item 段快 2.2–4.6 倍、抗锯齿近乎免费），代价是每帧固定的 resolve/blit/合成开销与对机器 GPU 状态的敏感。在 Intel UHD 770 上，900×500 单曲线小数据量场景 raster 画布全面占优（最多 4.8 倍）；曲线数 ≥10 且总采样数越过 $10^6$（1080p 下 $3 \times 10^5$，不限曲线数）、或需要抗锯齿时 GL 反超（最多 0.43 倍）；$10^8$ 点以上两后端都被变换段主导，优化方向应转向降采样。增量重绘是 raster 画布的专属优势区，GL 画布上的 DirectPainter 路径不稳定。这些边界全部建立在核显 + Qt5 + Windows/DWM 的实测上；独显、Qt6、Linux 合成器下的数值需要按同一方法重测。bench 源码、原始数据与分析脚本随仓库提供，判据的每个数字都可复算。
+GL 画布在 QWT 7 中是 QPainter-on-FBO：它把折线光栅化从 CPU 搬到 GPU（重载区 item 段快 2.2–4.6 倍、抗锯齿近乎免费），代价是每帧固定的 resolve/blit/合成开销与对机器 GPU 状态的敏感。在 Intel UHD 770 上，900×500 单曲线小数据量场景 raster 画布全面占优（最多 4.8 倍）；曲线数 ≥10 且总采样数越过 $10^6$（1080p 下 $3 \times 10^5$，不限曲线数）、或需要抗锯齿时 GL 反超（最多 0.43 倍）；$10^8$ 点以上两后端都被变换段主导，优化方向应转向降采样。增量重绘是 raster 画布的专属优势区，GL 画布上的 DirectPainter 路径不稳定。这些边界全部建立在核显 + Qt5 + Windows/DWM 的实测上；独显、Qt6、Linux 合成器下的数值需要按同一方法重测。bench 源码、原始数据与分析脚本随仓库提供，判据的每个数字都可复算；7.2 节引用的 [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) 对比程序现位于独立仓库 [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark)。
 
 ## 9. 参考文献
 
 1. QWT 源码：`src/plot/qwt_plot_canvas.h/.cpp`（backing store、paintEvent、replot）、`src/plot/qwt_plot_opengl_canvas.h/.cpp`（FBO、QOpenGLPaintDevice、blit、空 initializeGL）、`src/plot/qwt_plot_abstract_canvas.h/.cpp`（GL 基类属性、drawCanvas/drawUnstyled）、`src/plot/qwt_plot_directpainter.h/.cpp`（增量重绘两路径）、`src/plot/qwt_plot.cpp`（replot/drawCanvas/drawItems）、`src/plot/qwt_plot_curve.cpp`（drawLines 映射器标志）、`src/plot/qwt_painter.cpp`（drawPolyline 分段策略）、`src/plot/CMakeLists.txt:271-284`（QWT_CONFIG_QWTOPENGL）。
 2. Qt 文档：`QOpenGLWidget`（FBO 渲染与顶层窗口合成行为、paintGL 内 QPainter 约束）、`QOpenGLPaintDevice` / `QOpenGLFramebufferObject`（blitFramebuffer 与 MSAA resolve）。
-3. 示例：`examples/2D/refreshtest`（画布/缓存/立即重绘开关面板）、`examples/2D/oscilloscope`（DirectPainter 增量绘制）、`examples/2D/realtime`（IncrementalPlot）、`examples/bench/renderbench`（WindowedSeriesData 滚动窗口与降采样对比）。
+3. 示例：`examples/2D/refreshtest`（画布/缓存/立即重绘开关面板）、`examples/2D/oscilloscope`（DirectPainter 增量绘制）、`examples/2D/realtime`（IncrementalPlot）、[`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench)（WindowedSeriesData 滚动窗口与降采样对比；现位于独立仓库 [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark)）。
 4. 本文配套基准：`docs/assets/algorithms/raster_opengl_bench.cpp`、`raster_opengl_results.csv`（253 行原始数据）、`raster_opengl_experiment.py`（分析与出图）。
 5. 《LTTB 降采样算法原理与 QWT7 的 MinMax 桶实现》（curve-downsampling.md）：变换段的算法与 SIMD 实现。
 

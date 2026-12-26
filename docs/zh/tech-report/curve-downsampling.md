@@ -47,7 +47,7 @@ $$
 f_{\text{Nyquist}} = \frac{1}{2 \cdot \Delta x_{\text{pixel}}} \quad \text{[周期/像素列]}
 $$
 
-当 $N \gg W$ 时，平均每个像素列落入 $N/W$ 个采样点。这些点携带的空间频率远高于 $f_{\text{Nyquist}}$，对最终的像素输出没有贡献，只会让光栅化器做无用功：坐标变换、浮点运算、线段求交、抗锯齿混合，全部按 $N$ 次计算。实测（`examples/bench/renderbench`，680×490 画布、100 万点、100 帧）：
+当 $N \gg W$ 时，平均每个像素列落入 $N/W$ 个采样点。这些点携带的空间频率远高于 $f_{\text{Nyquist}}$，对最终的像素输出没有贡献，只会让光栅化器做无用功：坐标变换、浮点运算、线段求交、抗锯齿混合，全部按 $N$ 次计算。实测（[`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench)，680×490 画布、100 万点、100 帧）：
 
 | 方法 | 总耗时 (ms) | 单帧 (ms) | FPS |
 |------|------------|-----------|-----|
@@ -59,7 +59,7 @@ $$
 
 （数据来自 QWT7.2.1 + Qt 5.15.16 的 renderbench 示例；不同硬件上绝对数值有差异，相对关系一致。）
 
-上表的数字由仓库自带的基准示例程序 `examples/bench/renderbench` 实测而来，它是 `examples/bench/` 下专门用于对比各种降采样算法的演示程序：
+上表的数字由独立仓库 [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark) 中的基准程序 [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) 实测而来，它专门用于对比各种降采样算法：
 
 ![renderbench 示例：五种降采样算法的实时基准对比](../../assets/screenshots/renderbench.png)
 
@@ -545,6 +545,8 @@ flowchart TD
 
 **测量条件**：Windows 11 x64，MSVC 2019 Release，Qt 6.7.3；`QElapsedTimer` 计时的离屏 `QwtPlot::render()`，窗口 984×802、canvas 935×777，2 px 蓝色抗锯齿折线，点线网格，固定坐标范围；数据源为 `QVector<QPointF>`（通用 `sample()` 路径），DPR=1；每种组合预热 3 帧后取 9–21 帧中位数，整套测试在同一进程内完成。纯削减用 `QwtPointMapper::toPolygonF()` 单独测量。
 
+> **关于数据集名称。** 表 3、表 4 中的 `chartbench 1M` 行以及正文中的"chartbench 数据"指的是对比基准程序 [`chartbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/chartbench) 生成的一组数据，该程序现位于独立仓库 [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark)。这些标签沿用原实验的命名，未作改动。
+
 **表 3：纯削减耗时（ms / 输出点数）**
 
 | 数据 | 当前默认 `FilterPointsLTTB` | `FilterPointsMinMaxLTTB` | `FilterPointsAdaptive` | `FilterPointsPixel` | 无降采样 |
@@ -656,7 +658,7 @@ const QwtArgMinMaxResult r = qwtSimdArgMinMax(v.data(), int(v.size()));
 | 像素级包络最稳、噪声优先、最少点数 | `FilterPointsPixel` |
 | 需要导出 PDF/SVG（浮点路径） | `FilterPointsLTTB` 或 `FilterPointsAdaptive`（亚像素精确映射） |
 | 数据点数 < 4 × 画布宽度 | 无需降采样（降采样算法会自行回退普通映射；Adaptive 密度门控） |
-| 性能基准 | `examples/bench/renderbench`（不含 Adaptive）；Adaptive 可用 `examples/2D/downsample_demo` 的逐次绘制耗时观察，完整当前对比见 6.4 |
+| 性能基准 | [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench)（独立仓库；不含 Adaptive）；Adaptive 可用 `examples/2D/downsample_demo` 的逐次绘制耗时观察，完整当前对比见 6.4 |
 
 ## 8. 小结
 
@@ -666,7 +668,7 @@ MinMax 桶在 $N_b = 2W$ 时的实测结果：在 100 万点曲线上，重绘�
 
 1. Steinarsson, S. *Downsampling Time Series for Visual Representation.* MSc thesis, University of Iceland, 2013.
 2. QWT7 源码：`src/plot/qwt_point_mapper.cpp`（`qwtLttbReduce`、`qwtMinMaxBucketReduce`、`qwtAdaptiveColumnReduce`、`qwtPixelColumnReduce`、`qwtFindVisibleRange`）、`src/core/qwt_simd_argminmax.cpp`。
-3. QWT7 基准示例：`examples/bench/renderbench`（各降采样方法的实时耗时与批量对比；不含 Adaptive）、`examples/2D/downsample_demo`（含 Adaptive 的逐次绘制耗时）。
+3. QWT7 基准示例：[`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench)（各降采样方法的实时耗时与批量对比；不含 Adaptive；现位于独立仓库 [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark)）、`examples/2D/downsample_demo`（含 Adaptive 的逐次绘制耗时）。
 4. QWT7 NaN 渲染示例：`examples/2D/nanperf`（NaN 比例可调，对五种绘制属性组合做扫描对比：`ClipPolygons` 基线、`FilterPoints`、`FilterPointsAggressive`、`FilterPointsPixel`、`FilterPointsLTTB`）。
 5. CHANGES.md，v7.3.0："Added `FilterPointsPixel` and `FilterPointsLTTB` paint attributes…"
 

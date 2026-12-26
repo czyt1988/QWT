@@ -47,7 +47,7 @@ $$
 f_{\text{Nyquist}} = \frac{1}{2 \cdot \Delta x_{\text{pixel}}} \quad \text{[cycles / pixel column]}
 $$
 
-When $N \gg W$, on average $N/W$ samples land in every pixel column. Their spatial frequency content is far above $f_{\text{Nyquist}}$ and contributes nothing to the final pixels, yet the rasterizer pays for all of it: coordinate transforms, floating point, segment intersection and antialiasing, all $N$-fold. Measured with `examples/bench/renderbench` (680×490 canvas, 1,000,000 points, 100 frames):
+When $N \gg W$, on average $N/W$ samples land in every pixel column. Their spatial frequency content is far above $f_{\text{Nyquist}}$ and contributes nothing to the final pixels, yet the rasterizer pays for all of it: coordinate transforms, floating point, segment intersection and antialiasing, all $N$-fold. Measured with [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) (680×490 canvas, 1,000,000 points, 100 frames):
 
 | Method | Total (ms) | Per frame (ms) | FPS |
 |--------|-----------|----------------|-----|
@@ -59,7 +59,7 @@ When $N \gg W$, on average $N/W$ samples land in every pixel column. Their spati
 
 (Absolute numbers depend on hardware; the ordering is stable. QWT7.2.1 + Qt 5.15.16, renderbench example.)
 
-Those numbers were measured with the benchmark example that ships in the repository, `examples/bench/renderbench`, the program under `examples/bench/` dedicated to comparing the downsampling algorithms:
+Those numbers were measured with [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench), the program in the standalone [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark) repository dedicated to comparing the downsampling algorithms:
 
 ![renderbench example: live benchmark of the five reduction strategies](../assets/screenshots/renderbench.png)
 
@@ -548,6 +548,8 @@ Tables 1 and 2 of Section 6.2 come from an early experiment (QWT 7.2.1 + Qt 5.15
 
 **Setup.** Windows 11 x64, MSVC 2019 Release, Qt 6.7.3; offscreen `QwtPlot::render()` timed with `QElapsedTimer`, 984×802 window, 935×777 canvas, 2 px antialiased blue polyline, dotted grid, fixed axis ranges; `QVector<QPointF>` source (the generic `sample()` path), DPR=1; 3 warm-up frames and the median of 9–21 measured frames, the whole matrix in one process. Mapper-only times use `QwtPointMapper::toPolygonF()`.
 
+> **Note on data-set names.** The `chartbench 1M` rows in Tables 3 and 4 and the "chartbench data" wording refer to a data set produced by the comparison harness, [`chartbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/chartbench), which now lives in the standalone [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark) repository. The labels are kept unchanged from the original experiment.
+
 **Table 3: mapper-only reduction (ms / output points)**
 
 | data | current default `FilterPointsLTTB` | `FilterPointsMinMaxLTTB` | `FilterPointsAdaptive` | `FilterPointsPixel` | no reduction |
@@ -661,7 +663,7 @@ const QwtArgMinMaxResult r = qwtSimdArgMinMax(v.data(), int(v.size()));
 | most stable pixel envelope, noise first, fewest points | `FilterPointsPixel` |
 | PDF / SVG export (float path) | `FilterPointsLTTB` or `FilterPointsAdaptive` (sub-pixel exact mapping) |
 | fewer points than 4 × canvas width | no downsampling needed (the reduce algorithms fall back to plain mapping; Adaptive's density gate) |
-| benchmarking | `examples/bench/renderbench` (does not include Adaptive); use the per-paint timing of `examples/2D/downsample_demo` for Adaptive, and see 6.4 for the full current comparison |
+| benchmarking | [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) (standalone repository; does not include Adaptive); use the per-paint timing of `examples/2D/downsample_demo` for Adaptive, and see 6.4 for the full current comparison |
 
 ## 8. Summary
 
@@ -671,7 +673,7 @@ The MinMax bucket at $N_b = 2W$ is the configuration measured here: it cuts a mi
 
 1. Steinarsson, S. *Downsampling Time Series for Visual Representation.* MSc thesis, University of Iceland, 2013.
 2. QWT7 sources: `src/plot/qwt_point_mapper.cpp` (`qwtLttbReduce`, `qwtMinMaxBucketReduce`, `qwtAdaptiveColumnReduce`, `qwtPixelColumnReduce`, `qwtFindVisibleRange`), `src/core/qwt_simd_argminmax.cpp`.
-3. QWT7 benchmark examples: `examples/bench/renderbench` (live timings and batch comparison of the reduction methods; does not include Adaptive) and `examples/2D/downsample_demo` (includes Adaptive and its per-paint timing).
+3. QWT7 benchmark examples: [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) (live timings and batch comparison of the reduction methods; does not include Adaptive; now in the standalone [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark) repository) and `examples/2D/downsample_demo` (includes Adaptive and its per-paint timing).
 4. QWT7 NaN rendering example: `examples/2D/nanperf` (adjustable NaN ratio, sweeps five paint attribute combinations: the `ClipPolygons` baseline, `FilterPoints`, `FilterPointsAggressive`, `FilterPointsPixel`, `FilterPointsLTTB`).
 5. CHANGES.md, v7.3.0: "Added `FilterPointsPixel` and `FilterPointsLTTB` paint attributes …"
 

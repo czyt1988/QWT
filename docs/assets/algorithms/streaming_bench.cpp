@@ -38,7 +38,9 @@
 //                         setSamples() + sliding-axis replot every tick (cpuplot-style)
 //             window      WindowedSeriesData-style: pre-generated backing arrays,
 //                         setWindow(offset, n) + sliding-axis replot every tick
-//                         (mirrors examples/bench/renderbench)
+//                         (mirrors renderbench in the standalone
+//                         qt-plot-benchmark repository:
+//                         https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench)
 //
 //   options --lttb on|off    QwtPlotCurve::FilterPointsLTTB paint attribute (default on)
 //           --dur 3.0        measured seconds per rep
@@ -302,8 +304,10 @@ private:
     long long m_size = 0;
 };
 
-// WindowedSeriesData of examples/bench/renderbench: pre-generated backing
-// arrays, the displayed window is moved with setWindow() (no per-tick copy).
+// WindowedSeriesData pattern of renderbench (standalone qt-plot-benchmark
+// repository: https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench):
+// pre-generated backing arrays, the displayed window is moved with setWindow()
+// (no per-tick copy).
 class WindowedStreamData : public QwtSeriesData< QPointF >
 {
 public:
