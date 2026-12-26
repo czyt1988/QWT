@@ -119,8 +119,8 @@ curve->attach(plot);
 批处理模式会把同样的矩阵渲染成 PNG，便于写文档或提交缺陷报告：
 
 ```bash
-downsample_demo --batch out_default
-downsample_demo --batch out_noround --noround
+qwt_examples --page 2d/downsample_demo --downsample-batch out_default
+qwt_examples --page 2d/downsample_demo --downsample-batch out_noround --noround
 ```
 
 两个目录唯一的差别就是全局对齐开关，因此前后对比可复现。

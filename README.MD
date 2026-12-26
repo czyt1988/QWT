@@ -224,6 +224,25 @@ The repository also ships a convenience script for Windows that auto-detects Qt,
 
 See [Build instructions](https://czyt1988.github.io/QWT/build-guide/build-instructions/) for all options.
 
+### Example gallery
+
+All interactive 2D and 3D examples are built into one application, `qwt_examples`
+(output under `build/bin`). It provides a category navigator, direct `--page`
+links and the unattended screenshot/self-test commands used for the documentation:
+
+```powershell
+cmake --build build --config Release --target qwt_examples
+.\build\bin\Release\qwt_examples.exe
+.\build\bin\Release\qwt_examples.exe --page 2d/sinusplot
+```
+
+See the [example gallery guide](./examples/README.md) for page registration,
+command-line options and feature requirements, and the
+[screenshot workflow](./examples/SCREENSHOTS.md) for regenerating the images.
+The `nanperf` and `refreshtest` diagnostic harnesses remain standalone targets;
+the static/qmake integration samples and playground experiments are not part of
+the gallery.
+
 ### Benchmarks
 
 The benchmark suite lives in its own repository,
@@ -528,6 +547,10 @@ target_link_libraries(${YOUR_APP_TARGET} PUBLIC qwt::core)
 - [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) in the standalone benchmark repository for measuring curve-rendering performance and generating reports
 
 ## Gallery
+
+Every example below is a page of `qwt_examples`; the path under each image is
+its source directory. Open a page directly with `qwt_examples --page <id>` or
+browse the categories from the unified navigator.
 
 ### Basic charts
 

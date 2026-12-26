@@ -18,7 +18,7 @@
 | `QWT_CONFIG_QWTSVG` | `ON` | 启用 SVG 图像显示和导出功能，允许在图表上显示 SVG 图像或将图表导出为 SVG 文档 |
 | `QWT_CONFIG_QWTOPENGL` | `ON` | 启用 OpenGL 画布支持，允许使用 OpenGL 渲染图表 |
 | `QWT_CONFIG_QWTPLOT_3D` | `ON` | 启用 3D 绘图模块（Plot+Item 架构，需 OpenGL 3.3+ Core Profile） |
-| `QWT_CONFIG_BUILD_EXAMPLE` | `ON` | 构建示例程序 |
+| `QWT_CONFIG_BUILD_EXAMPLE` | `ON` | 构建统一示例图库（`qwt_examples`）以及保留的独立诊断示例 |
 | `QWT_CONFIG_BUILD_PLAYGROUND` | `ON` | 构建实验性代码 |
 | `QWT_CONFIG_BUILD_STATIC_EXAMPLE` | `ON` | 构建静态链接示例。注意：构建静态示例会需要相对较长的编译时间 |
 | `QWT_CONFIG_BUILD_TESTS` | `OFF` | 构建测试程序 |

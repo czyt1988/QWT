@@ -2,12 +2,20 @@
 
 ### 新功能
 
+- **统一示例图库（`qwt_examples`）**
+    - 交互式 2D/3D 示例现在都是同一个应用的页面，具有分类导航、`--page <id>` 直达、按需创建以及重页面单页缓存。状态栏显示并可以打开每个页面的源码目录。
+    - 每个页面在 `qwt_example_page.cpp` 中通过 `QWT_EXAMPLE_PAGE` 注册（工厂、模块要求、可选的截图变体与 headless 处理器）。图库由 `QWT_CONFIG_BUILD_EXAMPLE` 构建；`nanperf` 与 `refreshtest` 保持为独立诊断程序。详见 `examples/README.md` 与 `examples/SCREENSHOTS.md`。
+    - 截图生成改为驱动 `qwt_examples --page <id>`，保留 manifest、`-Only` 过滤与变体协议；`colormap` 通过 `--colormap-export` 导出，降采样演示通过 `--downsample-batch` 导出，`waterfall3D` 保留 `--selftest`/`--fps`。
+
 - **合并文件现在可以按模块选择引入**
     - `src-amalgamate/modules/` 提供三组独立文件：`QwtCore.h/.cpp`、`QwtPlot2D.h/.cpp`（包含 widgets）和 `QwtPlot3D.h/.cpp`。只使用 2D 的工程可以不引入 3D；只使用 3D 的工程不需要 2D 和 widgets。
     - 每个 `.h` 已包含其依赖的头文件，共享的 core 实现由 `QwtCore.cpp` 提供。将需要的 `.h/.cpp` 加入目标并开启 `AUTOMOC`；MSVC 下使用 `/bigobj`。完整的选择说明和 CMake 示例见 `src-amalgamate/README-CN.md`。
     - 原有的全量 `QwtPlot.h/.cpp` 入口继续保留，现在由这六个分量文件重新合并生成，全量与分量共用同一份源码清单。
 
 ### 破坏性变更
+
+- **独立示例程序合并为图库**
+    - 原有独立示例目标（`BoxChart`、`bode`、`sinusplot`、`qwtplot3D` 等）及各自的 `main.cpp`/`CMakeLists.txt` 已移除。请改用 `qwt_examples --page <id>`，页面 id 可通过 `qwt_examples --list-pages` 查看。`nanperf` 与 `refreshtest` 仍为独立诊断程序。
 
 - **基准程序迁出为独立仓库；移除 QIm 依赖与基准构建选项**
     - `examples/bench`（`chartbench` 与 `renderbench`）、QIm git 子模块、四库绘图性能对比报告（`docs/tech-report/plot-library-benchmark*.md`）及其原始数据、插图与分析脚本（`docs/assets/bench/`）已迁移到独立仓库 [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark)。旧报告 URL 保留为迁移摘要页并指向新仓库。

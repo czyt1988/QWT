@@ -2,12 +2,20 @@
 
 ### New Features
 
+- **Unified example gallery (`qwt_examples`)**
+    - The interactive 2D and 3D examples are now pages of one application with a category navigator, direct `--page <id>` links, lazy page construction and a one-page cache for heavy pages. The status bar shows each page's source directory and can open it.
+    - Each page is registered from its `qwt_example_page.cpp` via `QWT_EXAMPLE_PAGE` (factory, feature requirements, optional screenshot-variant and headless handlers). The gallery is built by `QWT_CONFIG_BUILD_EXAMPLE`; `nanperf` and `refreshtest` stay standalone diagnostics. See `examples/README.md` and `examples/SCREENSHOTS.md`.
+    - Screenshot generation now drives `qwt_examples --page <id>` and keeps the manifest, `-Only` filters and variant protocol. `colormap` exports via `--colormap-export`, the downsampling demo via `--downsample-batch`, and `waterfall3D` keeps `--selftest`/`--fps`.
+
 - **Amalgamated sources can now be included module by module**
     - `src-amalgamate/modules/` provides three independent pairs: `QwtCore.h/.cpp`, `QwtPlot2D.h/.cpp` (including widgets), and `QwtPlot3D.h/.cpp`. Projects using only 2D can leave out the 3D pair; projects using only 3D do not need the 2D/widgets pair.
     - Each `.h` includes the headers it depends on, while `QwtCore.cpp` provides the shared core implementation. Add the required `.h/.cpp` files to the target, enable `AUTOMOC`, and use `/bigobj` on MSVC. The full selection table and CMake example are in `src-amalgamate/README.md`.
     - The existing full `QwtPlot.h/.cpp` entry remains available and is now generated from the six module files, so there is only one source of truth for both forms.
 
 ### Breaking Changes
+
+- **Per-example executables replaced by the gallery**
+    - The old standalone example targets (`BoxChart`, `bode`, `sinusplot`, `qwtplot3D`, ...) and their per-directory `main.cpp`/`CMakeLists.txt` are removed. Launch `qwt_examples --page <id>` instead; the page ids are listed by `qwt_examples --list-pages`. `nanperf` and `refreshtest` remain standalone diagnostic executables.
 
 - **Benchmarks moved to a standalone repository; QIm dependency and benchmark build options removed**
     - `examples/bench` (`chartbench` and `renderbench`), the QIm git submodule, the four-library comparison report (`docs/tech-report/plot-library-benchmark*.md`) and its raw data, figures and analysis scripts (`docs/assets/bench/`) moved to [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark). The old report URLs remain as migration summaries pointing there.

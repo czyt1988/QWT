@@ -119,8 +119,8 @@ To see the difference quickly: pick `many points per peak`, `FilterPointsLTTB` (
 The batch mode renders the same matrix to PNG for documentation or bug reports:
 
 ```bash
-downsample_demo --batch out_default
-downsample_demo --batch out_noround --noround
+qwt_examples --page 2d/downsample_demo --downsample-batch out_default
+qwt_examples --page 2d/downsample_demo --downsample-batch out_noround --noround
 ```
 
 The two directories differ only in the global alignment switch, which makes the before/after comparison reproducible.

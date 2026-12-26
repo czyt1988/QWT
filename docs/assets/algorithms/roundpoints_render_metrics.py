@@ -1,6 +1,6 @@
 """Render metrics for the RoundPoints report (docs/tech-report/point-mapper-rounding.md).
 
-Scans the PNG batch produced by examples/2D/downsample_demo and measures the
+Scans the PNG batch produced by gallery page 2d/downsample_demo and measures the
 pixel-level signature of vertex snapping:
 
   aa       blend pixels / all curve pixels inside the peak-shoulder crop.
@@ -19,8 +19,8 @@ Usage:
 Writes roundpoints_render_metrics.csv in the script directory. Run it once
 for the batch rendered with pixel alignment on and once for `--noround`:
 
-    downsample_demo --batch out_round
-    downsample_demo --batch out_noround --noround
+    qwt_examples --page 2d/downsample_demo --downsample-batch out_round
+    qwt_examples --page 2d/downsample_demo --downsample-batch out_noround --noround
     python roundpoints_render_metrics.py out_round 1
     python roundpoints_render_metrics.py out_noround 0 --append
 """

@@ -287,7 +287,7 @@ figure->setGridEditable(true);
 
 The toolbar has the Equal, Focus top and Golden ratio presets plus undo and redo. The panel on the right changes the gaps (the normalized `wspace`/`hspace` fields), the minimum track pixels and the hit width of the dividers, selects the drag preview mode, removes and adds a member back, and leaves or re-enters the grid.
 
-The example implements the unattended screenshot protocol; `examples/screenshots-manifest.json` captures the static `figure-grid.png` and keeps the example variants (`drag`, `preview`, `live`, `spacing`, `reenter`, `noalign`) available for manual captures. See `examples/SCREENSHOTS.md` for regenerating the images.
+The example is gallery page `2d/figuregrid`; its screenshot variants (`drag`, `preview`, `live`, `spacing`, `reenter`, `noalign`) are handled by the page's variant function in the unified screenshot protocol. `examples/screenshots-manifest.json` captures the static `figure-grid.png` and keeps the variants available for manual captures. See `examples/SCREENSHOTS.md` for regenerating the images.
 
 > **Warning — Dividers and the Edit Overlay Are Exclusive**
 >

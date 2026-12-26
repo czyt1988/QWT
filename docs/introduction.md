@@ -68,6 +68,14 @@ Prefer modules? `src-amalgamate/modules/` provides `QwtCore`, `QwtPlot2D` (2D pl
 - **Gitee**: [https://gitee.com/czyt1988/QWT](https://gitee.com/czyt1988/QWT)
 - **Documentation**: [https://czyt1988.github.io/QWT/](https://czyt1988.github.io/QWT/)
 
+## Example gallery
+
+All interactive 2D and 3D examples are pages of one application, `qwt_examples`.
+Build it with `QWT_CONFIG_BUILD_EXAMPLE=ON`, browse the category navigator, or
+open a page directly with `qwt_examples --page 2d/sinusplot`. See the
+[gallery guide](../examples/README.md) for page ids and registration, and the
+[screenshot workflow](../examples/SCREENSHOTS.md) for unattended captures.
+
 ## Showcase
 
 ### Basic Charts

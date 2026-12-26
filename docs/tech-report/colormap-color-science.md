@@ -486,6 +486,6 @@ Colormap evaluation reduces to three numbers: lightness monotonicity, step CV an
 5. CIE 15:2004. *Colorimetry, 3rd edition.* (CIELAB definition and D65 white point)
 6. QWT7 sources: `src/core/qwt_colormap_preset.h/.cpp` (22 preset color stops), `src/core/qwt_colormap.h/.cpp` (`QwtColorMap` base class, `ColorStops` interpolation, `colorTable256`), `src/plot/qwt_scale_widget.cpp` (color bar), `src/plot3d/qwt3d_colormap_color.h` (3D bridge).
 7. Experiment script: `docs/assets/algorithms/colormap_experiment.py` (deterministic; all raw numbers printed to stdout).
-8. QWT7 example: `examples/2D/colormap` (interactive comparison of the 22 presets, supports `--screenshot` batch export).
+ 8. QWT7 example: `examples/2D/colormap` (page `2d/colormap`: interactive comparison of the 22 presets, supports `--colormap-export` batch export).
 
 *Companion reading:* [Scientific Colormap Presets](../use-guide/general/colormap.md): usage of the 22 presets and the example UI; [Raster vs OpenGL Rendering Pipelines](raster-vs-opengl.md): where `colorTable256()` goes in the render pipeline; [NaN Rendering](nan-rendering.md): the shared semantics behind `rgb()` returning transparent black for NaN; [3D Surface Rendering Pipeline](3d-surface-pipeline.md): the other end of the `Qwt3DColorMapColor` bridge.

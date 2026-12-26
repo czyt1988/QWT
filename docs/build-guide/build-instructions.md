@@ -18,7 +18,7 @@ Building QWT as a dynamic library requires a C++ build system. If you are not fa
 | `QWT_CONFIG_QWTSVG` | `ON` | Enable SVG image display and export functionality, allowing SVG images on charts or exporting charts as SVG documents |
 | `QWT_CONFIG_QWTOPENGL` | `ON` | Enable OpenGL canvas support, allowing charts to be rendered using OpenGL |
 | `QWT_CONFIG_QWTPLOT_3D` | `ON` | Enable QwtPlot3D, allowing 3D chart support |
-| `QWT_CONFIG_BUILD_EXAMPLE` | `ON` | Build example programs |
+| `QWT_CONFIG_BUILD_EXAMPLE` | `ON` | Build the unified example gallery (`qwt_examples`) and the remaining standalone diagnostic examples |
 | `QWT_CONFIG_BUILD_PLAYGROUND` | `ON` | Build experimental code |
 | `QWT_CONFIG_BUILD_STATIC_EXAMPLE` | `ON` | Build statically linked examples. Note: building static examples may require a relatively long compilation time |
 | `QWT_CONFIG_BUILD_TESTS` | `OFF` | Build test programs |

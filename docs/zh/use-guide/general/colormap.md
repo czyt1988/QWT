@@ -20,7 +20,7 @@
 
 - 可程序化查询：可列出全部预设名、读取色标节点、在名字与枚举之间互转
 
-- 配套示例：`examples/2D/colormap` 可交互切换对比，并支持 `--screenshot` 批量导出效果图
+- 配套示例：`examples/2D/colormap`（页面 `2d/colormap`）可交互切换对比，并支持 `--colormap-export` 批量导出效果图
 
 
 
@@ -200,17 +200,17 @@ QVector< QPair< double, QColor > > stops = QwtColorMapPreset::colorStops(QwtColo
 
 
 
-### 命令行参数：--screenshot
+### 命令行参数：--colormap-export
 
 
 
-示例支持一个命令行参数 `--screenshot <目录>`，可在无界面环境下把全部预设的效果图导出到指定目录，退出码为 0 表示成功：
+示例页面保留批量导出模式，通过统一示例入口运行，可把全部预设的效果图导出到指定目录，退出码为 0 表示成功：
 
 
 
 ```bash
 
-./colormap --screenshot ./colormap-shots
+qwt_examples --page 2d/colormap --colormap-export ./colormap-shots
 
 ```
 
@@ -228,7 +228,7 @@ QVector< QPair< double, QColor > > stops = QwtColorMapPreset::colorStops(QwtColo
 
 
 
-该模式复用界面的窗口系统渲染，导出的文字（标题、刻度、颜色条标签）与窗口中看到的一致；在没有显示器的环境（如无头 Linux CI）中会自动回退到 `offscreen` 平台，此时图片仍可生成，但文字会退化成方框。显式设置 `QT_QPA_PLATFORM` 环境变量可覆盖此行为。GUI 上的 `Save Screenshots...` 按钮与之等价。
+导出模式在已启动的图库中运行，复用其窗口系统渲染，导出的文字（标题、刻度、颜色条标签）与窗口中看到的一致，因此需要显示环境。无头 Linux 运行时请用 `QT_QPA_PLATFORM=offscreen` 启动 `qwt_examples` 并安装对应的 Qt 平台插件（其字体数据库可能不完整）。GUI 上的 `Save Screenshots...` 按钮与之等价。
 
 
 
@@ -271,7 +271,7 @@ QVector< QPair< double, QColor > > stops = QwtColorMapPreset::colorStops(QwtColo
 
 
 
-下面的分类对比图由示例 `--screenshot` 导出，每张图的数据场完全相同，只有色带不同，方便横向比较。
+下面的分类对比图由示例 `--colormap-export` 导出，每张图的数据场完全相同，只有色带不同，方便横向比较。
 
 
 
@@ -412,7 +412,7 @@ QVector< QPair< double, QColor > > stops = QwtColorMapPreset::colorStops(QwtColo
 
 >
 
-> - colormap 预设对比：`examples/2D/colormap`（支持 `--screenshot` 导出）
+> - colormap 预设对比：`examples/2D/colormap`（页面 `2d/colormap`，支持 `--colormap-export` 导出）
 
 > - 光谱图综合示例：`examples/2D/spectrogram`
 
@@ -421,4 +421,3 @@ QVector< QPair< double, QColor > > stops = QwtColorMapPreset::colorStops(QwtColo
 > - 3D 表面图：`examples/3D/figureSurface3D`
 
 > - 3D 瀑布图（按幅度上色的轨迹）：`examples/3D/waterfall3D`
-

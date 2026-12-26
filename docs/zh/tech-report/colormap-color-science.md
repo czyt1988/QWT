@@ -486,6 +486,6 @@ colormap 评测归结为三个数：亮度单调性、步长 CV 与色觉模拟�
 5. CIE 15:2004. *Colorimetry, 3rd edition.*（CIELAB 定义与 D65 白点）
 6. QWT7 源码：`src/core/qwt_colormap_preset.h/.cpp`（22 种预设色标）、`src/core/qwt_colormap.h/.cpp`（`QwtColorMap` 基类、`ColorStops` 插值、`colorTable256`）、`src/plot/qwt_scale_widget.cpp`（颜色条）、`src/plot3d/qwt3d_colormap_color.h`（3D 桥接）。
 7. 实验脚本：`docs/assets/algorithms/colormap_experiment.py`（确定性，全部原始数字打印到 stdout）。
-8. QWT7 示例：`examples/2D/colormap`（22 预设交互对比，支持 `--screenshot` 批量导出）。
+ 8. QWT7 示例：`examples/2D/colormap`（页面 `2d/colormap`：22 预设交互对比，支持 `--colormap-export` 批量导出）。
 
 *配套阅读：* [科学 Colormap 预设使用指南](../use-guide/general/colormap.md)：22 种预设的用法与示例界面；[光栅与 OpenGL 渲染路径](raster-vs-opengl.md)：`colorTable256()` 在渲染管线中的去向；[NaN 渲染](nan-rendering.md)：`rgb()` 对 NaN 返回透明黑的同源语义；[3D 表面渲染管线](3d-surface-pipeline.md)：`Qwt3DColorMapColor` 桥接的另一端。

@@ -287,7 +287,7 @@ figure->setGridEditable(true);
 
 工具栏提供 Equal、Focus top、Golden 三组比例预设和撤销、重做动作，右侧面板可以修改间隙（归一化的 `wspace`/`hspace`）、最小轨道像素与分隔条命中宽度，可以选择拖动预览模式，可以移除或重新添加成员，也可以退出或重新进入网格。
 
-例子支持无交互截图协议；`examples/screenshots-manifest.json` 只生成静态的 `figure-grid.png`，例子中注册的变体（`drag`、`preview`、`live`、`spacing`、`reenter`、`noalign`）保留下来供手动截图使用。重新生成截图的方式见 `examples/SCREENSHOTS.md`。
+例子是图库页面 `2d/figuregrid`，其截图变体（`drag`、`preview`、`live`、`spacing`、`reenter`、`noalign`）由页面变体处理器在统一截图协议下调用；`examples/screenshots-manifest.json` 只生成静态的 `figure-grid.png`，这些变体保留下来供手动截图使用。重新生成截图的方式见 `examples/SCREENSHOTS.md`。
 
 > **警告 — 分隔条与操作蒙版互斥**
 >

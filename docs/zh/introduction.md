@@ -68,6 +68,14 @@ auto* curve = new QwtPlotCurve("Data");
 - **Gitee**: [https://gitee.com/czyt1988/QWT](https://gitee.com/czyt1988/QWT)
 - **在线文档**: [https://czyt1988.github.io/QWT/zh/](https://czyt1988.github.io/QWT/zh/)
 
+## 示例图库
+
+所有交互式 2D/3D 示例都是同一个应用 `qwt_examples` 的页面。构建时开启
+`QWT_CONFIG_BUILD_EXAMPLE=ON`，即可按分类浏览导航，或用
+`qwt_examples --page 2d/sinusplot` 直接打开某一页。页面 id 与注册方式见
+[示例图库指南](../../examples/README.md)，文档截图流程见
+[截图工作流](../../examples/SCREENSHOTS.md)。
+
 ## 效果展示
 
 ### 基本图表

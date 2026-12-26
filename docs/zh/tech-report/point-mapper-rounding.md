@@ -73,7 +73,7 @@ if (doAlign) {
 4. QWT 6 为什么会出现这种效果，QWT 7 又改了什么？
 5. 应用和库本身应该采用哪种标志组合？
 
-映射器与渲染测量基于 v7.5.0 库与 Qt 6.7.3，MSVC 2019 Release 构建（`/O2 /MD /std:c++17`），Intel Core i7-8700 @ 3.20 GHz，Windows 10 x64。绝对耗时随硬件变化，相对顺序与比值稳定。所有图与表由 `docs/assets/algorithms/roundpoints_experiment.py` 从两份原始数据重新生成：`roundpoints_results.csv`（映射器耗时与折线几何，由 `roundpoints_bench.cpp` 产生）和 `roundpoints_render_metrics.csv`（图像指标，由 `roundpoints_render_metrics.py` 产生）。渲染批次来自 `examples/2D/downsample_demo --batch`，分别用修复前的库默认设置与 `--noround` 各生成一次。修复行为的对齐策略晚于 v7.5.1，第 4 到 6 节的数字描述修复前的库，§7.4 用修复后的构建重跑同一批渲染。
+映射器与渲染测量基于 v7.5.0 库与 Qt 6.7.3，MSVC 2019 Release 构建（`/O2 /MD /std:c++17`），Intel Core i7-8700 @ 3.20 GHz，Windows 10 x64。绝对耗时随硬件变化，相对顺序与比值稳定。所有图与表由 `docs/assets/algorithms/roundpoints_experiment.py` 从两份原始数据重新生成：`roundpoints_results.csv`（映射器耗时与折线几何，由 `roundpoints_bench.cpp` 产生）和 `roundpoints_render_metrics.csv`（图像指标，由 `roundpoints_render_metrics.py` 产生）。渲染批次来自图库页面（`qwt_examples --page 2d/downsample_demo --downsample-batch`），分别用修复前的库默认设置与 `--noround` 各生成一次。修复行为的对齐策略晚于 v7.5.1，第 4 到 6 节的数字描述修复前的库，§7.4 用修复后的构建重跑同一批渲染。
 
 ### 1.4 与降采样报告的关系
 
@@ -256,7 +256,7 @@ DPR 为 2 时，格点在逻辑单位下更细，在设备像素下相同，吸�
 
 ### 6.1 设置
 
-`examples/2D/downsample_demo --batch <dir>` 把数据集 x 降采样 x 视图的矩阵渲染为 PNG。用同一份二进制生成两批：一批使用修复前的库默认设置（`roundingAlignment` 开启），一批加 `--noround`。分析裁剪区为 `win14` 视图中最高峰的上升肩部，120 x 360 像素，该处斜边平缓、阶梯最明显。
+`qwt_examples --page 2d/downsample_demo --downsample-batch <dir>` 把数据集 x 降采样 x 视图的矩阵渲染为 PNG。用同一份二进制生成两批：一批使用修复前的库默认设置（`roundingAlignment` 开启），一批加 `--noround`。分析裁剪区为 `win14` 视图中最高峰的上升肩部，120 x 360 像素，该处斜边平缓、阶梯最明显。
 
 脚本对每个裁剪区统计曲线像素（蓝色主导的像素），将其分为纯笔色与混合色，报告混合比例；同时记录最上方曲线像素行（峰顶），它不应移动。
 
@@ -365,13 +365,13 @@ const bool doAlign = !doFit
 以下结果都可由仓库重新生成：
 
 ```bash
-# 1. 构建库与演示程序
+# 1. 构建库与图库
 ./build.ps1 build
-cmake --build build --config Release --target downsample_demo
+cmake --build build --config Release --target qwt_examples
 
 # 2. 渲染两批图像
-build/bin/Release/downsample_demo --batch out_round
-build/bin/Release/downsample_demo --batch out_noround --noround
+build/bin/Release/qwt_examples --page 2d/downsample_demo --downsample-batch out_round
+build/bin/Release/qwt_examples --page 2d/downsample_demo --downsample-batch out_noround --noround
 
 # 3. 编译并运行映射器基准
 cd docs/assets/algorithms
@@ -405,7 +405,7 @@ QWT 7 同时修补了两端。7.x 系列加入只挑选采样、不取整的降�
 3. 抗锯齿感知对齐修复（v7.5.1 之后）：提交 `7294c68`，涉及 `QwtPlotCurve::drawLines()`/`drawDots()`/`legendIcon()` 与 `QwtPointMapper::toPolygonF()`。
 4. 配套报告：[《面向屏幕的曲线降采样：LTTB 理论与 QWT7 的 MinMax 桶》](curve-downsampling.md)。
 5. 配套报告：[《曲线渲染平滑：高斯卷积、Savitzky-Golay 回归与特征保护》](curve-smoothing.md)。
-6. 演示程序：`examples/2D/downsample_demo`（带渲染耗时读数的交互界面，外加 `--batch`、`--noround`、`--nosplit`、`--dots` 模式）。
+6. 演示程序：`examples/2D/downsample_demo` 中的图库页面 `2d/downsample_demo`（带渲染耗时读数的交互界面；批处理用 `--downsample-batch`，另有 `--noround`、`--nosplit`、`--dots`）。
 7. 原始数据与脚本：`docs/assets/algorithms/roundpoints_bench.cpp`、`roundpoints_render_check.cpp`、`roundpoints_render_metrics.py`、`roundpoints_experiment.py`、`roundpoints_results.csv`、`roundpoints_render_metrics.csv`。
 8. Steinarsson, S. *Downsampling Time Series for Visual Representation.* 冰岛大学硕士论文，2013。
 9. Qt 文档：`QPainter::Antialiasing`、`QPaintEngine::Type`。

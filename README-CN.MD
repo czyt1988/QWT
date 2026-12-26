@@ -224,6 +224,22 @@ Windows 下还提供了自动探测 Qt、Visual Studio 和 CMake 的辅助脚本
 
 全部构建选项见：[构建说明](https://czyt1988.github.io/QWT/zh/build-guide/build-instructions/)。
 
+### 示例图库
+
+所有交互式 2D/3D 示例都编入同一个应用 `qwt_examples`（输出位于 `build/bin`），
+提供分类导航、`--page` 直达以及文档截图/自检所需的命令：
+
+```powershell
+cmake --build build --config Release --target qwt_examples
+.\build\bin\Release\qwt_examples.exe
+.\build\bin\Release\qwt_examples.exe --page 2d/sinusplot
+```
+
+页面注册、命令行参数与模块要求见[示例图库指南](./examples/README.md)，
+重新生成文档截图见[截图工作流](./examples/SCREENSHOTS.md)。
+`nanperf`、`refreshtest` 仍为独立的诊断程序；静态/qmake 集成示例和
+playground 实验不属于图库。
+
 ### 基准程序
 
 基准程序已迁移到独立仓库
@@ -527,6 +543,9 @@ target_link_libraries(${YOUR_APP_TARGET} PUBLIC qwt::core)
 - 独立基准仓库中的 [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) 用于测量曲线渲染性能并生成报告
 
 ## 绘图展示
+
+下面的示例都是 `qwt_examples` 的页面，图片下方的路径是对应的源码目录。
+可以用 `qwt_examples --page <id>` 直接打开页面，也可以在统一导航中按类别浏览。
 
 ### 基本图表
 

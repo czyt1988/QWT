@@ -20,7 +20,7 @@
 
 - Discoverable at runtime: list all preset names, inspect color stops, convert between name and enum
 
-- Example included: `examples/2D/colormap` browses all presets interactively and exports them via `--screenshot`
+- Example included: `examples/2D/colormap` (page `2d/colormap`) browses all presets interactively and exports them via `--colormap-export`
 
 
 
@@ -196,17 +196,17 @@ All renders show the classic MATLAB `peaks` demonstration field (a sharp peak ne
 
 
 
-### Command line option: --screenshot
+### Command line option: --colormap-export
 
 
 
-The example accepts a `--screenshot <directory>` option that renders every preset without any GUI, and exits with 0 on success:
+The gallery page keeps a batch export mode. Run it through the unified example host; it renders every preset and exits with 0 on success:
 
 
 
 ```bash
 
-./colormap --screenshot ./colormap-shots
+qwt_examples --page 2d/colormap --colormap-export ./colormap-shots
 
 ```
 
@@ -224,7 +224,7 @@ What is written:
 
 
 
-Screenshot mode renders through the same window system as the GUI, so the text in the exported images (titles, tick labels, color bar labels) matches what is seen in the window. Without a display (headless Linux CI) it falls back to the `offscreen` platform plugin, so the images are still written, but every character degenerates to a box. Setting the `QT_QPA_PLATFORM` environment variable overrides this choice. The `Save Screenshots...` toolbar button does the same from within the GUI.
+Export mode runs in the started gallery and renders through its window system, so the text in the exported images (titles, tick labels, color bar labels) matches what is seen in the window; a display is required. For headless Linux runs, start `qwt_examples` with `QT_QPA_PLATFORM=offscreen` and install the corresponding Qt platform plugin (its font database may be incomplete). The `Save Screenshots...` toolbar button does the same from within the GUI.
 
 
 
@@ -267,7 +267,7 @@ Below are the gradients of all 22 presets (sampled from `create("name")`, ordere
 
 
 
-The comparison renders below were exported with `--screenshot`. Every image shows the same data field with a different colormap, so they can be compared side by side.
+The comparison renders below were exported with `--colormap-export`. Every image shows the same data field with a different colormap, so they can be compared side by side.
 
 
 
@@ -408,7 +408,7 @@ Whenever the data has a meaningful center (a zero value or a reference), a two-s
 
 >
 
-> - Colormap preset gallery: `examples/2D/colormap` (with `--screenshot` export)
+> - Colormap preset gallery: `examples/2D/colormap` (page `2d/colormap`, with `--colormap-export` export)
 
 > - Spectrogram: `examples/2D/spectrogram`
 
@@ -417,4 +417,3 @@ Whenever the data has a meaningful center (a zero value or a reference), a two-s
 > - 3D surface: `examples/3D/figureSurface3D`
 
 > - 3D waterfall (amplitude-colored traces): `examples/3D/waterfall3D`
-

@@ -472,7 +472,7 @@ Where to look:
 
 - [3D Waterfall](3d-waterfall.md) - styles, color modes, sliding-window semantics, depth-axis text labels, pitfalls and performance notes
 
-- `examples/3D/waterfall3D` - the complete live demo: 2D spectrum + peak hold on top, 3D sliding-window waterfall below, toolbar for window size / style / colormap / color mode / opacity, plus `--screenshot`, `--selftest` and `--fps` automation arguments
+- `examples/3D/waterfall3D` - the complete live demo: 2D spectrum + peak hold on top, 3D sliding-window waterfall below, toolbar for window size / style / colormap / color mode / opacity. It is gallery page `3d/waterfall3d` (`qwt_examples --page 3d/waterfall3d`), keeps `--selftest` and `--fps` automation arguments, and uses the gallery screenshot protocol for captures
 
 
 
@@ -738,4 +738,3 @@ Screenshots of 3D axis configuration, 3D enrichments, 3D auto switch, and dynami
 
 
 ![3D Figure Surface](../../assets/screenshots-3D/figureSurface3D.png)
-
