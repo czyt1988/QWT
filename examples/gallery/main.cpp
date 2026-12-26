@@ -67,6 +67,8 @@ int main( int argc, char* argv[] )
     for ( int index = 0; index < argc; ++index )
         arguments += QString::fromLocal8Bit( argv[ index ] );
 
+    qwtExampleSetStartupArguments( arguments );
+
     if ( arguments.contains( QStringLiteral( "--help" ) )
         || arguments.contains( QStringLiteral( "-h" ) ) ) {
         printUsage();
@@ -150,6 +152,8 @@ int main( int argc, char* argv[] )
     }
 
     if ( screenshotMode ) {
+        window.show();
+
         QwtExampleScreenshot::start( &window,
             [&window]( const QString& variant )
             {

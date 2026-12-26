@@ -1,16 +1,22 @@
 #ifndef MAIN_WINDOW_H
 #define MAIN_WINDOW_H
 
-#include <QMainWindow>
+#include "../../common/qwt_example_window.h"
 
 class QAction;
 class QActionGroup;
 class QComboBox;
 class QLabel;
 class QTimer;
-
 class Qwt3DPlot;
 class Qwt3DSurface;
+
+namespace QwtExamples
+{
+namespace Qwtplot3d
+{
+
+
 class SurfaceDataProvider;
 class SurfaceSettingsDock;
 
@@ -21,7 +27,7 @@ class SurfaceSettingsDock;
  *          center Qwt3DPlot widget. All settable 3D properties are exposed
  *          for verification.
  */
-class MainWindow : public QMainWindow
+class MainWindow : public QwtExampleWindow
 {
     Q_OBJECT
 
@@ -70,5 +76,9 @@ private:
     QLabel* m_zoomLabel = nullptr;
     QLabel* m_dataLabel = nullptr;
 };
+
+
+}
+}
 
 #endif // MAIN_WINDOW_H

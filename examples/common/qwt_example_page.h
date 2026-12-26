@@ -95,6 +95,11 @@ class QwtExamplePageRegistrar
     explicit QwtExamplePageRegistrar( const QwtExamplePageDefinition& definition );
 };
 
+// Store the unmodified process arguments before QApplication consumes options
+// such as --style, which are also used by individual examples.
+void qwtExampleSetStartupArguments( const QStringList& arguments );
+QStringList qwtExampleStartupArguments();
+
 /*!
   @brief Register an example page in a translation unit
 

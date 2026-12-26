@@ -15,12 +15,18 @@ class QLineEdit;
 class QListWidget;
 class QSlider;
 class QTabWidget;
-
 class Qwt3DColorMapColor;
 class Qwt3DEnrichment;
 class Qwt3DPlot;
 class Qwt3DSurface;
 class Qwt3DTheme;
+
+namespace QwtExamples
+{
+namespace Qwtplot3d
+{
+
+
 
 /**
  * @brief Dock widget with tabbed settings for all Qwt3DPlot and Qwt3DSurface properties.
@@ -250,5 +256,9 @@ private:
     QPushButton* m_removeEnrichmentBtn = nullptr;
     QList<Qwt3DEnrichment*> m_enrichments;
 };
+
+
+}
+}
 
 #endif // SURFACE_SETTINGS_DOCK_H

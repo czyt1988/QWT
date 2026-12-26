@@ -10,6 +10,12 @@
 
 namespace
 {
+QStringList& startupArguments()
+{
+    static QStringList arguments;
+    return arguments;
+}
+
 bool isSourcePathValid( const QString& sourcePath )
 {
     if ( sourcePath.isEmpty() || QDir::isAbsolutePath( sourcePath ) )
@@ -34,6 +40,22 @@ bool isIdValid( const QByteArray& id )
 
     return expression.match( QString::fromLatin1( id ) ).hasMatch();
 }
+}
+
+/*!
+  @brief Remember the unmodified command line before QApplication parses it
+ */
+void qwtExampleSetStartupArguments( const QStringList& arguments )
+{
+    startupArguments() = arguments;
+}
+
+/*!
+  @brief Return the unmodified arguments passed to the gallery process
+ */
+QStringList qwtExampleStartupArguments()
+{
+    return startupArguments();
 }
 
 /*!

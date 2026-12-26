@@ -12,6 +12,7 @@
 #include <QLineEdit>
 #include <QListWidget>
 #include <QPushButton>
+#include <QScrollArea>
 #include <QSlider>
 #include <QSpinBox>
 #include <QTabWidget>
@@ -32,6 +33,12 @@
 // ---------------------------------------------------------------------------
 // Color conversion helpers
 // ---------------------------------------------------------------------------
+
+namespace QwtExamples
+{
+namespace Qwtplot3d
+{
+
 static QColor rgbaToQColor(const RGBA& rgba)
 {
     return QColor(qRound(rgba.r * 255), qRound(rgba.g * 255), qRound(rgba.b * 255), qRound(rgba.a * 255));
@@ -77,7 +84,12 @@ SurfaceSettingsDock::SurfaceSettingsDock(QWidget* parent)
     m_tabs->addTab(createLegendTab(), QStringLiteral("Legend"));
     m_tabs->addTab(createViewLightTab(), QStringLiteral("View & Light"));
     m_tabs->addTab(createEnrichmentsTab(), QStringLiteral("Enrichments"));
-    setWidget(m_tabs);
+
+    QScrollArea* scroll = new QScrollArea(this);
+    scroll->setFrameShape(QFrame::NoFrame);
+    scroll->setWidgetResizable(true);
+    scroll->setWidget(m_tabs);
+    setWidget(scroll);
 }
 
 SurfaceSettingsDock::~SurfaceSettingsDock()
@@ -1616,4 +1628,7 @@ void SurfaceSettingsDock::onRemoveEnrichment()
     m_surface->degrade(e);
     delete m_enrichmentList->takeItem(row);
     updatePlot();
+}
+
+}
 }

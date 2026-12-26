@@ -272,34 +272,34 @@
             ]
         },
         {
-            "name": "qwtplot3d",
+            "page": "3d/qwtplot3d",
             "$comment": "Successor of the removed simpleplot3D example - regenerates screenshots-3D/simpleplot3D.png",
             "shots": [
                 { "output": "screenshots-3D/simpleplot3D.png", "size": "960x640", "delay": 3500, "variant": "plot" }
             ]
         },
         {
-            "name": "figureSurface3D",
+            "page": "3d/figuresurface3d",
             "shots": [
                 { "output": "screenshots-3D/figureSurface3D.png", "size": "1282x832", "delay": 3500 }
             ]
         },
         {
-            "name": "bar3D",
+            "page": "3d/bar3d",
             "$comment": "No documentation reference yet - generated for completeness",
             "shots": [
                 { "output": "screenshots-3D/bar3D.png", "size": "960x720", "delay": 3500 }
             ]
         },
         {
-            "name": "line3D",
+            "page": "3d/line3d",
             "$comment": "No documentation reference yet - generated for completeness",
             "shots": [
                 { "output": "screenshots-3D/line3D.png", "size": "960x720", "delay": 3500 }
             ]
         },
         {
-            "name": "waterfall3D",
+            "page": "3d/waterfall3d",
             "$comment": "waterfall3D-2 shows the Wireframe style ( --style 2 )",
             "shots": [
                 { "output": "screenshots-3D/waterfall3D.png", "size": "1200x800", "delay": 7000 },

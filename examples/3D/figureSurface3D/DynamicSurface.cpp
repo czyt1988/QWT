@@ -9,6 +9,11 @@
 
 // ---- RippleFunction ----
 
+namespace QwtExamples
+{
+namespace FigureSurface3D
+{
+
 RippleFunction::RippleFunction()
     : Qwt3DFunction()
 {
@@ -133,3 +138,7 @@ double DynamicSurfacePlot::time() const
 {
     return m_ripple.time();
 }
+
+}
+}
+

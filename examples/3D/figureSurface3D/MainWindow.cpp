@@ -21,8 +21,13 @@
 
 #include "DynamicSurface.h"
 
+namespace QwtExamples
+{
+namespace FigureSurface3D
+{
+
 MainWindow::MainWindow(QWidget* parent)
-    : QMainWindow(parent)
+    : QwtExampleWindow(parent)
 {
     setWindowTitle("Qwt3D Dynamic Surface in QwtFigure");
     resize(1280, 800);
@@ -427,3 +432,7 @@ void MainWindow::showZoom(double z)
 {
     m_zoomLabel->setText(QString("Zoom: %1").arg(z, 0, 'f', 2));
 }
+
+}
+}
+

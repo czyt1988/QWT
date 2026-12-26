@@ -9,10 +9,16 @@ class QDoubleSpinBox;
 class QPushButton;
 class QSpinBox;
 class QSlider;
-
 class Qwt3DColorMapColor;
 class Qwt3DLine;
 class Qwt3DPlot;
+
+namespace QwtExamples
+{
+namespace Line3D
+{
+
+
 
 /**
  * @brief Dock widget with interactive settings for Qwt3DLine
@@ -84,5 +90,9 @@ private:
     QComboBox* m_colorPresetCombo = nullptr;
     QSlider* m_colorAlphaSlider = nullptr;
 };
+
+
+}
+}
 
 #endif // LINE_SETTINGS_DOCK_H

@@ -1,7 +1,7 @@
 #ifndef MAIN_WINDOW_H
 #define MAIN_WINDOW_H
 
-#include <QMainWindow>
+#include "../../common/qwt_example_window.h"
 
 #include <QVector>
 
@@ -13,10 +13,16 @@ class QTimer;
 class QwtFigure;
 class QwtPlot;
 class QwtPlotCurve;
+
+namespace QwtExamples
+{
+namespace FigureSurface3D
+{
+
 class DynamicSurfacePlot;
 
 // Main window combining a 3D dynamic surface with 2D cross-section and time-series plots
-class MainWindow : public QMainWindow
+class MainWindow : public QwtExampleWindow
 {
     Q_OBJECT
 
@@ -71,5 +77,9 @@ private:
     QLabel* m_zoomLabel = nullptr;
     QLabel* m_timeLabel = nullptr;
 };
+
+
+}
+}
 
 #endif // MAIN_WINDOW_H

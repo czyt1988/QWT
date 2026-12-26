@@ -28,6 +28,11 @@
 #include "qwt3d_theme.h"
 #include "qwt3d_types.h"
 
+namespace QwtExamples
+{
+namespace Waterfall3D
+{
+
 namespace
 {
 
@@ -48,7 +53,7 @@ const int DEFAULT_CAPACITY = 64;
 } // namespace
 
 MainWindow::MainWindow(QWidget* parent)
-    : QMainWindow(parent)
+    : QwtExampleWindow(parent)
     , m_generator(new SpectrumGenerator(256))
 {
     setWindowTitle("Qwt3D Waterfall - live spectrum");
@@ -495,3 +500,7 @@ void MainWindow::updateStatusBar()
 {
     m_statusLabel->setText(statusLine());
 }
+
+}
+}
+

@@ -120,6 +120,8 @@ void QwtExampleWindow::addDockWidget( Qt::DockWidgetArea area, QDockWidget* dock
         return;
 
     dock->setFeatures( dock->features() & ~QDockWidget::DockWidgetFloatable );
+    dock->setSizePolicy( QSizePolicy::Preferred, QSizePolicy::Ignored );
+    dock->setMinimumHeight( 0 );
     if ( dock->parent() != m_body )
         dock->setParent( m_body );
 
@@ -250,6 +252,7 @@ void QwtExampleWindow::convertMenuBarToToolBar()
         if ( QMenu* menu = action->menu() ) {
             menu->setParent( toolbar );
             toolbar->addAction( menu->menuAction() );
+            menu->hide();
         }
         else {
             toolbar->addAction( action );

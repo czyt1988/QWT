@@ -30,6 +30,11 @@
 // File-local helpers (mirroring SurfaceSettingsDock.cpp)
 // ---------------------------------------------------------------------------
 
+namespace QwtExamples
+{
+namespace Line3D
+{
+
 static QColor rgbaToQColor(const RGBA& rgba)
 {
     return QColor(qRound(rgba.r * 255), qRound(rgba.g * 255),
@@ -407,3 +412,7 @@ QWidget* LineSettingsDock::createContentWidget()
     layout->addStretch();
     return content;
 }
+
+}
+}
+

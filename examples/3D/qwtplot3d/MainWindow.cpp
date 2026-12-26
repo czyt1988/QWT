@@ -26,14 +26,21 @@
 // ---------------------------------------------------------------------------
 // Constructor / Destructor
 // ---------------------------------------------------------------------------
+
+namespace QwtExamples
+{
+namespace Qwtplot3d
+{
+
 MainWindow::MainWindow(QWidget* parent)
-    : QMainWindow(parent)
+    : QwtExampleWindow(parent)
 {
     setWindowTitle(QStringLiteral("Qwt3D Plot — Comprehensive Demo"));
     resize(1280, 800);
 
     createWidgets();
     createMenuBar();
+    convertMenuBarToToolBar();
     createToolBar();
 
     // Status bar
@@ -138,7 +145,8 @@ void MainWindow::createMenuBar()
     fileMenu->addAction(QStringLiteral("Save Pixmap..."), this, &MainWindow::onSavePixmap);
 
     fileMenu->addSeparator();
-    fileMenu->addAction(QStringLiteral("E&xit"), this, &QWidget::close, QKeySequence::Quit);
+    QAction* exitAction = fileMenu->addAction(QStringLiteral("E&xit"), QKeySequence::Quit);
+    connect(exitAction, &QAction::triggered, this, [this]() { window()->close(); });
 
     // --- View menu ---
     auto* viewMenu = menuBar()->addMenu(QStringLiteral("&View"));
@@ -429,4 +437,7 @@ void MainWindow::showRotation(double x, double y, double z)
 void MainWindow::showZoom(double z)
 {
     m_zoomLabel->setText(QString(QStringLiteral("Zoom: %1")).arg(z, 0, 'f', 2));
+}
+
+}
 }

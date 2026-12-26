@@ -29,6 +29,11 @@
 // File-local helpers (mirroring SurfaceSettingsDock.cpp)
 // ---------------------------------------------------------------------------
 
+namespace QwtExamples
+{
+namespace Bar3D
+{
+
 static QColor rgbaToQColor(const RGBA& rgba)
 {
     return QColor(qRound(rgba.r * 255), qRound(rgba.g * 255),
@@ -419,3 +424,7 @@ QWidget* BarSettingsDock::createContentWidget()
     layout->addStretch();
     return content;
 }
+
+}
+}
+

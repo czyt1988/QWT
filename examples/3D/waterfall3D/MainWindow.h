@@ -1,7 +1,7 @@
 #ifndef WATERFALL_MAINWINDOW_H
 #define WATERFALL_MAINWINDOW_H
 
-#include <QMainWindow>
+#include "../../common/qwt_example_window.h"
 
 #include "qwt3d_waterfall.h"
 
@@ -10,10 +10,16 @@ class QLabel;
 class QSlider;
 class QSplitter;
 class QTimer;
-
 class QwtPlot;
 class QwtPlotCurve;
 class Qwt3DPlot;
+
+namespace QwtExamples
+{
+namespace Waterfall3D
+{
+
+
 
 class SpectrumGenerator;
 
@@ -23,7 +29,7 @@ class SpectrumGenerator;
  *          Bottom: a Qwt3DPlot with a Qwt3DWaterfall sliding window fed by
  *          the same frame. Both views always display the identical frame.
  */
-class MainWindow : public QMainWindow
+class MainWindow : public QwtExampleWindow
 {
     Q_OBJECT
 
@@ -95,5 +101,9 @@ private:
     double m_fps = 0.0;
     qint64 m_fpsEpochMs = 0;
 };
+
+
+}
+}
 
 #endif // WATERFALL_MAINWINDOW_H

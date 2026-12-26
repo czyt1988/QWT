@@ -1,46 +1,50 @@
 /******************************************************************************
- * Qwt 3D bar chart example
+ * Qwt 3D line plot example
  *
- * Renders a Gaussian peak sampled on a regular x/y grid as a 3D bar chart
- * (3D histogram / bar3 style). Demonstrates Qwt3DBar with the 2D-grid data
- * entry, per-bar colormap coloring, FilledMesh / Wireframe styles, theme
- * integration, and lighting. A BarSettingsDock provides interactive controls
- * for all bar properties and data regeneration.
+ * Renders a 3D helix (x = cos t, y = sin t, z = t) as a lit tube swept along
+ * the polyline. Demonstrates Qwt3DLine with Tube / Lines / Dots styles,
+ * per-vertex colormap coloring (by height), optional point markers, theme
+ * integration, and lighting. A LineSettingsDock provides interactive controls
+ * for all line properties and data regeneration.
  *****************************************************************************/
 
 #include <QActionGroup>
-#include <QApplication>
 #include <QComboBox>
 #include <QIcon>
 #include <QLabel>
-#include <QMainWindow>
+#include "../../common/qwt_example_window.h"
 #include <QMenu>
 #include <QToolBar>
 
-#include "BarSettingsDock.h"
-#include "qwt3d_bar.h"
+#include "LineSettingsDock.h"
 #include "qwt3d_coordsys.h"
+#include "qwt3d_line3d.h"
 #include "qwt3d_plot.h"
 #include "qwt3d_theme.h"
 #include "qwt3d_types.h"
-#include "../../common/qwt_example_screenshot.h"
+#include "../../common/qwt_example_page.h"
 
-class BarWindow : public QMainWindow
+namespace QwtExamples
+{
+namespace Line3D
+{
+
+class LineWindow : public QwtExampleWindow
 {
 public:
-    explicit BarWindow(QWidget* parent = nullptr)
-        : QMainWindow(parent)
+    explicit LineWindow(QWidget* parent = nullptr)
+        : QwtExampleWindow(parent)
     {
-        setWindowTitle("Qwt3D Bar Chart (3D histogram)");
+        setWindowTitle("Qwt3D Line Plot (3D helix)");
         resize(960, 720);
 
         m_plot = new Qwt3DPlot(this);
         setCentralWidget(m_plot);
 
-        m_bar = new Qwt3DBar();
-        m_bar->attach(m_plot);
+        m_line = new Qwt3DLine();
+        m_line->attach(m_plot);
 
-        m_plot->setTitle("Gaussian peak as 3D bars");
+        m_plot->setTitle("3D helix: (cos t, sin t, t)");
         m_plot->setTitleFont("Arial", 12, QFont::Bold);
         m_plot->setTitleColor(RGBA(0.1, 0.1, 0.1, 1.0));
 
@@ -51,7 +55,7 @@ public:
         m_plot->illuminate(0);
         m_plot->setLightComponent(GL_DIFFUSE, 0.7, 0);
         m_plot->setLightComponent(GL_SPECULAR, 0.3, 0);
-        m_plot->setShininess(20.0);
+        m_plot->setShininess(32.0);
         m_plot->setLightRotation(20.0, 30.0, 0.0, 0);
         m_plot->setBackgroundColor(RGBA(1.0, 1.0, 1.0, 1.0));
 
@@ -59,13 +63,13 @@ public:
         m_plot->enableKeyboard(true);
         m_plot->showColorLegend(true);
 
-        // Settings dock — provides bar property controls and data regeneration
-        m_dock = new BarSettingsDock(this);
+        // Settings dock — provides line property controls and data regeneration
+        m_dock = new LineSettingsDock(this);
         m_dock->setPlot(m_plot);
-        m_dock->setBar(m_bar);
+        m_dock->setLine(m_line);
         addDockWidget(Qt::LeftDockWidgetArea, m_dock);
 
-        // Apply bar properties and generate initial data from dock defaults
+        // Apply line properties and generate initial data from dock defaults
         m_dock->reapplyAll();
 
         resetView();
@@ -88,10 +92,10 @@ private:
 
     void resetView()
     {
-        m_plot->setRotation(35, 0, 25);
-        m_plot->setViewportShift(0.0, -0.05);
+        m_plot->setRotation(40, 0, 20);
+        m_plot->setViewportShift(0.0, -0.03);
         m_plot->setScale(1, 1, 1);
-        m_plot->setZoom(0.95);
+        m_plot->setZoom(0.85);
     }
 
     void createToolbar()
@@ -164,17 +168,20 @@ private:
     }
 
     Qwt3DPlot* m_plot = nullptr;
-    Qwt3DBar* m_bar = nullptr;
-    BarSettingsDock* m_dock = nullptr;
+    Qwt3DLine* m_line = nullptr;
+    LineSettingsDock* m_dock = nullptr;
     QComboBox* m_themeCombo = nullptr;
 };
 
-int main(int argc, char* argv[])
+QWidget* createPage(QWidget* parent)
 {
-    QApplication app(argc, argv);
-    BarWindow w;
-    w.show();
-
-    QwtExampleScreenshot::start( &w );
-    return app.exec();
+    return new LineWindow(parent);
 }
+
+}
+}
+
+QWT_EXAMPLE_PAGE(
+    "3d/line3d", "3D Line Plot", "3D Plotting",
+    "examples/3D/line3D/", QwtExampleFeature::Plot3D,
+    QwtExamples::Line3D::createPage, nullptr, nullptr, true )

@@ -5,6 +5,12 @@
 
 class Qwt3DSurface;
 
+namespace QwtExamples
+{
+namespace Qwtplot3d
+{
+
+
 /**
  * @brief Abstract interface for surface data providers
  * @details Each provider generates data onto a Qwt3DSurface via create().
@@ -73,5 +79,9 @@ public:
     void create(Qwt3DSurface& surface) override;
     QString name() const override { return QStringLiteral("Torus"); }
 };
+
+
+}
+}
 
 #endif // SURFACE_DATA_H

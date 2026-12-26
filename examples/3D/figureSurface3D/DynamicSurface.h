@@ -10,6 +10,12 @@
 #include "qwt3d_surface.h"
 
 // Ripple function: z = sin(2t + sqrt(x^2 + y^2))
+
+namespace QwtExamples
+{
+namespace FigureSurface3D
+{
+
 class RippleFunction : public Qwt3DFunction
 {
 public:
@@ -68,5 +74,9 @@ private:
     Qwt3DSurface* m_surface = nullptr;
     RippleFunction m_ripple;
 };
+
+
+}
+}
 
 #endif // DYNAMIC_SURFACE_H

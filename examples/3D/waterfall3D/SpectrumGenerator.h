@@ -15,6 +15,12 @@
  * The generator reuses internal buffers - nextFrame() performs zero heap
  * allocations, which keeps the 30 Hz update loop free of allocation jitter.
  */
+
+namespace QwtExamples
+{
+namespace Waterfall3D
+{
+
 class SpectrumGenerator
 {
 public:
@@ -70,5 +76,9 @@ private:
     std::mt19937 m_rng;
     std::uniform_real_distribution< double > m_unit;
 };
+
+
+}
+}
 
 #endif // SPECTRUMGENERATOR_H

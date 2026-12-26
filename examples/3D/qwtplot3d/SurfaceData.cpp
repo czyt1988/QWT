@@ -10,6 +10,12 @@
 // ---------------------------------------------------------------------------
 // Common domain constants
 // ---------------------------------------------------------------------------
+
+namespace QwtExamples
+{
+namespace Qwtplot3d
+{
+
 static constexpr double DOMAIN_EXTENT = 3.0;
 static constexpr int GRID_SIZE = 50;
 
@@ -159,3 +165,7 @@ void TorusProvider::create(Qwt3DSurface& surface)
     TorusSurface torus;
     surface.loadFromData(torus.create());
 }
+
+}
+}
+

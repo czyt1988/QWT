@@ -9,6 +9,11 @@
 // Share one fixed Gaussian kernel width sampling: peaks use a Gaussian shape
 // exp(-0.5 * ((i - c) / (w / 2.355)) ^ 2) where w is the FWHM in bins.
 
+namespace QwtExamples
+{
+namespace Waterfall3D
+{
+
 namespace
 {
 
@@ -142,3 +147,7 @@ void SpectrumGenerator::reset()
     m_interferencePos = -1.0;
     m_interferenceAmp = 0.0;
 }
+
+}
+}
+

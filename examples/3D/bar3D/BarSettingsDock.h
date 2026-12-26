@@ -8,10 +8,16 @@ class QDoubleSpinBox;
 class QPushButton;
 class QSpinBox;
 class QSlider;
-
 class Qwt3DBar;
 class Qwt3DColorMapColor;
 class Qwt3DPlot;
+
+namespace QwtExamples
+{
+namespace Bar3D
+{
+
+
 
 /**
  * @brief Dock widget with interactive settings for Qwt3DBar
@@ -82,5 +88,9 @@ private:
     QComboBox* m_colorPresetCombo = nullptr;
     QSlider* m_colorAlphaSlider = nullptr;
 };
+
+
+}
+}
 
 #endif // BAR_SETTINGS_DOCK_H
