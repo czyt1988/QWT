@@ -3,9 +3,12 @@
     Regenerates the documentation screenshots of the Qwt examples.
 
 .DESCRIPTION
-    Runs the example executables listed in examples/screenshots-manifest.json with
-    the unattended screenshot protocol (examples/common/qwt_example_screenshot.h)
-    and writes the PNGs into docs/assets/screenshots{,-3D}.
+    Runs the example browser or the few legacy example executables listed in
+    examples/screenshots-manifest.json with the unattended screenshot protocol
+    (examples/common/qwt_example_screenshot.h) and writes the PNGs into
+    docs/assets/screenshots{,-3D}. Migrated examples are selected with
+    `qwt_examples --page <id>`; entries that still have a `name` are run as
+    standalone executables.
 
     The examples must be built before running this script (build.ps1 or
     cmake --build). Windows pop up briefly for each capture - do not move the
@@ -15,11 +18,12 @@
     CMake build directory containing bin/<example>.exe. Default: <repo>/build
 
 .PARAMETER Only
-    Wildcard filter on the example name, e.g. -Only "barchart" or -Only "*3D*".
+    Wildcard filter on a page id, legacy executable name or alias, e.g.
+    -Only "barchart", -Only "2d/" or -Only "*3D*".
     Default: run all entries of the manifest.
 
 .PARAMETER Build
-    Build the required example targets with CMake before capturing.
+    Build qwt_examples (or the legacy example target) before capturing.
 
 .PARAMETER Manifest
     Path to the manifest JSON. Default: <repo>/examples/screenshots-manifest.json
@@ -96,6 +100,38 @@ function Resolve-ExampleExe([string]$name) {
     return $null
 }
 
+function Get-EntryLabel($entry) {
+    if ($entry.page) { return [string]$entry.page }
+    return [string]$entry.name
+}
+
+function Get-EntryFilterTexts($entry) {
+    $texts = @()
+    if ($entry.page) { $texts += [string]$entry.page }
+    if ($entry.name) { $texts += [string]$entry.name }
+    foreach ($alias in @($entry.aliases)) {
+        if ($alias) { $texts += [string]$alias }
+    }
+    return $texts
+}
+
+function Resolve-EntryExe($entry) {
+    if ($entry.page) { return Resolve-ExampleExe "qwt_examples" }
+    return Resolve-ExampleExe ([string]$entry.name)
+}
+
+function Get-EntryBuildTarget($entry) {
+    if ($entry.page) { return "qwt_examples" }
+    return [string]$entry.name
+}
+
+function Add-EntryArguments($entry, [string[]]$arguments) {
+    if ($entry.page) {
+        return @("--page", [string]$entry.page) + $arguments
+    }
+    return $arguments
+}
+
 function Invoke-BuildTarget([string]$name) {
     Write-Host "  building target '$name' ..." -ForegroundColor DarkGray
     $genArgs = @("--build", $BuildDir, "--target", $name)
@@ -137,18 +173,29 @@ $results = @()
 $startTime = Get-Date
 
 foreach ($entry in @($manifestJson.examples)) {
-    $name = [string]$entry.name
-    if ($Only -and ($name -notlike "*$Only*")) { continue }
+    $label = Get-EntryLabel $entry
+    if ($Only) {
+        $matched = $false
+        foreach ($text in (Get-EntryFilterTexts $entry)) {
+            if ($text -like "*$Only*") { $matched = $true; break }
+        }
+        if (-not $matched) { continue }
+    }
 
-    Write-Host "=== $name" -ForegroundColor Cyan
-    $exe = Resolve-ExampleExe $name
+    Write-Host "=== $label" -ForegroundColor Cyan
+    $exe = Resolve-EntryExe $entry
     if (-not $exe -and $Build) {
-        try { Invoke-BuildTarget $name } catch { Write-Host "  $_" -ForegroundColor Red }
-        $exe = Resolve-ExampleExe $name
+        $target = Get-EntryBuildTarget $entry
+        try { Invoke-BuildTarget $target } catch { Write-Host "  $_" -ForegroundColor Red }
+        $exe = Resolve-EntryExe $entry
     }
     if (-not $exe) {
-        Write-Host "  executable not found (build it first, or pass -Build)" -ForegroundColor Red
-        $results += [pscustomobject]@{ Example = $name; Output = "-"; Status = "MISSING" }
+        if ($entry.page) {
+            Write-Host "  qwt_examples executable not found (build it first, or pass -Build)" -ForegroundColor Red
+        } else {
+            Write-Host "  executable not found (build it first, or pass -Build)" -ForegroundColor Red
+        }
+        $results += [pscustomobject]@{ Example = $label; Output = "-"; Status = "MISSING" }
         continue
     }
 
@@ -156,6 +203,7 @@ foreach ($entry in @($manifestJson.examples)) {
         # example with its own capture mode (e.g. colormap)
         $rawArgs = @()
         foreach ($a in @($entry.raw.args)) { $rawArgs += ('"{0}"' -f ($a -replace "\{assets\}", $assetsDir)) }
+        $rawArgs = Add-EntryArguments $entry $rawArgs
         $timeoutMs = ($defaultDelay / 1000 + $timeoutPadSec + 30) * 1000
         $proc = Start-Process -FilePath $exe -ArgumentList ($rawArgs -join " ") `
             -WorkingDirectory (Split-Path -Parent $exe) -PassThru -WindowStyle Minimized
@@ -174,7 +222,7 @@ foreach ($entry in @($manifestJson.examples)) {
         }
         if ($failReason) {
             Write-Host "  FAIL: $failReason" -ForegroundColor Red
-            $results += [pscustomobject]@{ Example = $name; Output = "(raw mode)"; Status = "FAIL" }
+            $results += [pscustomobject]@{ Example = $label; Output = "(raw mode)"; Status = "FAIL" }
             continue
         }
         foreach ($mv in @($entry.raw.postMove)) {
@@ -183,7 +231,7 @@ foreach ($entry in @($manifestJson.examples)) {
             if (Test-Path $from) { Move-Item -Force $from $to }
         }
         Write-Host "  OK (raw mode)" -ForegroundColor Green
-        $results += [pscustomobject]@{ Example = $name; Output = "(raw mode)"; Status = "OK" }
+        $results += [pscustomobject]@{ Example = $label; Output = "(raw mode)"; Status = "OK" }
         continue
     }
 
@@ -197,6 +245,7 @@ foreach ($entry in @($manifestJson.examples)) {
         $exeArgs += @("--screenshot-delay", "$delay")
 
         $timeoutMs = ($delay / 1000 + $timeoutPadSec) * 1000
+        $exeArgs = Add-EntryArguments $entry $exeArgs
         $r = Invoke-ExampleProcess $exe $exeArgs ([int]$timeoutMs)
 
         $outRel = [string]$shot.output
@@ -206,10 +255,10 @@ foreach ($entry in @($manifestJson.examples)) {
             if (-not (Test-Path $outParent)) { New-Item -ItemType Directory -Path $outParent -Force | Out-Null }
             Move-Item -Force $r.file $outFile
             Write-Host "  OK   $outRel" -ForegroundColor Green
-            $results += [pscustomobject]@{ Example = $name; Output = $outRel; Status = "OK" }
+            $results += [pscustomobject]@{ Example = $label; Output = $outRel; Status = "OK" }
         } else {
             Write-Host "  FAIL $outRel : $($r.error)" -ForegroundColor Red
-            $results += [pscustomobject]@{ Example = $name; Output = $outRel; Status = "FAIL" }
+            $results += [pscustomobject]@{ Example = $label; Output = $outRel; Status = "FAIL" }
         }
     }
 }

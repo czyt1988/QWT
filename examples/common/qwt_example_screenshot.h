@@ -97,7 +97,9 @@ class QwtExampleScreenshot
       --screenshot-delay milliseconds, saves the PNG given by --screenshot
       and quits the application. Does nothing when not in screenshot mode.
      */
-    static void start( QWidget* window )
+    static void start( QWidget* window,
+        const std::function< void( const QString& ) >& variantHandler =
+            std::function< void( const QString& ) >() )
     {
         if ( window == nullptr || !isActive() )
             return;
@@ -112,11 +114,18 @@ class QwtExampleScreenshot
         const QString variant = value( args, QLatin1String( "--variant" ) );
         if ( !variant.isEmpty() )
         {
-            const QMap<QString, VariantSetup>& variants = registry();
-            if ( variants.contains( variant ) )
-                variants.value( variant )();
+            if ( variantHandler )
+            {
+                variantHandler( variant );
+            }
             else
-                qWarning( "Unknown screenshot variant: %s", qPrintable( variant ) );
+            {
+                const QMap<QString, VariantSetup>& variants = registry();
+                if ( variants.contains( variant ) )
+                    variants.value( variant )();
+                else
+                    qWarning( "Unknown screenshot variant: %s", qPrintable( variant ) );
+            }
 
             QApplication::processEvents();
         }

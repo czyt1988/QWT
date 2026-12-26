@@ -1,6 +1,7 @@
 cmake_minimum_required(VERSION 3.10)
 project(QwtExamples LANGUAGES CXX)
 include_directories(${CMAKE_CURRENT_LIST_DIR}/../classincludes)
+add_subdirectory(gallery)
 add_subdirectory(2D/animation)
 add_subdirectory(2D/barchart)
 add_subdirectory(2D/boxchart)

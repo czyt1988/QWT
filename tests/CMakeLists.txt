@@ -36,6 +36,13 @@ add_subdirectory(figure_axis_align_test)
 add_subdirectory(plot_title_visibility_test)
 add_subdirectory(hidden_plot_layout_test)
 
+if(TARGET qwt_examples)
+    add_test(NAME qwt_examples_validate_pages
+        COMMAND $<TARGET_FILE:qwt_examples> --validate-pages
+                --source-root "${CMAKE_SOURCE_DIR}"
+    )
+endif()
+
 # The 3D tests require the OpenGLWidgets CMake component, that
 # exists as a separate package since Qt 6 only
 if(QT_VERSION_MAJOR EQUAL 6)
