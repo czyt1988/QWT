@@ -1,8 +1,13 @@
 #ifndef QWTPLOT_AMALGAM_H
 #define QWTPLOT_AMALGAM_H
 
+// Generated from the module files under src-amalgamate/modules.
 
-/*** Start of inlined file: QWTAmalgamTemplatePublicHeaders.h ***/
+/*** Start of inlined file: QwtCore.h ***/
+#ifndef QWTCORE_AMALGAM_H
+#define QWTCORE_AMALGAM_H
+
+/*** Start of inlined file: QWTAmalgamCoreHeaders.h ***/
 // 通用定义
 
 /*** Start of inlined file: qwt_version_info.h ***/
@@ -45,8 +50,6 @@
 #endif // QWT_VERSION_INFO_H
 
 /*** End of inlined file: qwt_version_info.h ***/
-
-
 
 /*** Start of inlined file: qwt_global.h ***/
 #ifndef QWT_GLOBAL_H
@@ -258,7 +261,6 @@ std::unique_ptr< T > qwt_make_unique(std::size_t size)
 
 /*** End of inlined file: qwt_global.h ***/
 
-
 /*** Start of inlined file: qwtcore_global.h ***/
 #ifndef QWTCORE_GLOBAL_H
 #define QWTCORE_GLOBAL_H
@@ -280,7 +282,6 @@ std::unique_ptr< T > qwt_make_unique(std::size_t size)
 #endif
 
 /*** End of inlined file: qwtcore_global.h ***/
-
 
 /*** Start of inlined file: qwt_math.h ***/
 #ifndef QWT_MATH_H
@@ -737,7 +738,6 @@ bool fuzzyRangeEqual(It1 first1, It1 last1, It2 first2, It2 last2)
 
 /*** End of inlined file: qwt_math.h ***/
 
-
 /*** Start of inlined file: qwt_algorithm.hpp ***/
 #ifndef QWT_ALGORITHM_HPP
 #define QWT_ALGORITHM_HPP
@@ -808,7 +808,6 @@ Iter qwtSelectNextIterator(Iter begin, Iter end, typename std::iterator_traits< 
 
 /*** End of inlined file: qwt_algorithm.hpp ***/
 
-
 /*** Start of inlined file: qwt_simd_argminmax.h ***/
 #ifndef QWT_SIMD_ARGMINMAX_H
 #define QWT_SIMD_ARGMINMAX_H
@@ -849,7 +848,6 @@ QWTCORE_EXPORT QwtArgMinMaxResult qwtSimdArgMinMax(const double* data, int count
 #endif
 
 /*** End of inlined file: qwt_simd_argminmax.h ***/
-
 
 /*** Start of inlined file: qwt_interval.h ***/
 #ifndef QWT_INTERVAL_H
@@ -1177,7 +1175,6 @@ QWTCORE_EXPORT QDebug operator<<(QDebug, const QwtInterval&);
 
 /*** End of inlined file: qwt_interval.h ***/
 
-
 /*** Start of inlined file: qwt_colormap.h ***/
 #ifndef QWT_COLOR_MAP_H
 #define QWT_COLOR_MAP_H
@@ -1395,7 +1392,6 @@ inline QwtColorMap::Format QwtColorMap::format() const
 
 /*** End of inlined file: qwt_colormap.h ***/
 
-
 /*** Start of inlined file: qwt_color_cycle.h ***/
 #ifndef QWT_COLOR_CYCLE_H
 #define QWT_COLOR_CYCLE_H
@@ -1491,7 +1487,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_color_cycle.h ***/
-
 
 /*** Start of inlined file: qwt_colormap_preset.h ***/
 #ifndef QWT_COLORMAP_PRESET_H
@@ -1620,7 +1615,6 @@ public:
 
 /*** End of inlined file: qwt_colormap_preset.h ***/
 
-
 /*** Start of inlined file: qwt_transform.h ***/
 #ifndef QWT_TRANSFORM_H
 #define QWT_TRANSFORM_H
@@ -1739,7 +1733,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_transform.h ***/
-
 
 /*** Start of inlined file: qwt_scale_map.h ***/
 #ifndef QWT_SCALE_MAP_H
@@ -1880,7 +1873,6 @@ QWTCORE_EXPORT QDebug operator<<(QDebug, const QwtScaleMap&);
 #endif
 
 /*** End of inlined file: qwt_scale_map.h ***/
-
 
 /*** Start of inlined file: qwt_qt5qt6_compat.hpp ***/
 #ifndef QWT_QT5QT6_COMPAT_HPP
@@ -2052,7 +2044,6 @@ inline QTimeZone offsetTimeZone(int seconds)
 #endif  // QWT_QT5QT6_COMPAT_HPP
 
 /*** End of inlined file: qwt_qt5qt6_compat.hpp ***/
-
 
 /*** Start of inlined file: qwt_samples.h ***/
 #ifndef QWT_SAMPLES_H
@@ -2562,7 +2553,6 @@ Q_DECLARE_METATYPE(QwtSetSample)
 
 /*** End of inlined file: qwt_samples.h ***/
 
-
 /*** Start of inlined file: qwt_point_3d.h ***/
 /*! @file */
 #ifndef QWT_POINT_3D_H
@@ -2725,7 +2715,6 @@ inline bool QwtPoint3D::operator!=(const QwtPoint3D& other) const noexcept
 #endif
 
 /*** End of inlined file: qwt_point_3d.h ***/
-
 
 /*** Start of inlined file: qwt_series_data.h ***/
 #ifndef QWT_SERIES_DATA_H
@@ -3155,7 +3144,6 @@ inline size_t qwtUpperSampleIndex(const QwtSeriesData< T >& series, double value
 
 /*** End of inlined file: qwt_series_data.h ***/
 
-
 /*** Start of inlined file: qwt_raster_data.h ***/
 #ifndef QWT_RASTER_DATA_H
 #define QWT_RASTER_DATA_H
@@ -3285,7 +3273,6 @@ Q_DECLARE_OPERATORS_FOR_FLAGS(QwtRasterData::Attributes)
 #endif
 
 /*** End of inlined file: qwt_raster_data.h ***/
-
 
 /*** Start of inlined file: qwt_grid_data.hpp ***/
 #ifndef QWT_GRID_DATA_HPP
@@ -4015,7 +4002,6 @@ private:
 
 /*** End of inlined file: qwt_grid_data.hpp ***/
 
-
 /*** Start of inlined file: qwt_grid_raster_data.h ***/
 #ifndef QWT_GRID_RASTER_DATA_H
 #define QWT_GRID_RASTER_DATA_H
@@ -4108,7 +4094,6 @@ private:
 
 /*** End of inlined file: qwt_grid_raster_data.h ***/
 
-
 /*** Start of inlined file: qwt_matrix_raster_data.h ***/
 #ifndef QWT_MATRIX_RASTER_DATA_H
 #define QWT_MATRIX_RASTER_DATA_H
@@ -4197,7 +4182,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_matrix_raster_data.h ***/
-
 
 /*** Start of inlined file: qwt_date.h ***/
 #ifndef QWT_DATE_H
@@ -4333,7 +4317,6 @@ public:
 
 /*** End of inlined file: qwt_date.h ***/
 
-
 /*** Start of inlined file: qwt_bezier.h ***/
 #ifndef QWT_BEZIER_H
 #define QWT_BEZIER_H
@@ -4383,7 +4366,6 @@ inline double QwtBezier::tolerance() const
 #endif
 
 /*** End of inlined file: qwt_bezier.h ***/
-
 
 /*** Start of inlined file: qwt_point_polar.h ***/
 /*! @file */
@@ -4552,7 +4534,6 @@ inline QwtPointPolar qwtFastPos2Polar(const QPointF& pos)
 
 /*** End of inlined file: qwt_point_polar.h ***/
 
-
 /*** Start of inlined file: qwt_clipper.h ***/
 #ifndef QWT_CLIPPER_H
 #define QWT_CLIPPER_H
@@ -4599,7 +4580,6 @@ QWTCORE_EXPORT QVector< QwtInterval > clipCircle(const QRectF&, const QPointF&, 
 #endif
 
 /*** End of inlined file: qwt_clipper.h ***/
-
 
 /*** Start of inlined file: qwt_scale_div.h ***/
 #ifndef QWT_SCALE_DIV_H
@@ -4731,7 +4711,6 @@ QWTCORE_EXPORT QDebug operator<<(QDebug, const QwtScaleDiv&);
 
 /*** End of inlined file: qwt_scale_div.h ***/
 
-
 /*** Start of inlined file: qwt_box_statistics.h ***/
 #ifndef QWT_BOX_STATISTICS_H
 #define QWT_BOX_STATISTICS_H
@@ -4811,7 +4790,6 @@ private:
 
 #endif  // QWT_BOX_STATISTICS_H
 /*** End of inlined file: qwt_box_statistics.h ***/
-
 
 /*** Start of inlined file: qwt_scale_engine.h ***/
 #ifndef QWT_SCALE_ENGINE_H
@@ -5008,7 +4986,6 @@ Q_DECLARE_OPERATORS_FOR_FLAGS(QwtScaleEngine::Attributes)
 
 /*** End of inlined file: qwt_scale_engine.h ***/
 
-
 /*** Start of inlined file: qwt_system_clock.h ***/
 #ifndef QWT_SYSTEM_CLOCK_H
 #define QWT_SYSTEM_CLOCK_H
@@ -5044,7 +5021,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_system_clock.h ***/
-
 
 /*** Start of inlined file: qwt_series_store.h ***/
 #ifndef QWT_SERIES_STORE_H
@@ -5220,7 +5196,6 @@ QwtSeriesData< T >* QwtSeriesStore< T >::swapData(QwtSeriesData< T >* series)
 #endif
 
 /*** End of inlined file: qwt_series_store.h ***/
-
 
 /*** Start of inlined file: qwt_point_data.h ***/
 #ifndef QWT_POINT_DATA_H
@@ -5580,7 +5555,22 @@ const T* QwtCPointerValueData< T >::yData() const
 
 /*** End of inlined file: qwt_point_data.h ***/
 
-// plot
+/*** End of inlined file: QWTAmalgamCoreHeaders.h ***/
+
+#endif // QWTCORE_AMALGAM_H
+
+/*** End of inlined file: QwtCore.h ***/
+
+
+
+/*** Start of inlined file: QwtPlot2D.h ***/
+#ifndef QWTPLOT2D_AMALGAM_H
+#define QWTPLOT2D_AMALGAM_H
+
+/*** Start of inlined file: QWTAmalgamCoreRemap.h ***/
+/*** End of inlined file: QWTAmalgamCoreRemap.h ***/
+
+/*** Start of inlined file: QWTAmalgamPlot2DHeaders.h ***/
 
 /*** Start of inlined file: qwt_axis.h ***/
 #ifndef QWT_AXIS_H
@@ -5647,8 +5637,6 @@ inline Q_DECL_CONSTEXPR bool QwtAxis::isYAxis(int axisPos) noexcept
 
 /*** End of inlined file: qwt_axis.h ***/
 
-
-
 /*** Start of inlined file: qwt_axis_id.h ***/
 #ifndef QWT_AXIS_ID_H
 #define QWT_AXIS_ID_H
@@ -5669,7 +5657,6 @@ using QwtAxisId = int;
 #endif
 
 /*** End of inlined file: qwt_axis_id.h ***/
-
 
 /*** Start of inlined file: qwt_polar.h ***/
 #ifndef QWT_POLAR_H
@@ -5749,19 +5736,9 @@ enum Scale
 
 /*** End of inlined file: qwt_polar.h ***/
 
-
 /*** Start of inlined file: qwt_colormap_compat.h ***/
 #ifndef QWT_COLORMAP_COMPAT_H
 #define QWT_COLORMAP_COMPAT_H
-
-
-/*** Start of inlined file: qwt_interval.h ***/
-#ifndef QWT_PLOT_INTERVAL_FWD_H
-#define QWT_PLOT_INTERVAL_FWD_H
-
-#endif
-
-/*** End of inlined file: qwt_interval.h ***/
 
 /**
  * @brief QwtInterval-based convenience wrappers for QwtColorMap.
@@ -5795,7 +5772,6 @@ inline QColor color(const QwtColorMap& map, const QwtInterval& interval, double 
 #endif
 
 /*** End of inlined file: qwt_colormap_compat.h ***/
-
 
 /*** Start of inlined file: qwt_pixel_matrix.h ***/
 #ifndef QWT_PIXEL_MATRIX_H
@@ -5888,7 +5864,6 @@ inline int QwtPixelMatrix::index(int x, int y) const
 #endif
 
 /*** End of inlined file: qwt_pixel_matrix.h ***/
-
 
 /*** Start of inlined file: qwt_utils.h ***/
 /**
@@ -6232,17 +6207,13 @@ public:
 
 /*** End of inlined file: qwt_plot_factory.h ***/
 
-
-
 /*** Start of inlined file: qwt_plot_item_info.h ***/
 #ifndef QWT_PLOT_ITEM_INFO_H
 #define QWT_PLOT_ITEM_INFO_H
 
-
 /*** Start of inlined file: qwt_plot_dict.h ***/
 #ifndef QWT_PLOT_DICT
 #define QWT_PLOT_DICT
-
 
 /*** Start of inlined file: qwt_plot_item.h ***/
 #ifndef QWT_PLOT_ITEM_H
@@ -6715,19 +6686,9 @@ public:
 
 /*** End of inlined file: qwt_plot_item_info.h ***/
 
-
 /*** Start of inlined file: qwt_plot_data_access.h ***/
 #ifndef QWT_PLOT_DATA_ACCESS_H
 #define QWT_PLOT_DATA_ACCESS_H
-
-
-/*** Start of inlined file: qwt_series_store.h ***/
-#ifndef QWT_PLOT_SERIES_STORE_FWD_H
-#define QWT_PLOT_SERIES_STORE_FWD_H
-
-#endif
-
-/*** End of inlined file: qwt_series_store.h ***/
 
 #include <qpoint.h>
 #include <qrect.h>
@@ -6897,7 +6858,6 @@ QVector< T > QwtPlotDataAccess::samples(const QwtSeriesStore< T >* store, int fr
 
 /*** End of inlined file: qwt_plot_data_access.h ***/
 
-
 /*** Start of inlined file: qwt_plot_transform.h ***/
 #ifndef QWT_PLOT_TRANSFORM_H
 #define QWT_PLOT_TRANSFORM_H
@@ -6978,11 +6938,9 @@ public:
 
 /*** End of inlined file: qwt_plot_transform.h ***/
 
-
 /*** Start of inlined file: qwt_plot_styling.h ***/
 #ifndef QWT_PLOT_STYLING_H
 #define QWT_PLOT_STYLING_H
-
 
 /*** Start of inlined file: qwt_symbol.h ***/
 #ifndef QWT_SYMBOL_H
@@ -7349,7 +7307,6 @@ public:
 
 /*** End of inlined file: qwt_plot_styling.h ***/
 
-
 /*** Start of inlined file: qwt_pyplot.h ***/
 #ifndef QWT_PYPLOT_H
 #define QWT_PYPLOT_H
@@ -7698,7 +7655,6 @@ QSize QWT_EXPORT qwtExpandedToGlobalStrut(const QSize& size);
 
 /*** End of inlined file: qwt_utils.h ***/
 
-
 /*** Start of inlined file: qwt_dyngrid_layout.h ***/
 #ifndef QWT_DYNGRID_LAYOUT_H
 #define QWT_DYNGRID_LAYOUT_H
@@ -7797,11 +7753,9 @@ private:
 
 /*** End of inlined file: qwt_dyngrid_layout.h ***/
 
-
 /*** Start of inlined file: qwt_weeding_curve_fitter.h ***/
 #ifndef QWT_WEEDING_CURVE_FITTER_H
 #define QWT_WEEDING_CURVE_FITTER_H
-
 
 /*** Start of inlined file: qwt_curve_fitter.h ***/
 #ifndef QWT_CURVE_FITTER_H
@@ -7922,7 +7876,6 @@ private:
 
 /*** End of inlined file: qwt_weeding_curve_fitter.h ***/
 
-
 /*** Start of inlined file: qwt_null_paintdevice.h ***/
 #ifndef QWT_NULL_PAINT_DEVICE_H
 #define QWT_NULL_PAINT_DEVICE_H
@@ -8034,7 +7987,6 @@ private:
 
 /*** End of inlined file: qwt_null_paintdevice.h ***/
 
-
 /*** Start of inlined file: qwt_stylesheet_recorder.h ***/
 #ifndef QWTSTYLESHEETRECORDER_H
 #define QWTSTYLESHEETRECORDER_H
@@ -8109,7 +8061,6 @@ private:
 #endif  // QWTSTYLESHEETRECORDER_H
 
 /*** End of inlined file: qwt_stylesheet_recorder.h ***/
-
 
 /*** Start of inlined file: qwt_painter_command.h ***/
 #ifndef QWT_PAINTER_COMMAND_H
@@ -8273,7 +8224,6 @@ inline const QwtPainterCommand::StateData* QwtPainterCommand::stateData() const
 #endif
 
 /*** End of inlined file: qwt_painter_command.h ***/
-
 
 /*** Start of inlined file: qwt_graphic.h ***/
 #ifndef QWT_GRAPHIC_H
@@ -8478,7 +8428,6 @@ Q_DECLARE_METATYPE(QwtGraphic)
 #endif
 
 /*** End of inlined file: qwt_graphic.h ***/
-
 
 /*** Start of inlined file: qwt_event_pattern.h ***/
 #ifndef QWT_EVENT_PATTERN
@@ -8717,7 +8666,6 @@ inline bool operator==(QwtEventPattern::KeyPattern b1, QwtEventPattern::KeyPatte
 
 /*** End of inlined file: qwt_event_pattern.h ***/
 
-
 /*** Start of inlined file: qwt_painter.h ***/
 #ifndef QWT_PAINTER_H
 #define QWT_PAINTER_H
@@ -8928,7 +8876,6 @@ inline qreal QwtPainter::effectivePenWidth(const QPen& pen)
 
 /*** End of inlined file: qwt_painter.h ***/
 
-
 /*** Start of inlined file: qwt_text_engine.h ***/
 #ifndef QWT_TEXT_ENGINE_H
 #define QWT_TEXT_ENGINE_H
@@ -9051,7 +8998,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_text_engine.h ***/
-
 
 /*** Start of inlined file: qwt_text.h ***/
 #ifndef QWT_TEXT_H
@@ -9308,7 +9254,6 @@ Q_DECLARE_METATYPE(QwtText)
 
 /*** End of inlined file: qwt_text.h ***/
 
-
 /*** Start of inlined file: qwt_text_label.h ***/
 #ifndef QWT_TEXT_LABEL_H
 #define QWT_TEXT_LABEL_H
@@ -9401,7 +9346,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_text_label.h ***/
-
 
 /*** Start of inlined file: qwt_widget_overlay.h ***/
 #ifndef QWT_WIDGET_OVERLAY_H
@@ -9575,7 +9519,6 @@ private:
 
 /*** End of inlined file: qwt_widget_overlay.h ***/
 
-
 /*** Start of inlined file: qwt_legend_data.h ***/
 #ifndef QWT_LEGEND_DATA_H
 #define QWT_LEGEND_DATA_H
@@ -9689,7 +9632,6 @@ private:
 
 /*** End of inlined file: qwt_legend_data.h ***/
 
-
 /*** Start of inlined file: qwt_legend_label.h ***/
 #ifndef QWT_LEGEND_LABEL_H
 #define QWT_LEGEND_LABEL_H
@@ -9802,11 +9744,9 @@ private:
 
 /*** End of inlined file: qwt_legend_label.h ***/
 
-
 /*** Start of inlined file: qwt_legend.h ***/
 #ifndef QWT_LEGEND_H
 #define QWT_LEGEND_H
-
 
 /*** Start of inlined file: qwt_abstract_legend.h ***/
 #ifndef QWT_ABSTRACT_LEGEND_H
@@ -9966,7 +9906,6 @@ private:
 
 /*** End of inlined file: qwt_legend.h ***/
 
-
 /*** Start of inlined file: qwt_arrow_button.h ***/
 #ifndef QWT_ARROW_BUTTON_H
 #define QWT_ARROW_BUTTON_H
@@ -10013,7 +9952,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_arrow_button.h ***/
-
 
 /*** Start of inlined file: qwt_compass_rose.h ***/
 #ifndef QWT_COMPASS_ROSE_H
@@ -10123,7 +10061,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_compass_rose.h ***/
-
 
 /*** Start of inlined file: qwt_counter.h ***/
 #ifndef QWT_COUNTER_H
@@ -10300,7 +10237,6 @@ private:
 
 /*** End of inlined file: qwt_counter.h ***/
 
-
 /*** Start of inlined file: qwt_polar_fitter.h ***/
 #ifndef QWT_POLAR_FITTER_H
 #define QWT_POLAR_FITTER_H
@@ -10338,7 +10274,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_polar_fitter.h ***/
-
 
 /*** Start of inlined file: qwt_sampling_thread.h ***/
 #ifndef QWT_SAMPLING_THREAD_H
@@ -10404,24 +10339,13 @@ private:
 
 /*** End of inlined file: qwt_sampling_thread.h ***/
 
-
 /*** Start of inlined file: qwt_scale_draw.h ***/
 #ifndef QWT_SCALE_DRAW_H
 #define QWT_SCALE_DRAW_H
 
-
 /*** Start of inlined file: qwt_abstract_scale_draw.h ***/
 #ifndef QWT_ABSTRACT_SCALE_DRAW_H
 #define QWT_ABSTRACT_SCALE_DRAW_H
-
-
-/*** Start of inlined file: qwt_scale_div.h ***/
-#ifndef QWT_PLOT_SCALE_DIV_FWD_H
-#define QWT_PLOT_SCALE_DIV_FWD_H
-
-#endif
-
-/*** End of inlined file: qwt_scale_div.h ***/
 
 class QwtText;
 class QPalette;
@@ -10737,7 +10661,6 @@ inline void QwtScaleDraw::move(double x, double y)
 #endif
 
 /*** End of inlined file: qwt_scale_draw.h ***/
-
 
 /*** Start of inlined file: qwt_scale_widget.h ***/
 #ifndef QWT_SCALE_WIDGET_H
@@ -11100,7 +11023,6 @@ Q_DECLARE_OPERATORS_FOR_FLAGS(QwtScaleWidget::LayoutFlags)
 
 /*** End of inlined file: qwt_scale_widget.h ***/
 
-
 /*** Start of inlined file: qwt_scale_corner.h ***/
 #ifndef QWT_SCALE_CORNER_H
 #define QWT_SCALE_CORNER_H
@@ -11184,7 +11106,6 @@ QWT_EXPORT void widgetExtensions(const QwtPlot* plot, QwtAxisId axisId,
 #endif
 
 /*** End of inlined file: qwt_scale_corner.h ***/
-
 
 /*** Start of inlined file: qwt_abstract_scale.h ***/
 #ifndef QWT_ABSTRACT_SCALE_H
@@ -11326,7 +11247,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_abstract_scale.h ***/
-
 
 /*** Start of inlined file: qwt_abstract_slider.h ***/
 #ifndef QWT_ABSTRACT_SLIDER_H
@@ -11504,7 +11424,6 @@ private:
 
 /*** End of inlined file: qwt_abstract_slider.h ***/
 
-
 /*** Start of inlined file: qwt_slider.h ***/
 #ifndef QWT_SLIDER_H
 #define QWT_SLIDER_H
@@ -11667,7 +11586,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_slider.h ***/
-
 
 /*** Start of inlined file: qwt_thermo.h ***/
 #ifndef QWT_THERMO_H
@@ -11874,7 +11792,6 @@ private:
 
 /*** End of inlined file: qwt_thermo.h ***/
 
-
 /*** Start of inlined file: qwt_interval_symbol.h ***/
 #ifndef QWT_INTERVAL_SYMBOL_H
 #define QWT_INTERVAL_SYMBOL_H
@@ -11967,7 +11884,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_interval_symbol.h ***/
-
 
 /*** Start of inlined file: qwt_column_symbol.h ***/
 #ifndef QWT_COLUMN_SYMBOL_H
@@ -12128,7 +12044,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_column_symbol.h ***/
-
 
 /*** Start of inlined file: qwt_wheel.h ***/
 #ifndef QWT_WHEEL_H
@@ -12334,7 +12249,6 @@ private:
 
 /*** End of inlined file: qwt_wheel.h ***/
 
-
 /*** Start of inlined file: qwt_vectorfield_symbol.h ***/
 #ifndef QWT_VECTOR_FIELD_SYMBOL_H
 #define QWT_VECTOR_FIELD_SYMBOL_H
@@ -12428,7 +12342,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_vectorfield_symbol.h ***/
-
 
 /*** Start of inlined file: qwt_spline_polynomial.h ***/
 #ifndef QWT_SPLINE_POLYNOMIAL_H
@@ -12633,19 +12546,9 @@ QWT_EXPORT QDebug operator<<(QDebug, const QwtSplinePolynomial&);
 
 /*** End of inlined file: qwt_spline_polynomial.h ***/
 
-
 /*** Start of inlined file: qwt_spline_parametrization.h ***/
 #ifndef QWT_SPLINE_PARAMETRIZATION_H
 #define QWT_SPLINE_PARAMETRIZATION_H
-
-
-/*** Start of inlined file: qwt_math.h ***/
-#ifndef QWT_PLOT_MATH_FWD_H
-#define QWT_PLOT_MATH_FWD_H
-
-#endif
-
-/*** End of inlined file: qwt_math.h ***/
 
 #include <qpoint.h>
 
@@ -12848,11 +12751,9 @@ inline double QwtSplineParametrization::valueIncrementManhattan(const QPointF& p
 
 /*** End of inlined file: qwt_spline_parametrization.h ***/
 
-
 /*** Start of inlined file: qwt_spline_pleasing.h ***/
 #ifndef QWT_SPLINE_PLEASING_H
 #define QWT_SPLINE_PLEASING_H
-
 
 /*** Start of inlined file: qwt_spline.h ***/
 #ifndef QWT_SPLINE_H
@@ -13194,7 +13095,6 @@ public:
 
 /*** End of inlined file: qwt_spline_pleasing.h ***/
 
-
 /*** Start of inlined file: qwt_spline_basis.h ***/
 #ifndef QWT_SPLINE_BASIS_H
 #define QWT_SPLINE_BASIS_H
@@ -13224,7 +13124,6 @@ public:
 #endif
 
 /*** End of inlined file: qwt_spline_basis.h ***/
-
 
 /*** Start of inlined file: qwt_spline_cubic.h ***/
 #ifndef QWT_SPLINE_CUBIC_H
@@ -13277,7 +13176,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_spline_cubic.h ***/
-
 
 /*** Start of inlined file: qwt_spline_local.h ***/
 #ifndef QWT_SPLINE_LOCAL_H
@@ -13361,7 +13259,6 @@ private:
 
 /*** End of inlined file: qwt_spline_local.h ***/
 
-
 /*** Start of inlined file: qwt_spline_curve_fitter.h ***/
 #ifndef QWT_SPLINE_CURVE_FITTER_H
 #define QWT_SPLINE_CURVE_FITTER_H
@@ -13405,19 +13302,9 @@ private:
 
 /*** End of inlined file: qwt_spline_curve_fitter.h ***/
 
-
 /*** Start of inlined file: qwt_date_scale_draw.h ***/
 #ifndef QWT_DATE_SCALE_DRAW_H
 #define QWT_DATE_SCALE_DRAW_H
-
-
-/*** Start of inlined file: qwt_date.h ***/
-#ifndef QWT_PLOT_DATE_FWD_H
-#define QWT_PLOT_DATE_FWD_H
-
-#endif
-
-/*** End of inlined file: qwt_date.h ***/
 
 /**
  * @brief A class for drawing datetime scales
@@ -13495,19 +13382,9 @@ private:
 
 /*** End of inlined file: qwt_date_scale_draw.h ***/
 
-
 /*** Start of inlined file: qwt_date_scale_engine.h ***/
 #ifndef QWT_DATE_SCALE_ENGINE_H
 #define QWT_DATE_SCALE_ENGINE_H
-
-
-/*** Start of inlined file: qwt_scale_engine.h ***/
-#ifndef QWT_PLOT_SCALE_ENGINE_FWD_H
-#define QWT_PLOT_SCALE_ENGINE_FWD_H
-
-#endif
-
-/*** End of inlined file: qwt_scale_engine.h ***/
 
 /**
  * @brief A scale engine for date/time values
@@ -13593,7 +13470,6 @@ private:
 
 /*** End of inlined file: qwt_date_scale_engine.h ***/
 
-
 /*** Start of inlined file: qwt_round_scale_draw.h ***/
 #ifndef QWT_ROUND_SCALE_DRAW_H
 #define QWT_ROUND_SCALE_DRAW_H
@@ -13657,7 +13533,6 @@ inline void QwtRoundScaleDraw::moveCenter(double x, double y)
 
 /*** End of inlined file: qwt_round_scale_draw.h ***/
 
-
 /*** Start of inlined file: qwt_text_scale_draw.h ***/
 #ifndef QWT_TEXT_SCALE_DRAW_H
 #define QWT_TEXT_SCALE_DRAW_H
@@ -13718,7 +13593,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_text_scale_draw.h ***/
-
 
 /*** Start of inlined file: qwt_point_mapper.h ***/
 #ifndef QWT_POINT_MAPPER_H
@@ -13925,7 +13799,6 @@ Q_DECLARE_OPERATORS_FOR_FLAGS(QwtPointMapper::TransformationFlags)
 
 /*** End of inlined file: qwt_point_mapper.h ***/
 
-
 /*** Start of inlined file: qwt_dial_needle.h ***/
 #ifndef QWT_DIAL_NEEDLE_H
 #define QWT_DIAL_NEEDLE_H
@@ -14106,7 +13979,6 @@ private:
 
 /*** End of inlined file: qwt_dial_needle.h ***/
 
-
 /*** Start of inlined file: qwt_dial.h ***/
 #ifndef QWT_DIAL_H
 #define QWT_DIAL_H
@@ -14284,7 +14156,6 @@ private:
 
 /*** End of inlined file: qwt_dial.h ***/
 
-
 /*** Start of inlined file: qwt_compass.h ***/
 #ifndef QWT_COMPASS_H
 #define QWT_COMPASS_H
@@ -14363,7 +14234,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_compass.h ***/
-
 
 /*** Start of inlined file: qwt_knob.h ***/
 #ifndef QWT_KNOB_H
@@ -14531,7 +14401,6 @@ private:
 
 /*** End of inlined file: qwt_knob.h ***/
 
-
 /*** Start of inlined file: qwt_analog_clock.h ***/
 #ifndef QWT_ANALOG_CLOCK_H
 #define QWT_ANALOG_CLOCK_H
@@ -14625,7 +14494,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_analog_clock.h ***/
-
 
 /*** Start of inlined file: qwt_magnifier.h ***/
 #ifndef QWT_MAGNIFIER_H
@@ -14731,7 +14599,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_magnifier.h ***/
-
 
 /*** Start of inlined file: qwt_picker_machine.h ***/
 #ifndef QWT_PICKER_MACHINE
@@ -14935,7 +14802,6 @@ public:
 #endif
 
 /*** End of inlined file: qwt_picker_machine.h ***/
-
 
 /*** Start of inlined file: qwt_picker.h ***/
 #ifndef QWT_PICKER
@@ -15272,7 +15138,6 @@ private:
 
 /*** End of inlined file: qwt_picker.h ***/
 
-
 /*** Start of inlined file: qwt_canvas_picker.h ***/
 #ifndef QWTCANVASPICKER_H
 #define QWTCANVASPICKER_H
@@ -15311,7 +15176,6 @@ public:
 #endif  // QWTCANVASPICKER_H
 
 /*** End of inlined file: qwt_canvas_picker.h ***/
-
 
 /*** Start of inlined file: qwt_cache_panner.h ***/
 #ifndef QWT_CACHE_PANNER_H
@@ -15414,7 +15278,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_cache_panner.h ***/
-
 
 /*** Start of inlined file: qwt_plot_renderer.h ***/
 #ifndef QWT_PLOT_RENDERER_H
@@ -15584,7 +15447,6 @@ Q_DECLARE_OPERATORS_FOR_FLAGS(QwtPlotRenderer::LayoutFlags)
 #endif
 
 /*** End of inlined file: qwt_plot_renderer.h ***/
-
 
 /*** Start of inlined file: qwt_polar_renderer.h ***/
 #ifndef QWT_POLAR_RENDERER_H
@@ -15841,8 +15703,6 @@ Q_DECLARE_OPERATORS_FOR_FLAGS(QwtPlotAbstractGLCanvas::PaintAttributes)
 
 /*** End of inlined file: qwt_plot_abstract_canvas.h ***/
 
-
-
 /*** Start of inlined file: qwt_plot_canvas.h ***/
 #ifndef QWT_PLOT_CANVAS_H
 #define QWT_PLOT_CANVAS_H
@@ -15965,7 +15825,6 @@ Q_DECLARE_OPERATORS_FOR_FLAGS(QwtPlotCanvas::PaintAttributes)
 
 /*** End of inlined file: qwt_plot_canvas.h ***/
 
-
 /*** Start of inlined file: qwt_plot_transparent_canvas.h ***/
 #ifndef QWT_PLOT_TRANSPARENT_CANVAS_H
 #define QWT_PLOT_TRANSPARENT_CANVAS_H
@@ -16013,7 +15872,6 @@ protected:
 #endif  // QWT_PLOT_TRANSPARENT_CANVAS_H
 
 /*** End of inlined file: qwt_plot_transparent_canvas.h ***/
-
 
 /*** Start of inlined file: qwt_plot_opengl_canvas.h ***/
 #ifndef QWT_PLOT_OPENGL_CANVAS_H
@@ -16244,9 +16102,7 @@ private:
 
 /*** End of inlined file: qwt_plot_glcanvas.h ***/
 
-
 #endif
-
 
 /*** Start of inlined file: qwt_plot_legenditem.h ***/
 #ifndef QWT_PLOT_LEGEND_ITEM_H
@@ -16409,7 +16265,6 @@ private:
 
 /*** End of inlined file: qwt_plot_legenditem.h ***/
 
-
 /*** Start of inlined file: qwt_plot_seriesitem.h ***/
 #ifndef QWT_PLOT_SERIES_ITEM_H
 #define QWT_PLOT_SERIES_ITEM_H
@@ -16475,7 +16330,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_plot_seriesitem.h ***/
-
 
 /*** Start of inlined file: qwt_plot_abstract_barchart.h ***/
 #ifndef QWT_PLOT_ABSTRACT_BAR_CHART_H
@@ -16575,7 +16429,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_plot_abstract_barchart.h ***/
-
 
 /*** Start of inlined file: qwt_plot_barchart.h ***/
 #ifndef QWT_PLOT_BAR_CHART_H
@@ -16728,7 +16581,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_plot_barchart.h ***/
-
 
 /*** Start of inlined file: qwt_plot_curve.h ***/
 #ifndef QWT_PLOT_CURVE_H
@@ -17397,7 +17249,6 @@ Q_DECLARE_OPERATORS_FOR_FLAGS(QwtPlotCurve::CurveAttributes)
 
 /*** End of inlined file: qwt_plot_curve.h ***/
 
-
 /*** Start of inlined file: qwt_plot_graphicitem.h ***/
 #ifndef QWT_PLOT_GRAPHIC_ITEM_H
 #define QWT_PLOT_GRAPHIC_ITEM_H
@@ -17477,7 +17328,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_plot_graphicitem.h ***/
-
 
 /*** Start of inlined file: qwt_plot_grid.h ***/
 #ifndef QWT_PLOT_GRID_H
@@ -17591,7 +17441,6 @@ private:
 
 /*** End of inlined file: qwt_plot_grid.h ***/
 
-
 /*** Start of inlined file: qwt_plot_directpainter.h ***/
 #ifndef QWT_PLOT_DIRECT_PAINTER_H
 #define QWT_PLOT_DIRECT_PAINTER_H
@@ -17692,7 +17541,6 @@ Q_DECLARE_OPERATORS_FOR_FLAGS(QwtPlotDirectPainter::Attributes)
 #endif
 
 /*** End of inlined file: qwt_plot_directpainter.h ***/
-
 
 /*** Start of inlined file: qwt_plot_histogram.h ***/
 #ifndef QWT_PLOT_HISTOGRAM_H
@@ -17879,7 +17727,6 @@ private:
 
 /*** End of inlined file: qwt_plot_histogram.h ***/
 
-
 /*** Start of inlined file: qwt_plot_intervalcurve.h ***/
 #ifndef QWT_PLOT_INTERVAL_CURVE_H
 #define QWT_PLOT_INTERVAL_CURVE_H
@@ -18052,7 +17899,6 @@ Q_DECLARE_OPERATORS_FOR_FLAGS(QwtPlotIntervalCurve::PaintAttributes)
 
 /*** End of inlined file: qwt_plot_intervalcurve.h ***/
 
-
 /*** Start of inlined file: qwt_plot_magnifier.h ***/
 #ifndef QWT_PLOT_MAGNIFIER_H
 #define QWT_PLOT_MAGNIFIER_H
@@ -18109,7 +17955,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_plot_magnifier.h ***/
-
 
 /*** Start of inlined file: qwt_plot_marker.h ***/
 #ifndef QWT_PLOT_MARKER_H
@@ -18259,7 +18104,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_plot_marker.h ***/
-
 
 /*** Start of inlined file: qwt_plot_arrowmarker.h ***/
 #ifndef QWT_PLOT_ARROWMARKER_H
@@ -18536,7 +18380,6 @@ private:
 #endif  // QWT_PLOT_ARROWMARKER_H
 /*** End of inlined file: qwt_plot_arrowmarker.h ***/
 
-
 /*** Start of inlined file: qwt_plot_multi_barchart.h ***/
 #ifndef QWT_PLOT_MULTI_BAR_CHART_H
 #define QWT_PLOT_MULTI_BAR_CHART_H
@@ -18693,7 +18536,6 @@ private:
 
 /*** End of inlined file: qwt_plot_multi_barchart.h ***/
 
-
 /*** Start of inlined file: qwt_plot_cache_panner.h ***/
 #ifndef QWT_PLOT_CACHE_PANNER_H
 #define QWT_PLOT_CACHE_PANNER_H
@@ -18754,7 +18596,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_plot_cache_panner.h ***/
-
 
 /*** Start of inlined file: qwt_plot_picker.h ***/
 #ifndef QWT_PLOT_PICKER_H
@@ -18885,7 +18726,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_plot_picker.h ***/
-
 
 /*** Start of inlined file: qwt_plot_series_data_picker.h ***/
 #ifndef QWT_PLOT_SERIES_DATA_PICKER_H
@@ -19149,12 +18989,10 @@ private:
 
 /*** End of inlined file: qwt_plot_series_data_picker.h ***/
 
-
 /*** Start of inlined file: qwt_plot_series_data_picker_group.h ***/
 #ifndef QWT_PLOT_SERIES_DATA_PICKER_GROUP_H
 #define QWT_PLOT_SERIES_DATA_PICKER_GROUP_H
 #include <QObject>
-
 class QwtPlotSeriesDataPicker;
 /**
  * @brief Group manager for synchronizing multiple QwtPlotSeriesDataPicker instances across plot widgets
@@ -19220,7 +19058,6 @@ public Q_SLOTS:
 #endif  // QWT_PLOT_SERIES_DATA_PICKER_GROUP_H
 
 /*** End of inlined file: qwt_plot_series_data_picker_group.h ***/
-
 
 /*** Start of inlined file: qwt_plot_rasteritem.h ***/
 #ifndef QWT_PLOT_RASTERITEM_H
@@ -19369,7 +19206,6 @@ Q_DECLARE_OPERATORS_FOR_FLAGS(QwtPlotRasterItem::PaintAttributes)
 
 /*** End of inlined file: qwt_plot_rasteritem.h ***/
 
-
 /*** Start of inlined file: qwt_plot_scaleitem.h ***/
 #ifndef QWT_PLOT_SCALE_ITEM_H
 #define QWT_PLOT_SCALE_ITEM_H
@@ -19463,7 +19299,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_plot_scaleitem.h ***/
-
 
 /*** Start of inlined file: qwt_plot_shapeitem.h ***/
 #ifndef QWT_PLOT_SHAPE_ITEM_H
@@ -19601,7 +19436,6 @@ private:
 
 /*** End of inlined file: qwt_plot_shapeitem.h ***/
 
-
 /*** Start of inlined file: qwt_plot_spectrocurve.h ***/
 #ifndef QWT_PLOT_CURVE_3D_H
 #define QWT_PLOT_CURVE_3D_H
@@ -19691,19 +19525,9 @@ Q_DECLARE_OPERATORS_FOR_FLAGS(QwtPlotSpectroCurve::PaintAttributes)
 
 /*** End of inlined file: qwt_plot_spectrocurve.h ***/
 
-
 /*** Start of inlined file: qwt_plot_spectrogram.h ***/
 #ifndef QWT_PLOT_SPECTROGRAM_H
 #define QWT_PLOT_SPECTROGRAM_H
-
-
-/*** Start of inlined file: qwt_raster_data.h ***/
-#ifndef QWT_PLOT_RASTER_DATA_FWD_H
-#define QWT_PLOT_RASTER_DATA_FWD_H
-
-#endif
-
-/*** End of inlined file: qwt_raster_data.h ***/
 
 class QwtColorMap;
 template< typename T >
@@ -19842,7 +19666,6 @@ Q_DECLARE_OPERATORS_FOR_FLAGS(QwtPlotSpectrogram::DisplayModes)
 
 /*** End of inlined file: qwt_plot_spectrogram.h ***/
 
-
 /*** Start of inlined file: qwt_plot_svgitem.h ***/
 #ifndef QWT_PLOT_SVG_ITEM_H
 #define QWT_PLOT_SVG_ITEM_H
@@ -19875,7 +19698,6 @@ public:
 #endif
 
 /*** End of inlined file: qwt_plot_svgitem.h ***/
-
 
 /*** Start of inlined file: qwt_plot_textlabel.h ***/
 #ifndef QWT_PLOT_TEXT_LABEL_H
@@ -19954,7 +19776,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_plot_textlabel.h ***/
-
 
 /*** Start of inlined file: qwt_plot_tradingcurve.h ***/
 #ifndef QWT_PLOT_TRADING_CURVE_H
@@ -20141,7 +19962,6 @@ Q_DECLARE_OPERATORS_FOR_FLAGS(QwtPlotTradingCurve::PaintAttributes)
 #endif
 
 /*** End of inlined file: qwt_plot_tradingcurve.h ***/
-
 
 /*** Start of inlined file: qwt_plot_vectorfield.h ***/
 #ifndef QWT_PLOT_VECTOR_FIELD_H
@@ -20344,19 +20164,9 @@ Q_DECLARE_OPERATORS_FOR_FLAGS(QwtPlotVectorField::MagnitudeModes)
 
 /*** End of inlined file: qwt_plot_vectorfield.h ***/
 
-
 /*** Start of inlined file: qwt_plot_boxchart.h ***/
 #ifndef QWT_PLOT_BOXCHART_H
 #define QWT_PLOT_BOXCHART_H
-
-
-/*** Start of inlined file: qwt_samples.h ***/
-#ifndef QWT_PLOT_SAMPLES_FWD_H
-#define QWT_PLOT_SAMPLES_FWD_H
-
-#endif
-
-/*** End of inlined file: qwt_samples.h ***/
 
 class QwtSymbol;
 template< typename T >
@@ -20585,7 +20395,6 @@ Q_DECLARE_OPERATORS_FOR_FLAGS(QwtPlotBoxChart::PaintAttributes)
 #endif  // QWT_PLOT_BOXCHART_H
 /*** End of inlined file: qwt_plot_boxchart.h ***/
 
-
 /*** Start of inlined file: qwt_plot_zoneitem.h ***/
 #ifndef QWT_PLOT_ZONE_ITEM_H
 #define QWT_PLOT_ZONE_ITEM_H
@@ -20653,7 +20462,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_plot_zoneitem.h ***/
-
 
 /*** Start of inlined file: qwt_plot_panner.h ***/
 #ifndef QWT_PLOT_PANNER_H
@@ -20729,7 +20537,6 @@ private:
 #endif  // QWT_PLOT_PANNER_H
 
 /*** End of inlined file: qwt_plot_panner.h ***/
-
 
 /*** Start of inlined file: qwt_plot_axis_zoomer.h ***/
 #ifndef QWT_PLOT_AXIS_ZOOMER_H
@@ -20884,7 +20691,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_plot_axis_zoomer.h ***/
-
 
 /*** Start of inlined file: qwt_plot_canvas_zoomer.h ***/
 #ifndef QWT_PLOT_CANVAS_ZOOMER_H
@@ -21042,15 +20848,6 @@ private:
 #ifndef QWT_POLAR_CANVAS_H
 #define QWT_POLAR_CANVAS_H
 
-
-/*** Start of inlined file: qwt_point_polar.h ***/
-#ifndef QWT_PLOT_POINT_POLAR_FWD_H
-#define QWT_PLOT_POINT_POLAR_FWD_H
-
-#endif
-
-/*** End of inlined file: qwt_point_polar.h ***/
-
 #include <qframe.h>
 class QPainter;
 class QwtPolarPlot;
@@ -21134,8 +20931,6 @@ Q_DECLARE_OPERATORS_FOR_FLAGS(QwtPolarCanvas::PaintAttributes)
 #endif
 
 /*** End of inlined file: qwt_polar_canvas.h ***/
-
-
 
 /*** Start of inlined file: qwt_polar_item.h ***/
 #ifndef QWT_POLAR_ITEM_H
@@ -21326,7 +21121,6 @@ Q_DECLARE_METATYPE(QwtPolarItem*)
 
 /*** End of inlined file: qwt_polar_item.h ***/
 
-
 /*** Start of inlined file: qwt_polar_itemdict.h ***/
 #ifndef QWT_POLAR_ITEMDICT_H
 #define QWT_POLAR_ITEMDICT_H
@@ -21377,19 +21171,9 @@ private:
 
 /*** End of inlined file: qwt_polar_itemdict.h ***/
 
-
 /*** Start of inlined file: qwt_polar_curve.h ***/
 #ifndef QWT_POLAR_CURVE_H
 #define QWT_POLAR_CURVE_H
-
-
-/*** Start of inlined file: qwt_series_data.h ***/
-#ifndef QWT_PLOT_SERIES_DATA_FWD_H
-#define QWT_PLOT_SERIES_DATA_FWD_H
-
-#endif
-
-/*** End of inlined file: qwt_series_data.h ***/
 
 class QPainter;
 class QwtSymbol;
@@ -21566,7 +21350,6 @@ Q_DECLARE_OPERATORS_FOR_FLAGS(QwtPolarCurve::LegendAttributes)
 
 /*** End of inlined file: qwt_polar_curve.h ***/
 
-
 /*** Start of inlined file: qwt_polar_magnifier.h ***/
 #ifndef QWT_POLAR_MAGNIFIER_H
 #define QWT_POLAR_MAGNIFIER_H
@@ -21626,7 +21409,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_polar_magnifier.h ***/
-
 
 /*** Start of inlined file: qwt_polar_marker.h ***/
 #ifndef QWT_POLAR_MARKER_H
@@ -21701,7 +21483,6 @@ private:
 
 /*** End of inlined file: qwt_polar_marker.h ***/
 
-
 /*** Start of inlined file: qwt_polar_cache_panner.h ***/
 #ifndef QWT_POLAR_PANNER_H
 #define QWT_POLAR_PANNER_H
@@ -21751,7 +21532,6 @@ protected:
 #endif
 
 /*** End of inlined file: qwt_polar_cache_panner.h ***/
-
 
 /*** Start of inlined file: qwt_polar_picker.h ***/
 #ifndef QWT_POLAR_PICKER_H
@@ -21848,7 +21628,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_polar_picker.h ***/
-
 
 /*** Start of inlined file: qwt_polar_spectrogram.h ***/
 #ifndef QWT_POLAR_SPECTROGRAM_H
@@ -22392,7 +22171,7 @@ public:
 	void saveAutoReplotState();
 	// Restore auto replot state
 	void restoreAutoReplotState();
-	// Pan axis by pixels
+	// Pan axis by canvas pixels
 	void panAxis(QwtAxisId axisId, int deltaPixels);
 	// Pan canvas
 	void panCanvas(const QPoint& offset);
@@ -22508,8 +22287,6 @@ private:
 #endif
 
 /*** End of inlined file: qwt_plot.h ***/
-
-
 
 /*** Start of inlined file: qwt_plot_layout_engine.h ***/
 #ifndef QWTPLOTLAYOUTENGINE_H
@@ -22800,7 +22577,6 @@ private:
 
 /*** End of inlined file: qwt_plot_layout_engine.h ***/
 
-
 /*** Start of inlined file: qwt_plot_layout.h ***/
 #ifndef QWT_PLOT_LAYOUT_H
 #define QWT_PLOT_LAYOUT_H
@@ -22968,7 +22744,6 @@ Q_DECLARE_OPERATORS_FOR_FLAGS(QwtPlotLayout::Options)
 
 /*** End of inlined file: qwt_plot_layout.h ***/
 
-
 /*** Start of inlined file: qwt_parasite_plot_layout.h ***/
 #ifndef QWTPARASITEPLOTLAYOUT_H
 #define QWTPARASITEPLOTLAYOUT_H
@@ -23000,7 +22775,6 @@ private:
 #endif  // QWTPLOTPARASITELAYOUT_H
 
 /*** End of inlined file: qwt_parasite_plot_layout.h ***/
-
 
 /*** Start of inlined file: qwt_plot_scale_event_dispatcher.h ***/
 #ifndef QWTPLOTSCALEEVENTDISPATCHER_H
@@ -23058,7 +22832,6 @@ protected:
 #endif  // QWTPLOTSCALEEVENTDISPATCHER_H
 
 /*** End of inlined file: qwt_plot_scale_event_dispatcher.h ***/
-
 
 /*** Start of inlined file: qwt_plot_axis_wheel_interaction.h ***/
 #ifndef QWT_PLOT_AXIS_WHEEL_INTERACTION_H
@@ -23206,7 +22979,6 @@ private:
 #endif  // QWT_PLOT_AXIS_WHEEL_INTERACTION_H
 
 /*** End of inlined file: qwt_plot_axis_wheel_interaction.h ***/
-
 
 /*** Start of inlined file: qwt_plot_rescaler.h ***/
 #ifndef QWT_PLOT_RESCALER_H
@@ -23373,19 +23145,9 @@ private:
 
 /*** End of inlined file: qwt_plot_rescaler.h ***/
 
-
 /*** Start of inlined file: qwt_polar_plot.h ***/
 #ifndef QWT_POLAR_PLOT_H
 #define QWT_POLAR_PLOT_H
-
-
-/*** Start of inlined file: qwt_scale_map.h ***/
-#ifndef QWT_PLOT_SCALE_MAP_FWD_H
-#define QWT_PLOT_SCALE_MAP_FWD_H
-
-#endif
-
-/*** End of inlined file: qwt_scale_map.h ***/
 
 #include <qframe.h>
 
@@ -23645,7 +23407,6 @@ private:
 
 /*** End of inlined file: qwt_polar_plot.h ***/
 
-
 /*** Start of inlined file: qwt_polar_grid.h ***/
 #ifndef QWT_POLAR_GRID_H
 #define QWT_POLAR_GRID_H
@@ -23854,7 +23615,6 @@ Q_DECLARE_OPERATORS_FOR_FLAGS(QwtPolarGrid::GridAttributes)
 
 /*** End of inlined file: qwt_polar_grid.h ***/
 
-
 /*** Start of inlined file: qwt_polar_layout.h ***/
 #ifndef QWT_POLAR_LAYOUT_H
 #define QWT_POLAR_LAYOUT_H
@@ -23932,7 +23692,6 @@ Q_DECLARE_OPERATORS_FOR_FLAGS(QwtPolarLayout::Options)
 
 /*** End of inlined file: qwt_polar_layout.h ***/
 
-
 /*** Start of inlined file: qwt_figure_layout.h ***/
 #ifndef QWT_FIGURE_LAYOUT_H
 #define QWT_FIGURE_LAYOUT_H
@@ -24009,7 +23768,6 @@ protected:
 #endif  // QWT_FIGURE_LAYOUT_H
 
 /*** End of inlined file: qwt_figure_layout.h ***/
-
 
 /*** Start of inlined file: qwt_figure.h ***/
 #ifndef QWT_FIGURE_H
@@ -24309,7 +24067,6 @@ protected:
 
 /*** End of inlined file: qwt_figure.h ***/
 
-
 /*** Start of inlined file: qwt_figure_widget_overlay.h ***/
 #ifndef QWTFIGUREWIDGETOVERLAY_H
 #define QWTFIGUREWIDGETOVERLAY_H
@@ -24467,7 +24224,6 @@ private Q_SLOTS:
 #endif  // QWTFIGUREWIDGETOVERLAY_H
 /*** End of inlined file: qwt_figure_widget_overlay.h ***/
 
-
 /*** Start of inlined file: qwt_figure_grid.h ***/
 #ifndef QWT_FIGURE_GRID_H
 #define QWT_FIGURE_GRID_H
@@ -24572,7 +24328,6 @@ Q_SIGNALS:
 #endif  // QWT_FIGURE_GRID_H
 
 /*** End of inlined file: qwt_figure_grid.h ***/
-
 
 /*** Start of inlined file: qwt_figure_grid_splitter.h ***/
 #ifndef QWT_FIGURE_GRID_SPLITTER_H
@@ -24718,7 +24473,21 @@ protected:
 
 /*** End of inlined file: qwt_figure_grid_splitter.h ***/
 
-// plot3D
+/*** End of inlined file: QWTAmalgamPlot2DHeaders.h ***/
+
+#endif // QWTPLOT2D_AMALGAM_H
+
+/*** End of inlined file: QwtPlot2D.h ***/
+
+
+/*** Start of inlined file: QwtPlot3D.h ***/
+#ifndef QWTPLOT3D_AMALGAM_H
+#define QWTPLOT3D_AMALGAM_H
+
+/*** Start of inlined file: QWTAmalgamCoreRemap.h ***/
+/*** End of inlined file: QWTAmalgamCoreRemap.h ***/
+
+/*** Start of inlined file: QWTAmalgamPlot3DHeaders.h ***/
 
 /*** Start of inlined file: qwt3d_global.h ***/
 #ifndef QWT3D_GLOBAL_H
@@ -24775,8 +24544,6 @@ protected:
 
 /*** End of inlined file: qwt3d_global.h ***/
 
-
-
 /*** Start of inlined file: qwt3d_types.h ***/
 #if defined(_MSC_VER) /* MSVC Compiler */
 #pragma warning(disable : 4786)
@@ -24794,7 +24561,6 @@ protected:
 #ifndef WHEEL_DELTA
 #define WHEEL_DELTA 120
 #endif
-
 
 /*** Start of inlined file: qwt3d_portability.h ***/
 #ifndef QWT3D_PORTABILITY_H
@@ -24868,7 +24634,6 @@ private:
 
 #endif  // QWT3D_PORTABILITY_H
 /*** End of inlined file: qwt3d_portability.h ***/
-
 
 /*** Start of inlined file: qwt3d_helper.h ***/
 #ifndef QWT3D_HELPER_H
@@ -25489,13 +25254,11 @@ enum Rtti3DValues
 #endif
 /*** End of inlined file: qwt3d_types.h ***/
 
-
 /*** Start of inlined file: qwt3d_color.h ***/
 #ifndef QWT3D_COLOR_H
 #define QWT3D_COLOR_H
 
 #include <qstring.h>
-
 
 /*** Start of inlined file: qwt3d_types.h ***/
 #if defined(_MSC_VER) /* MSVC Compiler */
@@ -26199,7 +25962,6 @@ public:
 
 /*** End of inlined file: qwt3d_color.h ***/
 
-
 /*** Start of inlined file: qwt3d_colormap_color.h ***/
 #ifndef QWT3D_COLORMAP_COLOR_H
 #define QWT3D_COLORMAP_COLOR_H
@@ -26279,11 +26041,9 @@ private:
 
 /*** End of inlined file: qwt3d_colormap_color.h ***/
 
-
 /*** Start of inlined file: qwt3d_theme.h ***/
 #ifndef QWT3D_THEME_H
 #define QWT3D_THEME_H
-
 
 /*** Start of inlined file: qwt3d_types.h ***/
 #if defined(_MSC_VER) /* MSVC Compiler */
@@ -27038,11 +26798,9 @@ private:
 
 /*** End of inlined file: qwt3d_theme.h ***/
 
-
 /*** Start of inlined file: qwt3d_axis.h ***/
 #ifndef QWT3D_AXIS_H
 #define QWT3D_AXIS_H
-
 
 /*** Start of inlined file: qwt3d_autoptr.h ***/
 #ifndef QWT3D_AUTOPTR_H
@@ -27116,7 +26874,6 @@ private:
 
 /*** End of inlined file: qwt3d_autoptr.h ***/
 
-
 /*** Start of inlined file: qwt3d_label.h ***/
 #ifndef QWT3D_LABEL_H
 #define QWT3D_LABEL_H
@@ -27127,16 +26884,13 @@ private:
 #include <qpainter.h>
 #include <qfontmetrics.h>
 
-
 /*** Start of inlined file: qwt3d_drawable.h ***/
 #ifndef QWT3D_DRAWABLE_H
 #define QWT3D_DRAWABLE_H
 
-
 /*** Start of inlined file: qwt3d_render_context.h ***/
 #ifndef QWT3D_RENDER_CONTEXT_H
 #define QWT3D_RENDER_CONTEXT_H
-
 
 /*** Start of inlined file: qwt3d_types.h ***/
 #if defined(_MSC_VER) /* MSVC Compiler */
@@ -27815,7 +27569,6 @@ struct QWT3D_EXPORT Qwt3DRenderContext
 
 /*** End of inlined file: qwt3d_render_context.h ***/
 
-
 /*** Start of inlined file: qwt3d_types.h ***/
 #if defined(_MSC_VER) /* MSVC Compiler */
 #pragma warning(disable : 4786)
@@ -28463,13 +28216,11 @@ protected:
 
 /*** End of inlined file: qwt3d_drawable.h ***/
 
-
 /*** Start of inlined file: qwt3d_io_gl2ps.h ***/
 #ifndef QWT3D_IO_GL2PS_H
 #define QWT3D_IO_GL2PS_H
 
 #include <ctime>
-
 
 /*** Start of inlined file: qwt3d_types.h ***/
 #if defined(_MSC_VER) /* MSVC Compiler */
@@ -29078,7 +28829,6 @@ enum Rtti3DValues
 #endif
 /*** End of inlined file: qwt3d_types.h ***/
 
-
 /*** Start of inlined file: qwt3d_io.h ***/
 #ifndef QWT3D_IO_H
 #define QWT3D_IO_H
@@ -29414,7 +29164,6 @@ private:
 #endif  // QWT3D_LABEL_H
 
 /*** End of inlined file: qwt3d_label.h ***/
-
 
 /*** Start of inlined file: qwt3d_scale.h ***/
 #ifndef QWT3D_SCALE_H
@@ -30031,7 +29780,6 @@ enum Rtti3DValues
 #endif
 /*** End of inlined file: qwt3d_types.h ***/
 
-
 /**
  * @brief Non-visual scale class encapsulating tic generation
  * @details The class encapsulates non-visual scales. It is utilized by Qwt3DAxis and also
@@ -30171,7 +29919,6 @@ private:
 #endif  // QWT3D_SCALE_H
 
 /*** End of inlined file: qwt3d_scale.h ***/
-
 
 /*** Start of inlined file: qwt3d_autoscaler.h ***/
 #ifndef QWT3D_AUTOSCALER_H
@@ -30374,11 +30121,9 @@ private:
 
 /*** End of inlined file: qwt3d_axis.h ***/
 
-
 /*** Start of inlined file: qwt3d_coordsys.h ***/
 #ifndef QWT3D_COORDSYS_H
 #define QWT3D_COORDSYS_H
-
 
 /*** Start of inlined file: qwt3d_colorlegend.h ***/
 #ifndef QWT3D_COLORLEGEND_H
@@ -30639,23 +30384,19 @@ private:
 
 /*** End of inlined file: qwt3d_coordsys.h ***/
 
-
 /*** Start of inlined file: qwt3d_function.h ***/
 #ifndef QWT3D_FUNCTION_H
 #define QWT3D_FUNCTION_H
 
-
 /*** Start of inlined file: qwt3d_gridmapping.h ***/
 #ifndef QWT3D_GRIDMAPPING_H
 #define QWT3D_GRIDMAPPING_H
-
 
 /*** Start of inlined file: qwt3d_mapping.h ***/
 #ifndef QWT3D_MAPPING_H
 #define QWT3D_MAPPING_H
 
 #include <qstring.h>
-
 
 /*** Start of inlined file: qwt3d_types.h ***/
 #if defined(_MSC_VER) /* MSVC Compiler */
@@ -31322,7 +31063,6 @@ protected:
 
 /*** End of inlined file: qwt3d_gridmapping.h ***/
 
-
 /*** Start of inlined file: qwt3d_types.h ***/
 #if defined(_MSC_VER) /* MSVC Compiler */
 #pragma warning(disable : 4786)
@@ -31976,11 +31716,9 @@ public:
 
 /*** End of inlined file: qwt3d_function.h ***/
 
-
 /*** Start of inlined file: qwt3d_enrichment.h ***/
 #ifndef QWT3D_ENRICHMENT_H
 #define QWT3D_ENRICHMENT_H
-
 
 /*** Start of inlined file: qwt3d_types.h ***/
 #if defined(_MSC_VER) /* MSVC Compiler */
@@ -32651,7 +32389,6 @@ public:
 
 /*** End of inlined file: qwt3d_enrichment.h ***/
 
-
 /*** Start of inlined file: qwt3d_enrichment_std.h ***/
 #ifndef QWT3D_ENRICHMENT_STD_H
 #define QWT3D_ENRICHMENT_STD_H
@@ -32751,7 +32488,6 @@ private:
 
 /*** End of inlined file: qwt3d_enrichment_std.h ***/
 
-
 /*** Start of inlined file: qwt3d_io_reader.h ***/
 #ifndef QWT3D_IO_READER_H
 #define QWT3D_IO_READER_H
@@ -32787,11 +32523,9 @@ private:
 
 /*** End of inlined file: qwt3d_io_reader.h ***/
 
-
 /*** Start of inlined file: qwt3d_parametricsurface.h ***/
 #ifndef QWT3D_PARAMETRICSURFACE_H
 #define QWT3D_PARAMETRICSURFACE_H
-
 
 /*** Start of inlined file: qwt3d_types.h ***/
 #if defined(_MSC_VER) /* MSVC Compiler */
@@ -33446,13 +33180,11 @@ public:
 
 /*** End of inlined file: qwt3d_parametricsurface.h ***/
 
-
 /*** Start of inlined file: qwt3d_plotitem.h ***/
 #ifndef QWT3D_PLOTITEM_H
 #define QWT3D_PLOTITEM_H
 
 #include <QString>
-
 
 /*** Start of inlined file: qwt3d_types.h ***/
 #if defined(_MSC_VER) /* MSVC Compiler */
@@ -34161,7 +33893,6 @@ private:
 
 /*** End of inlined file: qwt3d_plotitem.h ***/
 
-
 /*** Start of inlined file: qwt3d_plot.h ***/
 #ifndef QWT3D_PLOT_H
 #define QWT3D_PLOT_H
@@ -34546,11 +34277,9 @@ private:
 
 /*** End of inlined file: qwt3d_plot.h ***/
 
-
 /*** Start of inlined file: qwt3d_surface.h ***/
 #ifndef QWT3D_SURFACE_H
 #define QWT3D_SURFACE_H
-
 
 /*** Start of inlined file: qwt3d_types.h ***/
 #if defined(_MSC_VER) /* MSVC Compiler */
@@ -35331,11 +35060,9 @@ private:
 
 /*** End of inlined file: qwt3d_surface.h ***/
 
-
 /*** Start of inlined file: qwt3d_waterfall.h ***/
 #ifndef QWT3D_WATERFALL_H
 #define QWT3D_WATERFALL_H
-
 
 /*** Start of inlined file: qwt3d_types.h ***/
 #if defined(_MSC_VER) /* MSVC Compiler */
@@ -36109,11 +35836,9 @@ private:
 
 /*** End of inlined file: qwt3d_waterfall.h ***/
 
-
 /*** Start of inlined file: qwt3d_bar.h ***/
 #ifndef QWT3D_BAR_H
 #define QWT3D_BAR_H
-
 
 /*** Start of inlined file: qwt3d_types.h ***/
 #if defined(_MSC_VER) /* MSVC Compiler */
@@ -36869,11 +36594,9 @@ private:
 
 /*** End of inlined file: qwt3d_bar.h ***/
 
-
 /*** Start of inlined file: qwt3d_line3d.h ***/
 #ifndef QWT3D_LINE3D_H
 #define QWT3D_LINE3D_H
-
 
 /*** Start of inlined file: qwt3d_types.h ***/
 #if defined(_MSC_VER) /* MSVC Compiler */
@@ -37624,13 +37347,11 @@ private:
 
 /*** End of inlined file: qwt3d_line3d.h ***/
 
-
 /*** Start of inlined file: qwt3d_serialize.h ***/
 #ifndef QWT3D_SERIALIZE_H
 #define QWT3D_SERIALIZE_H
 
 #include <QDataStream>
-
 
 /*** Start of inlined file: qwt3d_types.h ***/
 #if defined(_MSC_VER) /* MSVC Compiler */
@@ -38296,8 +38017,10 @@ QWT3D_EXPORT QDataStream& operator>>(QDataStream& in, Qwt3DTheme& theme);
 
 /*** End of inlined file: qwt3d_serialize.h ***/
 
-/*** End of inlined file: QWTAmalgamTemplatePublicHeaders.h ***/
+/*** End of inlined file: QWTAmalgamPlot3DHeaders.h ***/
 
-//#include "gl2psPublicHeaders.h"
+#endif // QWTPLOT3D_AMALGAM_H
+
+/*** End of inlined file: QwtPlot3D.h ***/
 
 #endif // QWTPLOT_AMALGAM_H

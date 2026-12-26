@@ -1,11 +1,17 @@
 
 /*** Start of inlined file: QWTAmalgamTemplateHeaderGlue.h ***/
-// This file provides an extra level of indirection for the @remap in the template
+// Provides an extra indirection for the @remap in QWTAmalgamTemplate.cpp
 #include "QwtPlot.h"
 
 /*** End of inlined file: QWTAmalgamTemplateHeaderGlue.h ***/
 
-// disable warnings about unsafe standard library calls
+
+/*** Start of inlined file: QwtCore.cpp ***/
+/*** Start of inlined file: QWTAmalgamCoreHeaderGlue.h ***/
+// Provides an extra indirection for the @remap in QWTAmalgamCore.cpp
+
+/*** End of inlined file: QWTAmalgamCoreHeaderGlue.h ***/
+
 #ifdef _MSC_VER
 #pragma push_macro ("_CRT_SECURE_NO_WARNINGS")
 #ifndef _CRT_SECURE_NO_WARNINGS
@@ -14,7 +20,6 @@
 #pragma warning (push)
 #pragma warning (disable: 4996) // deprecated POSIX names
 #endif
-//core
 
 /*** Start of inlined file: qwt_math.cpp ***/
 #if QT_VERSION >= 0x050a00
@@ -64,8 +69,6 @@ quint32 qwtRand()
 }
 
 /*** End of inlined file: qwt_math.cpp ***/
-
-
 
 /*** Start of inlined file: qwt_simd_argminmax.cpp ***/
 
@@ -369,7 +372,6 @@ QwtArgMinMaxResult qwtSimdArgMinMax(const double* data, int count)
 
 /*** End of inlined file: qwt_simd_argminmax.cpp ***/
 
-
 /*** Start of inlined file: qwt_simd_argminmax_sse42.cpp ***/
 #include <cfloat>
 #include <cmath>
@@ -483,7 +485,6 @@ QWT_SIMD_SSE42_NOINLINE Q_DECL_HIDDEN QwtArgMinMaxResult qwtSimdArgMinMaxSSE42(c
 #endif  // QWT_SIMD_X86
 
 /*** End of inlined file: qwt_simd_argminmax_sse42.cpp ***/
-
 
 /*** Start of inlined file: qwt_simd_argminmax_avx2.cpp ***/
 #include <cfloat>
@@ -605,13 +606,11 @@ QWT_SIMD_AVX2_NOINLINE Q_DECL_HIDDEN QwtArgMinMaxResult qwtSimdArgMinMaxAVX2(con
 
 /*** End of inlined file: qwt_simd_argminmax_avx2.cpp ***/
 
-
 /*** Start of inlined file: qwt_simd_bounds.cpp ***/
 
 /*** Start of inlined file: qwt_simd_bounds.h ***/
 #ifndef QWT_SIMD_BOUNDS_H
 #define QWT_SIMD_BOUNDS_H
-
 
 /*** Start of inlined file: qwt_raw_point_data.h ***/
 #ifndef QWT_RAW_POINT_DATA_H
@@ -950,7 +949,6 @@ QwtSimdBounds qwtSimdPointBounds(const QwtRawPointView& view)
 
 /*** End of inlined file: qwt_simd_bounds.cpp ***/
 
-
 /*** Start of inlined file: qwt_simd_bounds_sse42.cpp ***/
 #include <cfloat>
 #include <cmath>
@@ -1154,7 +1152,6 @@ Q_DECL_HIDDEN QwtSimdBounds qwtSimdPointBoundsSSE42(const QwtRawPointView& view)
 #endif  // QWT_SIMD_X86
 
 /*** End of inlined file: qwt_simd_bounds_sse42.cpp ***/
-
 
 /*** Start of inlined file: qwt_simd_bounds_avx2.cpp ***/
 #include <cfloat>
@@ -1360,7 +1357,6 @@ Q_DECL_HIDDEN QwtSimdBounds qwtSimdPointBoundsAVX2(const QwtRawPointView& view)
 #endif  // QWT_SIMD_X86
 
 /*** End of inlined file: qwt_simd_bounds_avx2.cpp ***/
-
 
 /*** Start of inlined file: qwt_box_statistics.cpp ***/
 #include <algorithm>
@@ -1605,7 +1601,6 @@ void QwtBoxStatisticsCalculator::calculateFull(double position,
 	outliers                        = QwtBoxOutlierSample(position, std::move(outlierValues));
 }
 /*** End of inlined file: qwt_box_statistics.cpp ***/
-
 
 /*** Start of inlined file: qwt_interval.cpp ***/
 #include <cmath>
@@ -1955,7 +1950,6 @@ QDebug operator<<(QDebug debug, const QwtInterval& interval)
 #endif
 
 /*** End of inlined file: qwt_interval.cpp ***/
-
 
 /*** Start of inlined file: qwt_colormap.cpp ***/
 #include <qvector.h>
@@ -3084,7 +3078,6 @@ QRgb QwtSaturationValueColorMap::rgb(double vMin, double vMax, double value) con
 
 /*** End of inlined file: qwt_colormap.cpp ***/
 
-
 /*** Start of inlined file: qwt_color_cycle.cpp ***/
 #include <qvector.h>
 
@@ -3207,7 +3200,6 @@ QVector< QColor > QwtColorCycle::paletteColors(Palette palette)
 }
 
 /*** End of inlined file: qwt_color_cycle.cpp ***/
-
 
 /*** Start of inlined file: qwt_colormap_preset.cpp ***/
 // Color stop data sourced from matplotlib colormaps.
@@ -3577,7 +3569,6 @@ QwtColorMapPreset::Preset QwtColorMapPreset::presetFromName(const QString& name)
 
 /*** End of inlined file: qwt_colormap_preset.cpp ***/
 
-
 /*** Start of inlined file: qwt_transform.cpp ***/
 //! Smallest allowed value for logarithmic scales: 1.0e-150
 const double QwtLogTransform::LogMin = 1.0e-150;
@@ -3765,7 +3756,6 @@ QwtTransform* QwtPowerTransform::copy() const
 }
 
 /*** End of inlined file: qwt_transform.cpp ***/
-
 
 /*** Start of inlined file: qwt_scale_map.cpp ***/
 #include <qrect.h>
@@ -4019,7 +4009,6 @@ QDebug operator<<(QDebug debug, const QwtScaleMap& map)
 
 /*** End of inlined file: qwt_scale_map.cpp ***/
 
-
 /*** Start of inlined file: qwt_point_3d.cpp ***/
 #if QT_VERSION >= 0x050200
 
@@ -4058,7 +4047,6 @@ QDebug operator<<(QDebug debug, const QwtPoint3D& point)
 #endif
 
 /*** End of inlined file: qwt_point_3d.cpp ***/
-
 
 /*** Start of inlined file: qwt_raster_data.cpp ***/
 #include <qrect.h>
@@ -4453,7 +4441,6 @@ QwtRasterData::contourLines(const QRectF& rect, const QSize& raster, const QList
 
 /*** End of inlined file: qwt_raster_data.cpp ***/
 
-
 /*** Start of inlined file: qwt_grid_raster_data.cpp ***/
 #include <QVector>
 #include <QRectF>
@@ -4744,7 +4731,6 @@ double QwtGridRasterData::atY(int yIndex) const
 }
 
 /*** End of inlined file: qwt_grid_raster_data.cpp ***/
-
 
 /*** Start of inlined file: qwt_matrix_raster_data.cpp ***/
 #include <qvector.h>
@@ -5147,7 +5133,6 @@ void QwtMatrixRasterData::update()
 }
 
 /*** End of inlined file: qwt_matrix_raster_data.cpp ***/
-
 
 /*** Start of inlined file: qwt_date.cpp ***/
 #include <qdebug.h>
@@ -5795,7 +5780,6 @@ QString QwtDate::toString(const QDateTime& dateTime, const QString& format, Week
 
 /*** End of inlined file: qwt_date.cpp ***/
 
-
 /*** Start of inlined file: qwt_bezier.cpp ***/
 #include <qpolygon.h>
 #include <qstack.h>
@@ -6008,7 +5992,6 @@ QPointF QwtBezier::pointAt(const QPointF& p1, const QPointF& cp1, const QPointF&
 
 /*** End of inlined file: qwt_bezier.cpp ***/
 
-
 /*** Start of inlined file: qwt_point_polar.cpp ***/
 #if QT_VERSION >= 0x050200
 
@@ -6156,7 +6139,6 @@ QDebug operator<<(QDebug debug, const QwtPointPolar& point)
 #endif
 
 /*** End of inlined file: qwt_point_polar.cpp ***/
-
 
 /*** Start of inlined file: qwt_clipper.cpp ***/
 #include <qpolygon.h>
@@ -6595,7 +6577,6 @@ QVector< QwtInterval > QwtClipper::clipCircle(const QRectF& clipRect, const QPoi
 
 /*** End of inlined file: qwt_clipper.cpp ***/
 
-
 /*** Start of inlined file: qwt_scale_div.cpp ***/
 #include <algorithm>
 
@@ -6978,7 +6959,6 @@ QDebug operator<<(QDebug debug, const QwtScaleDiv& scaleDiv)
 #endif
 
 /*** End of inlined file: qwt_scale_div.cpp ***/
-
 
 /*** Start of inlined file: qwt_scale_engine.cpp ***/
 #include <qdebug.h>
@@ -7964,7 +7944,6 @@ QwtInterval QwtLogScaleEngine::align(const QwtInterval& interval, double stepSiz
 
 /*** End of inlined file: qwt_scale_engine.cpp ***/
 
-
 /*** Start of inlined file: qwt_system_clock.cpp ***/
 #include <qelapsedtimer.h>
 
@@ -8010,7 +7989,6 @@ double QwtSystemClock::elapsed() const
 }
 
 /*** End of inlined file: qwt_system_clock.cpp ***/
-
 
 /*** Start of inlined file: qwt_point_data.cpp ***/
 /**
@@ -8172,7 +8150,6 @@ double QwtSyntheticPointData::x(size_t index) const
 }
 
 /*** End of inlined file: qwt_point_data.cpp ***/
-
 
 /*** Start of inlined file: qwt_series_data.cpp ***/
 /**
@@ -8769,7 +8746,28 @@ int QwtBoxOutlierChartData::totalOutlierCount() const
 
 /*** End of inlined file: qwt_series_data.cpp ***/
 
-// plot
+#ifdef _MSC_VER
+#pragma warning (pop)
+#pragma pop_macro ("_CRT_SECURE_NO_WARNINGS")
+#endif
+
+/*** End of inlined file: QwtCore.cpp ***/
+
+
+/*** Start of inlined file: QwtPlot2D.cpp ***/
+/*** Start of inlined file: QWTAmalgamPlot2DHeaderGlue.h ***/
+// Provides an extra indirection for the @remap in QWTAmalgamPlot2D.cpp
+
+/*** End of inlined file: QWTAmalgamPlot2DHeaderGlue.h ***/
+
+#ifdef _MSC_VER
+#pragma push_macro ("_CRT_SECURE_NO_WARNINGS")
+#ifndef _CRT_SECURE_NO_WARNINGS
+#define _CRT_SECURE_NO_WARNINGS
+#endif
+#pragma warning (push)
+#pragma warning (disable: 4996) // deprecated POSIX names
+#endif
 
 /*** Start of inlined file: qwt_pixel_matrix.cpp ***/
 /**
@@ -8813,8 +8811,6 @@ QRect QwtPixelMatrix::rect() const
 }
 
 /*** End of inlined file: qwt_pixel_matrix.cpp ***/
-
-
 
 /*** Start of inlined file: qwt_dyngrid_layout.cpp ***/
 #include <qvector.h>
@@ -9440,7 +9436,6 @@ uint QwtDynGridLayout::numColumns() const
 
 /*** End of inlined file: qwt_dyngrid_layout.cpp ***/
 
-
 /*** Start of inlined file: qwt_weeding_curve_fitter.cpp ***/
 #include <qpainterpath.h>
 #include <qpolygon.h>
@@ -9658,7 +9653,6 @@ QPolygonF QwtWeedingCurveFitter::simplify(const QPolygonF& points) const
 }
 
 /*** End of inlined file: qwt_weeding_curve_fitter.cpp ***/
-
 
 /*** Start of inlined file: qwt_null_paintdevice.cpp ***/
 #include <qpaintengine.h>
@@ -10215,7 +10209,6 @@ void QwtNullPaintDevice::updateState(const QPaintEngineState& state)
 
 /*** End of inlined file: qwt_null_paintdevice.cpp ***/
 
-
 /*** Start of inlined file: qwt_stylesheet_recorder.cpp ***/
 /**
  * @brief Construct a stylesheet recorder with specified size
@@ -10379,7 +10372,6 @@ void QwtStyleSheetRecorder::alignCornerRects(const QRectF& rect)
 }
 
 /*** End of inlined file: qwt_stylesheet_recorder.cpp ***/
-
 
 /*** Start of inlined file: qwt_painter_command.cpp ***/
 /**
@@ -10636,7 +10628,6 @@ QwtPainterCommand::StateData* QwtPainterCommand::stateData()
 }
 
 /*** End of inlined file: qwt_painter_command.cpp ***/
-
 
 /*** Start of inlined file: qwt_graphic.cpp ***/
 #include <qvector.h>
@@ -11763,7 +11754,6 @@ void QwtGraphic::setCommands(const QVector< QwtPainterCommand >& commands)
 
 /*** End of inlined file: qwt_graphic.cpp ***/
 
-
 /*** Start of inlined file: qwt_event_pattern.cpp ***/
 #include <qevent.h>
 
@@ -12017,7 +12007,6 @@ bool QwtEventPattern::keyMatch(const KeyPattern& pattern, const QKeyEvent* event
 
 /*** End of inlined file: qwt_event_pattern.cpp ***/
 
-
 /*** Start of inlined file: qwt_painter.cpp ***/
 
 /*** Start of inlined file: qwt_clipper.h ***/
@@ -12027,7 +12016,6 @@ bool QwtEventPattern::keyMatch(const KeyPattern& pattern, const QKeyEvent* event
 #endif
 
 /*** End of inlined file: qwt_clipper.h ***/
-
 
 /*** Start of inlined file: qwt_color_map.h ***/
 #ifndef QWT_PLOT_COLORMAP_FWD_H
@@ -13677,7 +13665,6 @@ QPixmap QwtPainter::backingStore(QWidget* widget, const QSize& size)
 
 /*** End of inlined file: qwt_painter.cpp ***/
 
-
 /*** Start of inlined file: qwt_text_engine.cpp ***/
 #include <qpainter.h>
 #include <qpixmap.h>
@@ -14007,7 +13994,6 @@ void QwtRichTextEngine::textMargins(const QFont&, const QString&, double& left, 
 #endif  // !QT_NO_RICHTEXT
 
 /*** End of inlined file: qwt_text_engine.cpp ***/
-
 
 /*** Start of inlined file: qwt_text.cpp ***/
 #include <qmap.h>
@@ -14807,7 +14793,6 @@ bool QwtText::isEmpty() const
 
 /*** End of inlined file: qwt_text.cpp ***/
 
-
 /*** Start of inlined file: qwt_text_label.cpp ***/
 #include <qstyle.h>
 #include <qstyleoption.h>
@@ -15177,7 +15162,6 @@ int QwtTextLabel::defaultIndent() const
 
 /*** End of inlined file: qwt_text_label.cpp ***/
 
-
 /*** Start of inlined file: qwt_widget_overlay.cpp ***/
 #include <qpainter.h>
 #include <qpaintengine.h>
@@ -15540,7 +15524,6 @@ bool QwtWidgetOverlay::eventFilter(QObject* object, QEvent* event)
 
 /*** End of inlined file: qwt_widget_overlay.cpp ***/
 
-
 /*** Start of inlined file: qwt_legend_data.cpp ***/
 /**
  * @brief Constructor
@@ -15688,7 +15671,6 @@ QwtLegendData::Mode QwtLegendData::mode() const
 }
 
 /*** End of inlined file: qwt_legend_data.cpp ***/
-
 
 /*** Start of inlined file: qwt_legend_label.cpp ***/
 #include <qpainter.h>
@@ -16085,7 +16067,6 @@ void QwtLegendLabel::keyReleaseEvent(QKeyEvent* e)
 }
 
 /*** End of inlined file: qwt_legend_label.cpp ***/
-
 
 /*** Start of inlined file: qwt_legend.cpp ***/
 #include <qapplication.h>
@@ -16867,7 +16848,6 @@ int QwtLegend::scrollExtent(Qt::Orientation orientation) const
 
 /*** End of inlined file: qwt_legend.cpp ***/
 
-
 /*** Start of inlined file: qwt_abstract_legend.cpp ***/
 /**
  * @brief Constructor for QwtAbstractLegend
@@ -16897,7 +16877,6 @@ int QwtAbstractLegend::scrollExtent(Qt::Orientation orientation) const
 }
 
 /*** End of inlined file: qwt_abstract_legend.cpp ***/
-
 
 /*** Start of inlined file: qwt_arrow_button.cpp ***/
 #include <qpainter.h>
@@ -17211,7 +17190,6 @@ void QwtArrowButton::keyPressEvent(QKeyEvent* event)
 }
 
 /*** End of inlined file: qwt_arrow_button.cpp ***/
-
 
 /*** Start of inlined file: qwt_compass_rose.cpp ***/
 #include <qpainter.h>
@@ -17545,7 +17523,6 @@ int QwtSimpleCompassRose::numThornLevels() const
 }
 
 /*** End of inlined file: qwt_compass_rose.cpp ***/
-
 
 /*** Start of inlined file: qwt_counter.cpp ***/
 #include <qlayout.h>
@@ -18286,7 +18263,6 @@ QSize QwtCounter::sizeHint() const
 
 /*** End of inlined file: qwt_counter.cpp ***/
 
-
 /*** Start of inlined file: qwt_curve_fitter.cpp ***/
 /**
  * @brief Constructor
@@ -18313,7 +18289,6 @@ QwtCurveFitter::Mode QwtCurveFitter::mode() const
 }
 
 /*** End of inlined file: qwt_curve_fitter.cpp ***/
-
 
 /*** Start of inlined file: qwt_curve_smoothing.cpp ***/
 
@@ -18717,7 +18692,6 @@ QPolygonF qwtSmoothPolylineSavitzkyGolay(const QPolygonF& polyline, int window, 
 
 /*** End of inlined file: qwt_curve_smoothing.cpp ***/
 
-
 /*** Start of inlined file: qwt_polar_fitter.cpp ***/
 #include <qpolygon.h>
 #include <qpainterpath.h>
@@ -18826,7 +18800,6 @@ QPainterPath QwtPolarFitter::fitCurvePath(const QPolygonF& points) const
 }
 
 /*** End of inlined file: qwt_polar_fitter.cpp ***/
-
 
 /*** Start of inlined file: qwt_sampling_thread.cpp ***/
 #include <qelapsedtimer.h>
@@ -18948,7 +18921,6 @@ void QwtSamplingThread::run()
 }
 
 /*** End of inlined file: qwt_sampling_thread.cpp ***/
-
 
 /*** Start of inlined file: qwt_abstract_scale_draw.cpp ***/
 #include <qpainter.h>
@@ -19519,7 +19491,6 @@ void QwtAbstractScaleDraw::invalidateCache()
 }
 
 /*** End of inlined file: qwt_abstract_scale_draw.cpp ***/
-
 
 /*** Start of inlined file: qwt_scale_draw.cpp ***/
 #include <qpainter.h>
@@ -20682,7 +20653,6 @@ void QwtScaleDraw::updateMap()
 }
 
 /*** End of inlined file: qwt_scale_draw.cpp ***/
-
 
 /*** Start of inlined file: qwt_scale_widget.cpp ***/
 #include <qpainter.h>
@@ -22239,7 +22209,6 @@ const QwtColorMap* QwtScaleWidget::colorMap() const
 
 /*** End of inlined file: qwt_scale_widget.cpp ***/
 
-
 /*** Start of inlined file: qwt_scale_corner.cpp ***/
 #include <qmath.h>
 #include <QWidget>
@@ -22547,7 +22516,6 @@ void QwtScaleCorner::widgetExtensions(const QwtPlot* plot, QwtAxisId axisId,
 }
 
 /*** End of inlined file: qwt_scale_corner.cpp ***/
-
 
 /*** Start of inlined file: qwt_abstract_scale.cpp ***/
 #include <qcoreevent.h>
@@ -22992,7 +22960,6 @@ void QwtAbstractScale::updateScaleDraw()
 }
 
 /*** End of inlined file: qwt_abstract_scale.cpp ***/
-
 
 /*** Start of inlined file: qwt_abstract_slider.cpp ***/
 #include <qevent.h>
@@ -23768,7 +23735,6 @@ void QwtAbstractSlider::sliderChange()
 }
 
 /*** End of inlined file: qwt_abstract_slider.cpp ***/
-
 
 /*** Start of inlined file: qwt_slider.cpp ***/
 #include <qevent.h>
@@ -24685,7 +24651,6 @@ QRect QwtSlider::sliderRect() const
 }
 
 /*** End of inlined file: qwt_slider.cpp ***/
-
 
 /*** Start of inlined file: qwt_thermo.cpp ***/
 #include <qpainter.h>
@@ -25675,7 +25640,6 @@ QRect QwtThermo::alarmRect(const QRect& fillRect) const
 }
 
 /*** End of inlined file: qwt_thermo.cpp ***/
-
 
 /*** Start of inlined file: qwt_symbol.cpp ***/
 #include <qpainter.h>
@@ -27305,7 +27269,6 @@ QwtSymbol::Style QwtSymbol::style() const
 
 /*** End of inlined file: qwt_symbol.cpp ***/
 
-
 /*** Start of inlined file: qwt_interval_symbol.cpp ***/
 #include <qpainter.h>
 #include <qmath.h>
@@ -27590,7 +27553,6 @@ void QwtIntervalSymbol::draw(QPainter* painter, Qt::Orientation orientation, con
 }
 
 /*** End of inlined file: qwt_interval_symbol.cpp ***/
-
 
 /*** Start of inlined file: qwt_column_symbol.cpp ***/
 #include <qpainter.h>
@@ -27909,7 +27871,6 @@ QRectF QwtColumnRect::toRect() const
 }
 
 /*** End of inlined file: qwt_column_symbol.cpp ***/
-
 
 /*** Start of inlined file: qwt_wheel.cpp ***/
 #include <qevent.h>
@@ -29232,7 +29193,6 @@ double QwtWheel::alignedValue(double value) const
 
 /*** End of inlined file: qwt_wheel.cpp ***/
 
-
 /*** Start of inlined file: qwt_vectorfield_symbol.cpp ***/
 #include <qpainter.h>
 #include <qpainterpath.h>
@@ -29430,7 +29390,6 @@ void QwtVectorFieldThinArrow::paint(QPainter* p) const
 
 /*** End of inlined file: qwt_vectorfield_symbol.cpp ***/
 
-
 /*** Start of inlined file: qwt_spline_polynomial.cpp ***/
 namespace
 {
@@ -29457,7 +29416,6 @@ QDebug operator<<(QDebug debug, const QwtSplinePolynomial& polynomial)
 #endif
 
 /*** End of inlined file: qwt_spline_polynomial.cpp ***/
-
 
 /*** Start of inlined file: qwt_spline_parametrization.cpp ***/
 /**
@@ -29525,7 +29483,6 @@ int QwtSplineParametrization::type() const
 }
 
 /*** End of inlined file: qwt_spline_parametrization.cpp ***/
-
 
 /*** Start of inlined file: qwt_spline_pleasing.cpp ***/
 #include <qpainterpath.h>
@@ -29844,7 +29801,6 @@ QVector< QLineF > QwtSplinePleasing::bezierControlLines(const QPolygonF& points)
 }
 
 /*** End of inlined file: qwt_spline_pleasing.cpp ***/
-
 
 /*** Start of inlined file: qwt_spline.cpp ***/
 
@@ -31174,7 +31130,6 @@ QVector< QwtSplinePolynomial > QwtSplineC2::polynomials(const QPolygonF& points)
 
 /*** End of inlined file: qwt_spline.cpp ***/
 
-
 /*** Start of inlined file: qwt_spline_basis.cpp ***/
 #include <qpainterpath.h>
 
@@ -31431,7 +31386,6 @@ QPainterPath QwtSplineBasis::painterPath(const QPolygonF& points) const
 }
 
 /*** End of inlined file: qwt_spline_basis.cpp ***/
-
 
 /*** Start of inlined file: qwt_spline_cubic.cpp ***/
 #include <qpolygon.h>
@@ -32533,7 +32487,6 @@ QVector< QwtSplinePolynomial > QwtSplineCubic::polynomials(const QPolygonF& poin
 
 /*** End of inlined file: qwt_spline_cubic.cpp ***/
 
-
 /*** Start of inlined file: qwt_spline_local.cpp ***/
 #include <qpainterpath.h>
 
@@ -33060,7 +33013,6 @@ uint QwtSplineLocal::locality() const
 
 /*** End of inlined file: qwt_spline_local.cpp ***/
 
-
 /*** Start of inlined file: qwt_spline_curve_fitter.cpp ***/
 #include <qpolygon.h>
 #include <qpainterpath.h>
@@ -33164,7 +33116,6 @@ QPainterPath QwtSplineCurveFitter::fitCurvePath(const QPolygonF& points) const
 }
 
 /*** End of inlined file: qwt_spline_curve_fitter.cpp ***/
-
 
 /*** Start of inlined file: qwt_date_scale_draw.cpp ***/
 
@@ -33445,7 +33396,6 @@ QDateTime QwtDateScaleDraw::toDateTime(double value) const
 }
 
 /*** End of inlined file: qwt_date_scale_draw.cpp ***/
-
 
 /*** Start of inlined file: qwt_date_scale_engine.cpp ***/
 #include <qdatetime.h>
@@ -34553,7 +34503,6 @@ QDateTime QwtDateScaleEngine::toDateTime(double value) const
 
 /*** End of inlined file: qwt_date_scale_engine.cpp ***/
 
-
 /*** Start of inlined file: qwt_round_scale_draw.cpp ***/
 #include <qpainter.h>
 
@@ -34823,7 +34772,6 @@ double QwtRoundScaleDraw::extent(const QFont& font) const
 
 /*** End of inlined file: qwt_round_scale_draw.cpp ***/
 
-
 /*** Start of inlined file: qwt_text_scale_draw.cpp ***/
 #include <qmap.h>
 
@@ -34916,7 +34864,6 @@ QwtText QwtTextScaleDraw::label(double value) const
 
 /*** End of inlined file: qwt_text_scale_draw.cpp ***/
 
-
 /*** Start of inlined file: qwt_point_mapper.cpp ***/
 
 /*** Start of inlined file: qwt_point_data.h ***/
@@ -34927,6 +34874,196 @@ QwtText QwtTextScaleDraw::label(double value) const
 
 /*** End of inlined file: qwt_point_data.h ***/
 
+/*** Start of inlined file: qwt_raw_point_data.h ***/
+#ifndef QWT_RAW_POINT_DATA_H
+#define QWT_RAW_POINT_DATA_H
+
+#include <climits>
+#include <cstddef>
+#include <typeinfo>
+
+/*
+  Internal, non-owning view onto the contiguous storage of the concrete
+  QwtSeriesData<QPointF> point containers.
+
+  The view is valid only while the source series is alive and is not
+  modified. It is deliberately not part of the installed public interface.
+ */
+struct QwtRawPointView
+{
+	enum Format
+	{
+		None,
+		Aos,
+		SoaDouble,
+		SoaFloat,
+		YOnlyDouble,
+		YOnlyFloat
+	};
+
+	QwtRawPointView()
+		: format(None)
+		, points(nullptr)
+		, xDouble(nullptr)
+		, yDouble(nullptr)
+		, xFloat(nullptr)
+		, yFloat(nullptr)
+		, size(0)
+	{
+	}
+
+	bool isValid() const
+	{
+		return format != None;
+	}
+
+	bool hasX() const
+	{
+		return format == Aos || format == SoaDouble || format == SoaFloat;
+	}
+
+	bool isFloat() const
+	{
+		return format == SoaFloat || format == YOnlyFloat;
+	}
+
+	Format format;
+	const QPointF* points;
+	const double* xDouble;
+	const double* yDouble;
+	const float* xFloat;
+	const float* yFloat;
+	int size;
+
+	// QwtArraySeriesData::samples() returns an implicitly shared copy. Keeping
+	// it here retains the reference while the view is in use without copying
+	// the point buffer.
+	QVector< QPointF > retainedPoints;
+};
+
+inline bool qwtRawPointViewSizeIsValid(size_t size)
+{
+	return size <= static_cast< size_t >(INT_MAX);
+}
+
+// Convenience accessors for cold paths and scalar tails. Hot loops should
+// switch on format once and stay inside a typed loop.
+inline double qwtRawPointXAt(const QwtRawPointView& view, int index)
+{
+	switch (view.format) {
+	case QwtRawPointView::Aos:
+		return view.points[ index ].x();
+	case QwtRawPointView::SoaDouble:
+		return view.xDouble[ index ];
+	case QwtRawPointView::SoaFloat:
+		return static_cast< double >(view.xFloat[ index ]);
+	default:
+		return static_cast< double >(index);
+	}
+}
+
+inline double qwtRawPointYAt(const QwtRawPointView& view, int index)
+{
+	switch (view.format) {
+	case QwtRawPointView::Aos:
+		return view.points[ index ].y();
+	case QwtRawPointView::SoaDouble:
+	case QwtRawPointView::YOnlyDouble:
+		return view.yDouble[ index ];
+	case QwtRawPointView::SoaFloat:
+	case QwtRawPointView::YOnlyFloat:
+		return static_cast< double >(view.yFloat[ index ]);
+	default:
+		return 0.0;
+	}
+}
+
+/*!
+  @brief Build a raw view for the concrete point data containers.
+  @details Only exact dynamic types are accepted. A QwtPointSeriesData
+  subclass that overrides sample()/size() must not be treated as an AoS
+  array; the same applies to custom subclasses of the SoA containers.
+ */
+inline QwtRawPointView qwtRawPointView(const QwtSeriesData< QPointF >* series)
+{
+	QwtRawPointView view;
+	if (series == nullptr)
+		return view;
+
+	const size_t sampleCount = series->size();
+	if (!qwtRawPointViewSizeIsValid(sampleCount))
+		return view;
+
+	const std::type_info& type = typeid(*series);
+	const int count = static_cast< int >(sampleCount);
+
+	if (type == typeid(QwtPointArrayData< double >)) {
+		const QwtPointArrayData< double >* data =
+			static_cast< const QwtPointArrayData< double >* >(series);
+		view.format  = QwtRawPointView::SoaDouble;
+		view.xDouble = data->xData().constData();
+		view.yDouble = data->yData().constData();
+		view.size    = count;
+	} else if (type == typeid(QwtPointArrayData< float >)) {
+		const QwtPointArrayData< float >* data =
+			static_cast< const QwtPointArrayData< float >* >(series);
+		view.format = QwtRawPointView::SoaFloat;
+		view.xFloat = data->xData().constData();
+		view.yFloat = data->yData().constData();
+		view.size   = count;
+	} else if (type == typeid(QwtCPointerData< double >)) {
+		const QwtCPointerData< double >* data =
+			static_cast< const QwtCPointerData< double >* >(series);
+		view.format  = QwtRawPointView::SoaDouble;
+		view.xDouble = data->xData();
+		view.yDouble = data->yData();
+		view.size    = count;
+	} else if (type == typeid(QwtCPointerData< float >)) {
+		const QwtCPointerData< float >* data =
+			static_cast< const QwtCPointerData< float >* >(series);
+		view.format = QwtRawPointView::SoaFloat;
+		view.xFloat = data->xData();
+		view.yFloat = data->yData();
+		view.size   = count;
+	} else if (type == typeid(QwtValuePointData< double >)) {
+		const QwtValuePointData< double >* data =
+			static_cast< const QwtValuePointData< double >* >(series);
+		view.format  = QwtRawPointView::YOnlyDouble;
+		view.yDouble = data->yData().constData();
+		view.size    = count;
+	} else if (type == typeid(QwtValuePointData< float >)) {
+		const QwtValuePointData< float >* data =
+			static_cast< const QwtValuePointData< float >* >(series);
+		view.format = QwtRawPointView::YOnlyFloat;
+		view.yFloat = data->yData().constData();
+		view.size   = count;
+	} else if (type == typeid(QwtCPointerValueData< double >)) {
+		const QwtCPointerValueData< double >* data =
+			static_cast< const QwtCPointerValueData< double >* >(series);
+		view.format  = QwtRawPointView::YOnlyDouble;
+		view.yDouble = data->yData();
+		view.size    = count;
+	} else if (type == typeid(QwtCPointerValueData< float >)) {
+		const QwtCPointerValueData< float >* data =
+			static_cast< const QwtCPointerValueData< float >* >(series);
+		view.format = QwtRawPointView::YOnlyFloat;
+		view.yFloat = data->yData();
+		view.size   = count;
+	} else if (type == typeid(QwtPointSeriesData)) {
+		const QwtArraySeriesData< QPointF >* data =
+			static_cast< const QwtArraySeriesData< QPointF >* >(series);
+		view.retainedPoints = data->samples();
+		view.format         = QwtRawPointView::Aos;
+		view.points         = view.retainedPoints.constData();
+		view.size           = count;
+	}
+
+	return view;
+}
+
+#endif  // QWT_RAW_POINT_DATA_H
+
+/*** End of inlined file: qwt_raw_point_data.h ***/
 
 /*** Start of inlined file: qwt_simd_point_reduce.h ***/
 #ifndef QWT_SIMD_POINT_REDUCE_H
@@ -35657,8 +35794,10 @@ static QwtRawPointData qwtTryGetRawPointData(const QwtSeriesData< QPointF >* ser
 }
 
 // Map all samples to pixel coordinates, keeping their sub pixel precision.
-// NaN/Inf samples are kept, so that gaps of the polyline are painted
-// the same way as without any downsampling.
+// NaN/Inf samples are skipped like in the rounded mapper paths:
+// non-finite points break antialiased line stroking in QPainter.
+// Curves with BreakAtNan are split into finite runs before mapping,
+// so their gap semantics are unaffected.
 template< class Polygon, class Point >
 static Polygon qwtMapPointsNoRound(const QwtScaleMap& xMap,
 								   const QwtScaleMap& yMap,
@@ -35673,7 +35812,15 @@ static Polygon qwtMapPointsNoRound(const QwtScaleMap& xMap,
 
 	for (int i = from; i <= to; i++) {
 		const QPointF sample = series->sample(i);
-		polyline += qwtMakePointD< Point >(xMap.transform(sample.x()), yMap.transform(sample.y()));
+		if (qwt_is_nan_or_inf(sample))
+			continue;
+
+		const double px = xMap.transform(sample.x());
+		const double py = yMap.transform(sample.y());
+		if (!std::isfinite(px) || !std::isfinite(py))
+			continue;
+
+		polyline += qwtMakePointD< Point >(px, py);
 	}
 
 	return polyline;
@@ -37487,8 +37634,236 @@ QImage QwtPointMapper::toImage(const QwtScaleMap& xMap,
 
 /*** End of inlined file: qwt_point_mapper.cpp ***/
 
-
 /*** Start of inlined file: qwt_simd_point_reduce.cpp ***/
+
+/*** Start of inlined file: qwt_simd_runtime.h ***/
+#ifndef QWT_SIMD_RUNTIME_H
+#define QWT_SIMD_RUNTIME_H
+
+#include <cstdlib>
+
+/*
+  Internal SIMD runtime selection shared by the core and plot libraries.
+  This header is not installed and is not part of the public API.
+
+  QWT_SIMD_X86 is defined by the build system for x86/x86-64 targets. Without
+  it only the scalar path is compiled; the header deliberately does not
+  second-guess the build system, because the ISA kernel translation units
+  depend on the same decision for their per-file compiler flags.
+ */
+
+#if defined(QWT_SIMD_X86)
+#if defined(_MSC_VER)
+#include <intrin.h>
+#elif defined(__GNUC__) || defined(__clang__)
+#include <cpuid.h>
+#endif
+#endif
+
+namespace QwtSimd
+{
+
+/*!
+  @brief Instruction set levels used by the internal dispatchers.
+ */
+enum Level
+{
+	Scalar = 0,
+	Sse42  = 1,
+	Avx2   = 2
+};
+
+/*!
+  @brief Human readable name of a SIMD level.
+ */
+inline const char* levelName(Level level)
+{
+	switch (level) {
+	case Sse42:
+		return "sse42";
+	case Avx2:
+		return "avx2";
+	default:
+		return "scalar";
+	}
+}
+
+#if defined(QWT_SIMD_X86)
+
+inline unsigned long long readXcr0()
+{
+#if defined(_MSC_VER)
+	return _xgetbv(0);
+#elif defined(__GNUC__) || defined(__clang__)
+	unsigned int eax = 0;
+	unsigned int edx = 0;
+	__asm__ __volatile__("xgetbv" : "=a"(eax), "=d"(edx) : "c"(0));
+	return (static_cast< unsigned long long >(edx) << 32) | eax;
+#else
+	return 0;
+#endif
+}
+
+inline bool cpuSupports(Level level, bool& avx2)
+{
+	unsigned int eax = 0, ebx = 0, ecx = 0, edx = 0;
+
+#if defined(_MSC_VER)
+	int regs[ 4 ] = { 0, 0, 0, 0 };
+	__cpuid(regs, 0);
+	const unsigned int maxLeaf = static_cast< unsigned int >(regs[ 0 ]);
+	if (maxLeaf < 1)
+		return false;
+
+	__cpuid(regs, 1);
+	eax = static_cast< unsigned int >(regs[ 0 ]);
+	ebx = static_cast< unsigned int >(regs[ 1 ]);
+	ecx = static_cast< unsigned int >(regs[ 2 ]);
+	edx = static_cast< unsigned int >(regs[ 3 ]);
+#else
+	if (!__get_cpuid(0, &eax, &ebx, &ecx, &edx))
+		return false;
+	const unsigned int maxLeaf = eax;
+	if (maxLeaf < 1 || !__get_cpuid(1, &eax, &ebx, &ecx, &edx))
+		return false;
+#endif
+
+	const bool hasSse42 = (ecx & (1u << 20)) != 0;
+	const bool hasOsxsave = (ecx & (1u << 27)) != 0;
+	const bool hasAvx = (ecx & (1u << 28)) != 0;
+
+	bool hasAvx2 = false;
+	if (maxLeaf >= 7 && hasOsxsave && hasAvx) {
+		const unsigned long long xcr0 = readXcr0();
+		const bool osSavesYmm = (xcr0 & 0x6ull) == 0x6ull;
+
+#if defined(_MSC_VER)
+		__cpuidex(regs, 7, 0);
+		ebx = static_cast< unsigned int >(regs[ 1 ]);
+#else
+		if (!__get_cpuid(7, &eax, &ebx, &ecx, &edx))
+			ebx = 0;
+#endif
+		hasAvx2 = osSavesYmm && ((ebx & (1u << 5)) != 0);
+	}
+
+	avx2 = hasAvx2;
+	if (level == Avx2)
+		return hasAvx2;
+	if (level == Sse42)
+		return hasSse42;
+	return true;
+}
+
+inline Level detectedHardwareLevel()
+{
+	bool avx2 = false;
+	cpuSupports(Avx2, avx2);
+	if (avx2)
+		return Avx2;
+
+	bool ignored = false;
+	if (cpuSupports(Sse42, ignored))
+		return Sse42;
+	return Scalar;
+}
+
+#else
+
+inline Level detectedHardwareLevel()
+{
+	return Scalar;
+}
+
+#endif
+
+/*!
+  @brief Hardware level selected before applying QWT_SIMD_LEVEL.
+ */
+inline Level hardwareLevel()
+{
+#if defined(QWT_SIMD_X86)
+	static const Level level = detectedHardwareLevel();
+	return level;
+#else
+	return Scalar;
+#endif
+}
+
+inline int parseLevelText(const char* value)
+{
+	if (value == nullptr || value[ 0 ] == '\0')
+		return -1;
+
+	auto equalsIgnoreCase = [](const char* a, const char* b) {
+		while (*a != '\0' && *b != '\0') {
+			char ca = *a++;
+			char cb = *b++;
+			if (ca >= 'A' && ca <= 'Z')
+				ca = static_cast< char >(ca - 'A' + 'a');
+			if (cb >= 'A' && cb <= 'Z')
+				cb = static_cast< char >(cb - 'A' + 'a');
+			if (ca != cb)
+				return false;
+		}
+		return *a == '\0' && *b == '\0';
+	};
+
+	if (equalsIgnoreCase(value, "scalar"))
+		return Scalar;
+	if (equalsIgnoreCase(value, "sse42"))
+		return Sse42;
+	if (equalsIgnoreCase(value, "avx2"))
+		return Avx2;
+	return -1;
+}
+
+inline int forcedLevelFromEnvironment()
+{
+#if defined(_MSC_VER)
+	char* buffer = nullptr;
+	size_t length = 0;
+	if (_dupenv_s(&buffer, &length, "QWT_SIMD_LEVEL") != 0 || buffer == nullptr)
+		return -1;
+	const int result = parseLevelText(buffer);
+	std::free(buffer);
+	return result;
+#else
+	return parseLevelText(std::getenv("QWT_SIMD_LEVEL"));
+#endif
+}
+
+/*!
+  @brief Active SIMD level, clamped to the hardware capabilities.
+  @details QWT_SIMD_LEVEL can force scalar, sse42 or avx2. The environment
+		   variable is read once; unsupported requests fall back to the next
+		   supported level. This is a diagnostics switch, not public API.
+ */
+inline Level activeLevel()
+{
+	static const Level level = []() -> Level {
+		const Level hardware = hardwareLevel();
+		const int forced = forcedLevelFromEnvironment();
+		if (forced < 0)
+			return hardware;
+
+		const Level requested = static_cast< Level >(forced);
+		return requested < hardware ? requested : hardware;
+	}();
+	return level;
+}
+
+inline const char* activeLevelName()
+{
+	return levelName(activeLevel());
+}
+
+}  // namespace QwtSimd
+
+#endif  // QWT_SIMD_RUNTIME_H
+
+/*** End of inlined file: qwt_simd_runtime.h ***/
+
 #include <algorithm>
 
 namespace
@@ -37657,7 +38032,6 @@ QwtLttbAreaResult qwtLttbAreaBest(const QwtRawPointView& view,
 }
 
 /*** End of inlined file: qwt_simd_point_reduce.cpp ***/
-
 
 /*** Start of inlined file: qwt_simd_point_reduce_sse42.cpp ***/
 #if defined(_MSC_VER)
@@ -38149,7 +38523,6 @@ Q_DECL_HIDDEN QwtLttbAreaResult qwtLttbAreaBestSSE42(const QwtRawPointView& view
 #endif  // QWT_SIMD_X86
 
 /*** End of inlined file: qwt_simd_point_reduce_sse42.cpp ***/
-
 
 /*** Start of inlined file: qwt_simd_point_reduce_avx2.cpp ***/
 #if defined(_MSC_VER)
@@ -38648,7 +39021,6 @@ Q_DECL_HIDDEN QwtLttbAreaResult qwtLttbAreaBestAVX2(const QwtRawPointView& view,
 
 /*** End of inlined file: qwt_simd_point_reduce_avx2.cpp ***/
 
-
 /*** Start of inlined file: qwt_picker_machine.cpp ***/
 #include <qevent.h>
 
@@ -39139,7 +39511,6 @@ QList< QwtPickerMachine::Command > QwtPickerDragLineMachine::transition(const Qw
 }
 
 /*** End of inlined file: qwt_picker_machine.cpp ***/
-
 
 /*** Start of inlined file: qwt_picker.cpp ***/
 #include <qevent.h>
@@ -40569,7 +40940,6 @@ const QwtWidgetOverlay* QwtPicker::trackerOverlay() const
 
 /*** End of inlined file: qwt_picker.cpp ***/
 
-
 /*** Start of inlined file: qwt_canvas_picker.cpp ***/
 #include <QWidget>
 
@@ -40644,7 +41014,6 @@ const QWidget* QwtCanvasPicker::canvas() const
 }
 
 /*** End of inlined file: qwt_canvas_picker.cpp ***/
-
 
 /*** Start of inlined file: qwt_cache_panner.cpp ***/
 #include <qpainter.h>
@@ -41159,7 +41528,6 @@ void QwtCachePanner::showCursor(bool on)
 
 /*** End of inlined file: qwt_cache_panner.cpp ***/
 
-
 /*** Start of inlined file: qwt_utils.cpp ***/
 #include <qapplication.h>
 
@@ -41202,8 +41570,6 @@ QSize qwtExpandedToGlobalStrut(const QSize& size)
 }
 
 /*** End of inlined file: qwt_utils.cpp ***/
-
-// utility classes
 
 /*** Start of inlined file: qwt_plot_item_info.cpp ***/
 /**
@@ -41495,8 +41861,6 @@ QString QwtPlotItemInfo::rttiName(int rtti)
 }
 
 /*** End of inlined file: qwt_plot_item_info.cpp ***/
-
-
 
 /*** Start of inlined file: qwt_plot_data_access.cpp ***/
 
@@ -41899,7 +42263,6 @@ int QwtPlotDataAccess::removeSamplesInRange(QwtPlotItem* item, const QPainterPat
 }
 
 /*** End of inlined file: qwt_plot_data_access.cpp ***/
-
 
 /*** Start of inlined file: qwt_plot_factory.cpp ***/
 /**
@@ -42370,7 +42733,6 @@ QwtPlotScaleItem* QwtPlotFactory::createScaleItem(QwtPlot* plot, QwtAxisId axis)
 
 /*** End of inlined file: qwt_plot_factory.cpp ***/
 
-
 /*** Start of inlined file: qwt_plot_transform.cpp ***/
 #include <qpainterpath.h>
 
@@ -42587,7 +42949,6 @@ QRectF QwtPlotTransform::totalDataRange(const QwtPlot* plot, bool onlyVisible)
 }
 
 /*** End of inlined file: qwt_plot_transform.cpp ***/
-
 
 /*** Start of inlined file: qwt_plot_styling.cpp ***/
 /**
@@ -42950,7 +43311,6 @@ void QwtPlotStyling::forceReplot(QwtPlot* plot)
 
 /*** End of inlined file: qwt_plot_styling.cpp ***/
 
-
 /*** Start of inlined file: qwt_pyplot.cpp ***/
 #include <qmath.h>
 #include <qdebug.h>
@@ -42960,7 +43320,6 @@ void QwtPlotStyling::forceReplot(QwtPlot* plot)
 
 #include <algorithm>
 #include <cmath>
-
 
 /*** Start of inlined file: qwt_matrix_raster_data.h ***/
 #ifndef QWT_PLOT_MATRIX_RASTER_DATA_FWD_H
@@ -44220,8 +44579,6 @@ QwtLinearColorMap* QwtPyPlot::createColorMap(const QString& name)
 
 /*** End of inlined file: qwt_pyplot.cpp ***/
 
-// plot items
-
 /*** Start of inlined file: qwt_plot_dict.cpp ***/
 #include <algorithm>
 
@@ -44405,8 +44762,6 @@ QwtPlotItemList QwtPlotDict::itemList(int rtti) const
 }
 
 /*** End of inlined file: qwt_plot_dict.cpp ***/
-
-
 
 /*** Start of inlined file: qwt_plot_abstract_canvas.cpp ***/
 #include <qpainter.h>
@@ -45172,7 +45527,6 @@ void QwtPlotAbstractGLCanvas::draw(QPainter* painter)
 
 /*** End of inlined file: qwt_plot_abstract_canvas.cpp ***/
 
-
 /*** Start of inlined file: qwt_plot_canvas.cpp ***/
 #include <qpainter.h>
 #include <qpainterpath.h>
@@ -45524,7 +45878,6 @@ QPainterPath QwtPlotCanvas::borderPath(const QRect& rect) const
 
 /*** End of inlined file: qwt_plot_canvas.cpp ***/
 
-
 /*** Start of inlined file: qwt_plot_transparent_canvas.cpp ***/
 // qt
 #include <qpainter.h>
@@ -45608,7 +45961,6 @@ QPainterPath QwtPlotTransparentCanvas::borderPath(const QRect& rect) const
 }
 
 /*** End of inlined file: qwt_plot_transparent_canvas.cpp ***/
-
 
 /*** Start of inlined file: qwt_plot_opengl_canvas.cpp ***/
 #include <qpainter.h>
@@ -45877,7 +46229,6 @@ void QwtPlotOpenGLCanvas::resizeGL(int, int)
 
 /*** End of inlined file: qwt_plot_opengl_canvas.cpp ***/
 
-// QwtPlotGLCanvas depends on the Qt5-only QGLWidget (<qgl.h>), excluded on Qt6
 #if QT_VERSION < QT_VERSION_CHECK(6, 0, 0)
 
 /*** Start of inlined file: qwt_plot_glcanvas.cpp ***/
@@ -46090,7 +46441,6 @@ void QwtPlotGLCanvas::resizeGL(int, int)
 }
 
 /*** End of inlined file: qwt_plot_glcanvas.cpp ***/
-
 
 #endif
 
@@ -46783,8 +47133,6 @@ QRectF QwtPlotItem::paintRect(const QwtScaleMap& xMap, const QwtScaleMap& yMap) 
 }
 
 /*** End of inlined file: qwt_plot_item.cpp ***/
-
-
 
 /*** Start of inlined file: qwt_plot_legenditem.cpp ***/
 #include <qlayoutitem.h>
@@ -47696,7 +48044,6 @@ QList< QRect > QwtPlotLegendItem::legendGeometries(const QwtPlotItem* plotItem) 
 
 /*** End of inlined file: qwt_plot_legenditem.cpp ***/
 
-
 /*** Start of inlined file: qwt_plot_seriesitem.cpp ***/
 class QwtPlotSeriesItem::PrivateData
 {
@@ -47804,7 +48151,6 @@ void QwtPlotSeriesItem::dataChanged()
 }
 
 /*** End of inlined file: qwt_plot_seriesitem.cpp ***/
-
 
 /*** Start of inlined file: qwt_plot_abstract_barchart.cpp ***/
 static inline double qwtTransformWidth(const QwtScaleMap& map, double value, double width)
@@ -48139,7 +48485,6 @@ void QwtPlotAbstractBarChart::getCanvasMarginHint(const QwtScaleMap& xMap,
 }
 
 /*** End of inlined file: qwt_plot_abstract_barchart.cpp ***/
-
 
 /*** Start of inlined file: qwt_plot_barchart.cpp ***/
 #include <qpainter.h>
@@ -48703,7 +49048,6 @@ QwtGraphic QwtPlotBarChart::legendIcon(int index, const QSizeF& size) const
 }
 
 /*** End of inlined file: qwt_plot_barchart.cpp ***/
-
 
 /*** Start of inlined file: qwt_plot_curve.cpp ***/
 #include <qpainter.h>
@@ -50333,7 +50677,6 @@ void QwtPlotCurve::setSamples(const QVector< float >& yData)
 
 /*** End of inlined file: qwt_plot_curve.cpp ***/
 
-
 /*** Start of inlined file: qwt_plot_graphicitem.cpp ***/
 class QwtPlotGraphicItem::PrivateData
 {
@@ -50471,7 +50814,6 @@ void QwtPlotGraphicItem::draw(QPainter* painter, const QwtScaleMap& xMap, const 
 }
 
 /*** End of inlined file: qwt_plot_graphicitem.cpp ***/
-
 
 /*** Start of inlined file: qwt_plot_grid.cpp ***/
 #include <qpainter.h>
@@ -50921,7 +51263,6 @@ void QwtPlotGrid::updateScaleDiv(const QwtScaleDiv& xScaleDiv, const QwtScaleDiv
 
 /*** End of inlined file: qwt_plot_grid.cpp ***/
 
-
 /*** Start of inlined file: qwt_plot_directpainter.cpp ***/
 #include <qpainter.h>
 #include <qevent.h>
@@ -51209,7 +51550,6 @@ bool QwtPlotDirectPainter::eventFilter(QObject*, QEvent* event)
 }
 
 /*** End of inlined file: qwt_plot_directpainter.cpp ***/
-
 
 /*** Start of inlined file: qwt_plot_histogram.cpp ***/
 #include <qstring.h>
@@ -51886,7 +52226,6 @@ QwtGraphic QwtPlotHistogram::legendIcon(int index, const QSizeF& size) const
 
 /*** End of inlined file: qwt_plot_histogram.cpp ***/
 
-
 /*** Start of inlined file: qwt_plot_intervalcurve.cpp ***/
 #include <qpainter.h>
 #include <cstring>
@@ -52531,7 +52870,6 @@ QwtGraphic QwtPlotIntervalCurve::legendIcon(int index, const QSizeF& size) const
 
 /*** End of inlined file: qwt_plot_intervalcurve.cpp ***/
 
-
 /*** Start of inlined file: qwt_plot_magnifier.cpp ***/
 class QwtPlotMagnifier::PrivateData
 {
@@ -52716,7 +53054,6 @@ void QwtPlotMagnifier::rescale(double factor)
 }
 
 /*** End of inlined file: qwt_plot_magnifier.cpp ***/
-
 
 /*** Start of inlined file: qwt_plot_marker.cpp ***/
 #include <qpainter.h>
@@ -53378,7 +53715,6 @@ QwtGraphic QwtPlotMarker::legendIcon(int index, const QSizeF& size) const
 }
 
 /*** End of inlined file: qwt_plot_marker.cpp ***/
-
 
 /*** Start of inlined file: qwt_plot_arrowmarker.cpp ***/
 #include <qpainter.h>
@@ -54457,7 +54793,6 @@ void QwtPlotArrowMarker::drawCachedEndpoint(QPainter* painter,
 }
 /*** End of inlined file: qwt_plot_arrowmarker.cpp ***/
 
-
 /*** Start of inlined file: qwt_plot_multi_barchart.cpp ***/
 
 /*** Start of inlined file: qwt_color_cycle.h ***/
@@ -55207,7 +55542,6 @@ QwtGraphic QwtPlotMultiBarChart::legendIcon(int index, const QSizeF& size) const
 
 /*** End of inlined file: qwt_plot_multi_barchart.cpp ***/
 
-
 /*** Start of inlined file: qwt_plot_cache_panner.cpp ***/
 #include <qbitmap.h>
 #include <qstyle.h>
@@ -55492,7 +55826,6 @@ QPixmap QwtPlotCachePanner::grab() const
 }
 
 /*** End of inlined file: qwt_plot_cache_panner.cpp ***/
-
 
 /*** Start of inlined file: qwt_plot_picker.cpp ***/
 class QwtPlotPicker::PrivateData
@@ -55868,7 +56201,6 @@ QPoint QwtPlotPicker::transform(const QPointF& pos) const
 }
 
 /*** End of inlined file: qwt_plot_picker.cpp ***/
-
 
 /*** Start of inlined file: qwt_plot_series_data_picker.cpp ***/
 // stl
@@ -58248,7 +58580,6 @@ void QwtPlotSeriesDataPicker::onParasitePlotAttached(QwtPlot* parasiteplot, bool
 
 /*** End of inlined file: qwt_plot_series_data_picker.cpp ***/
 
-
 /*** Start of inlined file: qwt_plot_series_data_picker_group.cpp ***/
 #include <QWidget>
 #include <QPointer>
@@ -58473,7 +58804,6 @@ void QwtPlotSeriesDataPickerGroup::onPickerDoubleClicked(QwtPlotSeriesDataPicker
 }
 
 /*** End of inlined file: qwt_plot_series_data_picker_group.cpp ***/
-
 
 /*** Start of inlined file: qwt_plot_rasteritem.cpp ***/
 #include <qpainter.h>
@@ -59333,7 +59663,6 @@ QwtScaleMap QwtPlotRasterItem::imageMap(Qt::Orientation orientation,
 }
 
 /*** End of inlined file: qwt_plot_rasteritem.cpp ***/
-
 
 /*** Start of inlined file: qwt_plot_renderer.cpp ***/
 #include <qpainter.h>
@@ -60411,7 +60740,6 @@ bool QwtPlotRenderer::exportTo(QwtPlot* plot, const QString& documentName, const
 
 /*** End of inlined file: qwt_plot_renderer.cpp ***/
 
-
 /*** Start of inlined file: qwt_plot_scaleitem.cpp ***/
 #include <qpalette.h>
 #include <qpainter.h>
@@ -60867,7 +61195,6 @@ void QwtPlotScaleItem::updateScaleDiv(const QwtScaleDiv& xScaleDiv, const QwtSca
 }
 
 /*** End of inlined file: qwt_plot_scaleitem.cpp ***/
-
 
 /*** Start of inlined file: qwt_plot_shapeitem.cpp ***/
 #include <qpainter.h>
@@ -61339,7 +61666,6 @@ QwtGraphic QwtPlotShapeItem::legendIcon(int index, const QSizeF& size) const
 
 /*** End of inlined file: qwt_plot_shapeitem.cpp ***/
 
-
 /*** Start of inlined file: qwt_plot_spectrocurve.cpp ***/
 #include <qpainter.h>
 
@@ -61665,7 +61991,6 @@ void QwtPlotSpectroCurve::drawDots(QPainter* painter,
 }
 
 /*** End of inlined file: qwt_plot_spectrocurve.cpp ***/
-
 
 /*** Start of inlined file: qwt_plot_spectrogram.cpp ***/
 #include <qimage.h>
@@ -62401,7 +62726,6 @@ void QwtPlotSpectrogram::draw(QPainter* painter, const QwtScaleMap& xMap, const 
 
 /*** End of inlined file: qwt_plot_spectrogram.cpp ***/
 
-
 /*** Start of inlined file: qwt_plot_svgitem.cpp ***/
 #include <qsvgrenderer.h>
 
@@ -62480,7 +62804,6 @@ bool QwtPlotSvgItem::loadData(const QRectF& rect, const QByteArray& data)
 }
 
 /*** End of inlined file: qwt_plot_svgitem.cpp ***/
-
 
 /*** Start of inlined file: qwt_plot_textlabel.cpp ***/
 #include <qpainter.h>
@@ -62722,7 +63045,6 @@ void QwtPlotTextLabel::invalidateCache()
 }
 
 /*** End of inlined file: qwt_plot_textlabel.cpp ***/
-
 
 /*** Start of inlined file: qwt_plot_tradingcurve.cpp ***/
 #include <qpainter.h>
@@ -63378,7 +63700,6 @@ double QwtPlotTradingCurve::scaledSymbolWidth(const QwtScaleMap& xMap, const Qwt
 }
 
 /*** End of inlined file: qwt_plot_tradingcurve.cpp ***/
-
 
 /*** Start of inlined file: qwt_plot_vectorfield.cpp ***/
 #include <qpainter.h>
@@ -64424,7 +64745,6 @@ void QwtPlotVectorField::dataChanged()
 
 /*** End of inlined file: qwt_plot_vectorfield.cpp ***/
 
-
 /*** Start of inlined file: qwt_plot_boxchart.cpp ***/
 #include <qpainter.h>
 #if QT_VERSION >= QT_VERSION_CHECK(5, 10, 0)
@@ -65451,7 +65771,6 @@ QwtGraphic QwtPlotBoxChart::legendIcon(int index, const QSizeF& size) const
 }
 /*** End of inlined file: qwt_plot_boxchart.cpp ***/
 
-
 /*** Start of inlined file: qwt_plot_panner.cpp ***/
 
 /*** Start of inlined file: qwt_transform.h ***/
@@ -65737,7 +66056,6 @@ void QwtPlotPanner::widgetMousePressEvent(QMouseEvent* mouseEvent)
 }
 
 /*** End of inlined file: qwt_plot_panner.cpp ***/
-
 
 /*** Start of inlined file: qwt_plot_zoneitem.cpp ***/
 #include <qpainter.h>
@@ -66032,7 +66350,6 @@ QRectF QwtPlotZoneItem::boundingRect() const
 }
 
 /*** End of inlined file: qwt_plot_zoneitem.cpp ***/
-
 
 /*** Start of inlined file: qwt_plot_axis_zoomer.cpp ***/
 #include <qstack.h>
@@ -66670,7 +66987,6 @@ bool QwtPlotAxisZoomer::end(bool ok)
 
 /*** End of inlined file: qwt_plot_axis_zoomer.cpp ***/
 
-
 /*** Start of inlined file: qwt_plot_canvas_zoomer.cpp ***/
 #include <qstack.h>
 #include <limits>
@@ -67127,8 +67443,6 @@ bool QwtPlotCanvasZoomer::end(bool ok)
 
 /*** End of inlined file: qwt_plot_canvas_zoomer.cpp ***/
 
-//polar items
-
 /*** Start of inlined file: qwt_polar_canvas.cpp ***/
 #include <qpainter.h>
 #include <qevent.h>
@@ -67416,8 +67730,6 @@ QPoint QwtPolarCanvas::transform(const QwtPointPolar& polarPos) const
 }
 
 /*** End of inlined file: qwt_polar_canvas.cpp ***/
-
-
 
 /*** Start of inlined file: qwt_polar_item.cpp ***/
 #include <qpainter.h>
@@ -67864,7 +68176,6 @@ int QwtPolarItem::marginHint() const
 
 /*** End of inlined file: qwt_polar_item.cpp ***/
 
-
 /*** Start of inlined file: qwt_polar_itemdict.cpp ***/
 class QwtPolarItemDict::PrivateData
 {
@@ -68025,7 +68336,6 @@ const QwtPolarItemList& QwtPolarItemDict::itemList() const
 }
 
 /*** End of inlined file: qwt_polar_itemdict.cpp ***/
-
 
 /*** Start of inlined file: qwt_polar_curve.cpp ***/
 #include <qpainter.h>
@@ -68602,7 +68912,6 @@ QwtInterval QwtPolarCurve::boundingInterval(int scaleId) const
 
 /*** End of inlined file: qwt_polar_curve.cpp ***/
 
-
 /*** Start of inlined file: qwt_polar_magnifier.cpp ***/
 #include <qevent.h>
 
@@ -68772,7 +69081,6 @@ void QwtPolarMagnifier::unzoom()
 }
 
 /*** End of inlined file: qwt_polar_magnifier.cpp ***/
-
 
 /*** Start of inlined file: qwt_polar_marker.cpp ***/
 #include <qpainter.h>
@@ -69016,7 +69324,6 @@ QwtInterval QwtPolarMarker::boundingInterval(int scaleId) const
 
 /*** End of inlined file: qwt_polar_marker.cpp ***/
 
-
 /*** Start of inlined file: qwt_polar_cache_panner.cpp ***/
 /**
  * @brief Create a plot panner for a polar plot canvas
@@ -69127,7 +69434,6 @@ void QwtPolarCachePanner::widgetMousePressEvent(QMouseEvent* event)
 }
 
 /*** End of inlined file: qwt_polar_cache_panner.cpp ***/
-
 
 /*** Start of inlined file: qwt_polar_picker.cpp ***/
 class QwtPolarPicker::PrivateData
@@ -69362,7 +69668,6 @@ QPainterPath QwtPolarPicker::pickArea() const
 }
 
 /*** End of inlined file: qwt_polar_picker.cpp ***/
-
 
 /*** Start of inlined file: qwt_polar_spectrogram.cpp ***/
 #include <qpainter.h>
@@ -69806,8 +70111,6 @@ QwtInterval QwtPolarSpectrogram::boundingInterval(int scaleId) const
 }
 
 /*** End of inlined file: qwt_polar_spectrogram.cpp ***/
-
-// plot widget
 
 /*** Start of inlined file: qwt_plot.cpp ***/
 #include <QDebug>
@@ -72340,10 +72643,12 @@ void QwtPlot::restoreAutoReplotState()
 /**
  * @brief Pan the specified axis by a given number of pixels
  * @param axisId Axis ID (QwtPlot::xBottom, QwtPlot::yLeft, etc.)
- * @param deltaPixels Number of pixels to move
+ * @param[in] deltaPixels Number of canvas pixels to move
  *
  * Positive values move right/down, negative values move left/up.
  * For logarithmic axes, coordinate transformations are handled automatically.
+ * The pixel-to-scale conversion uses the canvas mapping, so it is also correct
+ * for axes whose scale widgets are hidden and therefore not laid out.
  *
  * @note This function does not trigger a repaint; the caller must manually call @ref replot
  */
@@ -72354,9 +72659,12 @@ void QwtPlot::panAxis(QwtAxisId axisId, int deltaPixels)
 		return;
 	}
 
-	// Get the axis mapping and current range
-	const QwtScaleDraw* sd      = axisScaleDraw(axisId);
-	const QwtScaleMap& scaleMap = sd->scaleMap();
+	// Use the canvas mapping: the scale draw map of a hidden axis is stale
+	// because its scale widget is not part of the layout.
+	const QwtScaleMap scaleMap = canvasMap(axisId);
+	if (qFuzzyIsNull(scaleMap.pDist()) || qFuzzyIsNull(scaleMap.sDist()))
+		return;
+
 	// p1 and p2 are the boundaries of the plot dimension
 	double minValue = scaleMap.p1();
 	double maxValue = scaleMap.p2();
@@ -72467,9 +72775,8 @@ void QwtPlot::zoomAxis(QwtAxisId axisId, double factor, const QPoint& centerPosP
 	}
 	setAxisScale(axisId, currentMin, currentMax);
 }
+
 /*** End of inlined file: qwt_plot.cpp ***/
-
-
 
 /*** Start of inlined file: qwt_plot_axis.cpp ***/
 #include <QtDebug>
@@ -73417,7 +73724,6 @@ void QwtPlot::xTopRequestScaleRangeUpdate(double min, double max)
 }
 
 /*** End of inlined file: qwt_plot_axis.cpp ***/
-
 
 /*** Start of inlined file: qwt_plot_layout_engine.cpp ***/
 //----------------------------------------------------
@@ -74695,7 +75001,6 @@ int QwtPlotLayoutEngine::heightForWidth(LayoutData::Label labelType,
 }
 
 /*** End of inlined file: qwt_plot_layout_engine.cpp ***/
-
 
 /*** Start of inlined file: qwt_plot_layout.cpp ***/
 #include <qmargins.h>
@@ -76016,7 +76321,6 @@ void QwtPlotLayout::doActivate(const QwtPlot* plot, const QRectF& plotRect, Opti
 
 /*** End of inlined file: qwt_plot_layout.cpp ***/
 
-
 /*** Start of inlined file: qwt_parasite_plot_layout.cpp ***/
 // Qt
 #include <QDebug>
@@ -76122,7 +76426,6 @@ QRectF QwtParasitePlotLayout::parasiteScaleRect(QwtAxisId aid) const
 }
 
 /*** End of inlined file: qwt_parasite_plot_layout.cpp ***/
-
 
 /*** Start of inlined file: qwt_plot_scale_event_dispatcher.cpp ***/
 // qt
@@ -76562,7 +76865,6 @@ QwtScaleWidget* QwtPlotScaleEventDispatcher::findTargetOnScale(const QPoint& pos
 
 /*** End of inlined file: qwt_plot_scale_event_dispatcher.cpp ***/
 
-
 /*** Start of inlined file: qwt_plot_axis_wheel_interaction.cpp ***/
 #include <qevent.h>
 #include <qwidget.h>
@@ -76945,7 +77247,6 @@ void QwtPlotAxisWheelInteraction::wheelPan(int deltaPixels)
 }
 
 /*** End of inlined file: qwt_plot_axis_wheel_interaction.cpp ***/
-
 
 /*** Start of inlined file: qwt_plot_rescaler.cpp ***/
 #include <qevent.h>
@@ -77595,7 +77896,6 @@ void QwtPlotRescaler::updateScales(QwtInterval intervals[ QwtAxis::AxisPositions
 	}
 }
 /*** End of inlined file: qwt_plot_rescaler.cpp ***/
-
 
 /*** Start of inlined file: qwt_polar_plot.cpp ***/
 #include <qapplication.h>
@@ -78930,7 +79230,6 @@ QwtPolarItem* QwtPolarPlot::infoToItem(const QVariant& itemInfo) const
 
 /*** End of inlined file: qwt_polar_plot.cpp ***/
 
-
 /*** Start of inlined file: qwt_polar_grid.cpp ***/
 #include <qpainter.h>
 #include <qpen.h>
@@ -80018,7 +80317,6 @@ void QwtPolarGrid::setAzimuthScaleDraw(QwtRoundScaleDraw* scaleDraw)
 
 /*** End of inlined file: qwt_polar_grid.cpp ***/
 
-
 /*** Start of inlined file: qwt_polar_layout.cpp ***/
 class QwtPolarLayout::LayoutData
 {
@@ -80420,7 +80718,6 @@ void QwtPolarLayout::activate(const QwtPolarPlot* plot, const QRectF& boundingRe
 }
 
 /*** End of inlined file: qwt_polar_layout.cpp ***/
-
 
 /*** Start of inlined file: qwt_polar_renderer.cpp ***/
 #include <qpainter.h>
@@ -80830,7 +81127,6 @@ bool QwtPolarRenderer::exportTo(QwtPolarPlot* plot, const QString& documentName,
 }
 
 /*** End of inlined file: qwt_polar_renderer.cpp ***/
-
 
 /*** Start of inlined file: qwt_figure_layout.cpp ***/
 #include <QMap>
@@ -81387,7 +81683,6 @@ QwtFigureLayout::calcGridRect(int rowCnt, int colCnt, int row, int col, int rowS
 }
 
 /*** End of inlined file: qwt_figure_layout.cpp ***/
-
 
 /*** Start of inlined file: qwt_figure.cpp ***/
 // Qt
@@ -83347,7 +83642,6 @@ bool QwtFigure::eventFilter(QObject* watched, QEvent* event)
 
 /*** End of inlined file: qwt_figure.cpp ***/
 
-
 /*** Start of inlined file: qwt_figure_widget_overlay.cpp ***/
 #include <QKeyEvent>
 #include <QMouseEvent>
@@ -83366,7 +83660,6 @@ bool QwtFigure::eventFilter(QObject* watched, QEvent* event)
 #endif
 
 /*** End of inlined file: qwt_algorithm.hpp ***/
-
 
 #ifndef QwtFigureWidgetOverlay_DEBUG_PRINT
 #define QwtFigureWidgetOverlay_DEBUG_PRINT 0
@@ -84209,7 +84502,6 @@ void QwtFigureWidgetOverlay::onAxesRemove(QwtPlot* removedAxes)
 
 /*** End of inlined file: qwt_figure_widget_overlay.cpp ***/
 
-
 /*** Start of inlined file: qwt_figure_grid.cpp ***/
 #include <QDebug>
 #include <QPointer>
@@ -84846,7 +85138,6 @@ void QwtFigureGrid::finishChange()
 }
 
 /*** End of inlined file: qwt_figure_grid.cpp ***/
-
 
 /*** Start of inlined file: qwt_figure_grid_splitter.cpp ***/
 // Qt
@@ -86012,8 +86303,6 @@ bool QwtFigureGridSplitter::eventFilter(QObject* watched, QEvent* event)
 
 /*** End of inlined file: qwt_figure_grid_splitter.cpp ***/
 
-// control
-
 /*** Start of inlined file: qwt_dial_needle.cpp ***/
 #include <qapplication.h>
 #include <qpainter.h>
@@ -86475,8 +86764,6 @@ void QwtCompassWindArrow::drawNeedle(QPainter* painter, double length, QPalette:
 }
 
 /*** End of inlined file: qwt_dial_needle.cpp ***/
-
-
 
 /*** Start of inlined file: qwt_dial.cpp ***/
 #include <qpainter.h>
@@ -87296,7 +87583,6 @@ void QwtDial::sliderChange()
 
 /*** End of inlined file: qwt_dial.cpp ***/
 
-
 /*** Start of inlined file: qwt_compass.cpp ***/
 #include <qevent.h>
 #include <qmap.h>
@@ -87605,7 +87891,6 @@ void QwtCompass::keyPressEvent(QKeyEvent* kev)
 }
 
 /*** End of inlined file: qwt_compass.cpp ***/
-
 
 /*** Start of inlined file: qwt_knob.cpp ***/
 #include <qpainter.h>
@@ -88395,7 +88680,6 @@ QSize QwtKnob::minimumSizeHint() const
 
 /*** End of inlined file: qwt_knob.cpp ***/
 
-
 /*** Start of inlined file: qwt_analog_clock.cpp ***/
 #include <qlocale.h>
 #include <qdatetime.h>
@@ -88633,7 +88917,6 @@ void QwtAnalogClock::drawHand(QPainter* painter,
 }
 
 /*** End of inlined file: qwt_analog_clock.cpp ***/
-
 
 /*** Start of inlined file: qwt_magnifier.cpp ***/
 #include <qevent.h>
@@ -89125,7 +89408,28 @@ const QWidget* QwtMagnifier::parentWidget() const
 
 /*** End of inlined file: qwt_magnifier.cpp ***/
 
-// 3rdparty gl2ps for plot3d
+#ifdef _MSC_VER
+#pragma warning (pop)
+#pragma pop_macro ("_CRT_SECURE_NO_WARNINGS")
+#endif
+
+/*** End of inlined file: QwtPlot2D.cpp ***/
+
+
+/*** Start of inlined file: QwtPlot3D.cpp ***/
+/*** Start of inlined file: QWTAmalgamPlot3DHeaderGlue.h ***/
+// Provides an extra indirection for the @remap in QWTAmalgamPlot3D.cpp
+
+/*** End of inlined file: QWTAmalgamPlot3DHeaderGlue.h ***/
+
+#ifdef _MSC_VER
+#pragma push_macro ("_CRT_SECURE_NO_WARNINGS")
+#ifndef _CRT_SECURE_NO_WARNINGS
+#define _CRT_SECURE_NO_WARNINGS
+#endif
+#pragma warning (push)
+#pragma warning (disable: 4996) // deprecated POSIX names
+#endif
 
 /*** Start of inlined file: gl2ps.h ***/
 #ifndef GL2PS_H
@@ -89357,11 +89661,7 @@ GL2PSDLL_API GLint gl2psSetTexScaling(GLfloat scaling);
 
 /*** End of inlined file: gl2ps.h ***/
 
-
-
 /*** Start of inlined file: gl2ps.c ***/
-#include "QwtPlot.h"
-
 #include <math.h>
 #include <string.h>
 #include <sys/types.h>
@@ -96000,8 +96300,6 @@ GL2PSDLL_API GLint gl2psSetTexScaling(GLfloat scaling)
 
 /*** End of inlined file: gl2ps.c ***/
 
-// plot3d
-
 /*** Start of inlined file: qwt3d_axis.cpp ***/
 #include <QOpenGLFunctions>
 #include <QOpenGLBuffer>
@@ -96790,8 +97088,6 @@ Triple Qwt3DAxis::biggestNumberString(const Qwt3DRenderContext& ctx)
 
 /*** End of inlined file: qwt3d_axis.cpp ***/
 
-
-
 /*** Start of inlined file: qwt3d_color.cpp ***/
 #include <qcolor.h>
 #include <qstring.h>
@@ -96965,7 +97261,6 @@ double Qwt3DStandardColor::alpha() const
 }
 
 /*** End of inlined file: qwt3d_color.cpp ***/
-
 
 /*** Start of inlined file: qwt3d_coordsys.cpp ***/
 #include <QOpenGLFunctions>
@@ -97935,7 +98230,6 @@ int Qwt3DCoordinateSystem::grids() const
 
 /*** End of inlined file: qwt3d_coordsys.cpp ***/
 
-
 /*** Start of inlined file: qwt3d_drawable.cpp ***/
 #include <algorithm>
 #include <list>
@@ -98048,18 +98342,15 @@ RGBA Qwt3DDrawable::color() const
 
 /*** End of inlined file: qwt3d_drawable.cpp ***/
 
-
 /*** Start of inlined file: qwt3d_mousekeyboard.cpp ***/
 #if defined(_MSC_VER) /* MSVC Compiler */
 #pragma warning(disable : 4305)
 #pragma warning(disable : 4786)
 #endif
 
-
 /*** Start of inlined file: qwt3d_plot_p.h ***/
 #ifndef QWT3D_PLOT_P_H
 #define QWT3D_PLOT_P_H
-
 
 /*** Start of inlined file: qwt3d_textbatch.h ***/
 #ifndef QWT3D_TEXTBATCH_H
@@ -98810,7 +99101,6 @@ Qwt3DMouseState Qwt3DPlot::rollMouse() const
 
 /*** End of inlined file: qwt3d_mousekeyboard.cpp ***/
 
-
 /*** Start of inlined file: qwt3d_movements.cpp ***/
 #if defined(_MSC_VER) /* MSVC Compiler */
 #pragma warning(disable : 4305)
@@ -98920,7 +99210,6 @@ void Qwt3DPlot::setZoom(double val)
 }
 
 /*** End of inlined file: qwt3d_movements.cpp ***/
-
 
 /*** Start of inlined file: qwt3d_lighting.cpp ***/
 #if defined(_MSC_VER) /* MSVC Compiler */
@@ -99193,7 +99482,6 @@ void Qwt3DPlot::applyLights()
 }
 
 /*** End of inlined file: qwt3d_lighting.cpp ***/
-
 
 /*** Start of inlined file: qwt3d_colorlegend.cpp ***/
 #if defined(_MSC_VER) /* MSVC Compiler */
@@ -99747,7 +100035,6 @@ void Qwt3DColorLegend::draw(const Qwt3DRenderContext& ctx)
 }
 
 /*** End of inlined file: qwt3d_colorlegend.cpp ***/
-
 
 /*** Start of inlined file: qwt3d_plot.cpp ***/
 #if defined(_MSC_VER) /* MSVC Compiler */
@@ -100650,7 +100937,6 @@ void Qwt3DPlot::itemChanged(Qwt3DPlotItem*)
 
 /*** End of inlined file: qwt3d_plot.cpp ***/
 
-
 /*** Start of inlined file: qwt3d_textbatch.cpp ***/
 #include <QMatrix4x4>
 #include <QOpenGLBuffer>
@@ -100959,7 +101245,6 @@ void Qwt3DTextBatch::releaseGL()
 }
 
 /*** End of inlined file: qwt3d_textbatch.cpp ***/
-
 
 /*** Start of inlined file: qwt3d_label.cpp ***/
 #include <QOpenGLFunctions>
@@ -101565,7 +101850,6 @@ ANCHOR Qwt3DLabel::anchor() const
 
 /*** End of inlined file: qwt3d_label.cpp ***/
 
-
 /*** Start of inlined file: qwt3d_types.cpp ***/
 #if defined(_MSC_VER) /* MSVC Compiler */
 #pragma warning(disable : 4786)
@@ -101895,7 +102179,6 @@ unsigned tesselationSize(CellField const& t)
 
 /*** End of inlined file: qwt3d_types.cpp ***/
 
-
 /*** Start of inlined file: qwt3d_enrichment_std.cpp ***/
 #include <cmath>
 
@@ -102169,7 +102452,6 @@ double Qwt3DArrow::calcRotation(Triple& axis, FreeVector const& vec)
 }
 
 /*** End of inlined file: qwt3d_enrichment_std.cpp ***/
-
 
 /*** Start of inlined file: qwt3d_autoscaler.cpp ***/
 namespace
@@ -102453,7 +102735,6 @@ int Qwt3DLinearAutoScaler::execute(double& a, double& b, double start, double st
 
 /*** End of inlined file: qwt3d_autoscaler.cpp ***/
 
-
 /*** Start of inlined file: qwt3d_io_reader.cpp ***/
 #if defined(_MSC_VER) /* MSVC Compiler */
 #pragma warning(disable : 4786)
@@ -102725,7 +103006,6 @@ bool Qwt3DNativeReader::operator()(Qwt3DPlot* plot, QString const& fname)
 }
 
 /*** End of inlined file: qwt3d_io_reader.cpp ***/
-
 
 /*** Start of inlined file: qwt3d_io.cpp ***/
 #include <QDebug>
@@ -103128,7 +103408,6 @@ bool Qwt3DPlot::save(QString const& fileName, QString const& format)
 }
 
 /*** End of inlined file: qwt3d_io.cpp ***/
-
 
 /*** Start of inlined file: qwt3d_scale.cpp ***/
 /****************************
@@ -103701,7 +103980,6 @@ Qwt3DScale* Qwt3DTextScale::clone() const
 
 /*** End of inlined file: qwt3d_scale.cpp ***/
 
-
 /*** Start of inlined file: qwt3d_gridmapping.cpp ***/
 class Qwt3DGridMapping::PrivateData
 {
@@ -103824,7 +104102,6 @@ double Qwt3DGridMapping::maxV() const
 
 /*** End of inlined file: qwt3d_gridmapping.cpp ***/
 
-
 /*** Start of inlined file: qwt3d_parametricsurface.cpp ***/
 #include <vector>
 
@@ -103917,7 +104194,6 @@ Qwt3DParametricData Qwt3DParametricSurface::create()
 
 /*** End of inlined file: qwt3d_parametricsurface.cpp ***/
 
-
 /*** Start of inlined file: qwt3d_function.cpp ***/
 #include <vector>
 
@@ -103998,7 +104274,6 @@ Qwt3DFunctionData Qwt3DFunction::create()
 }
 
 /*** End of inlined file: qwt3d_function.cpp ***/
-
 
 /*** Start of inlined file: qwt3d_plotitem.cpp ***/
 class Qwt3DPlotItem::PrivateData
@@ -104196,7 +104471,6 @@ int Qwt3DPlotItem::rtti() const
 
 /*** End of inlined file: qwt3d_plotitem.cpp ***/
 
-
 /*** Start of inlined file: qwt3d_render_context.cpp ***/
 /**
  * @brief Projects a world-space point to screen pixel coordinates
@@ -104267,13 +104541,11 @@ Triple Qwt3DRenderContext::relativePosition(Triple rel) const
 
 /*** End of inlined file: qwt3d_render_context.cpp ***/
 
-
 /*** Start of inlined file: qwt3d_surface.cpp ***/
 #if defined(_MSC_VER) /* MSVC Compiler */
 #pragma warning(disable : 4305)
 #pragma warning(disable : 4786)
 #endif
-
 
 /*** Start of inlined file: qwt3d_surface_p.h ***/
 #ifndef QWT3D_SURFACE_P_H
@@ -105769,13 +106041,11 @@ int Qwt3DSurface::rtti() const
 
 /*** End of inlined file: qwt3d_surface.cpp ***/
 
-
 /*** Start of inlined file: qwt3d_bar.cpp ***/
 #if defined(_MSC_VER) /* MSVC Compiler */
 #pragma warning(disable : 4305)
 #pragma warning(disable : 4786)
 #endif
-
 
 /*** Start of inlined file: qwt3d_bar_p.h ***/
 #ifndef QWT3D_BAR_P_H
@@ -106595,13 +106865,11 @@ std::vector<std::vector<double>> Qwt3DBar::gridZValues() const { QWT_DC(d); retu
 
 /*** End of inlined file: qwt3d_bar.cpp ***/
 
-
 /*** Start of inlined file: qwt3d_line3d.cpp ***/
 #if defined(_MSC_VER) /* MSVC Compiler */
 #pragma warning(disable : 4305)
 #pragma warning(disable : 4786)
 #endif
-
 
 /*** Start of inlined file: qwt3d_line3d_p.h ***/
 #ifndef QWT3D_LINE3D_P_H
@@ -107703,7 +107971,6 @@ int Qwt3DLine::rtti() const
 }
 
 /*** End of inlined file: qwt3d_line3d.cpp ***/
-
 
 /*** Start of inlined file: qwt3d_waterfall.cpp ***/
 
@@ -109048,7 +109315,6 @@ int Qwt3DWaterfall::rtti() const
 
 /*** End of inlined file: qwt3d_waterfall.cpp ***/
 
-
 /*** Start of inlined file: qwt3d_serialize.cpp ***/
 #include <QDataStream>
 #include <vector>
@@ -109460,7 +109726,6 @@ QDataStream& operator>>(QDataStream& in, Qwt3DTheme& theme)
 }
 
 /*** End of inlined file: qwt3d_serialize.cpp ***/
-
 
 /*** Start of inlined file: qwt3d_io_gl2ps.cpp ***/
 #if defined(_MSC_VER) /* MSVC Compiler */
@@ -109945,7 +110210,6 @@ void setDevicePolygonOffset(float factor, float units)
 
 /*** End of inlined file: qwt3d_io_gl2ps.cpp ***/
 
-
 /*** Start of inlined file: qwt3d_colormap_color.cpp ***/
 #include <qcolor.h>
 #include <qstring.h>
@@ -110147,7 +110411,6 @@ double Qwt3DColorMapColor::manualMax() const
 }
 
 /*** End of inlined file: qwt3d_colormap_color.cpp ***/
-
 
 /*** Start of inlined file: qwt3d_theme.cpp ***/
 #include <qfont.h>
@@ -110705,3 +110968,4 @@ void Qwt3DTheme::applyToItem(Qwt3DPlotItem* item) const
 #pragma pop_macro ("_CRT_SECURE_NO_WARNINGS")
 #endif
 
+/*** End of inlined file: QwtPlot3D.cpp ***/

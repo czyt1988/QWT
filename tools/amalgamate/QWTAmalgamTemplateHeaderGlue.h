@@ -1,2 +1,2 @@
-// This file provides an extra level of indirection for the @remap in the template
-#include "QWTAmalgamTemplatePublicHeaders.h"
+// Provides an extra indirection for the @remap in QWTAmalgamTemplate.cpp
+#include "../../src-amalgamate/QwtPlot.h"
