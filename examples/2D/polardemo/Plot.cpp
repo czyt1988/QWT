@@ -14,6 +14,11 @@
 
 #include <QPen>
 
+namespace QwtExamples
+{
+namespace Polardemo
+{
+
 static const QwtInterval s_radialInterval(0.0, 10.0);
 static const QwtInterval s_azimuthInterval(0.0, 360.0);
 
@@ -249,3 +254,7 @@ QwtPolarCurve* Plot::createCurve(int id) const
 }
 
 #include "moc_Plot.cpp"
+
+}
+}
+

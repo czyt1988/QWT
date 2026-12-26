@@ -10,6 +10,12 @@
 class QwtPolarGrid;
 class QwtPolarSpectrogram;
 
+namespace QwtExamples
+{
+namespace Polarspectrogram
+{
+
+
 class Plot : public QwtPolarPlot
 {
     Q_OBJECT
@@ -28,3 +34,7 @@ class Plot : public QwtPolarPlot
     QwtPolarGrid* m_grid;
     QwtPolarSpectrogram* m_spectrogram;
 };
+
+}
+}
+

@@ -167,13 +167,13 @@
             ]
         },
         {
-            "name": "polardemo",
+            "page": "2d/polardemo",
             "shots": [
                 { "output": "screenshots/polardemo.png", "size": "802x632" }
             ]
         },
         {
-            "name": "polarspectrogram",
+            "page": "2d/polarspectrogram",
             "shots": [
                 { "output": "screenshots/polarspectrogram.png", "size": "702x632", "delay": 3000 }
             ]

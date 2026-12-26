@@ -8,8 +8,14 @@
 #include <QWidget>
 #include <QString>
 
-class Plot;
 class QwtScaleWidget;
+
+namespace QwtExamples
+{
+namespace Polarspectrogram
+{
+
+class Plot;
 
 class PlotWindow : public QWidget
 {
@@ -24,3 +30,7 @@ class PlotWindow : public QWidget
     Plot* m_plot;
     QwtScaleWidget* m_colorScale;
 };
+
+}
+}
+

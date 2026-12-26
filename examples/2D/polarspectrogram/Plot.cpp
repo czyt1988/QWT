@@ -20,6 +20,11 @@
 #include <QPen>
 #include <QLocale>
 
+namespace QwtExamples
+{
+namespace Polarspectrogram
+{
+
 namespace
 {
 class Picker : public QwtPolarPicker
@@ -200,3 +205,7 @@ void Plot::showGrid(bool on)
 }
 
 #include "moc_Plot.cpp"
+
+}
+}
+

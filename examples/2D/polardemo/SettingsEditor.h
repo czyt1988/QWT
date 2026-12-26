@@ -10,6 +10,12 @@
 
 class QCheckBox;
 
+namespace QwtExamples
+{
+namespace Polardemo
+{
+
+
 class SettingsEditor : public QFrame
 {
     Q_OBJECT
@@ -32,3 +38,7 @@ class SettingsEditor : public QFrame
 
     QCheckBox* m_checkBox[PlotSettings::NumFlags];
 };
+
+}
+}
+

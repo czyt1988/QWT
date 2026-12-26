@@ -5,11 +5,17 @@
 
 #pragma once
 
-#include <QMainWindow>
+#include "../../common/qwt_example_window.h"
 
-class Plot;
 class QwtPolarCachePanner;
 class QwtPolarMagnifier;
+
+namespace QwtExamples
+{
+namespace Polardemo
+{
+
+class Plot;
 
 class PlotBox : public QWidget
 {
@@ -28,3 +34,7 @@ class PlotBox : public QWidget
     QwtPolarCachePanner* m_panner;
     QwtPolarMagnifier* m_zoomer;
 };
+
+}
+}
+

@@ -15,6 +15,11 @@
 
 #include <QLayout>
 
+namespace QwtExamples
+{
+namespace Polarspectrogram
+{
+
 PlotWindow::PlotWindow( QWidget* parent )
     : QWidget( parent )
 {
@@ -63,3 +68,7 @@ void PlotWindow::setColorMapPreset( const QString& name )
 
     m_plot->replot();
 }
+
+}
+}
+

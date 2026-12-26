@@ -9,6 +9,11 @@
 #include <QGroupBox>
 #include <QLayout>
 
+namespace QwtExamples
+{
+namespace Polardemo
+{
+
 SettingsEditor::SettingsEditor( QWidget* parent )
     : QFrame( parent )
 {
@@ -153,3 +158,7 @@ QString SettingsEditor::label( int flag ) const
 }
 
 #include "moc_SettingsEditor.cpp"
+
+}
+}
+

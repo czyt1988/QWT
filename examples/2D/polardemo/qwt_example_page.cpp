@@ -5,15 +5,19 @@
 
 #include "PlotBox.h"
 
-#include <QApplication>
 #include <QIcon>
 #include <QToolBar>
 #include <QToolButton>
-#include "../../common/qwt_example_screenshot.h"
+#include "../../common/qwt_example_page.h"
+
+namespace QwtExamples
+{
+namespace Polardemo
+{
 
 namespace
 {
-    class MainWindow : public QMainWindow
+    class MainWindow : public QwtExampleWindow
     {
       public:
         MainWindow()
@@ -64,16 +68,19 @@ namespace
     };
 }
 
-int main( int argc, char* argv[] )
+QWidget* createPage( QWidget* parent )
 {
-    QApplication app( argc, argv );
-
-    MainWindow window;
-    window.resize( 800, 600 );
-    window.show();
-
-    QwtExampleScreenshot::start( &window );
-
-    return app.exec();
+    MainWindow* window = new MainWindow();
+    window->setParent( parent );
+    window->resize( 800, 600 );
+    return window;
 }
 
+
+}
+}
+
+QWT_EXAMPLE_PAGE(
+    "2d/polardemo", "Polar Plot", "Polar",
+    "examples/2D/polardemo/", QwtExampleFeature::Polar,
+    QwtExamples::Polardemo::createPage, nullptr, nullptr, false )

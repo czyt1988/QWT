@@ -15,6 +15,11 @@
 #include <QPrintDialog>
 #include <QHBoxLayout>
 
+namespace QwtExamples
+{
+namespace Polardemo
+{
+
 PlotBox::PlotBox(QWidget* parent) : QWidget(parent)
 {
     m_plot = new Plot();
@@ -73,3 +78,7 @@ void PlotBox::enableZoomMode(bool on)
 }
 
 #include "moc_PlotBox.cpp"
+
+}
+}
+

@@ -55,7 +55,7 @@
 #include <QIcon>
 #include <QImage>
 #include <QLabel>
-#include <QMainWindow>
+#include "../../common/qwt_example_window.h"
 #include <QPainter>
 #include <QPushButton>
 #include <QRandomGenerator>
@@ -77,6 +77,12 @@
 #include <QwtPainter>
 #include <QwtScaleMap>
 #include <qwt_axis.h>
+#include "../../common/qwt_example_page.h"
+
+namespace QwtExamples
+{
+namespace DownsampleDemo
+{
 
 namespace
 {
@@ -578,12 +584,15 @@ int runBatch(const QString& outDir, const QVector< DataSet >& sets, qreal dpr, b
     return count > 0 ? 0 : 1;
 }
 
-class DemoWindow : public QMainWindow
+class DemoWindow : public QwtExampleWindow
 {
   public:
     explicit DemoWindow(const QVector< DataSet >& sets)
         : m_sets(sets)
     {
+        m_savedRounding = QwtPainter::roundingAlignment();
+        m_savedSplitting = QwtPainter::polylineSplitting();
+
         m_plot = makePlot();
 
         // replace the default canvas by one that reports its paint duration
@@ -701,14 +710,35 @@ class DemoWindow : public QMainWindow
         updatePlot();
     }
 
+    ~DemoWindow() override
+    {
+        QwtPainter::setRoundingAlignment(m_savedRounding);
+        QwtPainter::setPolylineSplitting(m_savedSplitting);
+    }
+
   protected:
     void showEvent(QShowEvent* event) override
     {
-        QMainWindow::showEvent(event);
+        QwtExampleWindow::showEvent(event);
+
+        // The painter switches are process-wide. Reapply this page's choice
+        // whenever it becomes visible again.
+        if (m_alignCheck)
+            QwtPainter::setRoundingAlignment(m_alignCheck->isChecked());
+        if (m_splitCheck)
+            QwtPainter::setPolylineSplitting(m_splitCheck->isChecked());
 
         // the constructor replotted while the widget was still hidden, when
         // repaint() does nothing - measure once more when the canvas exists
         QTimer::singleShot(0, this, [this] { updatePlot(); });
+    }
+
+    void hideEvent(QHideEvent* event) override
+    {
+        // Do not leak this page's global painter switches into other pages.
+        QwtPainter::setRoundingAlignment(m_savedRounding);
+        QwtPainter::setPolylineSplitting(m_savedSplitting);
+        QwtExampleWindow::hideEvent(event);
     }
 
   private:
@@ -773,7 +803,7 @@ class DemoWindow : public QMainWindow
             m_plot->grab().save(path);
     }
 
-    const QVector< DataSet >& m_sets;
+    QVector< DataSet > m_sets;
     QwtPlot* m_plot = nullptr;
     TimedPlotCanvas* m_canvas = nullptr;
     QwtPlotCurve* m_curve = nullptr;
@@ -789,6 +819,8 @@ class DemoWindow : public QMainWindow
     QCheckBox* m_alignCheck = nullptr;
     QCheckBox* m_splitCheck = nullptr;
     QLabel* m_timeLabel = nullptr;
+    bool m_savedRounding = true;
+    bool m_savedSplitting = true;
 };
 
 // Qt 5 declares QFontDatabase::families() as a member function, Qt 6 made it static
@@ -803,16 +835,22 @@ QStringList availableFontFamilies()
 
 }  // namespace
 
-int main(int argc, char* argv[])
+QWidget* createPage(QWidget* parent)
 {
-    QStringList args;
-    for (int i = 0; i < argc; ++i)
-        args << QString::fromLocal8Bit(argv[i]);
+    DemoWindow* window = new DemoWindow(makeDataSets());
+    window->setParent(parent);
+    return window;
+}
 
-    const int batchIndex = args.indexOf(QStringLiteral("--batch"));
-    const bool batch = batchIndex >= 0;
+bool runHeadless(QWidget* page, const QStringList& args, int* exitCode)
+{
+    const int batchIndex = qMax(args.indexOf(QStringLiteral("--downsample-batch")),
+                                args.indexOf(QStringLiteral("--batch")));
+    if (batchIndex < 0)
+        return false;
+
     QString outDir = QStringLiteral("downsample_demo_out");
-    if (batch && batchIndex + 1 < args.size())
+    if (batchIndex + 1 < args.size() && !args.at(batchIndex + 1).startsWith(QLatin1Char('-')))
         outDir = args[batchIndex + 1];
 
     qreal dpr = 1.0;
@@ -822,58 +860,31 @@ int main(int argc, char* argv[])
 
     const bool showDots = args.contains(QStringLiteral("--dots"));
 
-    // the two global QwtPainter switches - they keep their library default
-    // unless the matching command line option is given
+    // Hide the interactive page first: its hideEvent restores its own
+    // painter switches and would otherwise override the batch options.
+    if (page)
+        page->hide();
+
+    // The painter switches are process-wide: apply the diagnostic options
+    // only for the batch and restore the library defaults afterwards.
+    const bool savedRounding = QwtPainter::roundingAlignment();
+    const bool savedSplitting = QwtPainter::polylineSplitting();
     if (args.contains(QStringLiteral("--noround")))
         QwtPainter::setRoundingAlignment(false);
     if (args.contains(QStringLiteral("--nosplit")))
         QwtPainter::setPolylineSplitting(false);
 
-    // batch mode renders offscreen, no window system required
-    QVector< QByteArray > holder;
-    QVector< char* > argv2;
-    for (const QString& arg : args)
-    {
-        holder.append(arg.toLocal8Bit());
-        argv2.append(holder.last().data());
-    }
-    if (batch)
-    {
-        holder.append(QByteArrayLiteral("-platform"));
-        argv2.append(holder.last().data());
-        holder.append(QByteArrayLiteral("offscreen"));
-        argv2.append(holder.last().data());
-    }
-
-    int argc2 = int(argv2.size());
-    QApplication app(argc2, argv2.data());
-
-    // the offscreen platform uses the generic font database, which ships
-    // without fonts - register system fonts, so that titles and scale
-    // labels are rendered as text instead of as empty boxes
-    if (availableFontFamilies().isEmpty()) {
-        const QDir fontDir(QStringLiteral("C:/Windows/Fonts"));
-        const QStringList candidates {
-            QStringLiteral("msyh.ttc"), QStringLiteral("simhei.ttf"), QStringLiteral("arial.ttf")
-        };
-        for (const QString& file : candidates) {
-            if (fontDir.exists(file)) {
-                QFontDatabase::addApplicationFont(fontDir.absoluteFilePath(file));
-                break;
-            }
-        }
-
-        const QStringList families = availableFontFamilies();
-        if (!families.isEmpty())
-            app.setFont(QFont(families.first()));
-    }
-
-    const QVector< DataSet > sets = makeDataSets();
-
-    if (batch)
-        return runBatch(outDir, sets, dpr, showDots);
-
-    DemoWindow window(sets);
-    window.show();
-    return app.exec();
+    const int result = runBatch(outDir, makeDataSets(), dpr, showDots);
+    QwtPainter::setRoundingAlignment(savedRounding);
+    QwtPainter::setPolylineSplitting(savedSplitting);
+    *exitCode = result;
+    return true;
 }
+
+}
+}
+
+QWT_EXAMPLE_PAGE(
+    "2d/downsample_demo", "Downsampling Demo", "Data & Analysis",
+    "examples/2D/downsample_demo/", QwtExampleFeature::Plot,
+    QwtExamples::DownsampleDemo::createPage, nullptr, QwtExamples::DownsampleDemo::runHeadless, true )

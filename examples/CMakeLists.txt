@@ -2,11 +2,8 @@ cmake_minimum_required(VERSION 3.10)
 project(QwtExamples LANGUAGES CXX)
 include_directories(${CMAKE_CURRENT_LIST_DIR}/../classincludes)
 add_subdirectory(gallery)
-add_subdirectory(2D/polardemo)
-add_subdirectory(2D/polarspectrogram)
 add_subdirectory(2D/refreshtest)
 add_subdirectory(2D/nanperf)
-add_subdirectory(2D/downsample_demo)
 
 if(QWT_CONFIG_BUILD_STATIC_EXAMPLE)
     # 静态编译示例

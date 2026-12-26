@@ -6,8 +6,7 @@
 #include "PlotWindow.h"
 #include "Plot.h"
 
-#include <QApplication>
-#include <QMainWindow>
+#include "../../common/qwt_example_window.h"
 #include <QToolBar>
 #include <QToolButton>
 #include <QComboBox>
@@ -15,7 +14,12 @@
 #include <QLabel>
 
 #include <QwtColorMapPreset>
-#include "../../common/qwt_example_screenshot.h"
+#include "../../common/qwt_example_page.h"
+
+namespace QwtExamples
+{
+namespace Polarspectrogram
+{
 
 namespace
 {
@@ -31,7 +35,7 @@ namespace
         };
     };
 
-    class MainWindow : public QMainWindow
+    class MainWindow : public QwtExampleWindow
     {
       public:
         MainWindow( QWidget* = NULL );
@@ -39,7 +43,7 @@ namespace
 }
 
 MainWindow::MainWindow( QWidget* parent )
-    : QMainWindow( parent )
+    : QwtExampleWindow( parent )
 {
     PlotWindow* plotWindow = new PlotWindow();
     setCentralWidget( plotWindow );
@@ -85,15 +89,17 @@ MainWindow::MainWindow( QWidget* parent )
         } );
 }
 
-int main( int argc, char* argv[] )
+QWidget* createPage( QWidget* parent )
 {
-    QApplication app( argc, argv );
-
-    MainWindow window;
-    window.resize( 700, 600 );
-    window.show();
-
-    QwtExampleScreenshot::start( &window );
-
-    return app.exec();
+    MainWindow* window = new MainWindow( parent );
+    window->resize( 700, 600 );
+    return window;
 }
+
+}
+}
+
+QWT_EXAMPLE_PAGE(
+    "2d/polarspectrogram", "Polar Spectrogram", "Polar",
+    "examples/2D/polarspectrogram/", QwtExampleFeature::Polar,
+    QwtExamples::Polarspectrogram::createPage, nullptr, nullptr, false )

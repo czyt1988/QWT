@@ -10,6 +10,12 @@
 class QwtPolarGrid;
 class QwtPolarCurve;
 
+namespace QwtExamples
+{
+namespace Polardemo
+{
+
+
 class PlotSettings
 {
   public:
@@ -58,3 +64,7 @@ class Plot : public QwtPolarPlot
     QwtPolarGrid* m_grid;
     QwtPolarCurve* m_curve[PlotSettings::NumCurves];
 };
+
+}
+}
+
