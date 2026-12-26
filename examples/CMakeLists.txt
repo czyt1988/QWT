@@ -1,4 +1,4 @@
-﻿cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.10)
 project(QwtExamples LANGUAGES CXX)
 include_directories(${CMAKE_CURRENT_LIST_DIR}/../classincludes)
 add_subdirectory(2D/animation)
@@ -25,12 +25,6 @@ add_subdirectory(2D/radio)
 add_subdirectory(2D/rasterview)
 add_subdirectory(2D/realtime)
 add_subdirectory(2D/refreshtest)
-if(QWT_CONFIG_BUILD_BENCH)
-    # Benchmarks are opt-in (QWT_CONFIG_BUILD_BENCH=ON). chartbench pulls in
-    # QIm, which a normal build must not need at all.
-    add_subdirectory(bench/renderbench)
-    add_subdirectory(bench/chartbench)
-endif()
 add_subdirectory(2D/scatterplot)
 add_subdirectory(2D/simpleplot)
 add_subdirectory(2D/sinusplot)
@@ -77,4 +71,3 @@ if(WIN32)
         )
     endif()
 endif()
-
