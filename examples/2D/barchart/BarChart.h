@@ -9,6 +9,13 @@
 
 class QwtPlotMultiBarChart;
 
+
+namespace QwtExamples
+{
+namespace Barchart
+{
+
+
 class BarChart : public QwtPlot
 {
     Q_OBJECT
@@ -26,3 +33,7 @@ class BarChart : public QwtPlot
 
     QwtPlotMultiBarChart* m_barChartItem;
 };
+
+}
+}
+

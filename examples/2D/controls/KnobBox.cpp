@@ -16,6 +16,11 @@
 #include <QLabel>
 #include <QLayout>
 
+namespace QwtExamples
+{
+namespace Controls
+{
+
 KnobBox::KnobBox( QWidget* parent, int knobType )
     : QWidget( parent )
 {
@@ -130,3 +135,7 @@ void KnobBox::setNum( double v )
 }
 
 #include "moc_KnobBox.cpp"
+
+}
+}
+

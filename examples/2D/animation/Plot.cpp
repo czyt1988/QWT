@@ -13,6 +13,12 @@
 #include <QwtSymbol>
 #include <QwtPlotCurve>
 #include <QwtPlotLayout>
+#include <QTimer>
+
+namespace QwtExamples
+{
+namespace Animation
+{
 
 class Curve : public QwtPlotCurve
 {
@@ -189,7 +195,7 @@ private:
     mutable QPolygonF m_points;
 };
 
-Plot::Plot(QWidget* parent) : QwtPlot(parent)
+Plot::Plot(QWidget* parent) : QwtPlot(parent), m_updateTimer(nullptr)
 {
     setAutoReplot(false);
 
@@ -215,14 +221,14 @@ Plot::Plot(QWidget* parent) : QwtPlot(parent)
 
     updateCurves();
 
-    m_timer.start();
-    (void)startTimer(40);
-}
+    m_updateTimer = new QTimer(this);
+    connect(m_updateTimer, &QTimer::timeout, this, [this]() {
+        updateCurves();
+        replot();
+    });
 
-void Plot::timerEvent(QTimerEvent*)
-{
-    updateCurves();
-    replot();
+    m_timer.start();
+    m_updateTimer->start(40);
 }
 
 void Plot::updateCurves()
@@ -239,4 +245,7 @@ void Plot::updateCurves()
             curve->updateSamples(phase);
         }
     }
+}
+
+}
 }

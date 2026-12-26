@@ -12,6 +12,11 @@
 
 #include <QLayout>
 
+namespace QwtExamples
+{
+namespace Controls
+{
+
 KnobTab::KnobTab( QWidget* parent )
     : QWidget( parent )
 {
@@ -23,5 +28,9 @@ KnobTab::KnobTab( QWidget* parent )
         KnobBox* knobBox = new KnobBox( this, i );
         layout->addWidget( knobBox, i / numRows, i % numRows );
     }
+}
+
+
+}
 }
 

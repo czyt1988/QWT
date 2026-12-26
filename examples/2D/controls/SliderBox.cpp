@@ -17,6 +17,11 @@
 #include <QLabel>
 #include <QLayout>
 
+namespace QwtExamples
+{
+namespace Controls
+{
+
 SliderBox::SliderBox( int sliderType, QWidget* parent )
     : QWidget( parent )
 {
@@ -187,3 +192,7 @@ void SliderBox::setNum( double v )
 }
 
 #include "moc_SliderBox.cpp"
+
+}
+}
+

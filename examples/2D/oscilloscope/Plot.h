@@ -9,9 +9,18 @@
 #include <QwtInterval>
 #include <QElapsedTimer>
 
+class QTimer;
+
 class QwtPlotCurve;
 class QwtPlotMarker;
 class QwtPlotDirectPainter;
+
+
+namespace QwtExamples
+{
+namespace Oscilloscope
+{
+
 
 class Plot : public QwtPlot
 {
@@ -32,7 +41,6 @@ public Q_SLOTS:
 protected:
     virtual void showEvent(QShowEvent*) override;
     virtual void resizeEvent(QResizeEvent*) override;
-    virtual void timerEvent(QTimerEvent*) override;
 
 private:
     void updateCurve();
@@ -45,7 +53,10 @@ private:
     QwtPlotDirectPainter* m_directPainter;
 
     QwtInterval m_interval;
-    int m_timerId;
+    QTimer* m_updateTimer;
 
     QElapsedTimer m_elapsedTimer;
 };
+
+}
+}

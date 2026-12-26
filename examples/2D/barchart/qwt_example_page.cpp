@@ -5,17 +5,21 @@
 
 #include "BarChart.h"
 
-#include <QApplication>
-#include <QMainWindow>
+#include "../../common/qwt_example_window.h"
 #include <QToolBar>
 #include <QToolButton>
 #include <QComboBox>
 #include <QIcon>
-#include "../../common/qwt_example_screenshot.h"
+#include "../../common/qwt_example_page.h"
+
+namespace QwtExamples
+{
+namespace Barchart
+{
 
 namespace
 {
-    class MainWindow : public QMainWindow
+    class MainWindow : public QwtExampleWindow
     {
       public:
         MainWindow( QWidget* = NULL );
@@ -23,7 +27,7 @@ namespace
 }
 
 MainWindow::MainWindow( QWidget* parent )
-    : QMainWindow( parent )
+    : QwtExampleWindow( parent )
 {
     BarChart* chart = new BarChart();
     setCentralWidget( chart );
@@ -31,6 +35,7 @@ MainWindow::MainWindow( QWidget* parent )
     QToolBar* toolBar = new QToolBar();
 
     QComboBox* typeBox = new QComboBox( toolBar );
+    typeBox->setObjectName( "chartTypeBox" );
     typeBox->addItem( "Grouped" );
     typeBox->addItem( "Stacked" );
     typeBox->setSizePolicy( QSizePolicy::Fixed, QSizePolicy::Fixed );
@@ -60,21 +65,35 @@ MainWindow::MainWindow( QWidget* parent )
     connect( orientationBox, SIGNAL(currentIndexChanged(int)),
         chart, SLOT(setOrientation(int)) );
 
-    // Visual variants for unattended screenshot generation
-    QwtExampleScreenshot::addVariant( "grouped", [typeBox]() { typeBox->setCurrentIndex( 0 ); } );
-    QwtExampleScreenshot::addVariant( "stacked", [typeBox]() { typeBox->setCurrentIndex( 1 ); } );
 }
 
-int main( int argc, char* argv[] )
+QWidget* createPage( QWidget* parent )
 {
-    QApplication app( argc, argv );
-
-    MainWindow window;
-
-    window.resize( 600, 400 );
-    window.show();
-
-    QwtExampleScreenshot::start( &window );
-
-    return app.exec();
+    MainWindow* window = new MainWindow( parent );
+    window->resize( 600, 400 );
+    return window;
 }
+
+bool applyVariant( QWidget* page, const QString& variant )
+{
+    QComboBox* typeBox = page->findChild< QComboBox* >( "chartTypeBox" );
+    if ( !typeBox )
+        return false;
+
+    if ( variant == QLatin1String( "grouped" ) )
+        typeBox->setCurrentIndex( 0 );
+    else if ( variant == QLatin1String( "stacked" ) )
+        typeBox->setCurrentIndex( 1 );
+    else
+        return false;
+
+    return true;
+}
+
+}
+}
+
+QWT_EXAMPLE_PAGE(
+    "2d/barchart", "Bar Chart", "Charts",
+    "examples/2D/barchart/", QwtExampleFeature::Plot,
+    QwtExamples::Barchart::createPage, QwtExamples::Barchart::applyVariant, nullptr, false )

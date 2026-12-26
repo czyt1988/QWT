@@ -12,6 +12,11 @@
 
 #include <QLayout>
 
+namespace QwtExamples
+{
+namespace Controls
+{
+
 WheelTab::WheelTab( QWidget* parent )
     : QWidget( parent )
 {
@@ -34,5 +39,9 @@ WheelTab::WheelTab( QWidget* parent )
     QHBoxLayout* layout = new QHBoxLayout( this );
     layout->addLayout( layout1, 2 );
     layout->addLayout( layout2, 5 );
+}
+
+
+}
 }
 

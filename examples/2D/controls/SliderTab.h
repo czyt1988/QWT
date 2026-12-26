@@ -13,6 +13,13 @@
 
 class QBoxLayout;
 
+
+namespace QwtExamples
+{
+namespace Controls
+{
+
+
 class SliderTab : public QWidget
 {
   public:
@@ -22,3 +29,7 @@ class SliderTab : public QWidget
     QBoxLayout* createLayout( Qt::Orientation,
         QWidget* widget = NULL );
 };
+
+}
+}
+

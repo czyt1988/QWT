@@ -11,8 +11,17 @@
 
 #include <QWidget>
 
+namespace QwtExamples
+{
+namespace Controls
+{
+
 class DialTab : public QWidget
 {
   public:
     DialTab( QWidget* parent = NULL );
 };
+
+}
+}
+

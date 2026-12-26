@@ -9,6 +9,11 @@
 #include <QMutex>
 #include <QReadWriteLock>
 
+namespace QwtExamples
+{
+namespace Oscilloscope
+{
+
 class SignalData::PrivateData
 {
   public:
@@ -137,3 +142,7 @@ SignalData& SignalData::instance()
     static SignalData valueVector;
     return valueVector;
 }
+
+}
+}
+

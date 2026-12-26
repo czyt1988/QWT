@@ -14,6 +14,13 @@
 class QLabel;
 class QwtKnob;
 
+
+namespace QwtExamples
+{
+namespace Controls
+{
+
+
 class KnobBox : public QWidget
 {
     Q_OBJECT
@@ -30,3 +37,7 @@ class KnobBox : public QWidget
     QwtKnob* m_knob;
     QLabel* m_label;
 };
+
+}
+}
+

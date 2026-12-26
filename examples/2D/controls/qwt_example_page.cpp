@@ -12,9 +12,13 @@
 #include "KnobTab.h"
 #include "DialTab.h"
 
-#include <QApplication>
 #include <QTabWidget>
-#include "../../common/qwt_example_screenshot.h"
+#include "../../common/qwt_example_page.h"
+
+namespace QwtExamples
+{
+namespace Controls
+{
 
 namespace
 {
@@ -47,23 +51,39 @@ namespace
     };
 }
 
-int main( int argc, char* argv[] )
+QWidget* createPage( QWidget* parent )
 {
-    QApplication app( argc, argv );
-
-    TabWidget tabWidget;
-
-    // Visual variants for unattended screenshot generation
-    QwtExampleScreenshot::addVariant( "sliders", [&tabWidget]() { tabWidget.setCurrentIndex( 0 ); } );
-    QwtExampleScreenshot::addVariant( "wheel-thermo", [&tabWidget]() { tabWidget.setCurrentIndex( 1 ); } );
-    QwtExampleScreenshot::addVariant( "knob", [&tabWidget]() { tabWidget.setCurrentIndex( 2 ); } );
-    QwtExampleScreenshot::addVariant( "dial", [&tabWidget]() { tabWidget.setCurrentIndex( 3 ); } );
-
-    tabWidget.resize( 800, 600 );
-    tabWidget.show();
-
-    QwtExampleScreenshot::start( &tabWidget );
-
-    return app.exec();
+    TabWidget* tabWidget = new TabWidget();
+    tabWidget->setParent( parent );
+    tabWidget->resize( 800, 600 );
+    return tabWidget;
 }
 
+bool applyVariant( QWidget* page, const QString& variant )
+{
+    QTabWidget* tabWidget = qobject_cast< QTabWidget* >( page );
+    if ( !tabWidget )
+        return false;
+
+    if ( variant == QLatin1String( "sliders" ) )
+        tabWidget->setCurrentIndex( 0 );
+    else if ( variant == QLatin1String( "wheel-thermo" ) )
+        tabWidget->setCurrentIndex( 1 );
+    else if ( variant == QLatin1String( "knob" ) )
+        tabWidget->setCurrentIndex( 2 );
+    else if ( variant == QLatin1String( "dial" ) )
+        tabWidget->setCurrentIndex( 3 );
+    else
+        return false;
+
+    return true;
+}
+
+
+}
+}
+
+QWT_EXAMPLE_PAGE(
+    "2d/controls", "Controls", "Instruments & Controls",
+    "examples/2D/controls/", QwtExampleFeature::Widgets,
+    QwtExamples::Controls::createPage, QwtExamples::Controls::applyVariant, nullptr, false )

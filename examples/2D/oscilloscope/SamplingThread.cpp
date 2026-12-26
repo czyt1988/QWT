@@ -9,6 +9,11 @@
 #include <QwtMath>
 #include <qmath.h>
 
+namespace QwtExamples
+{
+namespace Oscilloscope
+{
+
 SamplingThread::SamplingThread( QObject* parent )
     : QwtSamplingThread( parent )
     , m_frequency( 5.0 )
@@ -56,3 +61,7 @@ double SamplingThread::value( double timeStamp ) const
 }
 
 #include "moc_SamplingThread.cpp"
+
+}
+}
+

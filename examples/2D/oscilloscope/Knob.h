@@ -11,6 +11,13 @@
 class QwtKnob;
 class QLabel;
 
+
+namespace QwtExamples
+{
+namespace Oscilloscope
+{
+
+
 class Knob : public QWidget
 {
     Q_OBJECT
@@ -38,3 +45,7 @@ private:
     QwtKnob* m_knob;
     QLabel* m_label;
 };
+
+}
+}
+

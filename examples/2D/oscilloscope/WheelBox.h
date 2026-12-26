@@ -11,6 +11,13 @@ class QwtWheel;
 class QLabel;
 class QLCDNumber;
 
+
+namespace QwtExamples
+{
+namespace Oscilloscope
+{
+
+
 class WheelBox : public QWidget
 {
     Q_OBJECT
@@ -40,3 +47,7 @@ class WheelBox : public QWidget
 
     QString m_unit;
 };
+
+}
+}
+

@@ -17,6 +17,12 @@
 #include <QwtPainter>
 
 #include <QEvent>
+#include <QTimer>
+
+namespace QwtExamples
+{
+namespace Oscilloscope
+{
 
 namespace
 {
@@ -113,7 +119,7 @@ public:
 };
 }
 
-Plot::Plot(QWidget* parent) : QwtPlot(parent), m_paintedPoints(0), m_interval(0.0, 10.0), m_timerId(-1)
+Plot::Plot(QWidget* parent) : QwtPlot(parent), m_paintedPoints(0), m_interval(0.0, 10.0), m_updateTimer(nullptr)
 {
     m_directPainter = new QwtPlotDirectPainter();
 
@@ -147,6 +153,15 @@ Plot::Plot(QWidget* parent) : QwtPlot(parent), m_paintedPoints(0), m_interval(0.
     m_curve->setPaintAttribute(QwtPlotCurve::ClipPolygons, false);
     m_curve->setData(new CurveData());
     m_curve->attach(this);
+
+    m_updateTimer = new QTimer(this);
+    connect(m_updateTimer, &QTimer::timeout, this, [this]() {
+        updateCurve();
+
+        const double elapsed = m_elapsedTimer.elapsed() / 1e3;
+        if (elapsed > m_interval.maxValue())
+            incrementInterval();
+    });
 }
 
 Plot::~Plot()
@@ -156,8 +171,10 @@ Plot::~Plot()
 
 void Plot::start()
 {
-    m_elapsedTimer.start();
-    m_timerId = startTimer(10);
+    if (!m_updateTimer->isActive()) {
+        m_elapsedTimer.start();
+        m_updateTimer->start(10);
+    }
 }
 
 void Plot::replot()
@@ -241,21 +258,6 @@ void Plot::incrementInterval()
     replot();
 }
 
-void Plot::timerEvent(QTimerEvent* event)
-{
-    if (event->timerId() == m_timerId) {
-        updateCurve();
-
-        const double elapsed = m_elapsedTimer.elapsed() / 1e3;
-        if (elapsed > m_interval.maxValue())
-            incrementInterval();
-
-        return;
-    }
-
-    QwtPlot::timerEvent(event);
-}
-
 void Plot::resizeEvent(QResizeEvent* event)
 {
     m_directPainter->reset();
@@ -277,3 +279,6 @@ bool Plot::eventFilter(QObject* object, QEvent* event)
 }
 
 #include "moc_Plot.cpp"
+
+}
+}

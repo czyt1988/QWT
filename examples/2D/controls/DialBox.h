@@ -14,6 +14,13 @@
 class QLabel;
 class QwtDial;
 
+
+namespace QwtExamples
+{
+namespace Controls
+{
+
+
 class DialBox : public QWidget
 {
     Q_OBJECT
@@ -29,3 +36,7 @@ class DialBox : public QWidget
     QwtDial* m_dial;
     QLabel* m_label;
 };
+
+}
+}
+

@@ -12,6 +12,11 @@
 
 #include <QLayout>
 
+namespace QwtExamples
+{
+namespace Controls
+{
+
 DialTab::DialTab( QWidget* parent )
     : QWidget( parent )
 {
@@ -23,5 +28,9 @@ DialTab::DialTab( QWidget* parent )
         DialBox* dialBox = new DialBox( this, i );
         layout->addWidget( dialBox, i / numRows, i % numRows );
     }
+}
+
+
+}
 }
 

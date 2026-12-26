@@ -18,6 +18,11 @@
 #include <QLabel>
 #include <QLayout>
 
+namespace QwtExamples
+{
+namespace Controls
+{
+
 DialBox::DialBox( QWidget* parent, int type )
     : QWidget( parent )
 {
@@ -174,3 +179,7 @@ void DialBox::setNum( double v )
 }
 
 #include "moc_DialBox.cpp"
+
+}
+}
+

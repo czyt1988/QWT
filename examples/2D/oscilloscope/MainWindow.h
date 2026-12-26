@@ -7,6 +7,11 @@
 
 #include <QWidget>
 
+namespace QwtExamples
+{
+namespace Oscilloscope
+{
+
 class Plot;
 class Knob;
 class WheelBox;
@@ -37,3 +42,7 @@ class MainWindow : public QWidget
 
     Plot* m_plot;
 };
+
+}
+}
+

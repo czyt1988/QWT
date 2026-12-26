@@ -18,6 +18,11 @@
 #include <QLabel>
 #include <QLayout>
 
+namespace QwtExamples
+{
+namespace Controls
+{
+
 WheelBox::WheelBox( Qt::Orientation orientation, int type, QWidget* parent )
     : QWidget( parent )
 {
@@ -197,3 +202,7 @@ void WheelBox::setNum( double v )
 }
 
 #include "moc_WheelBox.cpp"
+
+}
+}
+

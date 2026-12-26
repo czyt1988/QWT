@@ -7,6 +7,11 @@
 
 #include <QRect>
 
+namespace QwtExamples
+{
+namespace Oscilloscope
+{
+
 class SignalData
 {
   public:
@@ -32,3 +37,7 @@ class SignalData
     class PrivateData;
     PrivateData* m_data;
 };
+
+}
+}
+

@@ -15,6 +15,13 @@ class QLabel;
 class QwtThermo;
 class QwtWheel;
 
+
+namespace QwtExamples
+{
+namespace Controls
+{
+
+
 class WheelBox : public QWidget
 {
     Q_OBJECT
@@ -33,3 +40,7 @@ class WheelBox : public QWidget
     QwtThermo* m_thermo;
     QLabel* m_label;
 };
+
+}
+}
+

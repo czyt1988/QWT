@@ -10,6 +10,11 @@
 
 #include <QLayout>
 
+namespace QwtExamples
+{
+namespace Oscilloscope
+{
+
 MainWindow::MainWindow( QWidget* parent )
     : QWidget( parent )
 {
@@ -75,3 +80,7 @@ double MainWindow::signalInterval() const
 }
 
 #include "moc_MainWindow.cpp"
+
+}
+}
+

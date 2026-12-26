@@ -16,17 +16,21 @@
 #include <QwtText>
 #include <QwtMath>
 
-#include <QApplication>
 #include <QPainterPath>
 #include <QLayout>
 #include "qwt_legend.h"
 #include "qwt_plot_legenditem.h"
-#include "../../common/qwt_example_screenshot.h"
+#include "../../common/qwt_example_page.h"
 //-----------------------------------------------------------------
 //      A simple example which shows how to use QwtPlot connected
 //      to a data class without any storage, calculating each values
 //      on the fly.
 //-----------------------------------------------------------------
+
+namespace QwtExamples
+{
+namespace Sinusplot
+{
 
 namespace
 {
@@ -283,26 +287,28 @@ void Plot::resizeEvent(QResizeEvent* event)
     updateGradient();
 }
 
-int main(int argc, char* argv[])
+QWidget* createPage(QWidget* parent)
 {
-    QApplication app(argc, argv);
-
     Plot* plot = new Plot();
 
     // We put a dummy widget around to have
     // so that Qt paints a widget background
     // when resizing
 
-    QWidget window;
+    QWidget* window = new QWidget(parent);
 
-    QHBoxLayout* layout = new QHBoxLayout(&window);
+    QHBoxLayout* layout = new QHBoxLayout(window);
     layout->setContentsMargins(0, 0, 0, 0);
     layout->addWidget(plot);
 
-    window.resize(600, 400);
-    window.show();
-
-    QwtExampleScreenshot::start( &window );
-
-    return app.exec();
+    window->resize(600, 400);
+    return window;
 }
+
+}
+}
+
+QWT_EXAMPLE_PAGE(
+    "2d/sinusplot", "Sinus Plot", "Core Plotting",
+    "examples/2D/sinusplot/", QwtExampleFeature::Plot,
+    QwtExamples::Sinusplot::createPage, nullptr, nullptr, false )

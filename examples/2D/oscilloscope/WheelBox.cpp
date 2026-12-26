@@ -12,6 +12,11 @@
 #include <QWheelEvent>
 #include <QApplication>
 
+namespace QwtExamples
+{
+namespace Oscilloscope
+{
+
 namespace
 {
 class Wheel : public QwtWheel
@@ -123,3 +128,7 @@ double WheelBox::value() const
 }
 
 #include "moc_WheelBox.cpp"
+
+}
+}
+

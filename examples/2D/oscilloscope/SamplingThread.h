@@ -7,6 +7,11 @@
 
 #include <QwtSamplingThread>
 
+namespace QwtExamples
+{
+namespace Oscilloscope
+{
+
 class SamplingThread : public QwtSamplingThread
 {
     Q_OBJECT
@@ -30,3 +35,7 @@ private:
     double m_frequency;
     double m_amplitude;
 };
+
+}
+}
+

@@ -12,16 +12,24 @@
 #include <QwtPlot>
 #include <QElapsedTimer>
 
+class QTimer;
+
+namespace QwtExamples
+{
+namespace Animation
+{
+
 class Plot : public QwtPlot
 {
 public:
     Plot(QWidget* = NULL);
 
-protected:
-    virtual void timerEvent(QTimerEvent*) override;
-
 private:
     void updateCurves();
 
     QElapsedTimer m_timer;
+    QTimer* m_updateTimer;
 };
+
+}
+}

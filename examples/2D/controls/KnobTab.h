@@ -11,8 +11,17 @@
 
 #include <QWidget>
 
+namespace QwtExamples
+{
+namespace Controls
+{
+
 class KnobTab : public QWidget
 {
   public:
     KnobTab( QWidget* parent = NULL );
 };
+
+}
+}
+

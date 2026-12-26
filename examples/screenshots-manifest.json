@@ -1,16 +1,20 @@
 {
     "$comment": [
         "Manifest for examples/update-screenshots.ps1 - regenerates the documentation",
-        "screenshots in docs/assets/screenshots{,-3D} by running the examples with the",
-        "unattended screenshot protocol implemented in examples/common/qwt_example_screenshot.h.",
+        "screenshots in docs/assets/screenshots{,-3D} by running examples through",
+        "qwt_examples (--page <id>) or, for the few not migrated tools, a legacy",
+        "executable with the unattended screenshot protocol in",
+        "examples/common/qwt_example_screenshot.h.",
         "",
         "Entry fields:",
-        "  name      example target name ( executable in <build>/bin, Debug adds a 'd' suffix )",
+        "  page      gallery page id, for example 2d/sinusplot (preferred)",
+        "  name      legacy standalone executable (only for examples not in the gallery)",
+        "  aliases   optional extra names accepted by -Only for a gallery page",
         "  shots[]   one capture per entry:",
         "    output   path relative to docs/assets",
         "    size     window size WxH passed as --size ( = output image size )",
         "    delay    milliseconds passed as --screenshot-delay ( optional, default below )",
-        "    variant  visual variant passed as --variant ( optional, see addVariant in main.cpp )",
+        "    variant  visual variant passed as --variant ( optional, see the page's applyVariant )",
         "    args     extra command line arguments ( optional )",
         "  raw       examples with their own capture mode ( e.g. colormap ):",
         "    args     arguments, {assets} is replaced by the absolute docs/assets path",
@@ -18,8 +22,8 @@
         "    postMove [from, to] pairs applied after a successful run ( relative to docs/assets )",
         "  skipped[] outputs that cannot be regenerated, with the reason ( documentation only )",
         "",
-        "New entries: add the example's shots here, integrate the helper into its main.cpp",
-        "and rerun:  powershell -File examples/update-screenshots.ps1 -Only <name>"
+        "New entries: register the page in qwt_example_page.cpp, add its shots here",
+        "and rerun:  powershell -File examples/update-screenshots.ps1 -Only <page-id>"
     ],
     "defaults": {
         "delay": 2000,
@@ -27,13 +31,13 @@
     },
     "examples": [
         {
-            "name": "animation",
+            "page": "2d/animation",
             "shots": [
                 { "output": "screenshots/animated.png", "size": "400x376", "delay": 2500 }
             ]
         },
         {
-            "name": "BarChart",
+            "page": "2d/barchart",
             "shots": [
                 { "output": "screenshots/BarChart-grouped.png", "size": "602x432", "variant": "grouped" },
                 { "output": "screenshots/BarChart-stacked.png", "size": "602x432", "variant": "stacked" }
@@ -67,7 +71,7 @@
             }
         },
         {
-            "name": "controls",
+            "page": "2d/controls",
             "shots": [
                 { "output": "screenshots/controls-sliders.png", "size": "794x575", "variant": "sliders" },
                 { "output": "screenshots/controls-wheel-thermo.png", "size": "794x575", "variant": "wheel-thermo" },
@@ -145,7 +149,7 @@
             ]
         },
         {
-            "name": "oscilloscope",
+            "page": "2d/oscilloscope",
             "shots": [
                 { "output": "screenshots/oscilloscope.png", "size": "802x493", "delay": 3000 }
             ]
@@ -219,7 +223,7 @@
             ]
         },
         {
-            "name": "sinusplot",
+            "page": "2d/sinusplot",
             "shots": [
                 { "output": "screenshots/sinusplot.png", "size": "602x432" }
             ]

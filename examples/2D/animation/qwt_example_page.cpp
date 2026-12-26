@@ -8,25 +8,15 @@
  *****************************************************************************/
 
 #include "Plot.h"
-#include <QApplication>
-#include "../../common/qwt_example_screenshot.h"
+#include "../../common/qwt_example_page.h"
+#include <QwtPlotOpenGLCanvas>
 
-#ifndef QWT_NO_OPENGL
-    #if QT_VERSION < 0x050000
-        #include <qgl.h>
-    #endif
+namespace QwtExamples
+{
+namespace Animation
+{
 
-    #if QT_VERSION >= 0x050400
-        #include <QwtPlotOpenGLCanvas>
-        typedef QwtPlotOpenGLCanvas Canvas;
-    #else
-        #include <QwtPlotGLCanvas>
-        typedef QwtPlotGLCanvas Canvas;
-    #endif
-#else
-    #include <QwtPlotCanvas>
-    typedef QwtPlotCanvas Canvas;
-#endif
+typedef QwtPlotOpenGLCanvas Canvas;
 
 namespace
 {
@@ -45,15 +35,18 @@ namespace
     };
 }
 
-int main( int argc, char* argv[] )
+QWidget* createPage( QWidget* parent )
 {
-    QApplication app( argc, argv );
-
-    AminatedPlot plot;
-    plot.resize( 400, 400 );
-    plot.show();
-
-    QwtExampleScreenshot::start( &plot );
-
-    return app.exec();
+    AminatedPlot* plot = new AminatedPlot();
+    plot->setParent( parent );
+    plot->resize( 400, 400 );
+    return plot;
 }
+
+}
+}
+
+QWT_EXAMPLE_PAGE(
+    "2d/animation", "Animated Curves", "Realtime & Animation",
+    "examples/2D/animation/", QwtExampleFeature::Plot | QwtExampleFeature::OpenGL,
+    QwtExamples::Animation::createPage, nullptr, nullptr, true )

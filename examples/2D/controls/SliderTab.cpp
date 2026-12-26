@@ -12,6 +12,11 @@
 
 #include <QLayout>
 
+namespace QwtExamples
+{
+namespace Controls
+{
+
 SliderTab::SliderTab( QWidget* parent )
     : QWidget( parent )
 {
@@ -45,3 +50,7 @@ QBoxLayout* SliderTab::createLayout(
 
     return layout;
 }
+
+}
+}
+

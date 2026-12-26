@@ -14,6 +14,11 @@
 #include <QResizeEvent>
 #include <qmath.h>
 
+namespace QwtExamples
+{
+namespace Oscilloscope
+{
+
 Knob::Knob( const QString& title, double min, double max, QWidget* parent )
     : QWidget( parent )
 {
@@ -102,3 +107,7 @@ void Knob::resizeEvent( QResizeEvent* event )
 }
 
 #include "moc_Knob.cpp"
+
+}
+}
+

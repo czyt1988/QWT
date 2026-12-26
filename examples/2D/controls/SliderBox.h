@@ -14,6 +14,13 @@
 class QLabel;
 class QwtSlider;
 
+
+namespace QwtExamples
+{
+namespace Controls
+{
+
+
 class SliderBox : public QWidget
 {
     Q_OBJECT
@@ -29,3 +36,7 @@ class SliderBox : public QWidget
     QwtSlider* m_slider;
     QLabel* m_label;
 };
+
+}
+}
+
