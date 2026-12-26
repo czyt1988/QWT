@@ -224,37 +224,14 @@ The repository also ships a convenience script for Windows that auto-detects Qt,
 
 See [Build instructions](https://czyt1988.github.io/QWT/build-guide/build-instructions/) for all options.
 
-### Benchmarks (optional)
+### Benchmarks
 
-The benchmark applications in `examples/bench` are **not built by default**.
-`chartbench` compares Qwt against QIm, and QIm is a git submodule, so its
-sources must be present before the benchmark can compile. Fetch them once from
-the repository root, then enable the benchmarks:
-
-```bash
-# 1. fetch QIm (required by chartbench)
-git submodule update --init --recursive examples/bench/chartbench/qim
-
-# 2. enable the benchmarks and build them
-cmake -S . -B build -DQWT_CONFIG_BUILD_BENCH=ON \
-      -DCMAKE_PREFIX_PATH=/path/to/Qt/6.8.0/gcc_64
-cmake --build build --config Release --target chartbench chartbench_qcpgl
-```
-
-On Windows, the same two steps with the convenience script:
-
-```powershell
-git submodule update --init --recursive examples/bench/chartbench/qim
-.\build.ps1 -Bench ON
-```
-
-`renderbench` has no extra dependency and is enabled by the same
-`QWT_CONFIG_BUILD_BENCH` option. Configure also tries to fetch QIm on its own
-when the submodule is missing (first `git submodule update --init`, then a
-shallow clone), but running the command above first is the reliable path - and
-the only one that works offline. If every attempt fails, configure stops with
-the git error and the commands that fix it instead of compiling a benchmark
-with a missing backend.
+The benchmark suite lives in its own repository,
+[qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark). It contains
+`chartbench` (the four-library rendering comparison), `renderbench`, the
+comparison report, the raw data and the analysis scripts. Qwt no longer ships
+these programs or their third-party dependencies, and the Qwt build has no
+benchmark options.
 
 ## Highlights
 
@@ -262,7 +239,7 @@ with a missing backend.
 |:-----|:-------------|
 | **2D plotting** | 20+ plot items: curves, scatter, bar, box, histogram, spectrogram, trading curve, vector field, interval curve, polar plots, shapes, labels, symbols and more |
 | **3D plotting** | Surfaces, bars, lines, waterfalls and function / parametric surfaces on a modern VBO/VAO + GLSL pipeline, with a Plot + Item architecture that mirrors the 2D API |
-| **Performance** | SIMD-accelerated curve downsampling (SSE2 / AVX2 / NEON), OpenGL canvas and a benchmark suite for million-point data sets |
+| **Performance** | SIMD-accelerated curve downsampling (SSE2 / AVX2 / NEON), OpenGL canvas and an independent [benchmark suite](https://github.com/czyt1988/qt-plot-benchmark) for million-point data sets |
 | **Layout** | `QwtFigure` with matplotlib-like `subplot()` grids, retained draggable grid tracks, automatic plot-area alignment, parasite axes for any number of axes |
 | **Interaction** | Real-time canvas panner, axis-agnostic canvas zoomer, axis drag/zoom, data picking for every series type |
 | **Look & feel** | Modernized flat style, 10 built-in 3D themes with 5 lighting presets, 22 scientific colormap presets, flat-style control widgets |
@@ -519,7 +496,7 @@ Rendering millions of points smoothly is now first-class. `QwtPlotCurve` offers 
 - `FilterPointsAggressive` — fast weeding for huge monotonic datasets (legacy, kept for compatibility)
 - `FilterPoints` — the original weeding algorithm
 
-The result: million-point curves render at interactive frame rates. Benchmark it yourself with the `renderbench` example (configure with `-DQWT_CONFIG_BUILD_BENCH=ON`).
+The result: million-point curves render at interactive frame rates. Benchmark it yourself with [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) in the standalone benchmark repository.
 
 See the tutorial: [Rendering performance & curve smoothing](https://czyt1988.github.io/QWT/use-guide/2d/rendering-performance/)
 
@@ -548,7 +525,7 @@ target_link_libraries(${YOUR_APP_TARGET} PUBLIC qwt::core)
 - New `QwtPlotCurve::BreakAtNan` attribute: renders NaN/Inf samples as gaps instead of bridging them, matching matplotlib behavior
 - `QwtPlotSeriesDataPicker` now picks from every series item type — trading curves, interval curves, histograms, vector fields, bar / box charts and spectro curves
 - Modern C++ throughout the codebase: `override` / `final`, `nullptr`, move semantics, `constexpr`, `noexcept`, range-based for, and a unified PIMPL macro pattern (180+ files)
-- `renderbench` example for measuring curve-rendering performance and generating reports
+- [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) in the standalone benchmark repository for measuring curve-rendering performance and generating reports
 
 ## Gallery
 

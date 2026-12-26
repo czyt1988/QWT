@@ -207,12 +207,6 @@
             ]
         },
         {
-            "name": "renderbench",
-            "shots": [
-                { "output": "screenshots/renderbench.png", "size": "1605x632", "delay": 2500 }
-            ]
-        },
-        {
             "name": "scatterplot",
             "shots": [
                 { "output": "screenshots/scatterplot.png", "size": "802x632" }

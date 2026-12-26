@@ -224,34 +224,13 @@ Windows 下还提供了自动探测 Qt、Visual Studio 和 CMake 的辅助脚本
 
 全部构建选项见：[构建说明](https://czyt1988.github.io/QWT/zh/build-guide/build-instructions/)。
 
-### 基准程序（可选）
+### 基准程序
 
-`examples/bench` 下的基准程序**默认不编译**。其中 `chartbench` 会同时对比
-Qwt 与 QIm，而 QIm 放在 git 子模块里，所以**编译 bench 之前必须先把 QIm
-源码拉取下来**。在仓库根目录执行一次子模块更新，再打开编译选项：
-
-```bash
-# 1. 拉取 QIm（chartbench 必需）
-git submodule update --init --recursive examples/bench/chartbench/qim
-
-# 2. 打开 bench 选项并编译
-cmake -S . -B build -DQWT_CONFIG_BUILD_BENCH=ON \
-      -DCMAKE_PREFIX_PATH=/path/to/Qt/6.8.0/gcc_64
-cmake --build build --config Release --target chartbench chartbench_qcpgl
-```
-
-Windows 下用辅助脚本时同样分两步：
-
-```powershell
-git submodule update --init --recursive examples/bench/chartbench/qim
-.\build.ps1 -Bench ON
-```
-
-`renderbench` 没有额外依赖，但同样由 `QWT_CONFIG_BUILD_BENCH` 控制。如果
-忘记拉取子模块，configure 也会自动尝试 `git submodule update --init`，再
-失败则尝试浅克隆；但先执行上面的命令最可靠，也是离线环境下唯一可行
-的方式。所有尝试都失败时，configure 会停止并打印 git 错误和修复命令，不会
-带着缺失的后端继续编译。
+基准程序已迁移到独立仓库
+[qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark)，其中包含
+`chartbench`（四库绘图性能对比）、`renderbench`、对比报告、原始数据与分析
+脚本。Qwt 不再包含这些程序及其第三方依赖，构建系统也不再提供 benchmark
+选项。
 
 ## 核心特性
 
@@ -259,7 +238,7 @@ git submodule update --init --recursive examples/bench/chartbench/qim
 |:-----|:-----------|
 | **2D 绘图** | 20+ 种绘图项：曲线、散点、柱状、箱线、直方图、光谱图、K 线、向量场、区间曲线、极坐标、形状、文本标签、符号等 |
 | **3D 绘图** | 曲面、柱状图、线图、瀑布图、函数/参数曲面，基于 VBO/VAO + GLSL 现代管线，Plot + Item 架构与 2D 对称 |
-| **性能** | SIMD 加速的曲线降采样（SSE2 / AVX2 / NEON）、OpenGL 画布，以及百万级数据的基准测试 |
+| **性能** | SIMD 加速的曲线降采样（SSE2 / AVX2 / NEON）、OpenGL 画布，以及独立的[基准测试项目](https://github.com/czyt1988/qt-plot-benchmark)（面向百万级数据） |
 | **布局** | `QwtFigure` 提供 matplotlib 风格的 `subplot()` 网格、可拖拽的保留式网格轨道、绘图区自动对齐，寄生轴支持任意多坐标轴 |
 | **交互** | 实时画布平移、与坐标轴数量无关的画布缩放、坐标轴拖动/滚轮缩放、覆盖所有系列类型的数据拾取 |
 | **外观** | 现代化的扁平风格、10 种内置 3D 主题 + 5 种光照预设、22 种科学 colormap 预设、扁平风格控件 |
@@ -516,7 +495,7 @@ auto cmap = QwtColorMapPreset::create("viridis");
 - `FilterPointsAggressive` —— 针对单调大数据集的快速剔除（旧算法，保留兼容）
 - `FilterPoints` —— 原始剔除算法
 
-效果：百万点曲线可交互帧率渲染。可用 `renderbench` 示例自行基准测试（配置时加 `-DQWT_CONFIG_BUILD_BENCH=ON`）。
+效果：百万点曲线可交互帧率渲染。可在独立基准仓库中用 [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) 自行基准测试。
 
 具体可参见教程：[渲染性能与曲线平滑](https://czyt1988.github.io/QWT/zh/use-guide/2d/rendering-performance/)
 
@@ -545,7 +524,7 @@ target_link_libraries(${YOUR_APP_TARGET} PUBLIC qwt::core)
 - 新增 `QwtPlotCurve::BreakAtNan` 属性：将 NaN/Inf 样本渲染为断点而不是跨越连线，行为与 matplotlib 一致
 - `QwtPlotSeriesDataPicker` 现已支持所有系列图元类型的拾取 —— K 线、区间曲线、直方图、矢量场、柱状/箱线图、光谱曲线等
 - 全代码库现代化 C++：`override`/`final`、`nullptr`、移动语义、`constexpr`、`noexcept`、范围 for，以及统一的 PIMPL 宏模式（180+ 文件）
-- `renderbench` 示例用于测量曲线渲染性能并生成报告
+- 独立基准仓库中的 [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) 用于测量曲线渲染性能并生成报告
 
 ## 绘图展示
 

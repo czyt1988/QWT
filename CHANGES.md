@@ -7,6 +7,12 @@
     - Each `.h` includes the headers it depends on, while `QwtCore.cpp` provides the shared core implementation. Add the required `.h/.cpp` files to the target, enable `AUTOMOC`, and use `/bigobj` on MSVC. The full selection table and CMake example are in `src-amalgamate/README.md`.
     - The existing full `QwtPlot.h/.cpp` entry remains available and is now generated from the six module files, so there is only one source of truth for both forms.
 
+### Breaking Changes
+
+- **Benchmarks moved to a standalone repository; QIm dependency and benchmark build options removed**
+    - `examples/bench` (`chartbench` and `renderbench`), the QIm git submodule, the four-library comparison report (`docs/tech-report/plot-library-benchmark*.md`) and its raw data, figures and analysis scripts (`docs/assets/bench/`) moved to [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark). The old report URLs remain as migration summaries pointing there.
+    - Removed `QWT_CONFIG_BUILD_BENCH` (including its validation and status message), the `examples/CMakeLists.txt` benchmark branch and the `build.ps1 -Bench` parameter. Qwt no longer fetches or depends on QIm and has no `.gitmodules` entry or submodule gitlink. Use the standalone repository to run the benchmarks and reproduce the report.
+
 ### Bug Fixes
 
 - **Canvas panning now follows the pointer when an axis is hidden**

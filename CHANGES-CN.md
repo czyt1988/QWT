@@ -7,6 +7,12 @@
     - 每个 `.h` 已包含其依赖的头文件，共享的 core 实现由 `QwtCore.cpp` 提供。将需要的 `.h/.cpp` 加入目标并开启 `AUTOMOC`；MSVC 下使用 `/bigobj`。完整的选择说明和 CMake 示例见 `src-amalgamate/README-CN.md`。
     - 原有的全量 `QwtPlot.h/.cpp` 入口继续保留，现在由这六个分量文件重新合并生成，全量与分量共用同一份源码清单。
 
+### 破坏性变更
+
+- **基准程序迁出为独立仓库；移除 QIm 依赖与基准构建选项**
+    - `examples/bench`（`chartbench` 与 `renderbench`）、QIm git 子模块、四库绘图性能对比报告（`docs/tech-report/plot-library-benchmark*.md`）及其原始数据、插图与分析脚本（`docs/assets/bench/`）已迁移到独立仓库 [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark)。旧报告 URL 保留为迁移摘要页并指向新仓库。
+    - 移除 `QWT_CONFIG_BUILD_BENCH`（含相关校验与状态提示）、`examples/CMakeLists.txt` 的 benchmark 分支和 `build.ps1 -Bench` 参数。Qwt 不再拉取或依赖 QIm，仓库不再包含 `.gitmodules` 条目与子模块 gitlink。运行基准与复现报告请使用独立仓库。
+
 ### Bug 修复
 
 - **隐藏坐标轴时，拖动画布现在会严格跟随鼠标像素位移**

@@ -93,8 +93,6 @@ The animation/run toggles swap their icon with the checked state
 |--------|---------|------|
 | `staticExample` | no | Save / Clear / Replot are plain buttons in a row below the figure, outside this change |
 | `qmakeExample` | no | single-file qmake integration demo without a toolbar |
-| `bench/renderbench` | no | benchmark control panel only |
-| `bench/chartbench` | - | embeds the third-party QIM application, whose toolbar is not part of the Qwt examples |
 
 ## Regenerating the documentation screenshots
 
