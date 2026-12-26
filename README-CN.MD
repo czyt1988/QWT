@@ -2,7 +2,7 @@
 <img src="./docs/assets/brand/qwt-hero-zh.png" alt="Qwt 7 — 基于 Qt 的高性能 2D/3D 绘图库" width="100%">
 <p><a href="./README.MD">English</a> &nbsp;&middot;&nbsp; <b>简体中文</b></p>
 <p><a href="https://github.com/czyt1988/QWT/releases/latest"><img src="https://img.shields.io/github/v/release/czyt1988/QWT?style=flat-square&amp;label=release&amp;color=2563eb" alt="最新版本"></a> <a href="https://github.com/czyt1988/QWT/actions/workflows/page.yml"><img src="https://img.shields.io/github/actions/workflow/status/czyt1988/QWT/page.yml?style=flat-square&amp;label=docs" alt="文档构建"></a> <a href="./COPYING"><img src="https://img.shields.io/badge/license-Qwt%201.0%20%2F%20LGPL-3b82f6?style=flat-square" alt="Qwt License 1.0（LGPL）"></a> <a href="https://github.com/czyt1988/QWT/stargazers"><img src="https://img.shields.io/github/stars/czyt1988/QWT?style=flat-square&amp;label=stars&amp;color=2563eb" alt="GitHub 星标"></a></p>
-<p><a href="https://doc.qt.io/"><img src="https://img.shields.io/badge/Qt-5.12%2B%20%7C%206-41CD52?style=flat-square&amp;logo=qt&amp;logoColor=white" alt="Qt 5.12+ / Qt 6"></a> <a href="https://en.cppreference.com/w/cpp/11"><img src="https://img.shields.io/badge/C%2B%2B-11%20%2F%2017-00599C?style=flat-square&amp;logo=cplusplus&amp;logoColor=white" alt="C++11 / C++17"></a> <a href="https://czyt1988.github.io/QWT/zh/"><img src="https://img.shields.io/badge/docs-%E4%B8%AD%E6%96%87-2563eb?style=flat-square" alt="中文文档"></a> <a href="https://czyt1988.github.io/QWT/"><img src="https://img.shields.io/badge/docs-English-2563eb?style=flat-square" alt="English documentation"></a></p>
+<p><a href="https://doc.qt.io/"><img src="https://img.shields.io/badge/Qt-5.12%2B%20%7C%206-41CD52?style=flat-square&amp;logo=qt&amp;logoColor=white" alt="Qt 5.12+ / Qt 6"></a> <a href="https://en.cppreference.com/w/cpp/11"><img src="https://img.shields.io/badge/C%2B%2B-11%20%2F%2017-00599C?style=flat-square&amp;logo=cplusplus&amp;logoColor=white" alt="C++11 / C++17"></a> <a href="https://czyt1988.github.io/QWT/zh/"><img src="https://img.shields.io/badge/docs-%E4%B8%AD%E6%96%87-2563eb?style=flat-square" alt="中文文档"></a></p>
 <h3>基于 Qt 的现代化、开源协议友好的 2D/3D 绘图库</h3>
 <p><sub>Qwt 7 在 Qwt 6.2.0 最终官方版本的基础上持续维护：CMake、Qt 5/6、现代 C++、集成 3D 绘图，以及更易用的科学可视化工具。</sub></p>
 <p><a href="https://czyt1988.github.io/QWT/zh/"><b>中文文档</b></a> &nbsp;&middot;&nbsp; <a href="https://czyt1988.github.io/QWT/zh/use-guide/import-qwt/">引入 Qwt</a> &nbsp;&middot;&nbsp; <a href="#快速开始">快速开始</a> &nbsp;&middot;&nbsp; <a href="#qwt-7-的新特性">新特性</a> &nbsp;&middot;&nbsp; <a href="#绘图展示">绘图展示</a> &nbsp;&middot;&nbsp; <a href="./CHANGES-CN.md">更新日志</a></p>
@@ -27,8 +27,8 @@ Qt 6.8 之后，原来的 Qt Charts（2D）与 Qt DataVisualization（3D）被�
 
 - **GitHub** — <https://github.com/czyt1988/QWT>
 - **Gitee（镜像）** — <https://gitee.com/czyt1988/QWT>
-- **文档** — <https://czyt1988.github.io/QWT/zh/> · [English](https://czyt1988.github.io/QWT/)
-- **更新日志** — [CHANGES-CN.md](./CHANGES-CN.md) · [CHANGES.md](./CHANGES.md)
+- **文档** — <https://czyt1988.github.io/QWT/zh/>
+- **更新日志** — [CHANGES-CN.md](./CHANGES-CN.md)
 
 ![Qwt 7 的实际效果：上方为实时 2D 频谱，下方为 3D 瀑布图](./docs/assets/screenshots-3D/waterfall3D.png)
 
@@ -37,27 +37,26 @@ Qt 6.8 之后，原来的 Qt Charts（2D）与 Qt DataVisualization（3D）被�
 完整文档基于 [MkDocs Material](https://squidfunk.github.io/mkdocs-material/) 构建，每次推送到 `master` 分支都会自动部署到 **GitHub Pages**：
 
 - **中文文档** — <https://czyt1988.github.io/QWT/zh/>
-- **English documentation** — <https://czyt1988.github.io/QWT/>
 
-| 主题 | 中文 | English |
-|:-----|:-----|:--------|
-| Qwt 7 新特性 | [Qwt 7 新特性](https://czyt1988.github.io/QWT/zh/use-guide/qwt7-new-features/) | [Qwt 7 new features](https://czyt1988.github.io/QWT/use-guide/qwt7-new-features/) |
-| 引入与集成 Qwt | [引入 Qwt](https://czyt1988.github.io/QWT/zh/use-guide/import-qwt/) | [Import Qwt](https://czyt1988.github.io/QWT/use-guide/import-qwt/) |
-| 第一个绘图 | [第一个绘图](https://czyt1988.github.io/QWT/zh/use-guide/first-plot/) | [First plot](https://czyt1988.github.io/QWT/use-guide/first-plot/) |
-| 从源码构建 | [构建说明](https://czyt1988.github.io/QWT/zh/build-guide/build-instructions/) | [Build instructions](https://czyt1988.github.io/QWT/build-guide/build-instructions/) |
-| 2D 图表项 | [曲线与图表项](https://czyt1988.github.io/QWT/zh/use-guide/2d/curve/) | [Curve & chart items](https://czyt1988.github.io/QWT/use-guide/2d/curve/) |
-| Figure 布局 | [Figure 绘图容器](https://czyt1988.github.io/QWT/zh/use-guide/2d/figure-widget/) | [Figure widget](https://czyt1988.github.io/QWT/use-guide/2d/figure-widget/) |
-| 多坐标轴 | [多坐标轴](https://czyt1988.github.io/QWT/zh/use-guide/2d/parasite-axes/) | [Parasite axes](https://czyt1988.github.io/QWT/use-guide/2d/parasite-axes/) |
-| 平移、缩放与数据拾取 | [平移](https://czyt1988.github.io/QWT/zh/use-guide/2d/panner/) · [缩放](https://czyt1988.github.io/QWT/zh/use-guide/2d/zoomer/) · [数据拾取](https://czyt1988.github.io/QWT/zh/use-guide/2d/pick-value/) | [Panner](https://czyt1988.github.io/QWT/use-guide/2d/panner/) · [Zoomer](https://czyt1988.github.io/QWT/use-guide/2d/zoomer/) · [Data picker](https://czyt1988.github.io/QWT/use-guide/2d/pick-value/) |
-| 性能与降采样 | [渲染性能](https://czyt1988.github.io/QWT/zh/use-guide/2d/rendering-performance/) | [Rendering performance](https://czyt1988.github.io/QWT/use-guide/2d/rendering-performance/) |
-| Matplotlib 风格接口 | [PyPlot 接口](https://czyt1988.github.io/QWT/zh/use-guide/2d/pyplot-api/) | [PyPlot API](https://czyt1988.github.io/QWT/use-guide/2d/pyplot-api/) |
-| 3D 绘图 | [3D 绘图简介](https://czyt1988.github.io/QWT/zh/use-guide/3d/3d-plot/) | [3D plot guide](https://czyt1988.github.io/QWT/use-guide/3d/3d-plot/) |
-| Colormap 预设 | [Colormap 预设](https://czyt1988.github.io/QWT/zh/use-guide/general/colormap/) | [Colormap presets](https://czyt1988.github.io/QWT/use-guide/general/colormap/) |
-| 仪表盘与滑块 | [仪表盘与滑块](https://czyt1988.github.io/QWT/zh/use-guide/general/widgets-controls/) | [Widgets & controls](https://czyt1988.github.io/QWT/use-guide/general/widgets-controls/) |
-| 技术报告（内部原理） | [技术报告](https://czyt1988.github.io/QWT/zh/tech-report/) | [Tech reports](https://czyt1988.github.io/QWT/tech-report/) |
-| 开发指引 | [开发指引](https://czyt1988.github.io/QWT/zh/dev-guide/) | [Developer guide](https://czyt1988.github.io/QWT/dev-guide/) |
-| API 参考 | [Doxygen（中文）](https://czyt1988.github.io/QWT/doxygen_cn/index.html) | [Doxygen (English)](https://czyt1988.github.io/QWT/doxygen_en/index.html) |
-| 更新日志 | [CHANGES-CN.md](./CHANGES-CN.md) | [CHANGES.md](./CHANGES.md) |
+| 主题 | 指南 |
+|:-----|:-----|
+| Qwt 7 新特性 | [Qwt 7 新特性](https://czyt1988.github.io/QWT/zh/use-guide/qwt7-new-features/) |
+| 引入与集成 Qwt | [引入 Qwt](https://czyt1988.github.io/QWT/zh/use-guide/import-qwt/) |
+| 第一个绘图 | [第一个绘图](https://czyt1988.github.io/QWT/zh/use-guide/first-plot/) |
+| 从源码构建 | [构建说明](https://czyt1988.github.io/QWT/zh/build-guide/build-instructions/) |
+| 2D 图表项 | [曲线与图表项](https://czyt1988.github.io/QWT/zh/use-guide/2d/curve/) |
+| Figure 布局 | [Figure 绘图容器](https://czyt1988.github.io/QWT/zh/use-guide/2d/figure-widget/) |
+| 多坐标轴 | [多坐标轴](https://czyt1988.github.io/QWT/zh/use-guide/2d/parasite-axes/) |
+| 平移、缩放与数据拾取 | [平移](https://czyt1988.github.io/QWT/zh/use-guide/2d/panner/) · [缩放](https://czyt1988.github.io/QWT/zh/use-guide/2d/zoomer/) · [数据拾取](https://czyt1988.github.io/QWT/zh/use-guide/2d/pick-value/) |
+| 性能与降采样 | [渲染性能](https://czyt1988.github.io/QWT/zh/use-guide/2d/rendering-performance/) |
+| Matplotlib 风格接口 | [PyPlot 接口](https://czyt1988.github.io/QWT/zh/use-guide/2d/pyplot-api/) |
+| 3D 绘图 | [3D 绘图简介](https://czyt1988.github.io/QWT/zh/use-guide/3d/3d-plot/) |
+| Colormap 预设 | [Colormap 预设](https://czyt1988.github.io/QWT/zh/use-guide/general/colormap/) |
+| 仪表盘与滑块 | [仪表盘与滑块](https://czyt1988.github.io/QWT/zh/use-guide/general/widgets-controls/) |
+| 技术报告（内部原理） | [技术报告](https://czyt1988.github.io/QWT/zh/tech-report/) |
+| 开发指引 | [开发指引](https://czyt1988.github.io/QWT/zh/dev-guide/) |
+| API 参考 | [Doxygen（中文）](https://czyt1988.github.io/QWT/doxygen_cn/index.html) |
+| 更新日志 | [CHANGES-CN.md](./CHANGES-CN.md) |
 
 文档源码位于 [`docs/`](./docs) 目录：英文在根目录，中文在 [`docs/zh/`](./docs/zh)；API 参考由 Doxygen 从源码注释生成。
 
@@ -68,7 +67,6 @@ Qt 6.8 之后，原来的 Qt Charts（2D）与 Qt DataVisualization（3D）被�
 pip install -r requirements-docs.txt
 mkdocs serve
 # 中文:    http://127.0.0.1:8000/QWT/zh/
-# English: http://127.0.0.1:8000/QWT/
 ```
 
 </details>
