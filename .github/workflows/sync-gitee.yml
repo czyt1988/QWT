@@ -73,7 +73,11 @@ jobs:
         GITEE_TOKEN: ${{ secrets.GITEE_TOKEN }}
         RELEASE_ID: ${{ env.RELEASE_ID }}
       run: |
-        for f in src-amalgamate/QwtPlot.h src-amalgamate/QwtPlot.cpp; do
+        for f in \
+          src-amalgamate/QwtPlot.h src-amalgamate/QwtPlot.cpp \
+          src-amalgamate/modules/QwtCore.h src-amalgamate/modules/QwtCore.cpp \
+          src-amalgamate/modules/QwtPlot2D.h src-amalgamate/modules/QwtPlot2D.cpp \
+          src-amalgamate/modules/QwtPlot3D.h src-amalgamate/modules/QwtPlot3D.cpp; do
           curl -sS -X POST "https://gitee.com/api/v5/repos/czyt1988/QWT/releases/${RELEASE_ID}/attach_files" \
             -F "access_token=${GITEE_TOKEN}" \
             -F "file=@${f}" || echo "attach ${f} failed"
