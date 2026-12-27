@@ -4,7 +4,7 @@
         "screenshots in docs/assets/screenshots{,-3D} by running examples through",
         "qwt_examples (--page <id>) or, for the few not migrated tools, a legacy",
         "executable with the unattended screenshot protocol in",
-        "examples/common/qwt_example_screenshot.h.",
+        "examples/gallery/common/qwt_example_screenshot.h.",
         "",
         "Entry fields:",
         "  page      gallery page id, for example 2d/sinusplot (preferred)",

@@ -5,7 +5,7 @@
 
 #include "GalleryWindow.h"
 
-#include "../common/qwt_example_page.h"
+#include "common/qwt_example_page.h"
 
 #include <QAction>
 #include <QApplication>

@@ -5,7 +5,7 @@
 .DESCRIPTION
     Runs the example browser or the few legacy example executables listed in
     examples/screenshots-manifest.json with the unattended screenshot protocol
-    (examples/common/qwt_example_screenshot.h) and writes the PNGs into
+    (examples/gallery/common/qwt_example_screenshot.h) and writes the PNGs into
     docs/assets/screenshots{,-3D}. Migrated examples are selected with
     `qwt_examples --page <id>`; entries that still have a `name` are run as
     standalone executables.

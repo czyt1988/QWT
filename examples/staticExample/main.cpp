@@ -22,7 +22,7 @@
 #include <QPushButton>
 #include <QDebug>
 #include <cmath>
-#include "../common/qwt_example_screenshot.h"
+#include "../gallery/common/qwt_example_screenshot.h"
 
 using namespace Qt;
 

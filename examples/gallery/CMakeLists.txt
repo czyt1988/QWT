@@ -52,8 +52,8 @@ function(qwt_gallery_configure_target target)
 endfunction()
 
 file(GLOB QWT_GALLERY_PAGE_MARKERS
-    "${CMAKE_CURRENT_LIST_DIR}/../2D/*/qwt_example_page.cpp"
-    "${CMAKE_CURRENT_LIST_DIR}/../3D/*/qwt_example_page.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/2D/*/qwt_example_page.cpp"
+    "${CMAKE_CURRENT_LIST_DIR}/3D/*/qwt_example_page.cpp"
 )
 list(SORT QWT_GALLERY_PAGE_MARKERS)
 
@@ -153,11 +153,11 @@ add_executable(qwt_examples
     main.cpp
     GalleryWindow.cpp
     GalleryWindow.h
-    ../common/qwt_example_page.cpp
-    ../common/qwt_example_page.h
-    ../common/qwt_example_window.cpp
-    ../common/qwt_example_window.h
-    ../common/icons/icons.qrc
+    common/qwt_example_page.cpp
+    common/qwt_example_page.h
+    common/qwt_example_window.cpp
+    common/qwt_example_window.h
+    common/icons/icons.qrc
     ${QWT_GALLERY_OBJECTS}
 )
 
@@ -174,3 +174,9 @@ set_target_properties(qwt_examples PROPERTIES
 install(TARGETS qwt_examples
     RUNTIME DESTINATION bin
 )
+
+# Standalone diagnostic harnesses use their own entry points and command line
+# contracts. They live with the other 2D example sources but are not pages of
+# the gallery application.
+add_subdirectory(2D/refreshtest)
+add_subdirectory(2D/nanperf)
