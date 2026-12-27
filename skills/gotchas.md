@@ -95,7 +95,7 @@ GL/透明变体；3D 全面重构为 Plot+Item）。**拿不准就打开对应�
 - 全量 `.\build.ps1` 会因为 `tests/flat_style_test`（历史遗留、仅 Qt5、依赖 `qgl.h`）
   返回非零退出码——这是**已知失败**，不代表你的改动有问题；判断成败看 qwt 主库目标。
 - 声称"编译通过"前必须真的跑过构建；验证渲染相关改动的回路是运行
-  `examples/2D/` 或 `examples/3D/` 下最接近的示例，而不是空想。
+  `examples/gallery/2D/` 或 `examples/gallery/3D/` 下最接近的示例，而不是空想。
 - `playground/` 是实验代码，**不是 API 范本**；要抄写法抄 `examples/`。
 
 ## 10. 日志、指针、小细节

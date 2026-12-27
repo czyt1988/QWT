@@ -78,7 +78,7 @@ flowchart TD
 
 ## 最简单的示例
 
-简单绘图的例子位于:`examples/2D/simpleplot`，例子截图如下：
+简单绘图的例子位于:`examples/gallery/2D/simpleplot`，例子截图如下：
 
 ![Simple Plot](../../assets/screenshots/simpleplot.png)
 
@@ -313,6 +313,6 @@ plot.setAutoReplot(true);  // 数据变化时自动刷新
 
 > **示例 — 相关示例**
 >
-> - 基础绘图：`examples/2D/simpleplot`
-> - 曲线样式演示：`examples/2D/curvedemo`
-> - 实时数据：`examples/2D/cpuplot`
+> - 基础绘图：`examples/gallery/2D/simpleplot`
+> - 曲线样式演示：`examples/gallery/2D/curvedemo`
+> - 实时数据：`examples/gallery/2D/cpuplot`

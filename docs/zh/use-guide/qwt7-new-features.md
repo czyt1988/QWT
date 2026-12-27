@@ -95,7 +95,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE qwt::plot3d)
 
 > **示例 — 完整示例**
 >
-> 详细使用方法请参考 [3D绘图简介](3d/3d-plot.md)，示例代码位于 `examples/3D/simpleplot3D`
+> 详细使用方法请参考 [3D绘图简介](3d/3d-plot.md)，示例代码位于 `examples/gallery/3D/simpleplot3D`
 
 ## 架构与构建升级
 
@@ -200,11 +200,11 @@ figure->addAxisAlignment({ plot1, plot3, hostPlot }, QwtAxis::YLeft);
 - 拖动只在分隔条附近的窄带内消费事件，缩放、平移、拾取和悬停照常工作
 - `gridSizesChanged()` 用于实时预览，`gridSizesChangeFinished()` 每次拖动只发出一次，便于为整次拖动压入一条撤销命令
 - `disableGrid()` 退出网格，成员停在当前几何
-- 网格成员的绘图区默认自动对齐（`setGridAxisAlignment()`，见 `examples/2D/figureGrid` 的对齐开关）
+- 网格成员的绘图区默认自动对齐（`setGridAxisAlignment()`，见 `examples/gallery/2D/figureGrid` 的对齐开关）
 
 > **示例 — 完整示例**
 >
-> 使用指南中的[QwtFigure绘图容器窗口](2d/figure-widget.md)「保留式网格布局」一节解释了模型与交互，示例代码位于 `examples/2D/figureGrid`
+> 使用指南中的[QwtFigure绘图容器窗口](2d/figure-widget.md)「保留式网格布局」一节解释了模型与交互，示例代码位于 `examples/gallery/2D/figureGrid`
 
 ### 交互式操作蒙版
 
@@ -218,7 +218,7 @@ figure->addAxisAlignment({ plot1, plot3, hostPlot }, QwtAxis::YLeft);
 
 > **示例 — 完整示例**
 >
-> 详细使用方法请参考 [QwtFigure绘图容器窗口](2d/figure-widget.md)，示例代码位于 `examples/2D/figure`
+> 详细使用方法请参考 [QwtFigure绘图容器窗口](2d/figure-widget.md)，示例代码位于 `examples/gallery/2D/figure`
 
 ## 寄生绘图 — 多坐标轴系统
 
@@ -261,7 +261,7 @@ curve->attach(parasitePlot);
 
 > **示例 — 完整示例**
 >
-> 详细使用方法请参考 [寄生绘图使用指南](2d/parasite-axes.md)，示例代码位于 `examples/2D/parasitePlot`
+> 详细使用方法请参考 [寄生绘图使用指南](2d/parasite-axes.md)，示例代码位于 `examples/gallery/2D/parasitePlot`
 
 ## 交互功能重构
 
@@ -461,7 +461,7 @@ boxChart->setBoxStyle(QwtPlotBoxChart::Notch);
 
 > **示例 — 完整示例**
 >
-> 详细使用方法请参考 [箱线图使用指南](2d/boxchart.md)，示例代码位于 `examples/2D/boxchart`
+> 详细使用方法请参考 [箱线图使用指南](2d/boxchart.md)，示例代码位于 `examples/gallery/2D/boxchart`
 
 ## 其他实用功能
 
@@ -481,7 +481,7 @@ plot->setAxisTickDirection(QwtAxis::XBottom, QwtPlot::TickInside);
 
 > **示例 — 完整示例**
 >
-> 详细使用方法请参考 [刻度朝内显示使用指南](2d/ticks-inside.md)，示例代码位于 `examples/2D/ticks_inside`
+> 详细使用方法请参考 [刻度朝内显示使用指南](2d/ticks-inside.md)，示例代码位于 `examples/gallery/2D/ticks_inside`
 
 ### NaN/Inf 异常值处理
 

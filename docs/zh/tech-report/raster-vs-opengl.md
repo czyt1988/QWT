@@ -103,7 +103,7 @@ raster 画布 + BackingStore 的默认组合下，一次 `drawSeries()` 会把 i
 
 ### 2.5 编译开关对 API 可用性的影响
 
-`QWT_CONFIG_QWTOPENGL`（`CMakeLists.txt:57`，默认 ON）决定 `qwt_plot_opengl_canvas.h/.cpp` 是否参与编译（`src/plot/CMakeLists.txt:271-284`）。OFF 时头文件不存在，`#include <qwt_plot_opengl_canvas.h>` 直接编译失败：GL 画布的可用性是编译期决定的，运行期没有降级路径。示例里的 GL 代码虽然包在 `#ifndef QWT_NO_OPENGL` 中（`examples/2D/refreshtest/Settings.h:43`），但该宏在库与示例的 CMake 构建系统里从未被定义（仅 playground 的 qmake 脚本 playground.pri 定义过），refreshtest 的 CMakeLists 也不按 `QWT_CONFIG_QWTOPENGL` 条件化。这层保护实际不生效，OFF 时示例仍会因缺头文件而编译失败。Qt5 构建还额外编译 legacy 的 `QwtPlotGLCanvas`（基于 `QGLWidget`，Qt6 移除，`src/plot/CMakeLists.txt:278-281`），本文不涉及。
+`QWT_CONFIG_QWTOPENGL`（`CMakeLists.txt:57`，默认 ON）决定 `qwt_plot_opengl_canvas.h/.cpp` 是否参与编译（`src/plot/CMakeLists.txt:271-284`）。OFF 时头文件不存在，`#include <qwt_plot_opengl_canvas.h>` 直接编译失败：GL 画布的可用性是编译期决定的，运行期没有降级路径。示例里的 GL 代码虽然包在 `#ifndef QWT_NO_OPENGL` 中（`examples/gallery/2D/refreshtest/Settings.h:43`），但该宏在库与示例的 CMake 构建系统里从未被定义（仅 playground 的 qmake 脚本 playground.pri 定义过），refreshtest 的 CMakeLists 也不按 `QWT_CONFIG_QWTOPENGL` 条件化。这层保护实际不生效，OFF 时示例仍会因缺头文件而编译失败。Qt5 构建还额外编译 legacy 的 `QwtPlotGLCanvas`（基于 `QGLWidget`，Qt6 移除，`src/plot/CMakeLists.txt:278-281`），本文不涉及。
 
 ## 3. 帧时间分解方法学
 
@@ -388,7 +388,7 @@ flowchart TD
 
 ### 7.1 切换画布
 
-`examples/2D/refreshtest` 的 Canvas 页签把本文的全部开关做成了 UI：Paint Cache（`BackingStore`）、Paint On Screen、Immediate Paint、OpenGL（`Plot.cpp:141-176`）。最小切换代码：
+`examples/gallery/2D/refreshtest` 的 Canvas 页签把本文的全部开关做成了 UI：Paint Cache（`BackingStore`）、Paint On Screen、Immediate Paint、OpenGL（`Plot.cpp:141-176`）。最小切换代码：
 
 ```cpp
 #include <qwt_plot_canvas.h>
@@ -412,7 +412,7 @@ plot->setCanvas(canvas);
 
 ### 7.2 增量重绘与流式数据
 
-`examples/2D/oscilloscope`（`Plot.cpp:118, 187-212`）是 DirectPainter 的标准用法：只画新增采样段，并按数据包围盒设置裁剪区域以减少 backing store 拷贝量；`examples/2D/realtime/IncrementalPlot.cpp:44, 92` 是生长曲线的同款模式。前提条件写在类注释里（`qwt_plot_directpainter.h:51-53`）：期间不能有任何触发 replot 的操作、也没有需要擦除的内容。滚动窗口场景（数据回卷）应改用整帧 replot 或独立仓库 [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark) 中 [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) 的 [`WindowedSeriesData`](https://github.com/czyt1988/qt-plot-benchmark/blob/main/renderbench/WindowedSeriesData.h) 模式，本文 4.8 节的 window 数据即该模式的成本画像。
+`examples/gallery/2D/oscilloscope`（`Plot.cpp:118, 187-212`）是 DirectPainter 的标准用法：只画新增采样段，并按数据包围盒设置裁剪区域以减少 backing store 拷贝量；`examples/gallery/2D/realtime/IncrementalPlot.cpp:44, 92` 是生长曲线的同款模式。前提条件写在类注释里（`qwt_plot_directpainter.h:51-53`）：期间不能有任何触发 replot 的操作、也没有需要擦除的内容。滚动窗口场景（数据回卷）应改用整帧 replot 或独立仓库 [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark) 中 [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) 的 [`WindowedSeriesData`](https://github.com/czyt1988/qt-plot-benchmark/blob/main/renderbench/WindowedSeriesData.h) 模式，本文 4.8 节的 window 数据即该模式的成本画像。
 
 ```cpp
 #include <qwt_plot_directpainter.h>
@@ -458,7 +458,7 @@ GL 画布在 QWT 7 中是 QPainter-on-FBO：它把折线光栅化从 CPU 搬到 
 
 1. QWT 源码：`src/plot/qwt_plot_canvas.h/.cpp`（backing store、paintEvent、replot）、`src/plot/qwt_plot_opengl_canvas.h/.cpp`（FBO、QOpenGLPaintDevice、blit、空 initializeGL）、`src/plot/qwt_plot_abstract_canvas.h/.cpp`（GL 基类属性、drawCanvas/drawUnstyled）、`src/plot/qwt_plot_directpainter.h/.cpp`（增量重绘两路径）、`src/plot/qwt_plot.cpp`（replot/drawCanvas/drawItems）、`src/plot/qwt_plot_curve.cpp`（drawLines 映射器标志）、`src/plot/qwt_painter.cpp`（drawPolyline 分段策略）、`src/plot/CMakeLists.txt:271-284`（QWT_CONFIG_QWTOPENGL）。
 2. Qt 文档：`QOpenGLWidget`（FBO 渲染与顶层窗口合成行为、paintGL 内 QPainter 约束）、`QOpenGLPaintDevice` / `QOpenGLFramebufferObject`（blitFramebuffer 与 MSAA resolve）。
-3. 示例：`examples/2D/refreshtest`（画布/缓存/立即重绘开关面板）、`examples/2D/oscilloscope`（DirectPainter 增量绘制）、`examples/2D/realtime`（IncrementalPlot）、[`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench)（WindowedSeriesData 滚动窗口与降采样对比；现位于独立仓库 [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark)）。
+3. 示例：`examples/gallery/2D/refreshtest`（画布/缓存/立即重绘开关面板）、`examples/gallery/2D/oscilloscope`（DirectPainter 增量绘制）、`examples/gallery/2D/realtime`（IncrementalPlot）、[`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench)（WindowedSeriesData 滚动窗口与降采样对比；现位于独立仓库 [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark)）。
 4. 本文配套基准：`docs/assets/algorithms/raster_opengl_bench.cpp`、`raster_opengl_results.csv`（253 行原始数据）、`raster_opengl_experiment.py`（分析与出图）。
 5. 《LTTB 降采样算法原理与 QWT7 的 MinMax 桶实现》（curve-downsampling.md）：变换段的算法与 SIMD 实现。
 

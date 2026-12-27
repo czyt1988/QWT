@@ -271,4 +271,4 @@ plot->replot();
 
 > **Example — Related Examples**
 >
-> - All plotting examples include grids: `examples/2D/` directory
+> - All plotting examples include grids: `examples/gallery/2D/` directory

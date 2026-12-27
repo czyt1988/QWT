@@ -54,7 +54,7 @@ The window is a fixed set of `traceCapacity()` slots ordered oldest to newest:
 
 ## Usage
 
-The live 3D waterfall example is located at: `examples/3D/waterfall3D` (a 2D live spectrum on top of a 3D sliding-window waterfall, both fed the same frame).
+The live 3D waterfall example is located at: `examples/gallery/3D/waterfall3D` (a 2D live spectrum on top of a 3D sliding-window waterfall, both fed the same frame).
 
 ### 1. Static Waterfall (zero custom code)
 
@@ -191,4 +191,4 @@ Semi-transparent ribbons are drawn oldest-slot-first. Interpenetration artifacts
 
 - [3D Plot Introduction](3d-plot.md) — module architecture, `Qwt3DPlot` + item contract
 - [3D Line Plot](3d-line-plot.md) — the single-curve sibling (`Qwt3DLine`), including the shared tube construction
-- `examples/3D/waterfall3D` — live spectrum demo with all styles, color modes and window sizes
+- `examples/gallery/3D/waterfall3D` — live spectrum demo with all styles, color modes and window sizes

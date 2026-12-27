@@ -344,7 +344,7 @@ Every item below is backed by a source line number or by the C++ measurements of
 
 ### 6.1 Basic usage: from raw data to a box plot
 
-The example program `examples/2D/boxchart` (the toolbar toggles Rect/Diamond/Notch and the horizontal/vertical orientation; Export writes PDF) demonstrates the standard workflow:
+The example program `examples/gallery/2D/boxchart` (the toolbar toggles Rect/Diamond/Notch and the horizontal/vertical orientation; Export writes PDF) demonstrates the standard workflow:
 
 ![BoxChart example: blue shows the hand-entered five-number summary (Pre-computed), red the boxes and outliers calculated from raw data (Calculated from Raw Data)](../assets/screenshots/BoxChart.png)
 
@@ -454,7 +454,7 @@ Two source-level defects (the Percentile swap and the mean marker drawn at the m
 4. Jain, R., Chlamtac, I. *The P² Algorithm for Dynamic Calculation of Quantiles and Histograms Without Storing Observations.* Communications of the ACM, 28(10), 1985.
 5. Frigge, M., Hoaglin, D. C., Iglewicz, B. *Some Implementations of the Boxplot.* The American Statistician, 43(1), 1989. (whisker endpoint convention differences)
 6. QWT7 sources: `src/core/qwt_box_statistics.h/.cpp` (the statistics pipeline and the five whisker methods), `src/core/qwt_samples.h` (`QwtBoxSample`/`QwtBoxOutlierSample`), `src/plot/qwt_plot_boxchart.h/.cpp` (rendering, Notch/jitter implementation).
-7. QWT7 example: `examples/2D/boxchart` (hand-entered five-number summary + `calculateFull`, two items compared).
+7. QWT7 example: `examples/gallery/2D/boxchart` (hand-entered five-number summary + `calculateFull`, two items compared).
 8. Experiment scripts: `docs/assets/algorithms/boxstats_experiment.py`, `boxstats_check.cpp`, cases in `boxstats_cases.txt` (deterministic seeds, reproducible runs).
 
 *Companion articles:* [Real-Time Streaming Rendering: Windowed Data and Incremental Updates](realtime-streaming.md) — the trade between windowed sorting and the P² approximation when the box-plot input is itself a stream; [SIMD argmin/argmax](simd-argminmax.md) — the same order-statistic problem, where extremes admit SIMD but intermediate quantiles do not.

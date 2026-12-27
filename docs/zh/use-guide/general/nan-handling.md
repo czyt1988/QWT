@@ -326,7 +326,7 @@ rasterData->setAttribute(QwtRasterData::WithoutGaps, true);
 
 > **说明 — Qwt 7 新增示例**
 >
-> `examples/2D/nanperf/` 是 Qwt 7 新增的性能基准测试示例，用于对比不同 NaN 分布和降采样模式下的渲染性能。原版 Qwt 6 没有此示例。
+> `examples/gallery/2D/nanperf/` 是 Qwt 7 新增的性能基准测试示例，用于对比不同 NaN 分布和降采样模式下的渲染性能。原版 Qwt 6 没有此示例。
 
 ### 示例概述
 

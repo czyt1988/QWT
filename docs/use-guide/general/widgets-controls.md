@@ -16,7 +16,7 @@ Qwt provides a series of instrument widget components for numeric display and in
 
 ## Usage
 
-The widget demo is located at: `examples/2D/controls`. Screenshots:
+The widget demo is located at: `examples/gallery/2D/controls`. Screenshots:
 
 ![Dial Controls](../../assets/screenshots/controls-dial.png)
 
@@ -275,9 +275,9 @@ The seven widgets do not all share one base class: `QwtDial`, `QwtKnob` and `Qwt
 
 > **Example — Related Examples**
 >
-> - Widget demo: `examples/2D/controls`
-> - Compass: `examples/2D/dials`
-> - Wheel with flywheel effect: `examples/2D/radio`
+> - Widget demo: `examples/gallery/2D/controls`
+> - Compass: `examples/gallery/2D/dials`
+> - Wheel with flywheel effect: `examples/gallery/2D/radio`
 
 More screenshots of the widget demo:
 

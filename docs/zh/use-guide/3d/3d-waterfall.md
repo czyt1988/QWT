@@ -54,7 +54,7 @@
 
 ## 用法
 
-实时 3D 瀑布图示例位于 `examples/3D/waterfall3D`（上图 2D 实时频谱 + 下图 3D 滑动窗口瀑布，两图喂同一帧数据）。
+实时 3D 瀑布图示例位于 `examples/gallery/3D/waterfall3D`（上图 2D 实时频谱 + 下图 3D 滑动窗口瀑布，两图喂同一帧数据）。
 
 ### 1. 静态瀑布（零自定义代码）
 
@@ -191,4 +191,4 @@ waterfall->setOutlineWidth(1.0);    // RibbonMesh / Wireframe
 
 - [3D绘图简介](3d-plot.md)：模块架构、`Qwt3DPlot` 与 item 契约
 - [3D线图](3d-line-plot.md)：单曲线的同类 item（`Qwt3DLine`），共享管状几何构造
-- `examples/3D/waterfall3D`：实时频谱演示，覆盖全部样式、上色模式与窗口尺寸
+- `examples/gallery/3D/waterfall3D`：实时频谱演示，覆盖全部样式、上色模式与窗口尺寸

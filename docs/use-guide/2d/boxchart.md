@@ -127,7 +127,7 @@ Advantages of separating outlier data from box data:
 
 ## Usage
 
-The box chart example is located at: `examples/2D/boxchart`. Screenshot below:
+The box chart example is located at: `examples/gallery/2D/boxchart`. Screenshot below:
 
 ![BoxChart](../../assets/screenshots/BoxChart.png)
 

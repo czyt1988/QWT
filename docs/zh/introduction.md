@@ -83,25 +83,25 @@ auto* curve = new QwtPlotCurve("Data");
 <div class="grid cards" markdown>
 
 - ![Figure Widget](../assets/screenshots/qwt_figure.png)
-  `examples/2D/figure`
+  `examples/gallery/2D/figure`
 
 - ![Retained Grid](../assets/screenshots/figure-grid.png)
-  `examples/2D/figureGrid`
+  `examples/gallery/2D/figureGrid`
 
 - ![Simple Plot](../assets/screenshots/simpleplot.png)
-  `examples/2D/simpleplot`
+  `examples/gallery/2D/simpleplot`
 
 - ![Bar Chart](../assets/screenshots/BarChart-grouped.png)
-  `examples/2D/barchart`
+  `examples/gallery/2D/barchart`
 
 - ![Scatter Plot](../assets/screenshots/scatterplot.png)
-  `examples/2D/scatterplot`
+  `examples/gallery/2D/scatterplot`
 
 - ![Curve Demo](../assets/screenshots/curvedemo.png)
-  `examples/2D/curvedemo`
+  `examples/gallery/2D/curvedemo`
 
 - ![Box Chart](../assets/screenshots/BoxChart.png)
-  `examples/2D/boxchart`
+  `examples/gallery/2D/boxchart`
 
 </div>
 
@@ -110,22 +110,22 @@ auto* curve = new QwtPlotCurve("Data");
 <div class="grid cards" markdown>
 
 - ![CPU Monitor](../assets/screenshots/cpuplot.png)
-  `examples/2D/cpuplot`
+  `examples/gallery/2D/cpuplot`
 
 - ![Real-Time Plot](../assets/screenshots/realtime.png)
-  `examples/2D/realtime`
+  `examples/gallery/2D/realtime`
 
 - ![Oscilloscope](../assets/screenshots/oscilloscope.png)
-  `examples/2D/oscilloscope`
+  `examples/gallery/2D/oscilloscope`
 
 - ![Radio](../assets/screenshots/radio.png)
-  `examples/2D/radio`
+  `examples/gallery/2D/radio`
 
 - ![Sysinfo](../assets/screenshots/sysinfo.png)
-  `examples/2D/sysinfo`
+  `examples/gallery/2D/sysinfo`
 
 - ![Animated](../assets/screenshots/animated.png)
-  `examples/2D/animation`
+  `examples/gallery/2D/animation`
 
 </div>
 
@@ -134,22 +134,22 @@ auto* curve = new QwtPlotCurve("Data");
 <div class="grid cards" markdown>
 
 - ![Spectrogram](../assets/screenshots/spectrogram.png)
-  `examples/2D/spectrogram`
+  `examples/gallery/2D/spectrogram`
 
 - ![Vector Field](../assets/screenshots/vectorfield.png)
   `playground/vectorfield`
 
 - ![Stock Chart](../assets/screenshots/stockchart.png)
-  `examples/2D/stockchart`
+  `examples/gallery/2D/stockchart`
 
 - ![Polar Demo](../assets/screenshots/polardemo.png)
-  `examples/2D/polardemo`
+  `examples/gallery/2D/polardemo`
 
 - ![Parasite Plot](../assets/screenshots/parasite-plot.png)
-  `examples/2D/parasitePlot`
+  `examples/gallery/2D/parasitePlot`
 
 - ![Bode Plot](../assets/screenshots/bode.png)
-  `examples/2D/bode`
+  `examples/gallery/2D/bode`
 
 - ![Shapes](../assets/screenshots/shapes.png)
   `playground/shapes`
@@ -158,7 +158,7 @@ auto* curve = new QwtPlotCurve("Data");
   `playground/scaleengine`
 
 - ![PyPlot](../assets/screenshots/pyplot.png)
-  `examples/2D/pyplot`
+  `examples/gallery/2D/pyplot`
 
 </div>
 
@@ -167,31 +167,31 @@ auto* curve = new QwtPlotCurve("Data");
 <div class="grid cards" markdown>
 
 - ![Distrowatch](../assets/screenshots/distrowatch.png)
-  `examples/2D/distrowatch`
+  `examples/gallery/2D/distrowatch`
 
 - ![Friedberg Bar](../assets/screenshots/friedberg-bar.png)
-  `examples/2D/friedberg`
+  `examples/gallery/2D/friedberg`
 
 - ![Friedberg Tube](../assets/screenshots/friedberg-tube.png)
-  `examples/2D/friedberg`
+  `examples/gallery/2D/friedberg`
 
 - ![Item Editor](../assets/screenshots/itemeditor.png)
-  `examples/2D/itemeditor`
+  `examples/gallery/2D/itemeditor`
 
 - ![Rasterview 1](../assets/screenshots/rasterview-1.png)
-  `examples/2D/rasterview`
+  `examples/gallery/2D/rasterview`
 
 - ![Rasterview 2](../assets/screenshots/rasterview-2.png)
-  `examples/2D/rasterview`
+  `examples/gallery/2D/rasterview`
 
 - ![Refresh Test](../assets/screenshots/refreshtest.png)
-  `examples/2D/refreshtest`
+  `examples/gallery/2D/refreshtest`
 
 - ![Spline Editor](../assets/screenshots/splineeditor.png)
-  `examples/2D/splineeditor`
+  `examples/gallery/2D/splineeditor`
 
 - ![TV Plot](../assets/screenshots/tvplot.png)
-  `examples/2D/tvplot`
+  `examples/gallery/2D/tvplot`
 
 - ![Curve Tracker](../assets/screenshots/curvetracker.png)
   `playground/curvetracker`

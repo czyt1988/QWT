@@ -104,7 +104,7 @@ classDiagram
 
 
 
-3D 线图示例位于：`examples/3D/line3D`。
+3D 线图示例位于：`examples/gallery/3D/line3D`。
 
 
 
@@ -328,7 +328,7 @@ plot->coordinates()->setTicLengthScale(0.02);
 
 >
 
-> - 3D 线图：`examples/3D/line3D`
+> - 3D 线图：`examples/gallery/3D/line3D`
 
-> - 大量轨迹的实时滑动窗口见 [3D瀑布图](3d-waterfall.md)（`Qwt3DWaterfall`），演示示例为 `examples/3D/waterfall3D`
+> - 大量轨迹的实时滑动窗口见 [3D瀑布图](3d-waterfall.md)（`Qwt3DWaterfall`），演示示例为 `examples/gallery/3D/waterfall3D`
 

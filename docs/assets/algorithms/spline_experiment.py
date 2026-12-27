@@ -1082,7 +1082,7 @@ def experiment_cost():
         print(f"    {pname:50s} ratio = {eb / ea:6.2f}")
 
     # screen-scale flattening cost (radius 200 px circle, tolerance 0.5 px,
-    # like QwtSpline::polygon(points, 0.5) used by examples/2D/splineeditor).
+    # like QwtSpline::polygon(points, 0.5) used by examples/gallery/2D/splineeditor).
     # The raw polyline is NOT flattened by QwtSpline (QwtPlotCurve draws it
     # directly), so its cost is simply N points.
     print("\n  -- flattened polygon size, circle R = 200 px, tol = 0.5 px --")

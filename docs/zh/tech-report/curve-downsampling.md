@@ -658,7 +658,7 @@ const QwtArgMinMaxResult r = qwtSimdArgMinMax(v.data(), int(v.size()));
 | 像素级包络最稳、噪声优先、最少点数 | `FilterPointsPixel` |
 | 需要导出 PDF/SVG（浮点路径） | `FilterPointsLTTB` 或 `FilterPointsAdaptive`（亚像素精确映射） |
 | 数据点数 < 4 × 画布宽度 | 无需降采样（降采样算法会自行回退普通映射；Adaptive 密度门控） |
-| 性能基准 | [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench)（独立仓库；不含 Adaptive）；Adaptive 可用 `examples/2D/downsample_demo` 的逐次绘制耗时观察，完整当前对比见 6.4 |
+| 性能基准 | [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench)（独立仓库；不含 Adaptive）；Adaptive 可用 `examples/gallery/2D/downsample_demo` 的逐次绘制耗时观察，完整当前对比见 6.4 |
 
 ## 8. 小结
 
@@ -668,8 +668,8 @@ MinMax 桶在 $N_b = 2W$ 时的实测结果：在 100 万点曲线上，重绘�
 
 1. Steinarsson, S. *Downsampling Time Series for Visual Representation.* MSc thesis, University of Iceland, 2013.
 2. QWT7 源码：`src/plot/qwt_point_mapper.cpp`（`qwtLttbReduce`、`qwtMinMaxBucketReduce`、`qwtAdaptiveColumnReduce`、`qwtPixelColumnReduce`、`qwtFindVisibleRange`）、`src/core/qwt_simd_argminmax.cpp`。
-3. QWT7 基准示例：[`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench)（各降采样方法的实时耗时与批量对比；不含 Adaptive；现位于独立仓库 [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark)）、`examples/2D/downsample_demo`（含 Adaptive 的逐次绘制耗时）。
-4. QWT7 NaN 渲染示例：`examples/2D/nanperf`（NaN 比例可调，对五种绘制属性组合做扫描对比：`ClipPolygons` 基线、`FilterPoints`、`FilterPointsAggressive`、`FilterPointsPixel`、`FilterPointsLTTB`）。
+3. QWT7 基准示例：[`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench)（各降采样方法的实时耗时与批量对比；不含 Adaptive；现位于独立仓库 [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark)）、`examples/gallery/2D/downsample_demo`（含 Adaptive 的逐次绘制耗时）。
+4. QWT7 NaN 渲染示例：`examples/gallery/2D/nanperf`（NaN 比例可调，对五种绘制属性组合做扫描对比：`ClipPolygons` 基线、`FilterPoints`、`FilterPointsAggressive`、`FilterPointsPixel`、`FilterPointsLTTB`）。
 5. CHANGES.md，v7.3.0："Added `FilterPointsPixel` and `FilterPointsLTTB` paint attributes…"
 
 *配套阅读：* [曲线渲染平滑：高斯卷积、Savitzky-Golay 回归与特征保护](curve-smoothing.md) 说明降采样之后的像素噪声如何被移除。

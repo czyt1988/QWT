@@ -46,7 +46,7 @@ Rays = Angle scales
 
 ## Usage
 
-The polar plot example is located at: `examples/2D/polardemo`. Screenshot:
+The polar plot example is located at: `examples/gallery/2D/polardemo`. Screenshot:
 
 ![Polar Demo](../../assets/screenshots/polardemo.png)
 
@@ -272,8 +272,8 @@ QPointF cartesian = polar.toPoint();     // and back
 
 > **Example — Related Examples**
 >
-> - Polar demo: `examples/2D/polardemo`
-> - Polar spectrogram: `examples/2D/polarspectrogram`
+> - Polar demo: `examples/gallery/2D/polardemo`
+> - Polar spectrogram: `examples/gallery/2D/polarspectrogram`
 
 Screenshot of the polar spectrogram:
 

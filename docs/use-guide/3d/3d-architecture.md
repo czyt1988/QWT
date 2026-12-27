@@ -417,7 +417,7 @@ flowchart LR
 
 The module dependency is a single edge: `plot3d` → `core`, with no dependency on `plot` (2D). The 3D module is a standalone library yet shares infrastructure with 2D through core: `Qwt3DLine::setSamples()` accepts `QVector<QwtPoint3D>` / `QwtSeriesData<QwtPoint3D>` (core types, and the data language of the 2D `QwtPlotCurve`). The two modules speak the same data contract.
 
-At the presentation level they can share a frame: `examples/3D/figureSurface3D` places a 3D surface window and 2D cross-section/time-series curves in one `QwtFigure` grid; moving the 3D scene resamples the 2D curves. Under the old architecture this required crossing two completely different event models; now each just `attach()`es to its own canvas.
+At the presentation level they can share a frame: `examples/gallery/3D/figureSurface3D` places a 3D surface window and 2D cross-section/time-series curves in one `QwtFigure` grid; moving the 3D scene resamples the 2D curves. Under the old architecture this required crossing two completely different event models; now each just `attach()`es to its own canvas.
 
 ## 5. Benefits and state of the art
 
@@ -508,11 +508,11 @@ The module still has the following limitations:
 
 | Example | What to look at |
 |------|--------|
-| `examples/3D/qwtplot3d` | comprehensive demo: theme switching, color legend, 5 data sources, animated surface, pixmap export |
-| `examples/3D/bar3D` | `Qwt3DBar`: 1D series / 2D grid bars with a style dock |
-| `examples/3D/line3D` | `Qwt3DLine`: `Lines`/`Tube`/`Dots`, point shapes, per-vertex coloring |
-| `examples/3D/waterfall3D` | `Qwt3DWaterfall`: live 2D spectrum + 3D sliding-window waterfall, all styles/color modes; gallery page `3d/waterfall3d` keeps `--selftest`/`--fps` and uses the gallery screenshot protocol |
-| `examples/3D/figureSurface3D` | a 3D surface window together with 2D cross-section/time-series curves in one `QwtFigure` |
+| `examples/gallery/3D/qwtplot3d` | comprehensive demo: theme switching, color legend, 5 data sources, animated surface, pixmap export |
+| `examples/gallery/3D/bar3D` | `Qwt3DBar`: 1D series / 2D grid bars with a style dock |
+| `examples/gallery/3D/line3D` | `Qwt3DLine`: `Lines`/`Tube`/`Dots`, point shapes, per-vertex coloring |
+| `examples/gallery/3D/waterfall3D` | `Qwt3DWaterfall`: live 2D spectrum + 3D sliding-window waterfall, all styles/color modes; gallery page `3d/waterfall3d` keeps `--selftest`/`--fps` and uses the gallery screenshot protocol |
+| `examples/gallery/3D/figureSurface3D` | a 3D surface window together with 2D cross-section/time-series curves in one `QwtFigure` |
 
 Rendering effects of the surface, color legend and coordinate box (screenshots archived in `docs/assets/screenshots-3D/`; run the examples above to check the current build):
 

@@ -61,7 +61,7 @@ classDiagram
 
 ## Usage
 
-The bar chart example is located at: `examples/2D/barchart`. Screenshot below:
+The bar chart example is located at: `examples/gallery/2D/barchart`. Screenshot below:
 
 ![Bar Chart - Grouped](../../assets/screenshots/BarChart-grouped.png)
 
@@ -265,4 +265,4 @@ barChart->setLegendMode(QwtPlotBarChart::LegendBarTitles);
 
 > **Example — Related Examples**
 >
-> - Bar chart demo: `examples/2D/barchart`
+> - Bar chart demo: `examples/gallery/2D/barchart`

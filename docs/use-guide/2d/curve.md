@@ -73,7 +73,7 @@ classDiagram
 
 ## Usage
 
-The curve plotting example is located at: `examples/2D/curvedemo`, showcasing multiple curve styles. Screenshot below:
+The curve plotting example is located at: `examples/gallery/2D/curvedemo`, showcasing multiple curve styles. Screenshot below:
 
 ![Curve Demo](../../assets/screenshots/curvedemo.png)
 
@@ -540,11 +540,11 @@ private:
 
 > **Example — Related Examples**
 >
-> - Curve style demo: `examples/2D/curvedemo`
-> - Simple curve: `examples/2D/simpleplot`
-> - Real-time data: `examples/2D/cpuplot`
-> - Real-time plotting: `examples/2D/realtime`
-> - Oscilloscope: `examples/2D/oscilloscope`
+> - Curve style demo: `examples/gallery/2D/curvedemo`
+> - Simple curve: `examples/gallery/2D/simpleplot`
+> - Real-time data: `examples/gallery/2D/cpuplot`
+> - Real-time plotting: `examples/gallery/2D/realtime`
+> - Oscilloscope: `examples/gallery/2D/oscilloscope`
 
 Screenshots of real-time data, real-time plotting, and oscilloscope:
 

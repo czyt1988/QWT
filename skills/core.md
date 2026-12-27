@@ -33,17 +33,17 @@
 ## 典型任务的读码路径
 
 - **给曲线灌数据** → `src/core/qwt_series_data.h`（接口）+ `src/core/qwt_point_data.h`（现成实现，
-  如 `QwtPointArrayData`）；示例 `examples/2D/curvedemo`、文档 `docs/use-guide/series-data.md`。
+  如 `QwtPointArrayData`）；示例 `examples/gallery/2D/curvedemo`、文档 `docs/use-guide/series-data.md`。
 - **改 colormap / 让频谱图用 plasma** → `src/core/qwt_colormap_preset.h`（`QwtColorMapPreset` 预设名表）；
-  用法示例 `examples/2D/spectrogram`（2D）与 `src/plot3d/qwt3d_colormap_color.h`（3D 适配器）。
+  用法示例 `examples/gallery/2D/spectrogram`（2D）与 `src/plot3d/qwt3d_colormap_color.h`（3D 适配器）。
 - **对数轴刻度不好看/想自动刻度** → `src/core/qwt_scale_engine.h`（`QwtScaleEngine` 及
-  Linear/Log 子类，core 里没有日期引擎）；对照组示例 `examples/2D/bode`（对数轴）。
+  Linear/Log 子类，core 里没有日期引擎）；对照组示例 `examples/gallery/2D/bode`（对数轴）。
   日期时间轴在 2D 侧：`src/plot/qwt_date_scale_engine.h` + `qwt_date_scale_draw.h`，
   示例 `playground/timescale`、文档 `docs/use-guide/scale-engine.md`。
 - **Qt5/Qt6 兼容 bug（鼠标坐标偏、滚轮方向反）** → 一律改用
   `qwt::compat::eventPos()` / `qwt::compat::wheelEventDelta()`，见 `qwt_qt5qt6_compat.hpp`。
 - **曲线平滑/降采样算法** → 平滑在 2D 侧（`src/plot/qwt_curve_smoothing.h`，
-  示例 `examples/2D/curvesmoothing`，文档 `docs/use-guide/curve-smoothing.md`）；
+  示例 `examples/gallery/2D/curvesmoothing`，文档 `docs/use-guide/curve-smoothing.md`）；
   相关深度文章在 `docs/assets/algorithms/`。
 
 ## 注意事项

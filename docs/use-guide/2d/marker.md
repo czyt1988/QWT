@@ -276,7 +276,7 @@ Label alignment relative to the marker point is controlled by `Qt::AlignmentFlag
 
 > **Example — Related Examples**
 >
-> - Curve peak annotation: `examples/2D/bode`
+> - Curve peak annotation: `examples/gallery/2D/bode`
 > - Curve tracker: `playground/curvetracker`
 
 Screenshot of the curve peak annotation:

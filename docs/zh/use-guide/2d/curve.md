@@ -73,7 +73,7 @@ classDiagram
 
 ## 使用方法
 
-曲线绘图的例子位于:`examples/2D/curvedemo`，展示了多种曲线样式，截图如下：
+曲线绘图的例子位于:`examples/gallery/2D/curvedemo`，展示了多种曲线样式，截图如下：
 
 ![Curve Demo](../../../assets/screenshots/curvedemo.png)
 
@@ -530,11 +530,11 @@ private:
 
 > **示例 — 相关示例**
 >
-> - 曲线样式演示：`examples/2D/curvedemo`
-> - 简单曲线：`examples/2D/simpleplot`
-> - 实时数据：`examples/2D/cpuplot`
-> - 实时绘图：`examples/2D/realtime`
-> - 示波器：`examples/2D/oscilloscope`
+> - 曲线样式演示：`examples/gallery/2D/curvedemo`
+> - 简单曲线：`examples/gallery/2D/simpleplot`
+> - 实时数据：`examples/gallery/2D/cpuplot`
+> - 实时绘图：`examples/gallery/2D/realtime`
+> - 示波器：`examples/gallery/2D/oscilloscope`
 
 实时数据与实时绘图、示波器的例子截图如下：
 

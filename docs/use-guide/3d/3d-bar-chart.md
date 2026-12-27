@@ -111,7 +111,7 @@ classDiagram
 
 
 
-The 3D bar chart example is located at: `examples/3D/bar3D`.
+The 3D bar chart example is located at: `examples/gallery/3D/bar3D`.
 
 
 
@@ -344,7 +344,7 @@ plot->coordinates()->setTicLengthScale(0.02);
 
 >
 
-> - 3D bar chart: `examples/3D/bar3D`
+> - 3D bar chart: `examples/gallery/3D/bar3D`
 
-> - Live stacked traces (spectra) instead of bars: [3D Waterfall](3d-waterfall.md), `examples/3D/waterfall3D`
+> - Live stacked traces (spectra) instead of bars: [3D Waterfall](3d-waterfall.md), `examples/gallery/3D/waterfall3D`
 

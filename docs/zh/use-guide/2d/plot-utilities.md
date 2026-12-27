@@ -568,14 +568,14 @@ void setupPlot(QwtPlot* plot)
 
 > **示例 — 相关示例**
 >
-> 工具类的使用方式可以结合现有的 `examples/2D/` 下的示例进行理解。
+> 工具类的使用方式可以结合现有的 `examples/gallery/2D/` 下的示例进行理解。
 
 ### Qt 样式表（QSS）预设
 
-除程序化接口外，`QwtPlot` 作为普通 QWidget 也接受 Qt 样式表。仓库在 `examples/2D/stylesheets/` 提供四套现成的 QSS 预设（`blue.css`、`choco.css`、`oily.css`、`rosy.css`），为 `QwtPlot` 控件定义边框、圆角与渐变背景：
+除程序化接口外，`QwtPlot` 作为普通 QWidget 也接受 Qt 样式表。仓库在 `examples/gallery/2D/stylesheets/` 提供四套现成的 QSS 预设（`blue.css`、`choco.css`、`oily.css`、`rosy.css`），为 `QwtPlot` 控件定义边框、圆角与渐变背景：
 
 ```cpp
-QFile css("examples/2D/stylesheets/blue.css");
+QFile css("examples/gallery/2D/stylesheets/blue.css");
 css.open(QFile::ReadOnly);
 plot->setStyleSheet(QString::fromUtf8(css.readAll()));
 ```

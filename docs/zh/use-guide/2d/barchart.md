@@ -61,7 +61,7 @@ classDiagram
 
 ## 使用方法
 
-柱状图的例子位于:`examples/2D/barchart`，例子截图如下：
+柱状图的例子位于:`examples/gallery/2D/barchart`，例子截图如下：
 
 ![Bar Chart - Grouped](../../../assets/screenshots/BarChart-grouped.png)
 
@@ -265,4 +265,4 @@ barChart->setLegendMode(QwtPlotBarChart::LegendBarTitles);
 
 > **示例 — 相关示例**
 >
-> - 柱状图演示：`examples/2D/barchart`
+> - 柱状图演示：`examples/gallery/2D/barchart`

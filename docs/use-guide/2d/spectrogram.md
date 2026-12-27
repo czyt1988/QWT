@@ -77,7 +77,7 @@ classDiagram
 
 ## Usage
 
-The spectrogram example is located at: `examples/2D/spectrogram`. Screenshot below:
+The spectrogram example is located at: `examples/gallery/2D/spectrogram`. Screenshot below:
 
 ![Spectrogram](../../assets/screenshots/spectrogram.png)
 
@@ -354,4 +354,4 @@ plot->setAxisVisible(QwtAxis::YRight, true);
 
 > **Example — Related Examples**
 >
-> - Spectrogram demo: `examples/2D/spectrogram`
+> - Spectrogram demo: `examples/gallery/2D/spectrogram`

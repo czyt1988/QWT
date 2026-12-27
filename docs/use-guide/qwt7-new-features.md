@@ -95,7 +95,7 @@ target_link_libraries(${PROJECT_NAME} PRIVATE qwt::plot3d)
 
 > **Example — Complete Example**
 >
-> For detailed usage, refer to [Introduction to 3D Plotting](3d/3d-plot.md). Example code is located in `examples/3D/simpleplot3D`.
+> For detailed usage, refer to [Introduction to 3D Plotting](3d/3d-plot.md). Example code is located in `examples/gallery/3D/simpleplot3D`.
 
 ## Architecture and Build Upgrades
 
@@ -200,11 +200,11 @@ Result after alignment:
 - A drag only consumes the events inside a narrow band around a divider, so zooming, panning, picking and hovering keep working
 - `gridSizesChanged()` drives live previews, `gridSizesChangeFinished()` is emitted once per drag for a single undo command
 - `disableGrid()` leaves the grid and keeps the current geometry of the members
-- The plot areas of the members are aligned automatically (`setGridAxisAlignment()`, the alignment switch of `examples/2D/figureGrid`)
+- The plot areas of the members are aligned automatically (`setGridAxisAlignment()`, the alignment switch of `examples/gallery/2D/figureGrid`)
 
 > **Example — Complete Example**
 >
-> The usage guide section [QwtFigure Plot Container Window](2d/figure-widget.md) explains the model and the interaction under "Retained Grid Layout", the example is located in `examples/2D/figureGrid`.
+> The usage guide section [QwtFigure Plot Container Window](2d/figure-widget.md) explains the model and the interaction under "Retained Grid Layout", the example is located in `examples/gallery/2D/figureGrid`.
 
 ### Interactive Operation Overlay
 
@@ -218,7 +218,7 @@ Result after alignment:
 
 > **Example — Complete Example**
 >
-> For detailed usage, refer to [QwtFigure Plot Container Window](2d/figure-widget.md). Example code is located in `examples/2D/figure`.
+> For detailed usage, refer to [QwtFigure Plot Container Window](2d/figure-widget.md). Example code is located in `examples/gallery/2D/figure`.
 
 ## Parasite Axes — Multi-Axis System
 
@@ -261,7 +261,7 @@ Multiple parasite plots can be created to overlay any number of axes:
 
 > **Example — Complete Example**
 >
-> For detailed usage, refer to the [Parasite Axes Guide](2d/parasite-axes.md). Example code is located in `examples/2D/parasitePlot`.
+> For detailed usage, refer to the [Parasite Axes Guide](2d/parasite-axes.md). Example code is located in `examples/gallery/2D/parasitePlot`.
 
 ## Interaction Feature Overhaul
 
@@ -461,7 +461,7 @@ boxChart->setBoxStyle(QwtPlotBoxChart::Notch);
 
 > **Example — Complete Example**
 >
-> For detailed usage, refer to the [Box Chart Guide](2d/boxchart.md). Example code is located in `examples/2D/boxchart`.
+> For detailed usage, refer to the [Box Chart Guide](2d/boxchart.md). Example code is located in `examples/gallery/2D/boxchart`.
 
 ## Other Useful Features
 
@@ -481,7 +481,7 @@ plot->setAxisTickDirection(QwtAxis::XBottom, QwtPlot::TickInside);
 
 > **Example — Complete Example**
 >
-> For detailed usage, refer to the [Inward-Facing Ticks Guide](2d/ticks-inside.md). Example code is located in `examples/2D/ticks_inside`.
+> For detailed usage, refer to the [Inward-Facing Ticks Guide](2d/ticks-inside.md). Example code is located in `examples/gallery/2D/ticks_inside`.
 
 ### NaN/Inf Anomaly Value Handling
 

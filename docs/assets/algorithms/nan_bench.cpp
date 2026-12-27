@@ -1,9 +1,9 @@
 // NaN rendering performance benchmark for docs/zh/tech-report/nan-rendering.md.
 //
-// Mirrors the measurement decomposition of examples/2D/nanperf
+// Mirrors the measurement decomposition of examples/gallery/2D/nanperf
 // (BenchmarkRunner::measureOn): cold-cache boundingRect() scan and pure
 // replot() render cost, with fixed axis scales so replot never autoscales.
-// Data generation mirrors examples/2D/nanperf/NanDataGenerator.cpp exactly
+// Data generation mirrors examples/gallery/2D/nanperf/NanDataGenerator.cpp exactly
 // (same 8 NaN distribution cases, same sin-based signal).
 //
 // Timing protocol (task standard):

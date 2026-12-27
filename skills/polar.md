@@ -20,9 +20,9 @@ CMake 选项 `QWT_CONFIG_QWTPOLAR`（默认 ON）。极坐标是 2D 库里**自�
 
 ## 读码路径
 
-1. **入门**：`examples/2D/polardemo/Plot.cpp` —— 同时演示 `QwtPolarCurve` +
+1. **入门**：`examples/gallery/2D/polardemo/Plot.cpp` —— 同时演示 `QwtPolarCurve` +
    `QwtPolarMarker` + `QwtPolarGrid` 的标准装配方式（`attach(plot)` 与 2D 同构）。
-2. **频谱图/热力**：`examples/2D/polarspectrogram`。
+2. **频谱图/热力**：`examples/gallery/2D/polarspectrogram`。
 3. **文档**：`docs/use-guide/polar-plot.md`（中文 `docs/zh/use-guide/polar-plot.md`）。
 4. **scale 细节**：`QwtPolarPlot::setScale(QwtPolar::ScaleAzimuth, min, max, step)` /
    `setScaleEngine(scaleId, ...)`——刻度引擎复用 core 的 `QwtScaleEngine` 家族。

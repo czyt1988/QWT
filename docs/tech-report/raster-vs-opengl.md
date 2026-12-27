@@ -103,7 +103,7 @@ Under the default raster-canvas + BackingStore combination, one `drawSeries()` p
 
 ### 2.5 Effect of the compile switch on API availability
 
-`QWT_CONFIG_QWTOPENGL` (`CMakeLists.txt:57`, default ON) decides whether `qwt_plot_opengl_canvas.h/.cpp` take part in the build (`src/plot/CMakeLists.txt:271-284`). When OFF, the header does not exist and `#include <qwt_plot_opengl_canvas.h>` fails to compile outright: the availability of the GL canvas is decided at compile time, with no runtime fallback path. The GL code in the examples is wrapped in `#ifndef QWT_NO_OPENGL` (`examples/2D/refreshtest/Settings.h:43`), but that macro is never defined anywhere in the CMake build systems of the library or the examples (only the playground's qmake script playground.pri ever defined it), and refreshtest's CMakeLists is not conditioned on `QWT_CONFIG_QWTOPENGL` either. The guard is effectively dead, and with the option OFF the examples still fail to compile on the missing header. Qt5 builds additionally compile the legacy `QwtPlotGLCanvas` (based on `QGLWidget`, removed in Qt6; `src/plot/CMakeLists.txt:278-281`), which this report does not cover.
+`QWT_CONFIG_QWTOPENGL` (`CMakeLists.txt:57`, default ON) decides whether `qwt_plot_opengl_canvas.h/.cpp` take part in the build (`src/plot/CMakeLists.txt:271-284`). When OFF, the header does not exist and `#include <qwt_plot_opengl_canvas.h>` fails to compile outright: the availability of the GL canvas is decided at compile time, with no runtime fallback path. The GL code in the examples is wrapped in `#ifndef QWT_NO_OPENGL` (`examples/gallery/2D/refreshtest/Settings.h:43`), but that macro is never defined anywhere in the CMake build systems of the library or the examples (only the playground's qmake script playground.pri ever defined it), and refreshtest's CMakeLists is not conditioned on `QWT_CONFIG_QWTOPENGL` either. The guard is effectively dead, and with the option OFF the examples still fail to compile on the missing header. Qt5 builds additionally compile the legacy `QwtPlotGLCanvas` (based on `QGLWidget`, removed in Qt6; `src/plot/CMakeLists.txt:278-281`), which this report does not cover.
 
 ## 3. Frame-time decomposition methodology
 
@@ -388,7 +388,7 @@ Every number here comes from an iGPU (shared memory, competing for bandwidth wit
 
 ### 7.1 Switching canvases
 
-The Canvas tab of `examples/2D/refreshtest` turns every switch discussed here into UI: Paint Cache (`BackingStore`), Paint On Screen, Immediate Paint, OpenGL (`Plot.cpp:141-176`). The minimal switching code:
+The Canvas tab of `examples/gallery/2D/refreshtest` turns every switch discussed here into UI: Paint Cache (`BackingStore`), Paint On Screen, Immediate Paint, OpenGL (`Plot.cpp:141-176`). The minimal switching code:
 
 ```cpp
 #include <qwt_plot_canvas.h>
@@ -412,7 +412,7 @@ plot->setCanvas(canvas);
 
 ### 7.2 Incremental repaint and streaming data
 
-`examples/2D/oscilloscope` (`Plot.cpp:118, 187-212`) is the canonical DirectPainter usage: paint only the newly added sample segment, and set the clip region from the data's bounding box to reduce the backing-store copy volume; `examples/2D/realtime/IncrementalPlot.cpp:44, 92` applies the same pattern to growing curves. The preconditions are written into the class comment (`qwt_plot_directpainter.h:51-53`): nothing may trigger a replot in between, and there must be nothing to erase. For scrolling-window scenarios (data wrap-around), switch to full-frame replot or the [`WindowedSeriesData`](https://github.com/czyt1988/qt-plot-benchmark/blob/main/renderbench/WindowedSeriesData.h) pattern of [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) in the standalone [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark) repository; the window data in Section 4.8 above is that pattern's cost profile.
+`examples/gallery/2D/oscilloscope` (`Plot.cpp:118, 187-212`) is the canonical DirectPainter usage: paint only the newly added sample segment, and set the clip region from the data's bounding box to reduce the backing-store copy volume; `examples/gallery/2D/realtime/IncrementalPlot.cpp:44, 92` applies the same pattern to growing curves. The preconditions are written into the class comment (`qwt_plot_directpainter.h:51-53`): nothing may trigger a replot in between, and there must be nothing to erase. For scrolling-window scenarios (data wrap-around), switch to full-frame replot or the [`WindowedSeriesData`](https://github.com/czyt1988/qt-plot-benchmark/blob/main/renderbench/WindowedSeriesData.h) pattern of [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) in the standalone [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark) repository; the window data in Section 4.8 above is that pattern's cost profile.
 
 ```cpp
 #include <qwt_plot_directpainter.h>
@@ -458,7 +458,7 @@ In QWT 7 the GL canvas is QPainter-on-FBO: it moves polyline rasterization from 
 
 1. QWT sources: `src/plot/qwt_plot_canvas.h/.cpp` (backing store, paintEvent, replot), `src/plot/qwt_plot_opengl_canvas.h/.cpp` (FBO, QOpenGLPaintDevice, blit, empty initializeGL), `src/plot/qwt_plot_abstract_canvas.h/.cpp` (GL base-class attributes, drawCanvas/drawUnstyled), `src/plot/qwt_plot_directpainter.h/.cpp` (the two incremental-repaint paths), `src/plot/qwt_plot.cpp` (replot/drawCanvas/drawItems), `src/plot/qwt_plot_curve.cpp` (drawLines mapper flags), `src/plot/qwt_painter.cpp` (drawPolyline splitting strategy), `src/plot/CMakeLists.txt:271-284` (QWT_CONFIG_QWTOPENGL).
 2. Qt documentation: `QOpenGLWidget` (FBO rendering and top-level-window compositing behavior, the QPainter-inside-paintGL constraint), `QOpenGLPaintDevice` / `QOpenGLFramebufferObject` (blitFramebuffer and MSAA resolve).
-3. Examples: `examples/2D/refreshtest` (canvas/cache/immediate-repaint switch panel), `examples/2D/oscilloscope` (DirectPainter incremental painting), `examples/2D/realtime` (IncrementalPlot), [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) (WindowedSeriesData scrolling window and downsampling comparison; now in the standalone [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark) repository).
+3. Examples: `examples/gallery/2D/refreshtest` (canvas/cache/immediate-repaint switch panel), `examples/gallery/2D/oscilloscope` (DirectPainter incremental painting), `examples/gallery/2D/realtime` (IncrementalPlot), [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) (WindowedSeriesData scrolling window and downsampling comparison; now in the standalone [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark) repository).
 4. This article's companion benchmark: `docs/assets/algorithms/raster_opengl_bench.cpp`, `raster_opengl_results.csv` (253 rows of raw data), `raster_opengl_experiment.py` (analysis and figures).
 5. *Downsampling Curves for the Screen: LTTB Theory and the QWT7 MinMax Bucket* (curve-downsampling.md): the transform stage's algorithm and SIMD implementation.
 

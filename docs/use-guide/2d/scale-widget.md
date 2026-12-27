@@ -225,7 +225,7 @@ plot->axisWidget(QwtAxis::XBottom)->setTitlePlacement(QwtScaleWidget::TitleOutsi
 plot->setAxisTitlePlacement(QwtAxis::YLeft, QwtScaleWidget::TitleInside);
 ```
 
-Effect (from the example `examples/2D/outsideTitle`; left: single plot, right: multi axis plot with parasite layers, every layer title below its own axis column):
+Effect (from the example `examples/gallery/2D/outsideTitle`; left: single plot, right: multi axis plot with parasite layers, every layer title below its own axis column):
 
 ![outside-title](../../assets/screenshots/outside-title.png)
 
@@ -275,7 +275,7 @@ Behavior notes
 
 > **Example — Related Examples**
 >
-> - Axis interaction: Multiple examples in `examples/2D`
-> - Outside axis titles: `examples/2D/outsideTitle`
-> - Color bar: `examples/2D/spectrogram`
+> - Axis interaction: Multiple examples in `examples/gallery/2D`
+> - Outside axis titles: `examples/gallery/2D/outsideTitle`
+> - Color bar: `examples/gallery/2D/spectrogram`
 > - Tick demo: `playground/scaleengine`

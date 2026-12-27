@@ -18,14 +18,14 @@ fig->setSizeInches(6.4f, 4.8f);            // matplotlib 风格设尺寸
 - 寄生轴也归 Figure 管：`createParasiteAxes(hostPlot, QwtAxis::Position)` /
   `getParasiteAxes()`（比直接用 `QwtPlot::createParasitePlot()` 多一层布局管理）。
 - 当前子图切换：`setCurrentAxes()` / `sca()` / `gca()` / `currentAxes()`。
-- **读码顺序**：`examples/2D/figure/MainWindow.cpp`（含对数轴 + `QwtPlotSeriesDataPicker`
+- **读码顺序**：`examples/gallery/2D/figure/MainWindow.cpp`（含对数轴 + `QwtPlotSeriesDataPicker`
   联动拾取，是本仓库信息密度最高的 Figure 示例）；文档 `docs/use-guide/figure-widget.md`。
 
 ## QwtFigureWidgetOverlay —— Figure 上的交互层
 
 `src/plot/qwt_figure_widget_overlay.h`（`QWidgetOverlay` 子类）。
 拖动、框选缩放单个子绘图等手势由 overlay 实现，**不要自己给子 plot 装 zoomer**——
-先看 Figure 示例里 overlay 与 picker 如何分工（`examples/2D/figure/PickLinker.cpp`）。
+先看 Figure 示例里 overlay 与 picker 如何分工（`examples/gallery/2D/figure/PickLinker.cpp`）。
 
 ## QwtPyPlot —— matplotlib 风格的一层封装
 
@@ -43,7 +43,7 @@ plt->scatter(x, y, 50, "r");
 plt->legend("best");
 ```
 
-- 示例：`examples/2D/pyplot/main.cpp`（单图最小 demo）。
+- 示例：`examples/gallery/2D/pyplot/main.cpp`（单图最小 demo）。
 - 文档：`docs/use-guide/pyplot-api.md`（中文 `docs/zh/use-guide/pyplot-api.md`）。
 - 注意 `QwtPyPlot` 只是薄封装：需要它不支持的细粒度控制时，直接退回操作底层
   `QwtPlot`/`QwtPlotCurve`（见 `plot-2d.md`），不要改封装层去硬塞。

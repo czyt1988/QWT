@@ -20,7 +20,7 @@
 
 - 可程序化查询：可列出全部预设名、读取色标节点、在名字与枚举之间互转
 
-- 配套示例：`examples/2D/colormap`（页面 `2d/colormap`）可交互切换对比，并支持 `--colormap-export` 批量导出效果图
+- 配套示例：`examples/gallery/2D/colormap`（页面 `2d/colormap`）可交互切换对比，并支持 `--colormap-export` 批量导出效果图
 
 
 
@@ -172,7 +172,7 @@ QVector< QPair< double, QColor > > stops = QwtColorMapPreset::colorStops(QwtColo
 
 
 
-示例位于：`examples/2D/colormap`，界面如下：
+示例位于：`examples/gallery/2D/colormap`，界面如下：
 
 
 
@@ -412,12 +412,12 @@ qwt_examples --page 2d/colormap --colormap-export ./colormap-shots
 
 >
 
-> - colormap 预设对比：`examples/2D/colormap`（页面 `2d/colormap`，支持 `--colormap-export` 导出）
+> - colormap 预设对比：`examples/gallery/2D/colormap`（页面 `2d/colormap`，支持 `--colormap-export` 导出）
 
-> - 光谱图综合示例：`examples/2D/spectrogram`
+> - 光谱图综合示例：`examples/gallery/2D/spectrogram`
 
-> - 极坐标光谱图：`examples/2D/polarspectrogram`
+> - 极坐标光谱图：`examples/gallery/2D/polarspectrogram`
 
-> - 3D 表面图：`examples/3D/figureSurface3D`
+> - 3D 表面图：`examples/gallery/3D/figureSurface3D`
 
-> - 3D 瀑布图（按幅度上色的轨迹）：`examples/3D/waterfall3D`
+> - 3D 瀑布图（按幅度上色的轨迹）：`examples/gallery/3D/waterfall3D`

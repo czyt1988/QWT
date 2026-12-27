@@ -368,7 +368,7 @@ The comparison covers the aligned bounds and step hint of autoScale, and the thr
 
 ### 8.1 Switching engines and the date axis
 
-Two direct references in the repository: `examples/2D/bode` (log axis; `Plot.cpp:70-72` also demonstrates tightening the budget with `setAxisMaxMajor(XBottom, 6)`) and `examples/2D/stockchart` (date axis; `Plot.cpp:110-115`). The standard date-axis configuration replaces the engine and the scaleDraw as a pair:
+Two direct references in the repository: `examples/gallery/2D/bode` (log axis; `Plot.cpp:70-72` also demonstrates tightening the budget with `setAxisMaxMajor(XBottom, 6)`) and `examples/gallery/2D/stockchart` (date axis; `Plot.cpp:110-115`). The standard date-axis configuration replaces the engine and the scaleDraw as a pair:
 
 ```cpp
 #include <qwt_plot.h>
@@ -442,7 +442,7 @@ public:
 
 ### 8.4 Example path erratum
 
-The topic roadmap once listed `examples/2D/scaleengine`; that directory does not exist in the current repository. The real scale/time-axis examples are `examples/2D/bode` (log), `examples/2D/stockchart` (date + a custom `QwtDateScaleDraw` subclass) and `examples/2D/cpuplot` (real-time scrolling time axis). All example references follow these three.
+The topic roadmap once listed `examples/gallery/2D/scaleengine`; that directory does not exist in the current repository. The real scale/time-axis examples are `examples/gallery/2D/bode` (log), `examples/gallery/2D/stockchart` (date + a custom `QwtDateScaleDraw` subclass) and `examples/gallery/2D/cpuplot` (real-time scrolling time axis). All example references follow these three.
 
 ## 9. Summary
 
@@ -453,7 +453,7 @@ The core step and alignment arithmetic (`divideInterval` + `align`) is only abou
 1. Heckbert, P. *Nice Numbers for Graph Labels.* in *Graphics Gems*, Academic Press, 1990. (the original source of round-up nice numbers)
 2. QWT7 sources: `src/core/qwt_scale_engine.h/.cpp` (`QwtScaleArithmetic`, linear/log engines), `src/core/qwt_scale_div.h`, `src/core/qwt_date.h/.cpp`, `src/core/qwt_math.h` (`qwtFuzzyCompare`), `src/core/qwt_transform.cpp` (`LogMin/LogMax`).
 3. QWT7 sources: `src/plot/qwt_date_scale_engine.h/.cpp` (date engine), `src/plot/qwt_date_scale_draw.cpp` (default label formats), `src/plot/qwt_plot_axis.cpp` (`updateAxes` pipeline and default budgets), `src/plot/qwt_abstract_scale_draw.cpp` (tick lengths).
-4. QWT7 examples: `examples/2D/bode` (log axis + `setAxisMaxMajor`), `examples/2D/stockchart` (date axis + custom scaleDraw), `examples/2D/cpuplot` (scrolling time axis).
+4. QWT7 examples: `examples/gallery/2D/bode` (log axis + `setAxisMaxMajor`), `examples/gallery/2D/stockchart` (date axis + custom scaleDraw), `examples/gallery/2D/cpuplot` (scrolling time axis).
 5. Experiment scripts: `docs/assets/algorithms/scaleengine_experiment.py` (port, scans, figures), `docs/assets/algorithms/scaleengine_check.cpp` (C++ cross-validation harness).
 6. Qt documentation: `QLocale::firstDayOfWeek()`; the day-clamping semantics of `QDateTime::addMonths/addYears` (CLDR week-start data).
 

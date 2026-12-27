@@ -417,7 +417,7 @@ flowchart LR
 
 模块依赖是一条单向边：`plot3d` → `core`，不依赖 `plot`（2D）。3D 因此是一个独立的库，但通过 core 与 2D 共享基础设施：`Qwt3DLine::setSamples()` 直接接收 `QVector<QwtPoint3D>` / `QwtSeriesData<QwtPoint3D>`（core 的类型，也是 2D `QwtPlotCurve` 的数据语言），两个模块使用同一套数据契约。
 
-在展示层，二者可以同框：`examples/3D/figureSurface3D` 在一个 `QwtFigure` 网格里同时放置 3D 曲面窗口和 2D 横截面/时间序列曲线，3D 场景一动，2D 曲线跟着重采样。这在旧架构下需要跨越两套完全不同的事件模型，现在只需要各自 `attach()` 到各自的画布。
+在展示层，二者可以同框：`examples/gallery/3D/figureSurface3D` 在一个 `QwtFigure` 网格里同时放置 3D 曲面窗口和 2D 横截面/时间序列曲线，3D 场景一动，2D 曲线跟着重采样。这在旧架构下需要跨越两套完全不同的事件模型，现在只需要各自 `attach()` 到各自的画布。
 
 ## 5. 收益与先进性
 
@@ -508,11 +508,11 @@ flowchart LR
 
 | 示例 | 看什么 |
 |------|--------|
-| `examples/3D/qwtplot3d` | 综合演示：主题切换、颜色条、5 种数据源切换、动画曲面、保存位图 |
-| `examples/3D/bar3D` | `Qwt3DBar`：1D 序列 / 2D 网格柱状图与样式面板 |
-| `examples/3D/line3D` | `Qwt3DLine`：`Lines`/`Tube`/`Dots`、点形状与逐顶点着色 |
-| `examples/3D/waterfall3D` | `Qwt3DWaterfall`：2D 实时频谱 + 3D 滑动窗口瀑布同框，全部样式/上色模式；图库页面 `3d/waterfall3d` 保留 `--selftest`/`--fps`，截图使用统一图库协议 |
-| `examples/3D/figureSurface3D` | 3D 曲面窗口与 2D 横截面/时间序列在 `QwtFigure` 中同框联动 |
+| `examples/gallery/3D/qwtplot3d` | 综合演示：主题切换、颜色条、5 种数据源切换、动画曲面、保存位图 |
+| `examples/gallery/3D/bar3D` | `Qwt3DBar`：1D 序列 / 2D 网格柱状图与样式面板 |
+| `examples/gallery/3D/line3D` | `Qwt3DLine`：`Lines`/`Tube`/`Dots`、点形状与逐顶点着色 |
+| `examples/gallery/3D/waterfall3D` | `Qwt3DWaterfall`：2D 实时频谱 + 3D 滑动窗口瀑布同框，全部样式/上色模式；图库页面 `3d/waterfall3d` 保留 `--selftest`/`--fps`，截图使用统一图库协议 |
+| `examples/gallery/3D/figureSurface3D` | 3D 曲面窗口与 2D 横截面/时间序列在 `QwtFigure` 中同框联动 |
 
 综合演示与 3D 曲面渲染效果（截图存档于 `docs/assets/screenshots-3D/`，要核对当前版本的实际效果请运行上面的示例）：
 

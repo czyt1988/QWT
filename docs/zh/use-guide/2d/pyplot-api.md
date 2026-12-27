@@ -526,7 +526,7 @@ int main(int argc, char* argv[])
 
 > **示例 — 相关示例**
 >
-> 完整示例位于 `examples/2D/pyplot/` 目录，包含 8 个 Tab 页，覆盖 QwtPyPlot 的主要功能。
+> 完整示例位于 `examples/gallery/2D/pyplot/` 目录，包含 8 个 Tab 页，覆盖 QwtPyPlot 的主要功能。
 
 PyPlot 的例子截图如下：
 

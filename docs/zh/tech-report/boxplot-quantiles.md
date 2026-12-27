@@ -344,7 +344,7 @@ QWT 策略的解析计数（依据 3.1 节源码，无计时）：`calculateFrom
 
 ### 6.1 基本用法：从原始数据到箱线图
 
-示例程序 `examples/2D/boxchart`（工具栏可切换 Rect/Diamond/Notch 与横竖方向，Export 导出 PDF）演示了标准流程：
+示例程序 `examples/gallery/2D/boxchart`（工具栏可切换 Rect/Diamond/Notch 与横竖方向，Export 导出 PDF）演示了标准流程：
 
 ![BoxChart 示例：蓝色为手工五数概括（Pre-computed），红色为从原始数据计算的箱体与离群点（Calculated from Raw Data）](../../assets/screenshots/BoxChart.png)
 
@@ -454,7 +454,7 @@ QWT 的箱线图统计口径是 R-7 分位数、Tukey 1.5×IQR 栅栏、栅栏�
 4. Jain, R., Chlamtac, I. *The P² Algorithm for Dynamic Calculation of Quantiles and Histograms Without Storing Observations.* Communications of the ACM, 28(10), 1985.
 5. Frigge, M., Hoaglin, D. C., Iglewicz, B. *Some Implementations of the Boxplot.* The American Statistician, 43(1), 1989.（须线端点约定差异）
 6. QWT7 源码：`src/core/qwt_box_statistics.h/.cpp`（统计管线与五种须线方法）、`src/core/qwt_samples.h`（`QwtBoxSample`/`QwtBoxOutlierSample`）、`src/plot/qwt_plot_boxchart.h/.cpp`（绘制、Notch/抖动实现）。
-7. QWT7 示例：`examples/2D/boxchart`（手工五数概括 + `calculateFull` 双 item 对比）。
+7. QWT7 示例：`examples/gallery/2D/boxchart`（手工五数概括 + `calculateFull` 双 item 对比）。
 8. 实验脚本：`docs/assets/algorithms/boxstats_experiment.py`、`boxstats_check.cpp`、用例 `boxstats_cases.txt`（确定性种子，可重复运行）。
 
 *配套阅读：* [实时流式渲染：窗口化数据与增量更新](realtime-streaming.md) —— 当箱线图的输入本身是流时，窗口化排序与 P² 近似的取舍；[SIMD argmin/argmax](simd-argminmax.md) —— 同为次序统计量问题，极值可 SIMD 化而中间分位数不行。

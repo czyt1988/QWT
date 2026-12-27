@@ -78,7 +78,7 @@ flowchart TD
 
 ## Simplest Example
 
-The simple plot example is located at: `examples/2D/simpleplot`. A screenshot is shown below:
+The simple plot example is located at: `examples/gallery/2D/simpleplot`. A screenshot is shown below:
 
 ![Simple Plot](../assets/screenshots/simpleplot.png)
 
@@ -313,6 +313,6 @@ When auto-replot is enabled, QwtPlot automatically calls `replot()` to update th
 
 > **Example — Related Examples**
 >
-> - Basic plot: `examples/2D/simpleplot`
-> - Curve style demo: `examples/2D/curvedemo`
-> - Real-time data: `examples/2D/cpuplot`
+> - Basic plot: `examples/gallery/2D/simpleplot`
+> - Curve style demo: `examples/gallery/2D/curvedemo`
+> - Real-time data: `examples/gallery/2D/cpuplot`

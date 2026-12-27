@@ -5,6 +5,7 @@
 - **统一示例图库（`qwt_examples`）**
     - 交互式 2D/3D 示例现在都是同一个应用的页面，具有分类导航、`--page <id>` 直达、按需创建以及重页面单页缓存。状态栏显示并可以打开每个页面的源码目录。
     - 每个页面在 `qwt_example_page.cpp` 中通过 `QWT_EXAMPLE_PAGE` 注册（工厂、模块要求、可选的截图变体与 headless 处理器）。图库由 `QWT_CONFIG_BUILD_EXAMPLE` 构建；`nanperf` 与 `refreshtest` 保持为独立诊断程序。详见 `examples/README.md` 与 `examples/SCREENSHOTS.md`。
+    - 图库现在完整拥有 `examples/gallery/` 下的源码树：页面目录位于 `examples/gallery/2D` 与 `examples/gallery/3D`，共享辅助代码与图标位于 `examples/gallery/common`。顶层示例文件夹只保留 `gallery`、`staticExample` 和 `qmakeExample`，`qwt_examples` 显示的源码路径也指向新位置。
     - 截图生成改为驱动 `qwt_examples --page <id>`，保留 manifest、`-Only` 过滤与变体协议；`colormap` 通过 `--colormap-export` 导出，降采样演示通过 `--downsample-batch` 导出，`waterfall3D` 保留 `--selftest`/`--fps`。
 
 - **合并文件现在可以按模块选择引入**
@@ -160,7 +161,7 @@
     - 该用例仍在断言一像素边框，但 `QwtPlotOpenGLCanvas`（与 `QwtPlotCanvas` 一样）在扁平化改造后选择了无可见线条的 Box 边框（`setLineWidth(0)`），因此在所有平台都会失败。现在断言的是 `QFrame::Box` / `QFrame::Plain` 边框且线宽为 0
 - **`tests/figure_grid_splitter_test` 不再假定固定的 figure 尺寸**
     - 顶层 `QwtFigure` 会被布局的最小尺寸撑大，而该布局请求何时刷新取决于平台：offscreen 插件会同步处理，窗口系统则可能延后。夹具按请求的 400 像素计算分隔条位置，而 figure 实际已是 440 像素宽，于是按下位置、边界线预览与实际应用的比例互相矛盾。夹具现在先采纳 `minimumSizeHint()` 把几何确定下来，再让用例测量
-- **`examples/2D/downsample_demo` 恢复 Qt 5 编译**
+- **`examples/gallery/2D/downsample_demo` 恢复 Qt 5 编译**
     - 该示例使用 `qFloor` 却没有包含 `<QtMath>`，并且把 `QFontDatabase::families()` 当作静态函数调用；Qt 5 中它是成员函数，只有 Qt 6 才改成静态。现在由一个 `availableFontFamilies()` 小辅助函数按版本选择调用方式，两个 Qt 版本都能编译
 - **`examples/CMakeLists.txt` 与示例目录的大小写一致**
     - `add_subdirectory(2D/BarChart)` 使用的目录名大小写与仓库中的实际目录（`2D/barchart`）不同。Windows 上察觉不到这个差异，但在区分大小写的文件系统上，只要 `QWT_CONFIG_BUILD_EXAMPLE=ON`（默认值），configure 就会失败
@@ -175,19 +176,19 @@
 
 ### 新功能
 
-- **`examples/2D/ticks_inside`：打开时所有坐标轴默认刻度朝内**
+- **`examples/gallery/2D/ticks_inside`：打开时所有坐标轴默认刻度朝内**
     - 示例打开时把 `XBottom`、`XTop`、`YLeft`、`YRight` 设为 `QwtPlot::TickInside`，因此窗口以及由它重新生成的文档截图能直接展示该特性，而不是库默认的 `TickOutside`。四个复选框默认为勾选；取消勾选或点击 `All Outside` 仍可切回朝外做对比
     - 重新生成了 `docs/assets/screenshots/ticks_inside.png`
 - **`QwtFigure` 保留式网格的两种拖动预览模式**
     - `QwtFigureGridSplitter::setDragPreviewMode()` 选择拖动分隔条时成员如何跟随。`BoundaryLine`（默认）在鼠标按下期间只移动一条虚拟边界线，新比例在松手时一次性生效：拖动过程中成员既不重排也不重绘，整次拖动只花一次布局。`Live` 在每次鼠标移动时应用比例、执行同步布局并重绘，绘图真正跟随分隔条，代价是每次移动都要做一次布局和重绘。`dragPreviewMode()` 查询当前模式；拖动过程中切换模式会取消当前拖动
     - 默认模式的线条是成员上方的一条窄条（`setBoundaryLinePen()` / `boundaryLinePen()`，默认为两像素蓝色虚线），跟随被夹取的分隔条位置、贯穿整个 figure，并在拖动中 figure 尺寸变化时保持对齐；把画笔设为 `Qt::NoPen` 只会隐藏线条，松手生效的行为不变
     - 虚拟边界线覆盖层在第一次边界线拖动时创建、拖动结束时销毁，因此没有拖动中的 figure 不会多出子控件；它的对象名（`QwtFigureGridBoundaryLine`）固定，便于测试和宿主检查
-    - `examples/2D/figureGrid` 的右侧面板新增「Drag preview」选择框；使用指南（中/英）在静态截图 `figure-grid.png` 之外，新增一段真实拖动的录屏（`figure-grid-drag.gif`）来演示拖动布局
+    - `examples/gallery/2D/figureGrid` 的右侧面板新增「Drag preview」选择框；使用指南（中/英）在静态截图 `figure-grid.png` 之外，新增一段真实拖动的录屏（`figure-grid-drag.gif`）来演示拖动布局
     - 回归测试：`tests/figure_grid_splitter_test` 覆盖边界线预览（松手前比例不变、线条位置与夹取、拖动中 figure 缩放、Esc、画笔）、调整后的实时预览，以及两种模式都不会暂停成员重绘
 
 ### Bug 修复
 
-- **`examples/2D/ticks_inside` 重新支持 Qt 5 编译**
+- **`examples/gallery/2D/ticks_inside` 重新支持 Qt 5 编译**
     - Qt 5 的 `QDoubleSpinBox::valueChanged` 是重载信号（`double` 和 `QString`），轴线笔宽控件原先使用未消歧的成员函数指针连接，在项目支持的 Qt 5 版本下无法编译。现改用 `QOverload<double>::of()`
 - **拖动保留式网格的分隔条不再产生重影**
     - 分隔条在每次鼠标移动重排轨道的同时，用 `setUpdatesEnabled(false)` 暂停了所有网格成员的重绘。Qt 因此持续显示被移动成员的旧像素——这就是频谱图等重成员出现重影和撕裂的原因。重绘暂停已移除：默认的 `BoundaryLine` 预览在拖动期间完全不碰成员的几何，`Live` 预览则让成员持续重绘并在每次移动后重绘整幅图。该行为由 `testMemberRepaintsStayEnabledWhileDragging()` 覆盖
@@ -200,7 +201,7 @@
     - 中英文 README 开头改为品牌横幅（`docs/assets/brand/qwt-hero-en.png`、`qwt-hero-zh.png`），加上语言切换、发布/文档构建/许可证/星标/Qt/C++/文档徽章、一句话定位，以及导航行（文档、快速开始、简介、特性、展示、更新日志）
     - 「为什么选择 Qwt 7」的大段文字压缩为 QCustomPlot、Qwt、Qt Charts、KDChart 四者的许可证/渲染方式/优点/局限对照表，其后是仓库、镜像与文档链接
     - 新增「文档」一节，用主题表格把使用指南对应到中英文 GitHub Pages，并把本地构建文档的步骤收进可折叠块，其后才是快速开始、示例展示与更新日志
-    - 示例展示的「进阶图表」部分补上 `figureGrid` 一栏（`docs/assets/screenshots/figure-grid.png`，`examples/2D/figureGrid`），中英文一致
+    - 示例展示的「进阶图表」部分补上 `figureGrid` 一栏（`docs/assets/screenshots/figure-grid.png`，`examples/gallery/2D/figureGrid`），中英文一致
     - 保留式网格一节（中/英）补充说明两种拖动预览模式，以及切换到实时预览的 `setDragPreviewMode(QwtFigureGridSplitter::Live)` 调用
 
 ## tag:v7.6.0 (2026-11-22)
@@ -222,14 +223,14 @@
 - **`QwtFigure::disableGrid()` 退出网格并保持成员的当前几何**
     - 退出保留式网格会把每个网格成员转成自由成员，其归一化矩形取自布局实际分配给它的几何，因此子绘图保持当前的位置和大小，不会跳动。当时处于隐藏状态的成员改为按其网格单元换算，因为它最后的像素几何可能早于窗口缩放；从未属于网格的自由成员不受影响，混合两类成员的 figure 退出后只剩自由成员
     - 轨道比例与间距会被丢弃、分隔条交互会关闭，因此退出网格不可逆：再次调用 `enableGrid()` 需要重新给出行列数，`setGridEditable(true)` 也要重新调用一次。没有网格的 figure 返回 `false` 且不做任何改动。回归测试：`tests/figure_grid_layout_test`（`testDisableGridKeepsGeometry`、`testDisableGridMixedMembers`、`testDisableGridIdempotent`）与 `tests/figure_grid_test`（`testDisableGrid`）
-- **`examples/2D/figure`：可拖拽网格演示**
+- **`examples/gallery/2D/figure`：可拖拽网格演示**
     - 工具栏新增「Grid layout (draggable)」动作，切换到 2x2 保留式网格（波形占顶行，下方两个分析图）并可拖动分隔条；切回时重建经典演示。网格可编辑期间禁用子图蒙版，避免它吞掉分隔条事件
-- **`examples/2D/figureGrid`：保留式网格布局示例**
+- **`examples/gallery/2D/figureGrid`：保留式网格布局示例**
     - 专门的 3×3 演示，覆盖了模型的大部分能力：六个成员（四个单格绘图、一个跨两列的绘图、一个用 `addGridItem()` 登记的普通控件）、比例预设、`wspace`/`hspace` 与 `minimumTrackPixels` 实时控制、可调的分隔条命中宽度、由 `gridSizesChangeFinished()` 驱动的「一次拖动一条撤销命令」（撤销/重做动作与快捷键）、运行时移除并重新添加成员、用 `disableGrid()` 退出网格并重新进入。例子用 `findChild<>()` 取得分隔条，演示了不扩展 `QwtFigure` 公开接口也能调用 `setHitWidth()` 和 `hoverChanged()`
     - 成员默认自动对齐，dock 里的「Plot area alignment」分组可在运行时切换 `setGridAxisAlignment()`。示例数据刻意让效果可见：频谱图使用 Hz 刻度标签、趋势图带左图例、柱状图带右侧百分比坐标轴、散点图使用两行标题，不开启对齐时各成员绘图区的起点会明显不同
     - 支持无界面截图协议，`drag`（两次经分隔条的合成拖动）、`spacing` 与 `noalign`（关闭对齐）三个变体用于生成 `docs/assets/screenshots/figure-grid{,-drag,-spacing,-noalign}.png`
 - **示例工具栏统一改用扁平 SVG 图标**
-    - `examples/common/icons` 收录 24×24 描边线条图标，配色为两色（中性灰加强调蓝，与 `parasitePlot` 示例原有的图标一致），并提供可编入每个示例的 `icons.qrc`；设计规则、文件命名与用法记录在 `examples/common/icons/README.md`
+    - `examples/gallery/common/icons` 收录 24×24 描边线条图标，配色为两色（中性灰加强调蓝，与 `parasitePlot` 示例原有的图标一致），并提供可编入每个示例的 `icons.qrc`；设计规则、文件命名与用法记录在 `examples/gallery/common/icons/README.md`
     - 所有 2D 示例工具栏改用这套共享图标（导出、打印、缩放、保存、截图、清空、帮助、网格/旋转/镜像、样条叠加/闭合、figure 布局以及撤销/重做）；原先只有文字按钮的工具栏改为图标加文字（图标 20 像素），`bode`、`polardemo`、`realtime` 三个示例过时的 XPM 位图连同 `Pixmaps.h`/`*.xpm` 一并移除
     - 3D 示例工具栏保留纯图标按钮（工具栏已被下拉框占满），动作文字用作 tooltip；动画与运行开关按选中状态在播放/暂停图标之间切换。`figureGrid` 与 `downsample_demo` 也补上了其他图标化目标已有的 target 级 `AUTORCC` 属性
 
@@ -284,11 +285,11 @@
 
 ### 新功能
 
-- **`examples/2D/downsample_demo`：逐次绘制耗时与 123 万采样数据集**
+- **`examples/gallery/2D/downsample_demo`：逐次绘制耗时与 123 万采样数据集**
     - GUI 对每次画布绘制计时（`TimedPlotCanvas::paintEvent`），在工具栏显示 `draw <ms> | <pts>`，切换数据集/算法/视图/绘制开关后即可看到对应开销；直接给 `replot()` 计时并不可靠，Qt 6 的 `QWidget::repaint()` 不保证同步送达绘制事件。批处理模式也会为每张图报告渲染耗时
     - 新增约 123 万采样点的第三组数据（比 "many" 高一个数量级），让降采样算法在"不降采样根本画不动"的数据规模上可测量
     - 映射点覆盖层改用与 `QwtPlotCurve::drawLines()` 相同的抗锯齿感知对齐规则，对齐策略改变后叠加点与曲线保持一致
-- **`examples/2D/ticks_inside`：轴线笔宽控件**
+- **`examples/gallery/2D/ticks_inside`：轴线笔宽控件**
     - 新增 "Backbone Pen Width" 分组中的 `QDoubleSpinBox`（0.5 .. 3.0，单位为设备像素），对四条轴调用 `QwtAbstractScaleDraw::setPenWidthF()`，可在任意显示缩放下交互验证设备像素笔宽契约与角点闭合
 
 ### Bug 修复
@@ -299,7 +300,7 @@
 - 修复刻度朝内（`QwtPlot::TickInside`）不遵守轴线与外侧刻度设备像素规则的问题：此前按 `penWidthF()` 逻辑像素宽的 QPen 描边，设备像素比 2 时线宽 2 会画出 4 个设备像素、而轴线只有 2 个；像素比 1 时 1.5 这类小数线宽还会因刻度的亚像素位置不同而分别栅格化为 1 或 2 个像素。新增的 `QwtScaleDraw::drawTicksInside()` 改以设备像素对齐的矩形绘制，任意像素比下厚度都是 `qMax( 1, round( penWidthF ) )` 个设备像素，并从朝向轴线色带的画布边缘开始；选中状态的线宽增量提取为 `QwtAbstractScaleDraw::effectivePenWidthF()`，内外刻度与轴线共用
 - 修复轴线 miter 在画布角上被裁剪的问题：只要边框距离不够远——最典型的是最外侧主刻度远离刻度端点、边界距离提示塌缩为 0——轴 widget 就紧贴刻度结束，miter 落在 widget 矩形之外被 paintEvent 裁掉，任意设备像素比下垂直轴线之间都留下 1 逻辑像素的缺口。`QwtPlot::doLayout()` 现在按 widget 边界到垂直轴线带的间隙，把每个可见轴 widget 向共享角点扩展（新增 `qwt_scale_corner.h/.cpp` 辅助函数），在共享画布的整个绘图族（含寄生轴）上统一解算角点，并把扩展量吸收进 `layoutScale()` 使用的边框距离，刻度的位置、长度以及画布与刻度的对齐完全不变；`QwtPlotRenderer` 按自身布局设置同样的状态而不是依赖 widget 几何，导出结果确定且与屏幕一致。预留像素不参与由内容矩形派生的几何计算（新增 `scaleContentsRect()`），色条、内置标题与 `scaleRect()` 保持刻度的实际范围而不会随预留一起变长
 - 修复轴边框距离滞后一轮布局的问题：`activate()` 读取已存储的边框距离，而提示值要等几何应用后才稳定，因此新绘图的首轮布局使用默认 widget 尺寸的刻度映射，下一轮激活只修正距离却不重新应用矩形——widget 保留过渡尺寸、刻度跨度偏离画布。`doLayout()` 现在在边框距离仍在变化时重复激活与轴几何处理（最多三轮）；由于角点预留会扩展轴 widget，而 Qt 对隐藏 widget 会推迟 resize 事件，预留后还会显式调用 `layoutScale()`，从未显示过就被 grab 的绘图也能收敛，不再保留过渡几何
-- 修复 `QwtPlot::replot()` 之后轴 widget 仍显示旧刻度绘制的问题：replot 只重绘画布，轴 widget 仅作为布局变化的副作用才重绘，因此不改变布局的运行时修改——尤其是 `QwtAbstractScaleDraw::setPenWidthF()`——要等到下一次布局驱动的重绘才可见（真实 200% 缩放下实测：新线宽要等一个无关复选框切换刻度方向后才出现）。replot() 现在会为每个可见轴 widget 调度一次重绘。该缺陷是在 200% 真实缩放下用 `examples/2D/ticks_inside` 新增的线宽选项在屏幕上验证角点修复时发现的
+- 修复 `QwtPlot::replot()` 之后轴 widget 仍显示旧刻度绘制的问题：replot 只重绘画布，轴 widget 仅作为布局变化的副作用才重绘，因此不改变布局的运行时修改——尤其是 `QwtAbstractScaleDraw::setPenWidthF()`——要等到下一次布局驱动的重绘才可见（真实 200% 缩放下实测：新线宽要等一个无关复选框切换刻度方向后才出现）。replot() 现在会为每个可见轴 widget 调度一次重绘。该缺陷是在 200% 真实缩放下用 `examples/gallery/2D/ticks_inside` 新增的线宽选项在屏幕上验证角点修复时发现的
 - 回归测试：`tests/axis_corner_test` 改为逐 widget 合成夹具——每个 widget 单独渲染，合成时像屏幕一样在 widget 边界裁剪——覆盖 HiDPI 问题报告中的刻度朝内贴边配置（边框距离提示塌缩为 0）、`setPenWidthF()` 的设备像素契约、`alignCanvasToScales`/画布边距/画布边框宽度/固定画布尺寸的 72 组矩阵、导出确定性（两次导出之间在屏幕绘制不得改变一个字节）、寄生绘图角点，以及笔宽 1/2/3、设备像素比 1 与 2 下完整的角点方块。CTest 按像素比各跑一次（在构造 `QApplication` 前设置 `QT_SCALE_FACTOR` 为 1.0 与 2.0），像素比不为 1 时的 QSKIP 已移除
 
 ### 构建
@@ -311,7 +312,7 @@
 ### 文档
 
 - **像素吸附技术报告新增第 7 节**（`docs/tech-report/point-mapper-rounding.md`，中英）：解释 Qwt 6.2 基线为何会吸附（`roundingAlignment` 默认为 true，`isAligning()` 只检查绘制引擎与变换、从不检查 `QPainter::Antialiasing`，所以抗锯齿画布上 `drawLines()` 仍会启用 `RoundPoints`），并记录 QWT 7 的修复：7.x 的降采样族保留亚像素坐标，v7.5.1 之后的策略只在非抗锯齿 painter 下于 `drawLines()`/`drawDots()`/`legendIcon()` 吸附，`WeedOutIntermediatePoints` 与之解耦。实测效果：密集峰肩混合比从 0.284 变为 0.5470（与 `--noround` 一致），稀疏数据保持 0.568，激进路径仍把 199,751 个顶点压缩到 7,384 个
-- **README（中英）同步并补充 3D 模块**：Qwt 7.0 标题改为 Qwt 7，修正 CMake/qmake 措辞，加入实时 3D 瀑布截图，扩写 3D 章节（Plot + Item 架构、内置 item、最小曲面示例、滑动窗口瀑布 API、交互/导出与 `QwtFigure` 集成），更新 3D 画廊（qwtplot3d、bar3D、line3D、waterfall3D、figureSurface3D），统一表头，文档链接指向当前的中英文页面结构，示例路径更新为 `examples/2D`/`examples/3D`，降采样列表更新为当前六种过滤器并提及 `BreakAtNan`
+- **README（中英）同步并补充 3D 模块**：Qwt 7.0 标题改为 Qwt 7，修正 CMake/qmake 措辞，加入实时 3D 瀑布截图，扩写 3D 章节（Plot + Item 架构、内置 item、最小曲面示例、滑动窗口瀑布 API、交互/导出与 `QwtFigure` 集成），更新 3D 画廊（qwtplot3d、bar3D、line3D、waterfall3D、figureSurface3D），统一表头，文档链接指向当前的中英文页面结构，示例路径更新为 `examples/gallery/2D`/`examples/gallery/3D`，降采样列表更新为当前六种过滤器并提及 `BreakAtNan`
 - **文档风格整理**：落地页与简介改为平实的技术叙述；使用指南（2D、3D、通用、入门，中英）中的勾选/加粗特性模板改为普通条目或段落，移除宣传性措辞并修正 panner 类名；开发指南与构建指南去掉文档定义式开头与勾选列表；技术报告摘要收紧，推导、代码、表格、图与基准数据保持不变；风格指南本身改为明确反对 AI 腔（直接主语、无元介绍、无宣传形容词、不滥用加粗、无 emoji、少用破折号、不复述结论）
 
 ## tag:v7.5.1 (2026-10-19)
@@ -324,7 +325,7 @@
     - 超过门限时按设备像素列聚类；簇内保留首样本、每个与上一个保留样本的映射 y 相差至少 1 设备像素的样本以及末样本——保持原始顺序与真实亚像素坐标，斜坡仍是斜坡，不会出现逐列 min/max 包络那种 1 像素阶梯
     - 若某列的保留点数将超过 `4 + 该列 y 跨度（设备像素）`（仅高频噪声会触发），退化为有序的 first/min/max/last 四元组。与原曲线的偏差垂直方向不超过 1 设备像素、水平方向不超过 1 列
     - 优先级高于所有其他降采样标志；默认绘制属性仍为 `ClipPolygons | FilterPointsLTTB`
-- **新增示例 `examples/2D/downsample_demo`**
+- **新增示例 `examples/gallery/2D/downsample_demo`**
     - 渲染密集与稀疏两条合成光谱曲线，运行时切换降采样算法：none、`FilterPoints`、`FilterPointsAggressive`、`FilterPointsPixel`、`FilterPointsLTTB`、`FilterPointsMinMaxLTTB`、`FilterPointsAdaptive`
     - `--batch [dir]` 将每种数据集/算法/视图组合离屏渲染为 PNG 并报告映射点数，`--dots` 标出每个保留顶点，`--noround`/`--nosplit` 切换 `QwtPainter::roundingAlignment()`/`polylineSplitting()`，`--dpr` 按指定设备像素比渲染——像素吸附测量的对照工具
 
@@ -358,7 +359,7 @@
     - 轨迹的深度坐标即槽位索引，hull 的 z 范围单调增长到 `[0, traceCapacity()-1]` 后保持稳定 —— 实时瀑布不会出现逐帧深度轴自动缩放抖动
     - 四种几何样式：`Ribbon`（填充帘幕，默认）、`RibbonMesh`（帘幕 + 描边，描边固定在填充之后绘制）、`Wireframe`、`Tube`（带光照，与 `Qwt3DLine::Tube` 同一构造方式）
     - 三种上色模式：`ByDepth`（默认）、`ByAmplitude`（按采样值上色）、`Solid`；`setColorRange()` 固定色域让实时幅度颜色稳定；基线、不透明度与描边可调；一个 item 只向图例贡献一条渐变
-    - 新增示例 `examples/3D/waterfall3D`：上图 2D 实时频谱 + 峰值保持，下图 3D 滑动窗口瀑布，两图喂同一帧；工具栏可切换窗口大小/样式/配色/上色模式/不透明度；自动化参数 `--screenshot`、`--selftest`、`--fps`（64 条 × 256 bin、双视图同时刷新实测 51.8 fps）
+    - 新增示例 `examples/gallery/3D/waterfall3D`：上图 2D 实时频谱 + 峰值保持，下图 3D 滑动窗口瀑布，两图喂同一帧；工具栏可切换窗口大小/样式/配色/上色模式/不透明度；自动化参数 `--screenshot`、`--selftest`、`--fps`（64 条 × 256 bin、双视图同时刷新实测 51.8 fps）
     - 新增使用指南《3D瀑布图》（中英双语，含截图）；RTTI 值 `Rtti_Plot3DWaterfall = 1004`；`Qwt3DTheme::applyToItem()` 新增分支；classincludes 转发头
 - **Qwt3DTextScale：深度轴用户自定义刻度文字**
     - 主刻度标签来自字符串列表的线性 scale，瀑布深度轴可以显示 "-63"、"-48"、……、"0"（距当前帧数）而不是原始数字；越界下标回退为数字标签
@@ -410,7 +411,7 @@
     - 两种算法都是作用于降采样并换算到绘制坐标之后的折线的低通滤波器——只修改 y 坐标，所有特征的水平位置保持精确
     - 默认开启的非线性特征保护步骤让显著的峰、谷保持原始位置与高度：像素级噪声带收敛为干净的线，数据不失真
     - 仅对 `QwtPlotCurve::Lines` 生效（含填充曲线），可与 `Fitted` 属性组合使用
-    - 新增示例 `examples/2D/curvesmoothing`：100,000 点带随机抖动频谱，左图为默认渲染、右图为平滑后效果，可运行时切换算法/窗口/阶数/阈值并做 replot 基准测试
+    - 新增示例 `examples/gallery/2D/curvesmoothing`：100,000 点带随机抖动频谱，左图为默认渲染、右图为平滑后效果，可运行时切换算法/窗口/阶数/阈值并做 replot 基准测试
     - 新增使用指南《曲线渲染平滑》（中英双语，含截图）
 
 ### Bug 修复
@@ -433,7 +434,7 @@
     - `TitleOutside` 模式下标题不再画在 scale widget 内部、也不再计入轴维度；布局在 scale widget 相邻处预留字幕条（YLeft/YRight/XBottom 为正下方、XTop 为正上方），标题以水平文字画在字幕条内，并随布局动态跟随 scale widget
     - `QwtPlotLayout` 新增 `scaleCaptionRect()` 公开字幕条几何；多轴（parasite）场景由宿主布局聚合所有层的字幕高度需求，各层字幕在底带内按列以相邻字幕列中心为界分区，互不重叠
     - `QwtPlotRenderer` 新增 `renderScaleCaption()`，PNG/SVG/PDF 导出包含外置标题
-    - 新增示例 `examples/2D/outsideTitle`：单 plot 与宿主+双 parasite 多轴演示，工具栏可运行时切换标题位置并导出验证；`--export <dir>` 参数可无头输出自检图与导出文件
+    - 新增示例 `examples/gallery/2D/outsideTitle`：单 plot 与宿主+双 parasite 多轴演示，工具栏可运行时切换标题位置并导出验证；`--export <dir>` 参数可无头输出自检图与导出文件
 
 - **坐标轴标题位置与对齐控制**
     - `QwtScaleWidget` 新增 `TitlePosition` 枚举（`TitleCentered`/`TitleAtStart`/`TitleAtEnd`）控制标题沿轴骨干的绘制位置，新增 `setTitleAlignment()`/`titleAlignment()` 控制标题框内的水平对齐；`QwtPlot` 通过 `setAxisTitlePosition()`/`setAxisTitleAlignment()` 转发
@@ -511,13 +512,13 @@
     - `Qwt3DBar`：3D 柱状图 item，支持 1D 序列 + 2D 网格（`Qwt3DFunctionData`）数据输入，逐柱平面法向量立方体（6 面），支持 Filled/FilledMesh/Wireframe 三种样式，复用 surface 着色器并两遍叠加边线
     - `Qwt3DLine`：3D 线/曲线 item，`setSamples` 接口与 `QwtPlotCurve` 对齐，`LineStyle` 支持 Lines/Tube/Dots；Tube 使用平行传输标架（parallel-transport framing）生成扫掠圆柱体并支持光照（直线段也稳健），Lines/Dots 复用共享 line/point 着色器
     - 主题集成：`Qwt3DTheme::applyToItem()` 扩展支持 Qwt3DLine/Qwt3DBar 分派（此前仅支持 Qwt3DSurface）
-    - 新增示例：`examples/3D/bar3D`（高斯峰网格）和 `examples/3D/line3D`（螺旋管）
+    - 新增示例：`examples/gallery/3D/bar3D`（高斯峰网格）和 `examples/gallery/3D/line3D`（螺旋管）
 
 - **3D 坐标盒纵横比模式**
     - 为 3D 坐标盒新增 `AUTOFILL`/`DATARATIO` 纵横比模式
 
 - **qwtplot3d 综合演示示例**
-    - 新增示例项目位于 `examples/3D/qwtplot3d`，包含 MainWindow 和可停靠设置面板，支持曲面样式、坐标轴、图例、视图/光照和装饰的交互配置
+    - 新增示例项目位于 `examples/gallery/3D/qwtplot3d`，包含 MainWindow 和可停靠设置面板，支持曲面样式、坐标轴、图例、视图/光照和装饰的交互配置
     - 设置面板 UI 与已应用主题同步（`syncFromTheme` 方法）
     - 图例位置组合框根据方向动态更新选项（垂直显示 Left/Right，水平显示 Top/Bottom）
 
@@ -579,7 +580,7 @@
     - 重命名 IO 类：`IO` → `Qwt3DIO`，`PixmapWriter` → `Qwt3DPixmapWriter`，`VectorWriter` → `Qwt3DVectorWriter`，`NativeReader` → `Qwt3DNativeReader`。
 
 - **3D示例更新**
-    - `examples/3D/` 下全部 6 个示例更新为新的 Plot + Item API。
+    - `examples/gallery/3D/` 下全部 6 个示例更新为新的 Plot + Item API。
     - `SIGNAL()/SLOT()` 连接迁移为新式 `connect()` 语法。
     - 示例装饰中的旧版 GL 调用替换为 VBO + 着色器渲染。
 
@@ -600,7 +601,7 @@
     - 新增双语 NaN 处理用户指南（`docs/use-guide/nan-handling.md`）
 
 - **nanperf — NaN 性能基准测试示例**
-    - 新增示例位于 `examples/2D/nanperf/`，用于基准测试 NaN 处理性能
+    - 新增示例位于 `examples/gallery/2D/nanperf/`，用于基准测试 NaN 处理性能
     - `NanDataGenerator` 支持可配置的 NaN 分布模式，附带单元测试
     - `BenchmarkRunner` 提供计时框架，跨过滤模式和数据量进行分析
     - `MainWindow` 采用 2×2 网格布局、控制栏、扫描编排和 Markdown 报告导出
@@ -814,7 +815,7 @@
     - 新增`QwtPlot::setAxisTickDirection()`和`QwtPlot::axisTickDirection()`方法，可独立控制每个坐标轴的刻度方向
     - 刻度朝内时，刻度线从画布边缘向内延伸，主干和标签保持在画布外
     - 朝内刻度与朝外刻度共享相同的样式设置（长度、颜色、线宽）
-    - 新增示例程序：`examples/2D/ticks_inside/`
+    - 新增示例程序：`examples/gallery/2D/ticks_inside/`
     ![ticks_inside](./docs/assets/screenshots/ticks_inside.png)
 
 ## tag:v7.2.0
@@ -828,7 +829,7 @@
     - 支持多种须须计算方法：Tukey(1.5×IQR)、百分位数、最小最大值、标准差、标准误
     - 支持垂直和水平两种显示方向
     - 支持异常值自动检测、自定义符号和抖动显示
-    - 新增示例程序：`examples/2D/boxchart/`
+    - 新增示例程序：`examples/gallery/2D/boxchart/`
 	![Box Chart](./docs/assets/screenshots/BoxChart.png)
 
 ## tag:v7.0.8

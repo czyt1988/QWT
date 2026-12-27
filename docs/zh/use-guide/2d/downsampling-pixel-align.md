@@ -4,7 +4,7 @@
 
 ## 1. 先认症状
 
-下图来自 `examples/2D/downsample_demo`。两个面板是同一数据集（每峰约 20 万点）、同一个谱峰、同一个默认降采样 `FilterPointsLTTB`，唯一区别是全局像素对齐开关：左边保持库默认（开启），右边关闭。画面是最高峰肩部的 3 倍最近邻放大。
+下图来自 `examples/gallery/2D/downsample_demo`。两个面板是同一数据集（每峰约 20 万点）、同一个谱峰、同一个默认降采样 `FilterPointsLTTB`，唯一区别是全局像素对齐开关：左边保持库默认（开启），右边关闭。画面是最高峰肩部的 3 倍最近邻放大。
 
 ![同一谱峰，像素对齐开启与关闭对比](../../../assets/screenshots/downsample-demo-compare.png)
 
@@ -101,7 +101,7 @@ curve->attach(plot);
 
 ## 5. 亲手验证
 
-示例 `examples/2D/downsample_demo` 直接服务于这个对比。它展示两条峰形相同、采样密度不同的谱线（可见窗口内一条约 20 万点，一条约 1.86 万点），并允许你实时切换降采样与两个绘制开关。
+示例 `examples/gallery/2D/downsample_demo` 直接服务于这个对比。它展示两条峰形相同、采样密度不同的谱线（可见窗口内一条约 20 万点，一条约 1.86 万点），并允许你实时切换降采样与两个绘制开关。
 
 ![downsample_demo：使用默认降采样的密集谱线](../../../assets/screenshots/downsample-demo.png)
 
@@ -131,15 +131,15 @@ qwt_examples --page 2d/downsample_demo --downsample-batch out_noround --noround
 2. 需要旧版 `FilterPointsAggressive`？→ 保持对齐开启，或迁移到 `FilterPointsAdaptive`。
 3. 用了 `FilterPointsPixel` 仍有台阶？→ 那是该算法自身的包络，不是对齐开关；改用 `FilterPointsLTTB` 或 `FilterPointsAdaptive`。
 4. 要导出 PDF/SVG？→ 无需操作，导出忽略对齐。
-5. 想在改代码前先确认？→ `examples/2D/downsample_demo`，切换 **pixel align**。
+5. 想在改代码前先确认？→ `examples/gallery/2D/downsample_demo`，切换 **pixel align**。
 
 ## 相关示例
 
 | 示例 | 展示内容 |
 |---------|---------------|
-| `examples/2D/downsample_demo` | 密集与稀疏谱线、全部降采样属性、实时像素对齐开关 |
+| `examples/gallery/2D/downsample_demo` | 密集与稀疏谱线、全部降采样属性、实时像素对齐开关 |
 | [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench)（独立仓库） | 各降采样算法的耗时基准 |
-| `examples/2D/curvesmoothing` | 去除降采样后残留的像素噪声 |
+| `examples/gallery/2D/curvesmoothing` | 去除降采样后残留的像素噪声 |
 
 ## 深入了解
 

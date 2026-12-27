@@ -17,7 +17,7 @@
 
 ### 1.1 The observation
 
-The demonstration program `examples/2D/downsample_demo` renders two synthetic spectra built from the same line shape: one stored with about 200,000 samples over the full range, one with about 18,600. In the zoomed view used below (wavelength 858 to 872) the dense dataset contributes about 3,500 samples and the sparse one about 330. Both are drawn with `QwtPlotCurve::RenderAntialiased` enabled, both without point reduction, into a 1400 x 700 canvas.
+The demonstration program `examples/gallery/2D/downsample_demo` renders two synthetic spectra built from the same line shape: one stored with about 200,000 samples over the full range, one with about 18,600. In the zoomed view used below (wavelength 858 to 872) the dense dataset contributes about 3,500 samples and the sparse one about 330. Both are drawn with `QwtPlotCurve::RenderAntialiased` enabled, both without point reduction, into a 1400 x 700 canvas.
 
 The dense spectrum shows a staircase: every few pixel rows the drawn edge jumps sideways by one pixel, and the diagonal flanks look like a staircase drawn with a one-pixel pen. The sparse spectrum, sampled ten times more coarsely, is smooth. The counter-intuitive part is the direction: more data produces a worse picture.
 
@@ -405,7 +405,7 @@ QWT 7 fixes both halves of the problem. The 7.x series adds reduction algorithms
 3. Antialiasing-aware alignment fix (after v7.5.1): commit `7294c68`, `QwtPlotCurve::drawLines()`/`drawDots()`/`legendIcon()` and `QwtPointMapper::toPolygonF()`.
 4. Companion report: [Downsampling Curves for the Screen: LTTB Theory and the QWT7 MinMax Bucket](curve-downsampling.md).
 5. Companion report: [Curve Rendering: Gaussian, Savitzky-Golay and Feature Preservation](curve-smoothing.md).
-6. Demonstration program: gallery page `2d/downsample_demo` in `examples/2D/downsample_demo` (interactive GUI with render-time readout; batch mode via `--downsample-batch`, plus `--noround`, `--nosplit`, `--dots`).
+6. Demonstration program: gallery page `2d/downsample_demo` in `examples/gallery/2D/downsample_demo` (interactive GUI with render-time readout; batch mode via `--downsample-batch`, plus `--noround`, `--nosplit`, `--dots`).
 7. Raw data and scripts: `docs/assets/algorithms/roundpoints_bench.cpp`, `roundpoints_render_check.cpp`, `roundpoints_render_metrics.py`, `roundpoints_experiment.py`, `roundpoints_results.csv`, `roundpoints_render_metrics.csv`.
 8. Steinarsson, S. *Downsampling Time Series for Visual Representation.* MSc thesis, University of Iceland, 2013.
 9. Qt documentation: `QPainter::Antialiasing`, `QPaintEngine::Type`.

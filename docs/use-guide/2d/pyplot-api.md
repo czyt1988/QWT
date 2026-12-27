@@ -526,7 +526,7 @@ int main(int argc, char* argv[])
 
 > **Example — Related Examples**
 >
-> A complete example is located in `examples/2D/pyplot/`, with 8 tabs covering the main QwtPyPlot features.
+> A complete example is located in `examples/gallery/2D/pyplot/`, with 8 tabs covering the main QwtPyPlot features.
 
 Screenshot of the PyPlot example:
 

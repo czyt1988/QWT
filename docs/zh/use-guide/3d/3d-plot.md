@@ -168,7 +168,7 @@ classDiagram
 
 
 
-3D绘图的例子位于：`examples/3D/simpleplot3D`，例子截图如下：
+3D绘图的例子位于：`examples/gallery/3D/simpleplot3D`，例子截图如下：
 
 
 
@@ -472,7 +472,7 @@ waterfall->pushTrace(frame);                  // QVector<double>，一条频谱
 
 - [3D瀑布图](3d-waterfall.md)：样式、上色模式、滑动窗口语义、深度轴文字、坑与性能建议
 
-- `examples/3D/waterfall3D`：完整实时演示：上图 2D 频谱 + 峰值保持，下图 3D 滑动窗口瀑布；工具栏可切换窗口大小/样式/配色/上色模式/不透明度。它是图库页面 `3d/waterfall3d`（`qwt_examples --page 3d/waterfall3d`），保留 `--selftest`、`--fps` 自动化参数，截图使用统一图库协议
+- `examples/gallery/3D/waterfall3D`：完整实时演示：上图 2D 频谱 + 峰值保持，下图 3D 滑动窗口瀑布；工具栏可切换窗口大小/样式/配色/上色模式/不透明度。它是图库页面 `3d/waterfall3d`（`qwt_examples --page 3d/waterfall3d`），保留 `--selftest`、`--fps` 自动化参数，截图使用统一图库协议
 
 
 
@@ -699,21 +699,21 @@ target_link_libraries(${PROJECT_NAME} PRIVATE qwt::plot3d)
 
 >
 
-> - 基础3D绘图：`examples/3D/simpleplot3D`
+> - 基础3D绘图：`examples/gallery/3D/simpleplot3D`
 
-> - 3D轴配置：`examples/3D/axes`
+> - 3D轴配置：`examples/gallery/3D/axes`
 
-> - 3D增强：`examples/3D/enrichments`
+> - 3D增强：`examples/gallery/3D/enrichments`
 
-> - 3D自动切换：`examples/3D/autoswitch`
+> - 3D自动切换：`examples/gallery/3D/autoswitch`
 
-> - 动态3D曲面（QwtFigure集成）：`examples/3D/figureSurface3D`
+> - 动态3D曲面（QwtFigure集成）：`examples/gallery/3D/figureSurface3D`
 
-> - 3D柱状图：`examples/3D/bar3D`
+> - 3D柱状图：`examples/gallery/3D/bar3D`
 
-> - 3D线图：`examples/3D/line3D`
+> - 3D线图：`examples/gallery/3D/line3D`
 
-> - 3D瀑布图（实时滑动窗口）：`examples/3D/waterfall3D`
+> - 3D瀑布图（实时滑动窗口）：`examples/gallery/3D/waterfall3D`
 
 
 

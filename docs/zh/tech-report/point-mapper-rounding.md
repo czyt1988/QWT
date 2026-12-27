@@ -17,7 +17,7 @@
 
 ### 1.1 现象
 
-演示程序 `examples/2D/downsample_demo` 用同一线形渲染两条合成谱线：一条在全量程内存储约 20 万采样，一条约 1.86 万。在下文使用的放大视图（波长 858 至 872）中，密集数据集贡献约 3,500 个采样，稀疏数据集约 330 个。两条曲线都设置了 `QwtPlotCurve::RenderAntialiased`，都不做点抽稀，画布为 1400 x 700。
+演示程序 `examples/gallery/2D/downsample_demo` 用同一线形渲染两条合成谱线：一条在全量程内存储约 20 万采样，一条约 1.86 万。在下文使用的放大视图（波长 858 至 872）中，密集数据集贡献约 3,500 个采样，稀疏数据集约 330 个。两条曲线都设置了 `QwtPlotCurve::RenderAntialiased`，都不做点抽稀，画布为 1400 x 700。
 
 密集谱线出现阶梯：每过几个像素行，绘制边缘就横向跳一个像素，斜边看起来像用一像素笔画的楼梯。稀疏谱线（采样密度只有十分之一）反而平滑。反直觉之处在于方向：数据越多，图越难看。
 
@@ -405,7 +405,7 @@ QWT 7 同时修补了两端。7.x 系列加入只挑选采样、不取整的降�
 3. 抗锯齿感知对齐修复（v7.5.1 之后）：提交 `7294c68`，涉及 `QwtPlotCurve::drawLines()`/`drawDots()`/`legendIcon()` 与 `QwtPointMapper::toPolygonF()`。
 4. 配套报告：[《面向屏幕的曲线降采样：LTTB 理论与 QWT7 的 MinMax 桶》](curve-downsampling.md)。
 5. 配套报告：[《曲线渲染平滑：高斯卷积、Savitzky-Golay 回归与特征保护》](curve-smoothing.md)。
-6. 演示程序：`examples/2D/downsample_demo` 中的图库页面 `2d/downsample_demo`（带渲染耗时读数的交互界面；批处理用 `--downsample-batch`，另有 `--noround`、`--nosplit`、`--dots`）。
+6. 演示程序：`examples/gallery/2D/downsample_demo` 中的图库页面 `2d/downsample_demo`（带渲染耗时读数的交互界面；批处理用 `--downsample-batch`，另有 `--noround`、`--nosplit`、`--dots`）。
 7. 原始数据与脚本：`docs/assets/algorithms/roundpoints_bench.cpp`、`roundpoints_render_check.cpp`、`roundpoints_render_metrics.py`、`roundpoints_experiment.py`、`roundpoints_results.csv`、`roundpoints_render_metrics.csv`。
 8. Steinarsson, S. *Downsampling Time Series for Visual Representation.* 冰岛大学硕士论文，2013。
 9. Qt 文档：`QPainter::Antialiasing`、`QPaintEngine::Type`。

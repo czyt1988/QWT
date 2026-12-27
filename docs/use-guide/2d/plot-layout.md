@@ -285,6 +285,6 @@ plot->setMinimumSize(minSize);
 
 > **Example — Related Examples**
 >
-> - Basic layout: All examples under `examples/2D/`
-> - Multi-plot layout: `examples/2D/figure` (using QwtFigure)
-> - Retained grid layout with draggable dividers: `examples/2D/figureGrid`
+> - Basic layout: All examples under `examples/gallery/2D/`
+> - Multi-plot layout: `examples/gallery/2D/figure` (using QwtFigure)
+> - Retained grid layout with draggable dividers: `examples/gallery/2D/figureGrid`

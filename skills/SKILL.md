@@ -44,7 +44,7 @@ QWT 7.4.2，基于 Qt 的 2D/3D 绘图库，v7 起拆成**三个独立共享库*
    本 skill 只做"去哪读"的导航，规范本身去读 `AGENTS.md`。
 2. **3D 模块有自己的局部宪法**：`src/plot3d/AGENTS.md`。3D 任务必须先读它（分层依赖规则、
    禁止 legacy OpenGL、通知机制都在里面）。
-3. **示例就是最好的 API 文档**：`examples/2D/`（35 个）、`examples/3D/`（4 个）几乎覆盖每个功能点，
+3. **示例就是最好的 API 文档**：`examples/gallery/2D/`（35 个）、`examples/gallery/3D/`（4 个）几乎覆盖每个功能点，
    同类任务的正确写法优先从示例抄结构，而不是凭空发明 API。
 
 ## 代码在哪里（速查）
@@ -72,7 +72,7 @@ docs/
 .\build.ps1 configure -Examples OFF -Playground OFF   # 只构建主库，最快验证编译
 ```
 
-验证"我的改动能用"的最小回路：改完代码 → `.\build.ps1 build` → 运行 `examples/2D/` 下最接近的示例。
+验证"我的改动能用"的最小回路：改完代码 → `.\build.ps1 build` → 运行 `examples/gallery/2D/` 下最接近的示例。
 
 ## 文档 → 源码 的对应关系
 

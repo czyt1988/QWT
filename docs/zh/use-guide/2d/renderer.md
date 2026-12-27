@@ -161,4 +161,4 @@ renderer.renderDocument(plot, "plot.pdf", sizeMm, 300);  // 300 DPI
 
 > **示例 — 相关示例**
 >
-> - 导出功能演示：`examples/2D/barchart`
+> - 导出功能演示：`examples/gallery/2D/barchart`

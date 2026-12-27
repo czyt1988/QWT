@@ -326,7 +326,7 @@ rasterData->setAttribute(QwtRasterData::WithoutGaps, true);
 
 > **Note — Qwt 7 New Example**
 >
-> `examples/2D/nanperf/` is a performance benchmark example added in Qwt 7 to compare rendering performance under different NaN distributions and downsampling modes. The original Qwt 6 does not have this example.
+> `examples/gallery/2D/nanperf/` is a performance benchmark example added in Qwt 7 to compare rendering performance under different NaN distributions and downsampling modes. The original Qwt 6 does not have this example.
 
 ### Overview
 

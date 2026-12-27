@@ -26,7 +26,7 @@ QWT 技术报告面向希望深入理解库内部原理的开发者，按学术�
 3. 基准注明环境：性能数据必须注明 QWT/Qt 版本、编译配置、画布尺寸与硬件类别，并声明"绝对数值随硬件变化、相对关系稳定"。
 4. 图表分工：数据图（曲线、散点、热力图、对比条形图）用 matplotlib 生成 PNG；流程图、架构图、时序图用 mermaid 内嵌。图片统一放 `docs/assets/algorithms/`，文件名以 `fig_` 开头。
 5. 诚实的失效分析：每篇报告必须包含方法/实现的失效模式清单，不回避负面数据。
-6. 引用具体：引用源码给出文件路径（如 `src/plot/qwt_point_mapper.cpp`），引用示例给出目录（如 `examples/2D/nanperf`；基准程序位于独立仓库 [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark)，例如 [`renderbench/`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench)）。
+6. 引用具体：引用源码给出文件路径（如 `src/plot/qwt_point_mapper.cpp`），引用示例给出目录（如 `examples/gallery/2D/nanperf`；基准程序位于独立仓库 [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark)，例如 [`renderbench/`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench)）。
 
 ## 现有报告
 
@@ -36,14 +36,14 @@ QWT 技术报告面向希望深入理解库内部原理的开发者，按学术�
 
 | 报告 | 主题 | 关键源码 | 配套示例 |
 |------|------|----------|----------|
-| [LTTB 降采样算法原理与 QWT7 的 MinMax 桶实现](curve-downsampling.md) | 可视化带宽瓶颈、经典 LTTB 推导、MinMax 桶变体的三条性质、SIMD argmin/argmax、像素级保真度实验 | `src/plot/qwt_point_mapper.cpp`、`src/core/qwt_simd_argminmax.cpp` | [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench)、`examples/2D/nanperf` |
-| [曲线管线中的像素吸附：`QwtPointMapper::RoundPoints` 与密集曲线阶梯](point-mapper-rounding.md) | 顶点吸附到设备像素格点的形式化、为何密集抗锯齿曲线退化而稀疏曲线不受影响、逐路径映射器开销与折线几何统计、渲染混合比例实验、AA 感知的对齐规则 | `src/plot/qwt_point_mapper.cpp`、`src/plot/qwt_plot_curve.cpp`、`src/plot/qwt_painter.cpp` | `examples/2D/downsample_demo` |
-| [曲线渲染平滑：高斯卷积、Savitzky-Golay 回归与特征保护](curve-smoothing.md) | 偏差-方差分解、两种滤波核的完整推导（矩条件、噪声增益恒等式）、MAD 特征保护、端到端像素实验 | `src/plot/qwt_curve_smoothing.cpp` | `examples/2D/curvesmoothing` |
+| [LTTB 降采样算法原理与 QWT7 的 MinMax 桶实现](curve-downsampling.md) | 可视化带宽瓶颈、经典 LTTB 推导、MinMax 桶变体的三条性质、SIMD argmin/argmax、像素级保真度实验 | `src/plot/qwt_point_mapper.cpp`、`src/core/qwt_simd_argminmax.cpp` | [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench)、`examples/gallery/2D/nanperf` |
+| [曲线管线中的像素吸附：`QwtPointMapper::RoundPoints` 与密集曲线阶梯](point-mapper-rounding.md) | 顶点吸附到设备像素格点的形式化、为何密集抗锯齿曲线退化而稀疏曲线不受影响、逐路径映射器开销与折线几何统计、渲染混合比例实验、AA 感知的对齐规则 | `src/plot/qwt_point_mapper.cpp`、`src/plot/qwt_plot_curve.cpp`、`src/plot/qwt_painter.cpp` | `examples/gallery/2D/downsample_demo` |
+| [曲线渲染平滑：高斯卷积、Savitzky-Golay 回归与特征保护](curve-smoothing.md) | 偏差-方差分解、两种滤波核的完整推导（矩条件、噪声增益恒等式）、MAD 特征保护、端到端像素实验 | `src/plot/qwt_curve_smoothing.cpp` | `examples/gallery/2D/curvesmoothing` |
 | [SIMD argmin/argmax 向量化基准](simd-argminmax.md) | AVX2 / SSE4.2 / 标量三路运行时派发实测：加速比-数组长度、缓存层级带宽与 roofline、桶大小敏感性与"SIMD 是否划算"的定量判据、三路 NaN 语义差异矩阵 | `src/core/qwt_simd_argminmax.*`、`src/plot/qwt_point_mapper.cpp` | [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) |
-| [Raster 与 OpenGL 渲染管线](raster-vs-opengl.md) | 两条画布管线的帧时间分解（变换/光栅化/合成/blit）、GL canvas 的 QPainter-on-FBO 真实结构、点数×曲线数×画布尺寸矩阵与选型交叉点判据 | `src/plot/qwt_plot_canvas.*`、`src/plot/qwt_plot_opengl_canvas.*` | `examples/2D/refreshtest`、`examples/2D/realtime` |
-| [NaN 数据的渲染语义与性能代价](nan-rendering.md) | NaN"跳过而非切段"的桥接语义矩阵（5 种绘制属性 × NaN 分布模式）、视觉伪差像素级扫描、NaN 比例-帧时间曲线族与 boundingRect 分解 | `src/plot/qwt_point_mapper.cpp`、`src/plot/qwt_plot_curve.cpp` | `examples/2D/nanperf` |
-| [实时流式数据渲染策略](realtime-streaming.md) | 环形缓冲 / WindowedSeriesData / 全量 setData 三种数据通路的成本剖析、DirectPainter 增量重绘的真实边界、帧预算与端到端延迟模型（144 个配置实测） | `src/plot/qwt_plot_directpainter.*`、`src/core/qwt_series_data.h` | `examples/2D/oscilloscope`、`examples/2D/realtime`、`examples/2D/cpuplot` |
-| [3D 表面渲染的 VBO/VAO 管线](3d-surface-pipeline.md) | Qwt3DSurface 数据上传策略、GLSL 3.3 Core 着色器逐阶段成本、帧率-网格规模标度拟合、gl2ps 矢量导出的取舍 | `src/plot3d/` | `examples/3D/qwtplot3d`、`examples/3D/waterfall3D` |
+| [Raster 与 OpenGL 渲染管线](raster-vs-opengl.md) | 两条画布管线的帧时间分解（变换/光栅化/合成/blit）、GL canvas 的 QPainter-on-FBO 真实结构、点数×曲线数×画布尺寸矩阵与选型交叉点判据 | `src/plot/qwt_plot_canvas.*`、`src/plot/qwt_plot_opengl_canvas.*` | `examples/gallery/2D/refreshtest`、`examples/gallery/2D/realtime` |
+| [NaN 数据的渲染语义与性能代价](nan-rendering.md) | NaN"跳过而非切段"的桥接语义矩阵（5 种绘制属性 × NaN 分布模式）、视觉伪差像素级扫描、NaN 比例-帧时间曲线族与 boundingRect 分解 | `src/plot/qwt_point_mapper.cpp`、`src/plot/qwt_plot_curve.cpp` | `examples/gallery/2D/nanperf` |
+| [实时流式数据渲染策略](realtime-streaming.md) | 环形缓冲 / WindowedSeriesData / 全量 setData 三种数据通路的成本剖析、DirectPainter 增量重绘的真实边界、帧预算与端到端延迟模型（144 个配置实测） | `src/plot/qwt_plot_directpainter.*`、`src/core/qwt_series_data.h` | `examples/gallery/2D/oscilloscope`、`examples/gallery/2D/realtime`、`examples/gallery/2D/cpuplot` |
+| [3D 表面渲染的 VBO/VAO 管线](3d-surface-pipeline.md) | Qwt3DSurface 数据上传策略、GLSL 3.3 Core 着色器逐阶段成本、帧率-网格规模标度拟合、gl2ps 矢量导出的取舍 | `src/plot3d/` | `examples/gallery/3D/qwtplot3d`、`examples/gallery/3D/waterfall3D` |
 
 ### 与其他库的横向对比
 
@@ -59,11 +59,11 @@ QWT 技术报告面向希望深入理解库内部原理的开发者，按学术�
 
 | 报告 | 主题 | 关键源码 | 配套示例 |
 |------|------|----------|----------|
-| [QwtSpline 样条家族](spline-family.md) | 六种参数化增量公式与仿射等价性、矩法三对角推导与 O(h⁴)/O(h²) 收敛阶实测、弦长参数化起环机理、Fitted 属性的渲染代价 | `src/plot/qwt_spline*` | `examples/2D/splineeditor`、`tests/splineprof` |
-| [多边形裁剪算法（QwtClipper）](polygon-clipping.md) | Sutherland–Hodgman 逐函数算法识别与正确性证明、平移/缩放顶点放大率实测、退化输入行为矩阵（2337 组 C++ 位级交叉验证） | `src/core/qwt_clipper.*` | `examples/2D/animation` |
-| [刻度引擎的"漂亮数字"算法](scale-engine.md) | {1,2,5} 步长基准集合的十进对偶闭包唯一性与 minimax 差距、线性/对数/日期三引擎剖析、日期刻度八级回退决策树（3013 组 C++ 交叉验证） | `src/core/qwt_scale_engine.*`、`src/plot/qwt_date_scale_engine.*` | `examples/2D/bode`、`examples/2D/stockchart` |
-| [箱线图统计量的分位数算法](boxplot-quantiles.md) | QwtBoxStatisticsCalculator 的 R-7 分位数身份判定（34,440 探针零失配）、九种 R 型定义的差异与衰减规律、1.5×IQR 离群判定敏感性与小样本病态 | `src/core/qwt_box_statistics.*` | `examples/2D/boxchart` |
-| [科学 Colormap 的色彩科学评估](colormap-color-science.md) | 22 种预设的 CIEDE2000 感知均匀性、亮度单调性、色觉缺陷模拟下的可区分性评测与场景化选择指南 | `src/core/qwt_colormap_preset.*`、`src/core/qwt_colormap.*` | `examples/2D/colormap` |
+| [QwtSpline 样条家族](spline-family.md) | 六种参数化增量公式与仿射等价性、矩法三对角推导与 O(h⁴)/O(h²) 收敛阶实测、弦长参数化起环机理、Fitted 属性的渲染代价 | `src/plot/qwt_spline*` | `examples/gallery/2D/splineeditor`、`tests/splineprof` |
+| [多边形裁剪算法（QwtClipper）](polygon-clipping.md) | Sutherland–Hodgman 逐函数算法识别与正确性证明、平移/缩放顶点放大率实测、退化输入行为矩阵（2337 组 C++ 位级交叉验证） | `src/core/qwt_clipper.*` | `examples/gallery/2D/animation` |
+| [刻度引擎的"漂亮数字"算法](scale-engine.md) | {1,2,5} 步长基准集合的十进对偶闭包唯一性与 minimax 差距、线性/对数/日期三引擎剖析、日期刻度八级回退决策树（3013 组 C++ 交叉验证） | `src/core/qwt_scale_engine.*`、`src/plot/qwt_date_scale_engine.*` | `examples/gallery/2D/bode`、`examples/gallery/2D/stockchart` |
+| [箱线图统计量的分位数算法](boxplot-quantiles.md) | QwtBoxStatisticsCalculator 的 R-7 分位数身份判定（34,440 探针零失配）、九种 R 型定义的差异与衰减规律、1.5×IQR 离群判定敏感性与小样本病态 | `src/core/qwt_box_statistics.*` | `examples/gallery/2D/boxchart` |
+| [科学 Colormap 的色彩科学评估](colormap-color-science.md) | 22 种预设的 CIEDE2000 感知均匀性、亮度单调性、色觉缺陷模拟下的可区分性评测与场景化选择指南 | `src/core/qwt_colormap_preset.*`、`src/core/qwt_colormap.*` | `examples/gallery/2D/colormap` |
 
 教程级入口：渲染组对应[渲染性能与曲线平滑](../use-guide/2d/rendering-performance.md)与 [NaN 数据处理](../use-guide/general/nan-handling.md)，算法组对应[刻度计算引擎](../use-guide/2d/scale-engine.md)、[箱形图](../use-guide/2d/boxchart.md)与 [Colormap 预设](../use-guide/general/colormap.md)。
 

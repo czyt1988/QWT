@@ -46,7 +46,7 @@
 
 ## 使用方法
 
-极坐标绘图的例子位于:`examples/2D/polardemo`，例子截图如下：
+极坐标绘图的例子位于:`examples/gallery/2D/polardemo`，例子截图如下：
 
 ![Polar Demo](../../../assets/screenshots/polardemo.png)
 
@@ -272,8 +272,8 @@ QPointF cartesian = polar.toPoint();     // 也可转换回去
 
 > **示例 — 相关示例**
 >
-> - 极坐标演示：`examples/2D/polardemo`
-> - 极坐标光谱图：`examples/2D/polarspectrogram`
+> - 极坐标演示：`examples/gallery/2D/polardemo`
+> - 极坐标光谱图：`examples/gallery/2D/polarspectrogram`
 
 极坐标光谱图的例子截图如下：
 

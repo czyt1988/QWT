@@ -390,7 +390,7 @@ flowchart LR
 
 ### 7.1 端到端测量
 
-采用 `examples/2D/curvesmoothing` 的同一数据生成器（100,000 点：慢变包络 + 驼峰 + 三个窄峰 + $\sigma=0.15$ 白抖动 + 1% 向上尖刺 + 0.8% 向下跌落 + 一个确定的深谷），管线先用 MinMax 桶降采样（`FilterPointsMinMaxLTTB`，v7.4.2 及之前由 `FilterPointsLTTB` 承担），再做平滑（900×500 画布，像素行度量）：
+采用 `examples/gallery/2D/curvesmoothing` 的同一数据生成器（100,000 点：慢变包络 + 驼峰 + 三个窄峰 + $\sigma=0.15$ 白抖动 + 1% 向上尖刺 + 0.8% 向下跌落 + 一个确定的深谷），管线先用 MinMax 桶降采样（`FilterPointsMinMaxLTTB`，v7.4.2 及之前由 `FilterPointsLTTB` 承担），再做平滑（900×500 画布，像素行度量）：
 
 | 配置 | 噪声带平均厚度 (px) | 窄峰峰顶行 | 深谷谷底行 |
 |---|---:|---:|---:|
@@ -502,7 +502,7 @@ int main(int argc, char** argv)
 
 效果：左曲线呈现 60 多像素厚的噪声带；右曲线噪声带收敛为 ~6 px 的细线，而窄峰的峰顶像素行与左曲线完全相同，数据 `data()` 未被动过一字。
 
-上面这段代码最小程度复刻了官方示例 `examples/2D/curvesmoothing` 的用法。官方示例在同一窗口内并排摆下"默认渲染"与"平滑渲染"两幅图，并把全部参数暴露为实时控件：
+上面这段代码最小程度复刻了官方示例 `examples/gallery/2D/curvesmoothing` 的用法。官方示例在同一窗口内并排摆下"默认渲染"与"平滑渲染"两幅图，并把全部参数暴露为实时控件：
 
 ![curvesmoothing 示例：100,000 点噪声频谱的平滑对比](../../assets/screenshots/curvesmoothing.png)
 
@@ -523,7 +523,7 @@ int main(int argc, char** argv)
 | 保留窄峰形状 | SG，$p = 2$（= 3），窗口加大到 21–31 补噪声抑制 |
 | 纯低通（不需要保特征） | $\tau = 0$：峰谷会按 $R(b)$ 衰减，请先量好你的峰宽 |
 | 噪声很强、峰很弱 | 先 `FilterPointsPixel` 再平滑（噪声带压到 2.7 px 量级，见示例文档） |
-| 交互式调参 | `examples/2D/curvesmoothing`：底部控制面板随时切换算法/窗口/阶数/阈值并可跑 50 次 replot 基准 |
+| 交互式调参 | `examples/gallery/2D/curvesmoothing`：底部控制面板随时切换算法/窗口/阶数/阈值并可跑 50 次 replot 基准 |
 
 > **提示 — 窗口的度量单位**
 >
@@ -540,6 +540,6 @@ int main(int argc, char** argv)
 3. Donoho, D. L. *De-noising by soft-thresholding.* IEEE Transactions on Information Theory, 41(3), 613–627, 1995.
 4. Witkin, A. *Scale-space filtering.* IJCAI, 1983.
 5. QWT7 源码：`src/plot/qwt_curve_smoothing.cpp`（核、卷积、特征保护）、`src/plot/qwt_plot_curve.cpp`（管线、`drawLines`）。
-6. QWT7 示例：`examples/2D/curvesmoothing`（100,000 点噪声频谱平滑对比）。
+6. QWT7 示例：`examples/gallery/2D/curvesmoothing`（100,000 点噪声频谱平滑对比）。
 
 *配套阅读：* [LTTB 降采样算法原理与 QWT7 的 MinMax 桶实现](curve-downsampling.md)，讲解平滑所看到的折线是如何被压缩出来的。

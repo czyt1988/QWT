@@ -36,7 +36,7 @@
 
 ## 使用方法
 
-刻度朝内显示的例子位于:`examples/2D/ticks_inside`，例子截图如下：
+刻度朝内显示的例子位于:`examples/gallery/2D/ticks_inside`，例子截图如下：
 
 ![ticks_inside](../../../assets/screenshots/ticks_inside.png)
 
@@ -139,7 +139,7 @@ plot->replot();
 
 > **示例 — 示例代码**
 >
-> 完整示例位于：`examples/2D/ticks_inside/`
+> 完整示例位于：`examples/gallery/2D/ticks_inside/`
 >
 > 该示例展示了：
 > - 四个坐标轴独立控制

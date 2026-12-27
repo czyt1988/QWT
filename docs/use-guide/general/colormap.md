@@ -20,7 +20,7 @@
 
 - Discoverable at runtime: list all preset names, inspect color stops, convert between name and enum
 
-- Example included: `examples/2D/colormap` (page `2d/colormap`) browses all presets interactively and exports them via `--colormap-export`
+- Example included: `examples/gallery/2D/colormap` (page `2d/colormap`) browses all presets interactively and exports them via `--colormap-export`
 
 
 
@@ -168,7 +168,7 @@ QVector< QPair< double, QColor > > stops = QwtColorMapPreset::colorStops(QwtColo
 
 
 
-The example lives in `examples/2D/colormap` and looks like this:
+The example lives in `examples/gallery/2D/colormap` and looks like this:
 
 
 
@@ -408,12 +408,12 @@ Whenever the data has a meaningful center (a zero value or a reference), a two-s
 
 >
 
-> - Colormap preset gallery: `examples/2D/colormap` (page `2d/colormap`, with `--colormap-export` export)
+> - Colormap preset gallery: `examples/gallery/2D/colormap` (page `2d/colormap`, with `--colormap-export` export)
 
-> - Spectrogram: `examples/2D/spectrogram`
+> - Spectrogram: `examples/gallery/2D/spectrogram`
 
-> - Polar spectrogram: `examples/2D/polarspectrogram`
+> - Polar spectrogram: `examples/gallery/2D/polarspectrogram`
 
-> - 3D surface: `examples/3D/figureSurface3D`
+> - 3D surface: `examples/gallery/3D/figureSurface3D`
 
-> - 3D waterfall (amplitude-colored traces): `examples/3D/waterfall3D`
+> - 3D waterfall (amplitude-colored traces): `examples/gallery/3D/waterfall3D`

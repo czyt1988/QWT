@@ -390,7 +390,7 @@ Like the downsampling stage, the smoothing is stateless and reentrant: polylines
 
 ### 7.1 End-to-end measurement
 
-Using the same generator as `examples/2D/curvesmoothing` (100,000 samples: slow envelope, humps, three narrow peaks, $\sigma=0.15$ white jitter, 1% upward spikes, 0.8% dropouts, one deterministic deep dip), the pipeline is MinMax bucket reduction (`FilterPointsMinMaxLTTB`; `FilterPointsLTTB` mapped to it up to v7.4.2) followed by smoothing (900×500 canvas, pixel-row metric):
+Using the same generator as `examples/gallery/2D/curvesmoothing` (100,000 samples: slow envelope, humps, three narrow peaks, $\sigma=0.15$ white jitter, 1% upward spikes, 0.8% dropouts, one deterministic deep dip), the pipeline is MinMax bucket reduction (`FilterPointsMinMaxLTTB`; `FilterPointsLTTB` mapped to it up to v7.4.2) followed by smoothing (900×500 canvas, pixel-row metric):
 
 | configuration | mean noise band (px) | peak top row | dip bottom row |
 |---|---:|---:|---:|
@@ -502,7 +502,7 @@ int main(int argc, char** argv)
 
 The grey curve shows a noise band 60+ pixel rows thick; the blue curve's band collapses to ~6 px, while the top pixel row of the narrow peak is identical in both curves, and `data()` was never touched.
 
-The snippet above is a minimal version of what the official example, `examples/2D/curvesmoothing`, demonstrates. That example puts the default rendering and the smoothed rendering side by side in one window and exposes every parameter as a live control:
+The snippet above is a minimal version of what the official example, `examples/gallery/2D/curvesmoothing`, demonstrates. That example puts the default rendering and the smoothed rendering side by side in one window and exposes every parameter as a live control:
 
 ![curvesmoothing example: smoothing a 100,000-sample noisy spectrum](../assets/screenshots/curvesmoothing.png)
 
@@ -523,7 +523,7 @@ The example is best read picture-first: set `Preserve` to 0 and the same narrow 
 | keep narrow peak shapes | SG, $p = 2$ (= 3), window 21–31 to compensate the noise |
 | pure low-pass (features not needed) | $\tau = 0$; peaks and dips attenuate per $R(b)$ — know your peak widths first |
 | strong noise, weak features | combine `FilterPointsPixel` with smoothing (noise band ~2.7 px, see the example docs) |
-| interactive tuning | `examples/2D/curvesmoothing`: switch algorithm / window / order / threshold live, run 50-replot benchmarks |
+| interactive tuning | `examples/gallery/2D/curvesmoothing`: switch algorithm / window / order / threshold live, run 50-replot benchmarks |
 
 > **Tip — What the window counts**
 >
@@ -540,6 +540,6 @@ Downsampling keeps the extremes, so noise survives; render smoothing removes it 
 3. Donoho, D. L. *De-noising by soft-thresholding.* IEEE Transactions on Information Theory, 41(3), 613–627, 1995.
 4. Witkin, A. *Scale-space filtering.* IJCAI, 1983.
 5. QWT7 sources: `src/plot/qwt_curve_smoothing.cpp` (kernels, convolution, feature preservation), `src/plot/qwt_plot_curve.cpp` (pipeline, `drawLines`).
-6. QWT7 example: `examples/2D/curvesmoothing` (100,000-sample noisy spectrum, smoothing comparison).
+6. QWT7 example: `examples/gallery/2D/curvesmoothing` (100,000-sample noisy spectrum, smoothing comparison).
 
 *Companion article:* [Downsampling Curves for the Screen: LTTB Theory and the QWT7 MinMax Bucket](curve-downsampling.md), on how the polyline that smoothing operates on is produced.

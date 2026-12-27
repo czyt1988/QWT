@@ -25,7 +25,7 @@
 //
 //   strategy  ring_dp     ring buffer (custom QwtSeriesData) + DirectPainter
 //                         incremental segments, page-static x axis, full
-//                         replot at page boundary (mirrors examples/2D/oscilloscope;
+//                         replot at page boundary (mirrors examples/gallery/2D/oscilloscope;
 //                         canvas BackingStore OFF, ClipPolygons OFF)
 //             ring_raw    like ring_dp but the window is re-bound every tick with
 //                         setRawSamples(xs+s, ys+s, n) (QwtCPointerData<double>,
@@ -222,7 +222,7 @@ static inline double sampleY( long long g, double rate )
 // True ring buffer with the doubled-array (mirror write) trick: every sample g
 // is written to slot g%W and slot g%W+W, so any window of <= W consecutive
 // samples is one contiguous block [s, s+n) of the 2W-sized arrays. Guarded by
-// a QReadWriteLock like the SignalData singleton of examples/2D/oscilloscope
+// a QReadWriteLock like the SignalData singleton of examples/gallery/2D/oscilloscope
 // (uncontended here: the bench produces inside the GUI thread).
 class RingStore
 {
@@ -274,7 +274,7 @@ private:
 };
 
 // Custom series data over the ring window (generic mapper path, mirrors the
-// CurveData class of examples/2D/oscilloscope reading through sample(i)).
+// CurveData class of examples/gallery/2D/oscilloscope reading through sample(i)).
 class RingSeriesData : public QwtSeriesData< QPointF >
 {
 public:
@@ -448,7 +448,7 @@ public:
         m_curve->setPen( QColor( "#4caf50" ), 1.0 );
         m_curve->setRenderHint( QwtPlotItem::RenderAntialiased, false );
         m_curve->setPaintAttribute( QwtPlotCurve::FilterPointsLTTB, o.lttb );
-        if ( isRing ) // mirrors examples/2D/oscilloscope Plot.cpp:147
+        if ( isRing ) // mirrors examples/gallery/2D/oscilloscope Plot.cpp:147
             m_curve->setPaintAttribute( QwtPlotCurve::ClipPolygons, false );
 
         if ( isRing )

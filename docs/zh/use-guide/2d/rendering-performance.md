@@ -128,7 +128,7 @@ curve->setPaintAttribute(QwtPlotCurve::FilterPointsLTTB, true);
 ### 亲手验证
 
 - [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench)（现位于独立仓库 [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark)）是专门的耗时基准：可调点数（1,000–10,000,000）、帧数与波形；覆盖 `FilterPoints`、`FilterPointsAggressive`、`FilterPointsPixel`、`FilterPointsLTTB`、`FilterPointsMinMaxLTTB`（不含 Adaptive）。
-- `examples/2D/downsample_demo` 能切换包括 **`FilterPointsAdaptive`** 在内的全部现代削减，显示实际映射点数，并报告当前「数据集/算法/视图」组合的绘制耗时，是比较 Adaptive 与 LTTB 的最快入口。
+- `examples/gallery/2D/downsample_demo` 能切换包括 **`FilterPointsAdaptive`** 在内的全部现代削减，显示实际映射点数，并报告当前「数据集/算法/视图」组合的绘制耗时，是比较 Adaptive 与 LTTB 的最快入口。
 - 在同一数据上切换 `Method`，可以直接看到窄峰与斜坡保留方式的差异；再用 `pixel align` 开关对比默认 LTTB 的两种情况，可以看到独立的像素对齐阶段（见下方提示）。
 
 > 深入了解：算法推导、极值守卫、SIMD 加速、像素级保真度实验与完整性能表见技术报告[《LTTB 降采样算法原理与 QWT7 的 MinMax 桶实现》](../../tech-report/curve-downsampling.md)。
@@ -176,7 +176,7 @@ curve->attach(plot);
 
 ### 用 curvesmoothing 示例交互调参
 
-`examples/2D/curvesmoothing` 把两种算法、窗口、阶数、特征保护阈值全部做成了实时控件，并排显示"默认渲染 vs 平滑渲染"，还带 `Run Benchmark` 按钮（各跑 50 次 replot 计时）。把 `Preserve` 调到 0 可以直观看到窄峰"矮一截"，这就是特征保护存在的意义。
+`examples/gallery/2D/curvesmoothing` 把两种算法、窗口、阶数、特征保护阈值全部做成了实时控件，并排显示"默认渲染 vs 平滑渲染"，还带 `Run Benchmark` 按钮（各跑 50 次 replot 计时）。把 `Preserve` 调到 0 可以直观看到窄峰"矮一截"，这就是特征保护存在的意义。
 
 ![curvesmoothing 示例：100,000 点噪声频谱的平滑对比](../../../assets/screenshots/curvesmoothing.png)
 
@@ -218,7 +218,7 @@ directPainter->setClipping(true);
 directPainter->draw(curve, fromIndex, toIndex);
 ```
 
-`examples/2D/oscilloscope` 与 `examples/2D/realtime` 演示了完整用法：滚动窗口 + 增量绘制 + 周期性全量 replot 校正。
+`examples/gallery/2D/oscilloscope` 与 `examples/gallery/2D/realtime` 演示了完整用法：滚动窗口 + 增量绘制 + 周期性全量 replot 校正。
 
 ![oscilloscope 示例：增量绘制的示波器](../../../assets/screenshots/oscilloscope.png)
 
@@ -238,7 +238,7 @@ directPainter->draw(curve, fromIndex, toIndex);
 
 ### replot 节流
 
-数据源高频推送时，不要每个样本都 `replot()`，用定时器把重绘合并到固定帧率（如 30–60 FPS）。`examples/2D/cpuplot` 演示了标准的"数据到达即缓存、定时器统一重绘"模式：
+数据源高频推送时，不要每个样本都 `replot()`，用定时器把重绘合并到固定帧率（如 30–60 FPS）。`examples/gallery/2D/cpuplot` 演示了标准的"数据到达即缓存、定时器统一重绘"模式：
 
 ![cpuplot 示例：定时节流的系统监控曲线](../../../assets/screenshots/cpuplot.png)
 
@@ -248,7 +248,7 @@ directPainter->draw(curve, fromIndex, toIndex);
 
 1. x 单调排列：可见区间裁剪依赖二分查找，x 单调时是 O(log N)；乱序数据退化为全量扫描，百万点场景差距是数量级的。
 2. 优先使用原始指针数据源：`setRawSamples(xArray, yArray, n)` 或 `QwtPointArrayData<double>` / `QwtCPointerData<double>` 让降采样直接拿到连续的 `double*` 数组，触发 SIMD（AVX2/SSE4.2）逐桶 argmin/argmax 快路径；`QVector<QPointF>` 则走逐点虚函数访问的通用路径。使用 `setRawSamples` 时注意数组生命周期由你负责（见[曲线图文档](curve.md)）。
-3. NaN 不是免费的：含 NaN 的数据会切分折线段，且使降采样退回标量路径。NaN 的行为与性能影响见 [NaN 数据处理](../general/nan-handling.md)，可用 `examples/2D/nanperf` 实测不同 NaN 比例下五种过滤属性的表现。
+3. NaN 不是免费的：含 NaN 的数据会切分折线段，且使降采样退回标量路径。NaN 的行为与性能影响见 [NaN 数据处理](../general/nan-handling.md)，可用 `examples/gallery/2D/nanperf` 实测不同 NaN 比例下五种过滤属性的表现。
 
 数据接入方式（`setSamples` 各重载、自定义 `QwtSeriesData`）的完整说明见[数据系列](../general/series-data.md)。
 
@@ -268,12 +268,12 @@ directPainter->draw(curve, fromIndex, toIndex);
 | 示例 | 演示内容 |
 |------|---------|
 | [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench)（独立仓库） | 各降采样方法的耗时基准与肉眼对比（不含 `FilterPointsAdaptive`） |
-| `examples/2D/curvesmoothing` | 渲染平滑全参数交互调参与基准 |
-| `examples/2D/nanperf` | NaN 比例 × 过滤属性的性能扫描 |
-| `examples/2D/oscilloscope` | `QwtPlotDirectPainter` 增量绘制示波器 |
-| `examples/2D/realtime` | 60 FPS 实时数据流 |
-| `examples/2D/cpuplot` | 定时节流的监控曲线 |
-| `examples/2D/refreshtest` | 画布刷新率对比（Raster vs OpenGL） |
+| `examples/gallery/2D/curvesmoothing` | 渲染平滑全参数交互调参与基准 |
+| `examples/gallery/2D/nanperf` | NaN 比例 × 过滤属性的性能扫描 |
+| `examples/gallery/2D/oscilloscope` | `QwtPlotDirectPainter` 增量绘制示波器 |
+| `examples/gallery/2D/realtime` | 60 FPS 实时数据流 |
+| `examples/gallery/2D/cpuplot` | 定时节流的监控曲线 |
+| `examples/gallery/2D/refreshtest` | 画布刷新率对比（Raster vs OpenGL） |
 
 ## 深入了解
 

@@ -199,7 +199,7 @@ arrow->setLegendIconSize(QSize(32, 16));
 
 > **Example — Related Examples**
 >
-> - Arrow annotation demo: `examples/2D/sinusplot`
+> - Arrow annotation demo: `examples/gallery/2D/sinusplot`
 
 Screenshot of the arrow annotation:
 

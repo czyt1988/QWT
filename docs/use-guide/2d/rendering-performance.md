@@ -128,7 +128,7 @@ If several filter attributes are on at once, the internals resolve them by the f
 ### Verify it yourself
 
 - [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) (now in the standalone [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark) repository) is the dedicated timing benchmark: adjustable point count (1,000–10,000,000), frame count and waveform; it covers `FilterPoints`, `FilterPointsAggressive`, `FilterPointsPixel`, `FilterPointsLTTB` and `FilterPointsMinMaxLTTB` (it does not include Adaptive).
-- `examples/2D/downsample_demo` switches all modern reductions including **`FilterPointsAdaptive`**, shows the number of mapped points, and reports the paint time of the current dataset/algorithm/view combination, so it is the quickest place to compare Adaptive against LTTB on your signal shape.
+- `examples/gallery/2D/downsample_demo` switches all modern reductions including **`FilterPointsAdaptive`**, shows the number of mapped points, and reports the paint time of the current dataset/algorithm/view combination, so it is the quickest place to compare Adaptive against LTTB on your signal shape.
 - Toggling `Method` on the same data shows how differently narrow peaks and ramps survive; selecting `FilterPointsLTTB` with and without the pixel-alignment switch also demonstrates the separate alignment stage (next tip).
 
 > Deep dive: algorithm derivation, the extreme guard, SIMD acceleration, pixel-level fidelity and the full performance tables are in the tech report [Downsampling Curves for the Screen: LTTB Theory and the QWT7 MinMax Bucket](../../tech-report/curve-downsampling.md).
@@ -176,7 +176,7 @@ Rule of thumb: use Gaussian for noise-limited data and Savitzky-Golay for peak-l
 
 ### Tune interactively with the curvesmoothing example
 
-`examples/2D/curvesmoothing` exposes both algorithms, window, order and preservation threshold as live controls, shows "default render vs smoothed render" side by side, and has a `Run Benchmark` button (50 replots each). Dragging `Preserve` to 0 visibly shortens the narrow peaks, which is why feature preservation exists.
+`examples/gallery/2D/curvesmoothing` exposes both algorithms, window, order and preservation threshold as live controls, shows "default render vs smoothed render" side by side, and has a `Run Benchmark` button (50 replots each). Dragging `Preserve` to 0 visibly shortens the narrow peaks, which is why feature preservation exists.
 
 ![curvesmoothing example: smoothing comparison on a 100,000-point noisy spectrum](../../assets/screenshots/curvesmoothing.png)
 
@@ -218,7 +218,7 @@ directPainter->setClipping(true);
 directPainter->draw(curve, fromIndex, toIndex);
 ```
 
-`examples/2D/oscilloscope` and `examples/2D/realtime` show the complete pattern: rolling window + incremental painting + periodic full replot for correction.
+`examples/gallery/2D/oscilloscope` and `examples/gallery/2D/realtime` show the complete pattern: rolling window + incremental painting + periodic full replot for correction.
 
 ![oscilloscope example: incremental painting](../../assets/screenshots/oscilloscope.png)
 
@@ -238,7 +238,7 @@ For stuttery panning of heavy scenes, switch to `QwtPlotCachePanner`; if the cac
 
 ### Throttle your replots
 
-When the data source pushes at high rate, do not `replot()` per sample; coalesce repaints to a fixed frame budget (30–60 FPS) with a timer. `examples/2D/cpuplot` demonstrates the standard "cache on arrival, repaint on timer" pattern:
+When the data source pushes at high rate, do not `replot()` per sample; coalesce repaints to a fixed frame budget (30–60 FPS) with a timer. `examples/gallery/2D/cpuplot` demonstrates the standard "cache on arrival, repaint on timer" pattern:
 
 ![cpuplot example: timer-throttled monitoring curves](../../assets/screenshots/cpuplot.png)
 
@@ -248,7 +248,7 @@ How fast the pipeline runs also depends on the shape of the data you feed it.
 
 1. Keep x monotonic: visible-range clipping relies on binary search, O(log N) for sorted data and a full scan otherwise; on a million points the difference is orders of magnitude.
 2. Prefer raw-pointer data sources: `setRawSamples(xArray, yArray, n)` or `QwtPointArrayData<double>` / `QwtCPointerData<double>` let the downsampler grab contiguous `double*` arrays and take the SIMD (AVX2/SSE4.2) per-bucket argmin/argmax fast path; `QVector<QPointF>` goes through the generic per-point virtual-call path. With `setRawSamples` you own the array lifetime (see the [curve tutorial](curve.md)).
-3. NaN is not free: NaN splits the polyline into segments and pushes the downsampler onto the scalar path. Behavior and performance impact: [NaN Handling](../general/nan-handling.md); measure it yourself with `examples/2D/nanperf` (NaN ratio sweep across the five filter attributes).
+3. NaN is not free: NaN splits the polyline into segments and pushes the downsampler onto the scalar path. Behavior and performance impact: [NaN Handling](../general/nan-handling.md); measure it yourself with `examples/gallery/2D/nanperf` (NaN ratio sweep across the five filter attributes).
 
 The full menu of data ingestion options (`setSamples` overloads, custom `QwtSeriesData`) lives in [Series Data](../general/series-data.md).
 
@@ -268,12 +268,12 @@ Work through it in order, measuring after each step ([`renderbench`](https://git
 | Example | What it shows |
 |---------|---------------|
 | [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) (standalone repository) | Timing benchmark and visual comparison of the reduction methods (not including `FilterPointsAdaptive`) |
-| `examples/2D/curvesmoothing` | Interactive tuning and benchmarking of all smoothing parameters |
-| `examples/2D/nanperf` | NaN ratio × filter attribute performance sweep |
-| `examples/2D/oscilloscope` | `QwtPlotDirectPainter` incremental oscilloscope |
-| `examples/2D/realtime` | 60 FPS live data stream |
-| `examples/2D/cpuplot` | Timer-throttled monitoring curves |
-| `examples/2D/refreshtest` | Canvas refresh-rate comparison (raster vs OpenGL) |
+| `examples/gallery/2D/curvesmoothing` | Interactive tuning and benchmarking of all smoothing parameters |
+| `examples/gallery/2D/nanperf` | NaN ratio × filter attribute performance sweep |
+| `examples/gallery/2D/oscilloscope` | `QwtPlotDirectPainter` incremental oscilloscope |
+| `examples/gallery/2D/realtime` | 60 FPS live data stream |
+| `examples/gallery/2D/cpuplot` | Timer-throttled monitoring curves |
+| `examples/gallery/2D/refreshtest` | Canvas refresh-rate comparison (raster vs OpenGL) |
 
 ## Deep Dives
 

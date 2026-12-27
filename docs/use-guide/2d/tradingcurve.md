@@ -59,7 +59,7 @@ public:
 
 ## Usage
 
-The stock K-line chart example is located at: `examples/2D/stockchart`. Screenshot below:
+The stock K-line chart example is located at: `examples/gallery/2D/stockchart`. Screenshot below:
 
 ![Stock Chart](../../assets/screenshots/stockchart.png)
 
@@ -228,4 +228,4 @@ ma10->attach(plot);
 
 > **Example — Related Examples**
 >
-> - Stock chart demo: `examples/2D/stockchart`
+> - Stock chart demo: `examples/gallery/2D/stockchart`

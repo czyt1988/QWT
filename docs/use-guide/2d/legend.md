@@ -37,7 +37,7 @@ Each legend item pairs a small icon with the plot item's title, and the icon is 
 
 ## Usage
 
-The legend demo is located at: `examples/2D/legends`. Screenshot:
+The legend demo is located at: `examples/gallery/2D/legends`. Screenshot:
 
 ![Legends Demo](../../assets/screenshots/legends.png)
 
@@ -243,4 +243,4 @@ legendItem->setMaxColumns(1);
 
 > **Example — Related Examples**
 >
-> - Legend demo: `examples/2D/legends`
+> - Legend demo: `examples/gallery/2D/legends`

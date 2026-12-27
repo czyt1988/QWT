@@ -5,6 +5,7 @@
 - **Unified example gallery (`qwt_examples`)**
     - The interactive 2D and 3D examples are now pages of one application with a category navigator, direct `--page <id>` links, lazy page construction and a one-page cache for heavy pages. The status bar shows each page's source directory and can open it.
     - Each page is registered from its `qwt_example_page.cpp` via `QWT_EXAMPLE_PAGE` (factory, feature requirements, optional screenshot-variant and headless handlers). The gallery is built by `QWT_CONFIG_BUILD_EXAMPLE`; `nanperf` and `refreshtest` stay standalone diagnostics. See `examples/README.md` and `examples/SCREENSHOTS.md`.
+    - The gallery now owns its complete source tree below `examples/gallery/`: the page directories are in `examples/gallery/2D` and `examples/gallery/3D`, and the shared helpers and icons are in `examples/gallery/common`. Only `gallery`, `staticExample` and `qmakeExample` remain as top-level example folders, and the source paths reported by `qwt_examples` point to the new locations.
     - Screenshot generation now drives `qwt_examples --page <id>` and keeps the manifest, `-Only` filters and variant protocol. `colormap` exports via `--colormap-export`, the downsampling demo via `--downsample-batch`, and `waterfall3D` keeps `--selftest`/`--fps`.
 
 - **Amalgamated sources can now be included module by module**
@@ -160,7 +161,7 @@
     - The case still asserted a one pixel border, but `QwtPlotOpenGLCanvas` - like `QwtPlotCanvas` - selects a box frame without a visible line (`setLineWidth(0)`) since the flat style rework, so the suite failed on every platform. It asserts a `QFrame::Box` / `QFrame::Plain` frame with line width 0 now
 - **`tests/figure_grid_splitter_test` no longer assumes a fixed figure geometry**
     - A top-level `QwtFigure` grows to the minimum size of its layout and the platform decides when that layout request is flushed: the offscreen plugin answers synchronously, a window system defers it. The fixture measured the divider against the requested 400 px while the figure already was 440 px wide, so the press, the boundary line preview and the applied ratios disagreed. The fixture adopts `minimumSizeHint()` and settles the geometry before the tests measure it
-- **`examples/2D/downsample_demo` builds with Qt 5 again**
+- **`examples/gallery/2D/downsample_demo` builds with Qt 5 again**
     - The example used `qFloor` without including `<QtMath>` and called `QFontDatabase::families()` as a static function; Qt 5 declares it as a member function and only Qt 6 made it static. A small `availableFontFamilies()` helper picks the right call, so the example compiles with both Qt versions again
 - **`examples/CMakeLists.txt` matches the case of the example directories**
     - `add_subdirectory(2D/BarChart)` used a different case than the directory in the repository (`2D/barchart`). Windows hides the difference, but a case-sensitive file system makes the configure fail as soon as `QWT_CONFIG_BUILD_EXAMPLE=ON`, which is the default
@@ -175,19 +176,19 @@
 
 ### New Features
 
-- **`examples/2D/ticks_inside`: all axes start with inward ticks**
+- **`examples/gallery/2D/ticks_inside`: all axes start with inward ticks**
     - `XBottom`, `XTop`, `YLeft` and `YRight` are set to `QwtPlot::TickInside` when the example opens, so the window - and the documentation screenshot regenerated from it - shows the feature right away instead of the library default `TickOutside`. The four checkboxes start checked; unchecking one, or pressing `All Outside`, still switches it back for comparison
     - `docs/assets/screenshots/ticks_inside.png` regenerated from the new default
 - **Two drag preview modes for the retained grid of `QwtFigure`**
     - `QwtFigureGridSplitter::setDragPreviewMode()` selects how the members follow a divider while it is dragged. `BoundaryLine` (the default) only moves a virtual boundary line while the mouse is down and applies the new track ratios once, on release: the members are neither relaid out nor repainted during the drag and a whole drag costs a single layout pass. `Live` applies the ratios on every mouse move, runs the synchronous layout pass and replots the members, so the plots really follow the divider at the cost of a layout and replot per move. `dragPreviewMode()` reports the mode; changing it cancels a running drag
     - The line of the default mode is a thin strip above the members (`setBoundaryLinePen()` / `boundaryLinePen()`, a two pixel dashed blue line by default) that follows the clamped divider position, spans the whole figure and stays aligned when the figure is resized mid-drag. `Qt::NoPen` hides the line and keeps the commit-on-release behaviour
     - The boundary line overlay is created on the first boundary drag and destroyed when the drag ends, so a figure without a running drag has no extra child widget; its object name (`QwtFigureGridBoundaryLine`) is stable for tests and host introspection
-    - `examples/2D/figureGrid` gained a "Drag preview" selector in the dock, and the use guide (EN/ZH) demonstrates the drag with a new screen recording (`figure-grid-drag.gif`) next to the static `figure-grid.png` screenshot
+    - `examples/gallery/2D/figureGrid` gained a "Drag preview" selector in the dock, and the use guide (EN/ZH) demonstrates the drag with a new screen recording (`figure-grid-drag.gif`) next to the static `figure-grid.png` screenshot
     - Regression tests: `tests/figure_grid_splitter_test` covers the boundary preview (ratios untouched until release, line geometry/clamping, figure resize while dragging, Esc, pen), the adapted live preview and the fact that neither mode suspends the member repaints
 
 ### Bug Fixes
 
-- **`examples/2D/ticks_inside` builds with Qt 5**
+- **`examples/gallery/2D/ticks_inside` builds with Qt 5**
     - `QDoubleSpinBox::valueChanged` is overloaded in Qt 5 (`double` and `QString`), so the unqualified pointer-to-member connection of the backbone pen width control did not compile with the Qt 5 versions the project supports. The connection now uses `QOverload<double>::of()`
 - **Dragging a divider of the retained grid no longer leaves ghosting artifacts**
     - The splitter suspended the repaints of every grid member (`setUpdatesEnabled(false)`) while it resized the tracks on every mouse move. Qt then kept showing stale pixels of the moved members - the ghosting and tearing of heavy members such as a spectrogram. The repaint suspension is gone: the default `BoundaryLine` preview does not touch the member geometry during the drag at all, and the `Live` preview keeps the members painting and replots them on every move. The behavior is covered by `testMemberRepaintsStayEnabledWhileDragging()`
@@ -200,7 +201,7 @@
     - The English and the Chinese README open with a brand banner (`docs/assets/brand/qwt-hero-en.png`, `qwt-hero-zh.png`), the language switch, the release / documentation build / license / stars / Qt / C++ / documentation badges, a one line claim and a navigation row (documentation, getting started, quick start, features, gallery, changelog)
     - The "Why Qwt 7?" prose was condensed into a license / rendering / strengths / limitations table of QCustomPlot, Qwt, Qt Charts and KDChart, followed by the repository, mirror and documentation links
     - A "Documentation" section maps the use guide to the English and Chinese GitHub Pages (topic table) and folds the local documentation build into a collapsible block, so the quick start, the gallery and the changelog follow it
-    - The gallery gained the `figureGrid` tile (`docs/assets/screenshots/figure-grid.png`, `examples/2D/figureGrid`) in the advanced charts section of both files
+    - The gallery gained the `figureGrid` tile (`docs/assets/screenshots/figure-grid.png`, `examples/gallery/2D/figureGrid`) in the advanced charts section of both files
     - The retained grid paragraph of both files names the two drag preview modes and the `setDragPreviewMode(QwtFigureGridSplitter::Live)` call that switches to the live preview
 
 ## tag:v7.6.0 (2026-11-22)
@@ -222,14 +223,14 @@
 - **`QwtFigure::disableGrid()` leaves the grid without moving the members**
     - Leaving the retained grid turns every grid member into a free member whose normalized rectangle is taken from the geometry the layout actually assigned to it, so the sub plots keep their position and size and nothing jumps. A member that is hidden at that moment is converted from its grid cell instead, because its last pixel geometry may predate a resize of the figure; free members that were never part of the grid are untouched, so a figure mixing both kinds ends up with free members only
     - The track ratios and the spacing are dropped and the divider interaction is switched off, so leaving the grid is not reversible: `enableGrid()` needs the row/column counts again and `setGridEditable(true)` has to be called once more. A figure without a grid reports `false` and is left unchanged. Regression tests: `tests/figure_grid_layout_test` (`testDisableGridKeepsGeometry`, `testDisableGridMixedMembers`, `testDisableGridIdempotent`) and `tests/figure_grid_test` (`testDisableGrid`)
-- **`examples/2D/figure`: draggable grid demo**
+- **`examples/gallery/2D/figure`: draggable grid demo**
     - A new "Grid layout (draggable)" toolbar action switches the demo to a 2x2 retained grid (waveform spanning the top row, two analysis plots below) with editable dividers; switching back rebuilds the classic demo. The sub plot overlay is disabled while the grid is editable so it does not swallow the divider events
-- **`examples/2D/figureGrid`: retained grid layout example**
+- **`examples/gallery/2D/figureGrid`: retained grid layout example**
     - A dedicated 3 x 3 demo that exercises the whole model: six members (four single cell plots, one plot spanning two columns, one plain widget registered with `addGridItem()`), track ratio presets, live `wspace`/`hspace` and `minimumTrackPixels` controls, configurable divider hit width, one undo command per drag built from `gridSizesChangeFinished()` (undo/redo actions and shortcuts), runtime removal and re-adding of a member, and leaving the grid with `disableGrid()` and re-entering it. The splitter is found with `findChild<>()`, so the example shows how to reach `setHitWidth()` and `hoverChanged()` without adding to the public `QwtFigure` API
     - The members are aligned automatically and the "Plot area alignment" group of the dock switches `setGridAxisAlignment()` at runtime. The data of the demo is chosen so the effect is visible: the spectrogram uses Hz tick labels, the trend plot carries a left legend, the bar chart a percentage axis on the right and the scatter plot a two line title, so every column/row would otherwise start its plot area at a different position
     - Implements the unattended screenshot protocol with the `drag` (two synthetic divider drags through the splitter), `spacing` and `noalign` (alignment switched off) variants; `docs/assets/screenshots/figure-grid{,-drag,-spacing,-noalign}.png` are generated from it
 - **Flat SVG icon set for the example toolbars**
-    - `examples/common/icons` collects 24 x 24 stroked line art in a two color palette (neutral gray plus an accent blue, matching the icons of the `parasitePlot` example) and an `icons.qrc` that every example compiles in; the design rules, the file naming and the usage are documented in `examples/common/icons/README.md`
+    - `examples/gallery/common/icons` collects 24 x 24 stroked line art in a two color palette (neutral gray plus an accent blue, matching the icons of the `parasitePlot` example) and an `icons.qrc` that every example compiles in; the design rules, the file naming and the usage are documented in `examples/gallery/common/icons/README.md`
     - Every 2D example toolbar uses the shared icons now (export, print, zoom, save, screenshot, clear, help, grid/rotate/mirror, spline overlay/closed, figure layout and undo/redo); toolbars that only had text buttons show icon plus label with a 20 px icon size, and the outdated XPM bitmaps of `bode`, `polardemo` and `realtime` are removed with their `Pixmaps.h`/`*.xpm` files
     - The 3D example toolbars keep icon only buttons - the bars are crowded by combos already - and use the action text as tooltip; the animation and run toggles swap between the play and pause icon with their checked state. `figureGrid` and `downsample_demo` also got the target level `AUTORCC` property the other iconified targets already had
 
@@ -284,11 +285,11 @@
 
 ### New Features
 
-- **`examples/2D/downsample_demo`: per-paint render time and a 1.2M sample data set**
+- **`examples/gallery/2D/downsample_demo`: per-paint render time and a 1.2M sample data set**
     - The GUI times every canvas paint ( `TimedPlotCanvas::paintEvent` ) and shows `draw <ms> | <pts>` in the toolbar, so the cost of every dataset / algorithm / view / paint-switch combination is visible right after switching; timing `replot()` itself is not reliable because Qt 6 does not necessarily deliver `QWidget::repaint()` synchronously. The batch mode reports the render time per image as well
     - A third data set with about 1.23 million samples ( one order of magnitude above "many" ) makes the reduction algorithms measurable on data that is too large to be painted without reduction
     - The mapped-point overlay uses the same antialiasing-aware alignment rule as `QwtPlotCurve::drawLines()`, so the dots match the painted curve after the alignment policy change
-- **`examples/2D/ticks_inside`: backbone pen width control**
+- **`examples/gallery/2D/ticks_inside`: backbone pen width control**
     - A `QDoubleSpinBox` ( 0.5 .. 3.0, in device pixels ) in a new "Backbone Pen Width" group applies `QwtAbstractScaleDraw::setPenWidthF()` to all four axes, so the device pixel pen contract and the corner closure can be exercised interactively at any display scaling
 
 ### Bug Fixes
@@ -299,7 +300,7 @@
 - Fixed the inside ticks ( `QwtPlot::TickInside` ) ignoring the device pixel rules of the backbone and the outside ticks: they were stroked as a QPen of `penWidthF()` logical pixels, so at a device pixel ratio of 2 a pen width of 2 painted 4 device pixels against the 2 of the backbone, and at a ratio of 1 a fractional width like 1.5 rasterized to 1 or 2 pixels depending on the subpixel position of each tick. The new `QwtScaleDraw::drawTicksInside()` paints them as device pixel aligned rectangles, `qMax( 1, round( penWidthF ) )` device pixels thick at any ratio, starting at the canvas edge that faces the backbone band; the pen width of the selected state moved into `QwtAbstractScaleDraw::effectivePenWidthF()`, so inside ticks, outside ticks and the backbone share it
 - Fixed the backbone miter being clipped at the canvas corners: the axis widget ended flush with the scale whenever the border distance did not reach far enough - most visibly when the outermost major ticks sit clear of the scale borders and the natural border distance hint collapses to 0 - so the miter fell outside of the widget rectangle and paintEvent clipped it, leaving a gap of one logical pixel between the perpendicular backbones at any device pixel ratio. `QwtPlot::doLayout()` grows each visible axis widget toward its shared corners by the gap between the widget border and the perpendicular backbone band ( new `qwt_scale_corner.h/.cpp` helpers ), resolves the corners across the whole family of plots sharing the canvas ( parasite axes included ), and absorbs the extension into the border distances used by `layoutScale()`, so position and length of the scales and the alignment between canvas and scales stay exactly as before; `QwtPlotRenderer` sets the same state from its own layout instead of relying on widget geometries, so exports are deterministic and match the screen. The reserved pixels are excluded from the geometry derived from the contents rectangle ( new `scaleContentsRect()` ), so color bars, inside titles and `scaleRect()` keep the extent of the scale instead of growing with the reservation
 - Fixed a one-pass layout lag of the axis border distances: `activate()` read the stored border distances, but the hints only settle once the geometries are applied, so the first layout of a fresh plot ran with the scale maps of the default widget sizes and the next activation corrected the distances without reapplying the rectangles - the widgets kept the transitional size and the scale span drifted off the canvas. `doLayout()` re-runs the activation and the axis geometry pass while the border distances still change ( bounded to three passes ); since the corner reservation grows the axis widgets, hidden plots - which Qt does not relayout through deferred resize events - now also get an explicit `layoutScale()`, so a plot grabbed before it was ever shown converges instead of keeping transitional geometry
-- Fixed `QwtPlot::replot()` leaving the axis widgets with stale scale draws: replot only repainted the canvas, and the axis widgets repainted as a side effect of layout changes only, so runtime changes of a scale draw that do not move the layout - `QwtAbstractScaleDraw::setPenWidthF()` above all - stayed invisible until the next layout driven repaint ( measured on a real 200 % display: a new pen width appeared only after an unrelated checkbox toggled the tick direction ). replot() now schedules a repaint of every visible axis widget. Found while verifying the corner fix on screen with the new pen width option of `examples/2D/ticks_inside`
+- Fixed `QwtPlot::replot()` leaving the axis widgets with stale scale draws: replot only repainted the canvas, and the axis widgets repainted as a side effect of layout changes only, so runtime changes of a scale draw that do not move the layout - `QwtAbstractScaleDraw::setPenWidthF()` above all - stayed invisible until the next layout driven repaint ( measured on a real 200 % display: a new pen width appeared only after an unrelated checkbox toggled the tick direction ). replot() now schedules a repaint of every visible axis widget. Found while verifying the corner fix on screen with the new pen width option of `examples/gallery/2D/ticks_inside`
 - Regression tests: `tests/axis_corner_test` reworked around a per-widget compose fixture that clips every widget like the screen does - the ticks-inside-border configuration of the HiDPI issue report ( border distance hints collapsed to 0 ), the device pixel contract of `setPenWidthF()`, a 72-case matrix over `alignCanvasToScales`, canvas margin, canvas frame width and fixed canvas sizes, renderer export determinism ( screen painting between two exports must not change a byte ), the parasite plot corner, and full corner squares at pen widths 1/2/3 and device pixel ratios 1 and 2. CTest runs the suite once per ratio ( `QT_SCALE_FACTOR` 1.0 and 2.0 ); the QSKIPs for ratios other than 1 are gone
 
 ### Build
@@ -311,7 +312,7 @@
 ### Documentation
 
 - **Pixel snapping tech report, section 7** ( `docs/tech-report/point-mapper-rounding.md`, EN/CN ): explains why the Qwt 6.2 baseline snapped ( `roundingAlignment` defaults to true, `isAligning()` checks only the paint engine and transforms, never `QPainter::Antialiasing`, so `drawLines()` enabled `RoundPoints` for an antialiased canvas ) and documents the QWT 7 fix: the 7.x reduction family keeps sub-pixel coordinates and the post-v7.5.1 policy snaps only for non-antialiased painters in `drawLines()`/`drawDots()`/`legendIcon()`, with `WeedOutIntermediatePoints` decoupled. Measured effect: the dense shoulder blend ratio goes from 0.284 to 0.5470 ( matching `--noround` ), sparse data stays at 0.568, and the aggressive path still collapses 199,751 vertices to 7,384
-- **README (EN/CN) synced and the 3D module documented**: renamed the Qwt 7.0 headings, fixed the CMake/qmake wording, added the live 3D waterfall screenshot, expanded the 3D section ( Plot + Item architecture, built-in items, a minimal surface example, the sliding-window waterfall API, interaction/export and `QwtFigure` integration ), refreshed the 3D gallery ( qwtplot3d, bar3D, line3D, waterfall3D, figureSurface3D ), normalized the table headers, pointed the documentation links at the current page layout, updated the example paths to `examples/2D`/`examples/3D`, and updated the downsampling list to the six current filters plus `BreakAtNan`
+- **README (EN/CN) synced and the 3D module documented**: renamed the Qwt 7.0 headings, fixed the CMake/qmake wording, added the live 3D waterfall screenshot, expanded the 3D section ( Plot + Item architecture, built-in items, a minimal surface example, the sliding-window waterfall API, interaction/export and `QwtFigure` integration ), refreshed the 3D gallery ( qwtplot3d, bar3D, line3D, waterfall3D, figureSurface3D ), normalized the table headers, pointed the documentation links at the current page layout, updated the example paths to `examples/gallery/2D`/`examples/gallery/3D`, and updated the downsampling list to the six current filters plus `BreakAtNan`
 - **Documentation style pass**: landing pages and introductions rewritten in plain technical prose; use guides ( 2D, 3D, general, getting started, EN/CN ) converted from checkmark/bold feature templates to plain bullets or prose, with promotional wording removed and panner class names corrected; the developer and build guides lost their document-definition introductions and checkmark lists; tech report abstracts tightened without touching derivations, code, tables, figures or benchmark numbers; the style guide itself now discourages AI-style prose ( direct subjects, no meta introductions, no promotional adjectives, no bold spam, no emoji, fewer em dashes, no restating summaries )
 
 ## tag:v7.5.1 (2026-10-19)
@@ -324,7 +325,7 @@
     - Above the gate the samples are clustered by device pixel column; inside a cluster the first sample, every sample whose mapped y differs by at least one device pixel from the last kept sample and the last sample are kept - in original order at their real sub pixel coordinates, so ramps stay ramps instead of the one pixel staircase of a per-column min/max envelope
     - Columns where that selection would exceed `4 + column y span in device pixels` points ( high frequency noise ) fall back to an ordered first/min/max/last quadruple. The deviation from the original curve is bounded by one device pixel vertically and one column horizontally
     - Takes precedence over all other reduction flags; the default paint attributes stay `ClipPolygons | FilterPointsLTTB`
-- **New example `examples/2D/downsample_demo`**
+- **New example `examples/gallery/2D/downsample_demo`**
     - Renders dense and sparse synthetic spectra and switches the point reduction algorithm at runtime: none, `FilterPoints`, `FilterPointsAggressive`, `FilterPointsPixel`, `FilterPointsLTTB`, `FilterPointsMinMaxLTTB`, `FilterPointsAdaptive`
     - `--batch [dir]` renders every dataset/algorithm/view combination offscreen and reports the mapped point counts, `--dots` marks every kept vertex, `--noround`/`--nosplit` toggle `QwtPainter::roundingAlignment()`/`polylineSplitting()` and `--dpr` renders at a given device pixel ratio - the controls behind the pixel-snapping measurements
 
@@ -358,7 +359,7 @@
     - The depth coordinate of a trace is its slot index, so the hull z-range grows monotonically to `[0, traceCapacity()-1]` and then stays pinned - no per-frame depth autoscale jitter in a live waterfall
     - Four geometry styles: `Ribbon` (filled curtain, default), `RibbonMesh` (curtain + outline, outline always drawn after the fill), `Wireframe`, `Tube` (lit, same construction as `Qwt3DLine::Tube`)
     - Three color modes: `ByDepth` (default), `ByAmplitude` (colormap over the sample value), `Solid`; fixed color range via `setColorRange()` for stable live amplitude colors; baseline, opacity and outline controls; one item contributes exactly one legend gradient
-    - New example `examples/3D/waterfall3D`: 2D live spectrum + peak hold on top, 3D sliding-window waterfall below, both fed the identical frame; toolbar controls for window size / style / colormap / color mode / opacity; automation hooks `--screenshot`, `--selftest`, `--fps` (measured 51.8 fps at 64 traces x 256 bins with both views updating)
+    - New example `examples/gallery/3D/waterfall3D`: 2D live spectrum + peak hold on top, 3D sliding-window waterfall below, both fed the identical frame; toolbar controls for window size / style / colormap / color mode / opacity; automation hooks `--screenshot`, `--selftest`, `--fps` (measured 51.8 fps at 64 traces x 256 bins with both views updating)
     - New usage guide "3D Waterfall" (EN/CN, with screenshot); RTTI value `Rtti_Plot3DWaterfall = 1004`; theme branch in `Qwt3DTheme::applyToItem()`; classincludes forwarding headers
 - **Qwt3DTextScale: user supplied tic labels for the depth axis**
     - Linear scale whose major tic labels come from a string list, so a waterfall depth axis can read "-63", "-48", ..., "0" (frames ago) instead of raw numbers; indices beyond the list fall back to the numeric label
@@ -410,7 +411,7 @@
     - Both algorithms are low pass filters operating on the polyline after downsampling and coordinate translation — only the y coordinates are modified, so the horizontal position of every feature stays exact
     - A non-linear feature preservation step ( enabled by default ) keeps significant peaks and dips at their original position and height: the pixel noise band collapses to a clean line while the data is not distorted
     - Implemented for `QwtPlotCurve::Lines` ( including filled curves ), combinable with the `Fitted` attribute
-    - New example `examples/2D/curvesmoothing`: a 100,000 sample spectrum with random jitter — left plot default rendering vs. right plot smoothed, with runtime controls for algorithm / window / SG order / preservation threshold and replot benchmarks
+    - New example `examples/gallery/2D/curvesmoothing`: a 100,000 sample spectrum with random jitter — left plot default rendering vs. right plot smoothed, with runtime controls for algorithm / window / SG order / preservation threshold and replot benchmarks
     - New usage guide "Curve Render Smoothing" ( EN/CN, with screenshots )
 
 ### Bug Fixes
@@ -433,7 +434,7 @@
     - In `TitleOutside` mode the title is no longer painted inside the scale widget and no longer contributes to the axis dimension; the layout reserves a caption strip adjacent to the scale widget (below it for YLeft/YRight/XBottom, above it for XTop) and paints the title there as horizontal text, following the scale widget through every relayout
     - `QwtPlotLayout` exposes the caption geometry via `scaleCaptionRect()`; for multi axis (parasite) plots the host layout aggregates the caption height demands of all layers and splits the bottom band between the layer captions at the mid points of neighboring caption columns, keeping them overlap free
     - `QwtPlotRenderer` gains `renderScaleCaption()`, so PNG/SVG/PDF exports include outside titles
-    - New example `examples/2D/outsideTitle`: single plot plus host + two parasite multi axis demo with runtime placement toggles and export buttons; the `--export <dir>` argument writes self-test grabs and renderer exports headlessly
+    - New example `examples/gallery/2D/outsideTitle`: single plot plus host + two parasite multi axis demo with runtime placement toggles and export buttons; the `--export <dir>` argument writes self-test grabs and renderer exports headlessly
 
 - **Axis title position and alignment control**
     - `QwtScaleWidget` gains the `TitlePosition` enum (`TitleCentered`/`TitleAtStart`/`TitleAtEnd`) controlling where the title is painted along the axis backbone, plus `setTitleAlignment()`/`titleAlignment()` for the horizontal alignment inside the title box; `QwtPlot` forwards both via `setAxisTitlePosition()`/`setAxisTitleAlignment()`
@@ -511,13 +512,13 @@
     - `Qwt3DBar`: 3D bar chart item, supports 1D series + 2D grid (`Qwt3DFunctionData`) data entry, per-bar flat-normal cuboids (6 faces), Filled/FilledMesh/Wireframe styles reusing the surface shader with two-pass edge overlay
     - `Qwt3DLine`: 3D line/curve item, `setSamples` mirroring `QwtPlotCurve`, `LineStyle` supports Lines/Tube/Dots; Tube swept with parallel-transport framing (robust on straight segments) for lighting; Lines/Dots reuse shared line/point shaders
     - Theme integration: `Qwt3DTheme::applyToItem()` extended to dispatch Qwt3DLine/Qwt3DBar (previously only Qwt3DSurface)
-    - New examples: `examples/3D/bar3D` (gaussian peak grid) and `examples/3D/line3D` (helix tube)
+    - New examples: `examples/gallery/3D/bar3D` (gaussian peak grid) and `examples/gallery/3D/line3D` (helix tube)
 
 - **3D Coordinate Box Aspect Ratio Mode**
     - Added `AUTOFILL`/`DATARATIO` aspect ratio modes for the 3D coordinate box
 
 - **qwtplot3d Comprehensive Demo Example**
-    - New example project at `examples/3D/qwtplot3d` with MainWindow and dockable settings for surface styles, axes, legends, view/lighting, and enrichments
+    - New example project at `examples/gallery/3D/qwtplot3d` with MainWindow and dockable settings for surface styles, axes, legends, view/lighting, and enrichments
     - Settings dock UI syncs with applied theme (`syncFromTheme` method)
     - Legend position combo dynamically updates options based on orientation (vertical: Left/Right, horizontal: Top/Bottom)
 
@@ -579,7 +580,7 @@
     - Renamed IO classes: `IO` → `Qwt3DIO`, `PixmapWriter` → `Qwt3DPixmapWriter`, `VectorWriter` → `Qwt3DVectorWriter`, `NativeReader` → `Qwt3DNativeReader`.
 
 - **3D Examples Updated**
-    - All 6 examples in `examples/3D/` updated to the new Plot + Item API.
+    - All 6 examples in `examples/gallery/3D/` updated to the new Plot + Item API.
     - `SIGNAL()/SLOT()` connections migrated to new-style `connect()`.
     - Legacy GL calls in example enrichments replaced with VBO + shader rendering.
 
@@ -600,7 +601,7 @@
     - Added bilingual NaN handling user guide (`docs/use-guide/nan-handling.md`)
 
 - **nanperf — NaN Performance Benchmark Example**
-    - New example at `examples/2D/nanperf/` for benchmarking NaN handling performance
+    - New example at `examples/gallery/2D/nanperf/` for benchmarking NaN handling performance
     - `NanDataGenerator` with configurable NaN distribution patterns and unit tests
     - `BenchmarkRunner` with timing harness and analysis across filter modes and data sizes
     - `MainWindow` with 2×2 grid layout, control bar, sweep orchestration, and Markdown report export
@@ -814,7 +815,7 @@
     - Added `QwtPlot::setAxisTickDirection()` and `QwtPlot::axisTickDirection()` to control tick direction per axis
     - Inside ticks extend from the canvas edge inward; the backbone and labels remain outside the canvas
     - Inside and outside ticks share the same style settings (length, color, pen width)
-    - New example: `examples/2D/ticks_inside/`
+    - New example: `examples/gallery/2D/ticks_inside/`
     ![ticks_inside](./docs/assets/screenshots/ticks_inside.png)
 
 ## tag:v7.2.0
@@ -828,7 +829,7 @@
     - Whisker methods: Tukey (1.5×IQR), percentile, min-max, standard deviation, standard error
     - Vertical and horizontal orientations
     - Automatic outlier detection with custom symbols and jitter display
-    - New example: `examples/2D/boxchart/`
+    - New example: `examples/gallery/2D/boxchart/`
     ![Box Chart](./docs/assets/screenshots/BoxChart.png)
 
 ## tag:v7.0.8

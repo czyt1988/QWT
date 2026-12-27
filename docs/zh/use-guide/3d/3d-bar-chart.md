@@ -111,7 +111,7 @@ classDiagram
 
 
 
-3D 柱状图示例位于：`examples/3D/bar3D`。
+3D 柱状图示例位于：`examples/gallery/3D/bar3D`。
 
 
 
@@ -342,7 +342,7 @@ plot->coordinates()->setTicLengthScale(0.02);
 
 >
 
-> - 3D 柱状图：`examples/3D/bar3D`
+> - 3D 柱状图：`examples/gallery/3D/bar3D`
 
-> - 不用柱状而用实时堆叠轨迹（频谱）：[3D瀑布图](3d-waterfall.md)，示例 `examples/3D/waterfall3D`
+> - 不用柱状而用实时堆叠轨迹（频谱）：[3D瀑布图](3d-waterfall.md)，示例 `examples/gallery/3D/waterfall3D`
 

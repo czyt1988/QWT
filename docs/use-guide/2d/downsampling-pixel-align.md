@@ -4,7 +4,7 @@ You have a curve with a lot of samples. Zoomed to a peak, it looks like a stairc
 
 ## 1. First, Recognize the Symptom
 
-The screenshot below comes from `examples/2D/downsample_demo`. Both panels show the same peak of the same dense dataset (about 200k samples per peak) with the same default reduction, `FilterPointsLTTB`; the only difference is the global pixel alignment switch: on (the library default) on the left, off on the right. The view is the shoulder of the tallest peak at 3x nearest-neighbour magnification.
+The screenshot below comes from `examples/gallery/2D/downsample_demo`. Both panels show the same peak of the same dense dataset (about 200k samples per peak) with the same default reduction, `FilterPointsLTTB`; the only difference is the global pixel alignment switch: on (the library default) on the left, off on the right. The view is the shoulder of the tallest peak at 3x nearest-neighbour magnification.
 
 ![The same spectral peak, pixel alignment on and off](../../assets/screenshots/downsample-demo-compare.png)
 
@@ -101,7 +101,7 @@ Two attributes behave differently:
 
 ## 5. Try It Yourself
 
-The example `examples/2D/downsample_demo` makes this comparison directly. It shows two spectra with the same peaks (one with about 200,000 samples in the visible window, one with about 18,600) and lets you switch the reduction and the two paint switches live.
+The example `examples/gallery/2D/downsample_demo` makes this comparison directly. It shows two spectra with the same peaks (one with about 200,000 samples in the visible window, one with about 18,600) and lets you switch the reduction and the two paint switches live.
 
 ![downsample_demo: dense spectrum with the default reduction](../../assets/screenshots/downsample-demo.png)
 
@@ -131,15 +131,15 @@ The two directories differ only in the global alignment switch, which makes the 
 2. Need the legacy `FilterPointsAggressive`? → Keep alignment on, or migrate to `FilterPointsAdaptive`.
 3. Using `FilterPointsPixel` and still seeing steps? → That is the algorithm's own envelope, not the alignment switch; try `FilterPointsLTTB` or `FilterPointsAdaptive`.
 4. Exporting to PDF/SVG? → No action needed, export ignores alignment.
-5. Want to verify before changing code? → `examples/2D/downsample_demo`, toggle **pixel align**.
+5. Want to verify before changing code? → `examples/gallery/2D/downsample_demo`, toggle **pixel align**.
 
 ## Related Examples
 
 | Example | What it shows |
 |---------|---------------|
-| `examples/2D/downsample_demo` | Dense vs sparse spectra, all reduction attributes, live pixel-align switch |
+| `examples/gallery/2D/downsample_demo` | Dense vs sparse spectra, all reduction attributes, live pixel-align switch |
 | [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) (standalone repository) | Timing benchmark of the reduction algorithms |
-| `examples/2D/curvesmoothing` | Removing pixel noise that survives reduction |
+| `examples/gallery/2D/curvesmoothing` | Removing pixel noise that survives reduction |
 
 ## Deep Dives
 

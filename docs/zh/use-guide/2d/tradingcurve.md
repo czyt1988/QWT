@@ -59,7 +59,7 @@ public:
 
 ## 使用方法
 
-股票K线图的例子位于:`examples/2D/stockchart`，例子截图如下：
+股票K线图的例子位于:`examples/gallery/2D/stockchart`，例子截图如下：
 
 ![Stock Chart](../../../assets/screenshots/stockchart.png)
 
@@ -228,4 +228,4 @@ ma10->attach(plot);
 
 > **示例 — 相关示例**
 >
-> - 股票图演示：`examples/2D/stockchart`
+> - 股票图演示：`examples/gallery/2D/stockchart`

@@ -106,8 +106,8 @@ plot->setCanvas(canvas);
 
 > **示例 — 相关示例**
 >
-> - `examples/2D/realtime`，高吞吐量的实时绘图
-> - `examples/2D/oscilloscope`，示波器风格的波形显示
+> - `examples/gallery/2D/realtime`，高吞吐量的实时绘图
+> - `examples/gallery/2D/oscilloscope`，示波器风格的波形显示
 
 实时绘图与示波器的例子截图如下：
 

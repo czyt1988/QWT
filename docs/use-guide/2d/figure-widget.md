@@ -137,7 +137,7 @@ figure->setGridEditable(true);                  // make the dividers draggable
 
 `addAxes()` emits `axesAdded()` followed by `currentAxesChanged()`, `addGridItem()` emits no axes signal. Calling `enableGrid()` again rebuilds the tracks with the new counts, resets the ratios to equal tracks and drops the member registrations, so the members have to be added again.
 
-The complete demo is `examples/2D/figureGrid`: six members on a 3 x 3 grid, a spectrum spanning three columns, three single cell plots, a trend plot spanning two columns and a plain widget registered with `addGridItem()`. The panel on the right collects the ratio presets, the gaps, the minimum track pixels, the hit width, the drag preview mode, undo/redo and adding/removing members:
+The complete demo is `examples/gallery/2D/figureGrid`: six members on a 3 x 3 grid, a spectrum spanning three columns, three single cell plots, a trend plot spanning two columns and a plain widget registered with `addGridItem()`. The panel on the right collects the ratio presets, the gaps, the minimum track pixels, the hit width, the drag preview mode, undo/redo and adding/removing members:
 
 ![Retained grid layout](../../assets/screenshots/figure-grid.png)
 
@@ -187,7 +187,7 @@ grid->setColumnSizes(loadColumns());
 - Qt invokes event filters in reverse installation order (the filter installed last runs first). Install the filters of the host (canvas pickers, drag handlers, ...) before `setGridEditable(true)`; when a filter was installed on a canvas afterwards, call `setGridEditable(true)` once more: enabling an already enabled splitter re-scans and re-installs its filters
 - `QOpenGLWidget` members (3D plots) are never intercepted: the boundary of a 3D cell is served by the adjacent 2D plot. Parasite axes are transparent for mouse events, so their boundary is served by the host plot
 
-The animation below is a real drag in `examples/2D/figureGrid`. With the default `BoundaryLine` preview the members keep the geometry they had before the drag and only the dashed virtual boundary line follows the pointer; releasing the divider applies the new ratios in one layout pass, and the status bar reports the ratios and the undo history. Selecting `Live` in the dock instead resizes and replots the members while the divider is still moving:
+The animation below is a real drag in `examples/gallery/2D/figureGrid`. With the default `BoundaryLine` preview the members keep the geometry they had before the drag and only the dashed virtual boundary line follows the pointer; releasing the divider applies the new ratios in one layout pass, and the status bar reports the ratios and the undo history. Selecting `Live` in the dock instead resizes and replots the members while the divider is still moving:
 
 ![Dragging the dividers of the retained grid](../../assets/screenshots/figure-grid-drag.gif)
 
@@ -257,7 +257,7 @@ figure->addAxes(wavePlot, 0, 0, 1, 3);
 figure->setGridEditable(true);                   // the divider interaction is off as well
 ```
 
-Leaving the grid is not reversible: the track ratios, the gaps and the member registrations are discarded, `isGridEnabled()` returns false, and the divider interaction is switched off. Enabling the grid again requires `setGridEditable(true)` and registering the members once more. The "Leave grid (keep geometry)" button of `examples/2D/figureGrid` demonstrates the whole cycle.
+Leaving the grid is not reversible: the track ratios, the gaps and the member registrations are discarded, `isGridEnabled()` returns false, and the divider interaction is switched off. Enabling the grid again requires `setGridEditable(true)` and registering the members once more. The "Leave grid (keep geometry)" button of `examples/gallery/2D/figureGrid` demonstrates the whole cycle.
 
 #### Axis Alignment (Automatic)
 
@@ -269,7 +269,7 @@ See the "Axis Alignment" section below for the details.
 
 #### The Example
 
-`examples/2D/figureGrid` is the complete example of the retained grid. The essential part builds the 3 x 3 layout:
+`examples/gallery/2D/figureGrid` is the complete example of the retained grid. The essential part builds the 3 x 3 layout:
 
 ```cpp
 figure->enableGrid(3, 3);
@@ -424,7 +424,7 @@ figure->setGridAxisAlignment(true);
 
 ![figure-grid-aligned](../../assets/screenshots/figure-grid.png)
 
-The screenshot shows `examples/2D/figureGrid` with the alignment applied: the trend plot of the left column carries a left legend, the bar chart of the right column has a right axis and the scatter plot of the middle row uses a two line title - all of them change the plot area of their member, and with the alignment the axes of the figure share a line again. With `setGridAxisAlignment(false)` the same layout returns every member to the plot area its own content asks for, so the axis backbones no longer line up.
+The screenshot shows `examples/gallery/2D/figureGrid` with the alignment applied: the trend plot of the left column carries a left legend, the bar chart of the right column has a right axis and the scatter plot of the middle row uses a two line title - all of them change the plot area of their member, and with the alignment the axes of the figure share a line again. With `setGridAxisAlignment(false)` the same layout returns every member to the plot area its own content asks for, so the axis backbones no longer line up.
 
 For a figure that does **not** use the retained grid (normalized coordinate layout, or the legacy `addGridAxes()` that converts the cell once), name the groups explicitly with `addAxisAlignment()`:
 
@@ -524,4 +524,4 @@ The overlay is the interactive editing layer for `QwtFigure`.
 
 > **Example — Parasite Plot Example**
 >
-> Complete example code can be found in `examples/2D/figure`
+> Complete example code can be found in `examples/gallery/2D/figure`

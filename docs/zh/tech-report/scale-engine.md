@@ -368,7 +368,7 @@ flowchart TD
 
 ### 8.1 切换引擎与日期轴
 
-仓库内两个直接参照：`examples/2D/bode`（对数轴，`Plot.cpp:70-72` 同时演示 `setAxisMaxMajor(XBottom, 6)` 收紧预算）与 `examples/2D/stockchart`（日期轴，`Plot.cpp:110-115`）。日期轴的标准配置是引擎与 scaleDraw 成对替换：
+仓库内两个直接参照：`examples/gallery/2D/bode`（对数轴，`Plot.cpp:70-72` 同时演示 `setAxisMaxMajor(XBottom, 6)` 收紧预算）与 `examples/gallery/2D/stockchart`（日期轴，`Plot.cpp:110-115`）。日期轴的标准配置是引擎与 scaleDraw 成对替换：
 
 ```cpp
 #include <qwt_plot.h>
@@ -442,7 +442,7 @@ public:
 
 ### 8.4 示例路径勘误
 
-选题路线图曾列 `examples/2D/scaleengine`，该目录在当前仓库不存在；刻度/时间轴的真实示例是 `examples/2D/bode`（对数）、`examples/2D/stockchart`（日期 + 自定义 `QwtDateScaleDraw` 子类）、`examples/2D/cpuplot`（时间轴实时滚动）。所有示例引用以这三个为准。
+选题路线图曾列 `examples/gallery/2D/scaleengine`，该目录在当前仓库不存在；刻度/时间轴的真实示例是 `examples/gallery/2D/bode`（对数）、`examples/gallery/2D/stockchart`（日期 + 自定义 `QwtDateScaleDraw` 子类）、`examples/gallery/2D/cpuplot`（时间轴实时滚动）。所有示例引用以这三个为准。
 
 ## 9. 小结
 
@@ -453,7 +453,7 @@ public:
 1. Heckbert, P. *Nice Numbers for Graph Labels.* in *Graphics Gems*, Academic Press, 1990.（向上取整漂亮数字的原始出处）
 2. QWT7 源码：`src/core/qwt_scale_engine.h/.cpp`（`QwtScaleArithmetic`、线性/对数引擎）、`src/core/qwt_scale_div.h`、`src/core/qwt_date.h/.cpp`、`src/core/qwt_math.h`（`qwtFuzzyCompare`）、`src/core/qwt_transform.cpp`（`LogMin/LogMax`）。
 3. QWT7 源码：`src/plot/qwt_date_scale_engine.h/.cpp`（日期引擎）、`src/plot/qwt_date_scale_draw.cpp`（默认标签格式）、`src/plot/qwt_plot_axis.cpp`（`updateAxes` 管线与默认预算）、`src/plot/qwt_abstract_scale_draw.cpp`（刻度长度）。
-4. QWT7 示例：`examples/2D/bode`（对数轴 + `setAxisMaxMajor`）、`examples/2D/stockchart`（日期轴 + 自定义 scaleDraw）、`examples/2D/cpuplot`（滚动时间轴）。
+4. QWT7 示例：`examples/gallery/2D/bode`（对数轴 + `setAxisMaxMajor`）、`examples/gallery/2D/stockchart`（日期轴 + 自定义 scaleDraw）、`examples/gallery/2D/cpuplot`（滚动时间轴）。
 5. 实验脚本：`docs/assets/algorithms/scaleengine_experiment.py`（移植、扫描、插图）、`docs/assets/algorithms/scaleengine_check.cpp`（C++ 交叉验证 harness）。
 6. Qt 文档：`QLocale::firstDayOfWeek()`、`QDateTime::addMonths/addYears` 的日钳制语义（CLDR 周起点数据）。
 

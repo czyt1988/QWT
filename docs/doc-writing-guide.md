@@ -246,7 +246,7 @@ Actual runtime screenshots should be placed in the `docs/assets/` directory:
 For effect screenshots, precede them with a text description referencing the relevant example, for instance:
 
 ```markdown
-The box chart example is located in: `examples/2D/boxchart`. Screenshot below:
+The box chart example is located in: `examples/gallery/2D/boxchart`. Screenshot below:
 
 ![BoxChart](assets/screenshots/BoxChart.png)
 

@@ -32,7 +32,7 @@ Qwt provides three ways to draw scatter plots:
 
 ## Usage
 
-The scatter plot example is located at: `examples/2D/scatterplot`. Screenshot below:
+The scatter plot example is located at: `examples/gallery/2D/scatterplot`. Screenshot below:
 
 ![Scatter Plot](../../assets/screenshots/scatterplot.png)
 
@@ -274,6 +274,6 @@ scatter->setSymbol(customSymbol);
 
 > **Example — Related Examples**
 >
-> - Scatter plot: `examples/2D/scatterplot`
+> - Scatter plot: `examples/gallery/2D/scatterplot`
 > - Symbol demo: `playground/symbols`
-> - Curve styles: `examples/2D/curvedemo`
+> - Curve styles: `examples/gallery/2D/curvedemo`

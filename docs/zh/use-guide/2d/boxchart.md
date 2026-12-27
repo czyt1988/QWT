@@ -127,7 +127,7 @@ struct QwtBoxOutlierSample {
 
 ## 使用方法
 
-箱形图的例子位于:`examples/2D/boxchart`，例子截图如下：
+箱形图的例子位于:`examples/gallery/2D/boxchart`，例子截图如下：
 
 ![BoxChart](../../../assets/screenshots/BoxChart.png)
 

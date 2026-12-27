@@ -36,7 +36,7 @@ Inward ticks:
 
 ## Usage
 
-An example of inward tick display is located at: `examples/2D/ticks_inside`. Screenshot:
+An example of inward tick display is located at: `examples/gallery/2D/ticks_inside`. Screenshot:
 
 ![ticks_inside](../../assets/screenshots/ticks_inside.png)
 
@@ -139,7 +139,7 @@ plot->replot();
 
 > **Example — Example Code**
 >
-> Complete example located at: `examples/2D/ticks_inside/`
+> Complete example located at: `examples/gallery/2D/ticks_inside/`
 >
 > This example demonstrates:
 > - Independent control of four axes

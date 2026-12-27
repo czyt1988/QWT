@@ -271,9 +271,9 @@ plot->replot();
 
 > **Example — Related Examples**
 >
-> - Function-generated data: `examples/2D/sinusplot`
-> - Real-time data: `examples/2D/realtime`
-> - CPU monitor: `examples/2D/cpuplot`
+> - Function-generated data: `examples/gallery/2D/sinusplot`
+> - Real-time data: `examples/gallery/2D/realtime`
+> - CPU monitor: `examples/gallery/2D/cpuplot`
 
 Screenshots of real-time data and CPU monitor:
 

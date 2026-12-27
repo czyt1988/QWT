@@ -37,7 +37,7 @@ QwtPlot 支持四种图例位置：
 
 ## 使用方法
 
-图例演示的例子位于:`examples/2D/legends`，例子截图如下：
+图例演示的例子位于:`examples/gallery/2D/legends`，例子截图如下：
 
 ![Legends Demo](../../../assets/screenshots/legends.png)
 
@@ -242,4 +242,4 @@ legendItem->setMaxColumns(1);
 
 > **示例 — 相关示例**
 >
-> - 图例演示：`examples/2D/legends`
+> - 图例演示：`examples/gallery/2D/legends`

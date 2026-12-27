@@ -1,6 +1,6 @@
 # 实时流式数据渲染策略：环形缓冲、DirectPainter 与帧预算模型
 
-> **摘要** —— 示波器、振动监测、行情推送这类应用的共同难点是：数据以恒定速率 $R$ 持续到达，显示端却只能以有限帧率重绘，画布上还要保留最近 $W$ 个样本的窗口。这类渲染可以看作"生产—消费速率失配下的帧预算分配"问题。QWT 提供三条数据通路：环形缓冲 + `QwtPlotDirectPainter` 增量绘制（`examples/2D/oscilloscope` 的标准模式）、周期性全量 `setSamples` + 整帧 replot（`examples/2D/cpuplot` 模式）、`WindowedSeriesData` 数据预生成、窗口视图按需滚动（[`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) 模式）。三者的源码级成本差别只在一个量：每帧参与变换的样本数 $N_{\text{vis}}$ 等于新增量 $R\Delta t$ 还是整个窗口 $W$。一个帧预算解析模型在 144 组实测配置（4 档速率 × 3 档窗口 × 6 种通路 × LTTB 开关，i7-14700 + Intel UHD 770 + Qt 5.15.16）上标定后，可解出可持续帧率与端到端延迟，并划定 60 FPS 可行域。`DirectPainter` 增量把帧成本从 $O(W)$ 降到 $O(R\Delta t)$：在 $R=1\mathrm{M}/\mathrm{s}$、$W=1\mathrm{M}$ 的最恶劣单元上比整帧 replot 快 10.6 倍（0.82 ms vs 8.66 ms），且 12/12 单元全部维持 100 FPS。而"用 `setRawSamples` 触发 SIMD 变换"这条被广泛推荐的优化，在单线程流式场景下反而更慢：`qwtSimdArgMinMax` 的 AVX2 路径返回前缺少 `VZEROUPPER`，把紧随其后的标量 `sin()` 生产循环拖慢约 10 倍，这一诊断与隔离微基准一致（补一句 `_mm256_zeroall()` 惩罚即消失）。惩罚大小依赖后续代码的寄存器使用形态，指令级机理尚未完全闭环（见[《SIMD argmin/argmax 向量化基准》](simd-argminmax.md) 4.5 节）。
+> **摘要** —— 示波器、振动监测、行情推送这类应用的共同难点是：数据以恒定速率 $R$ 持续到达，显示端却只能以有限帧率重绘，画布上还要保留最近 $W$ 个样本的窗口。这类渲染可以看作"生产—消费速率失配下的帧预算分配"问题。QWT 提供三条数据通路：环形缓冲 + `QwtPlotDirectPainter` 增量绘制（`examples/gallery/2D/oscilloscope` 的标准模式）、周期性全量 `setSamples` + 整帧 replot（`examples/gallery/2D/cpuplot` 模式）、`WindowedSeriesData` 数据预生成、窗口视图按需滚动（[`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) 模式）。三者的源码级成本差别只在一个量：每帧参与变换的样本数 $N_{\text{vis}}$ 等于新增量 $R\Delta t$ 还是整个窗口 $W$。一个帧预算解析模型在 144 组实测配置（4 档速率 × 3 档窗口 × 6 种通路 × LTTB 开关，i7-14700 + Intel UHD 770 + Qt 5.15.16）上标定后，可解出可持续帧率与端到端延迟，并划定 60 FPS 可行域。`DirectPainter` 增量把帧成本从 $O(W)$ 降到 $O(R\Delta t)$：在 $R=1\mathrm{M}/\mathrm{s}$、$W=1\mathrm{M}$ 的最恶劣单元上比整帧 replot 快 10.6 倍（0.82 ms vs 8.66 ms），且 12/12 单元全部维持 100 FPS。而"用 `setRawSamples` 触发 SIMD 变换"这条被广泛推荐的优化，在单线程流式场景下反而更慢：`qwtSimdArgMinMax` 的 AVX2 路径返回前缺少 `VZEROUPPER`，把紧随其后的标量 `sin()` 生产循环拖慢约 10 倍，这一诊断与隔离微基准一致（补一句 `_mm256_zeroall()` 惩罚即消失）。惩罚大小依赖后续代码的寄存器使用形态，指令级机理尚未完全闭环（见[《SIMD argmin/argmax 向量化基准》](simd-argminmax.md) 4.5 节）。
 
 > **摘要 — 核心结论**
 >
@@ -24,7 +24,7 @@ $$
 f_{\text{sustain}} = \min\left( f_{\text{tick}},\ \frac{1}{\overline{T}} \right), \qquad \overline{T} = \operatorname*{median}_k T_k
 $$
 
-其中 $f_{\text{tick}}$ 是驱动重绘的定时器频率（实验取 100 Hz，与 `examples/2D/oscilloscope` 的 10 ms 节奏一致）。60 FPS 交互预算要求 $\overline{T} \le 16.67$ ms。当 $\overline{T} > 1/f_{\text{tick}}$ 时定时器事件在事件循环中合并（coalescing），实际节奏退化为 $1/\overline{T}$，每帧消费的批量随之增大，系统进入过载区，端到端延迟开始由帧成本主导。
+其中 $f_{\text{tick}}$ 是驱动重绘的定时器频率（实验取 100 Hz，与 `examples/gallery/2D/oscilloscope` 的 10 ms 节奏一致）。60 FPS 交互预算要求 $\overline{T} \le 16.67$ ms。当 $\overline{T} > 1/f_{\text{tick}}$ 时定时器事件在事件循环中合并（coalescing），实际节奏退化为 $1/\overline{T}$，每帧消费的批量随之增大，系统进入过载区，端到端延迟开始由帧成本主导。
 
 ### 1.2 帧预算分解
 
@@ -61,7 +61,7 @@ flowchart LR
 
 ### 2.1 oscilloscope 的 SignalData：不是环形缓冲
 
-`examples/2D/oscilloscope` 是 Qwt 流式绘制的标准范本，但它的数据仓库 `SignalData`（`SignalData.cpp:12-50`）并不是环形缓冲：它是一个只追加的 `QVector<QPointF>`，配合"页"式截断工作。
+`examples/gallery/2D/oscilloscope` 是 Qwt 流式绘制的标准范本，但它的数据仓库 `SignalData`（`SignalData.cpp:12-50`）并不是环形缓冲：它是一个只追加的 `QVector<QPointF>`，配合"页"式截断工作。
 
 双缓冲批量提交。生产端 `append()`（`SignalData.cpp:87-107`）先把样本压入 `QMutex` 保护的 `pendingValues` 暂存队列，然后尝试 `tryLockForWrite()`：拿到写锁才把暂存队列整体冲刷进主向量并增量维护包围盒；拿不到（GUI 线程正持有读锁绘制）就直接返回，样本留在暂存队列等下一次 `append` 再试。生产线程永不阻塞，读写冲突被转化为暂存队列的延迟冲刷。这是一个无锁失败即退让（try-lock backoff）的批量提交协议，代价是 `pendingValues` 在 GUI 长期持锁时可能积压。
 
@@ -91,7 +91,7 @@ flowchart LR
 | `setSamples(const double* x, const double* y, int)` | `QwtPointArrayData<double>` | `memcpy` 深拷贝（`qwt_point_data.h:250-257`） | **SIMD 快速路径** |
 | `setRawSamples(const double* x, const double* y, int)` | `QwtCPointerData<double>` | **零拷贝**，仅存指针；调用方保证生命周期与内容稳定 | **SIMD 快速路径** |
 
-`setRawSamples` 的文档注释写明"setRawSamples is provided for efficiency. It is important to keep the pointers during the lifetime of the underlying QwtCPointerData class"（`qwt_plot_curve.cpp:1475-1476`）。引用语义把内存管理责任完全推给应用：绘制期间（含 GUI 线程外的任何 paint 事件）数组不得被重分配或改写，多线程下需要与 2.1 节相同的读写锁协议。`examples/2D/cpuplot` 是它的教科书用法：固定长度的历史数组每秒整体右移一格，`setRawSamples(m_timeData, data, count)` 零拷贝提交 + 整帧 `replot()`（`CpuPlot.cpp:160-187`）。低速率（1 Hz）、小窗口（60 点，`CpuPlot.h:11` 的 `HISTORY 60`）场景下全量重绘完全够用，不需要增量机制。
+`setRawSamples` 的文档注释写明"setRawSamples is provided for efficiency. It is important to keep the pointers during the lifetime of the underlying QwtCPointerData class"（`qwt_plot_curve.cpp:1475-1476`）。引用语义把内存管理责任完全推给应用：绘制期间（含 GUI 线程外的任何 paint 事件）数组不得被重分配或改写，多线程下需要与 2.1 节相同的读写锁协议。`examples/gallery/2D/cpuplot` 是它的教科书用法：固定长度的历史数组每秒整体右移一格，`setRawSamples(m_timeData, data, count)` 零拷贝提交 + 整帧 `replot()`（`CpuPlot.cpp:160-187`）。低速率（1 Hz）、小窗口（60 点，`CpuPlot.h:11` 的 `HISTORY 60`）场景下全量重绘完全够用，不需要增量机制。
 
 ### 2.4 WindowedSeriesData：按需窗口与 SIMD 资格的丢失
 
@@ -138,7 +138,7 @@ flowchart TD
 
 ### 3.2 BackingStore 开启时的双绘真相
 
-路径 A 与路径 C 不是互斥的：`BackingStore` 开启时（库默认，`qwt_plot_canvas.cpp:59-61`），一次 `drawSeries` 先走 A 把区间画进 pixmap，再继续走 C 把同一区间再画一遍到窗口表面，item 光栅化成本 ×2。oscilloscope 对此的对策是在自定义 Canvas 构造函数里直接关掉 BackingStore（`Plot.cpp:28-36`，注释明言"没有 overlay 时 QWidget 的内部 backing store 足够"）：`qwtHasBackingStore` 返回 false，路径 A 整体跳过，每帧只画一遍。`examples/2D/realtime` 的 `RandomPlot` 同样在启动采集前关闭它（`RandomPlot.cpp:117-118`）。第 5.3 节的 `ring_dp` 对 `ring_dp_bs` 配对实验量化了这个陷阱的代价。
+路径 A 与路径 C 不是互斥的：`BackingStore` 开启时（库默认，`qwt_plot_canvas.cpp:59-61`），一次 `drawSeries` 先走 A 把区间画进 pixmap，再继续走 C 把同一区间再画一遍到窗口表面，item 光栅化成本 ×2。oscilloscope 对此的对策是在自定义 Canvas 构造函数里直接关掉 BackingStore（`Plot.cpp:28-36`，注释明言"没有 overlay 时 QWidget 的内部 backing store 足够"）：`qwtHasBackingStore` 返回 false，路径 A 整体跳过，每帧只画一遍。`examples/gallery/2D/realtime` 的 `RandomPlot` 同样在启动采集前关闭它（`RandomPlot.cpp:117-118`）。第 5.3 节的 `ring_dp` 对 `ring_dp_bs` 配对实验量化了这个陷阱的代价。
 
 ### 3.3 回退与失效边界
 
@@ -549,7 +549,7 @@ int main(int argc, char* argv[])
 ## 9. 参考文献
 
 1. QWT 源码：`src/plot/qwt_plot_directpainter.h/.cpp`（三条绘制路径、事件过滤器、属性语义）、`src/plot/qwt_plot_canvas.h/.cpp`（BackingStore、paintEvent 两分支、replot/invalidateBackingStore）、`src/plot/qwt_plot_curve.cpp:1439-1643`（setSamples/setRawSamples 全家族）、`src/plot/qwt_plot.cpp:690-712`（replot 链）、`src/plot/qwt_plot_axis.cpp:843-915`（updateAxes 与包围盒查询门控）、`src/plot/qwt_plot_item.cpp:495-501`（itemChanged → autoRefresh）、`src/plot/qwt_point_mapper.cpp:547-553, 1493-1530`（SIMD 资格 dynamic_cast 与归约优先级）、`src/core/qwt_series_data.h`、`src/core/qwt_point_data.h`、`src/core/qwt_series_store.h`（数据存储模板与 COW 行为）、`src/plot/qwt_sampling_thread.cpp:120-144`（采样线程节奏）。
-2. QWT 示例：`examples/2D/oscilloscope`（SignalData 双缓冲提交协议、页式 DirectPainter 增量的标准范本）、`examples/2D/realtime`（IncrementalPlot 单点增量生长曲线）、`examples/2D/cpuplot`（setRawSamples + 定时全量 replot 的节流模式）、[`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench)（WindowedSeriesData 滚动窗口与降采样对比基准；现位于独立仓库 [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark)）。
+2. QWT 示例：`examples/gallery/2D/oscilloscope`（SignalData 双缓冲提交协议、页式 DirectPainter 增量的标准范本）、`examples/gallery/2D/realtime`（IncrementalPlot 单点增量生长曲线）、`examples/gallery/2D/cpuplot`（setRawSamples + 定时全量 replot 的节流模式）、[`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench)（WindowedSeriesData 滚动窗口与降采样对比基准；现位于独立仓库 [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark)）。
 3. 本文配套基准：`docs/assets/algorithms/streaming_bench.cpp`（六通路 × 4 速率 × 3 窗口 × LTTB 开关的自动化矩阵）、`streaming_results.csv`（每轮一行原始数据）、`streaming_experiment.py`（聚合、模型拟合与出图，全部数字可复算）。
 4. 《Raster 与 OpenGL 渲染管线：端到端帧时间分解与选型判据》（raster-vs-opengl.md）：帧成本四段分解方法学、空场景固定开销与 mapper 系数的独立测量、DirectPainter 在 GL 画布上的双峰失效、BackingStore 双绘的首次实测（其 4.8 节）。
 5. 《LTTB 降采样算法原理与 QWT7 的 MinMax 桶实现》（curve-downsampling.md）：变换段的桶化归约算法、SIMD argmin/argmax 与 $4W_c$ 输出预算。

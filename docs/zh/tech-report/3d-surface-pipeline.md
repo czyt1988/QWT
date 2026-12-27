@@ -333,7 +333,7 @@ PDF/SIMPLE 的时间与大小都随源三角形数近线性（时间 $b = 1.05$�
 
 比时间更根本的是正确性。检查输出内容：SVG 的每个多边形形如 `<polygon fill="#6d0000" fill-opacity="0" .../>`，PDF 的 59 个透明度 ExtGState 全部是 `/ca 0`。顶点位置被正确捕获（顶点着色器在 feedback 模式下照常运行），但颜色与 alpha 取自 feedback 缓冲中从未被着色器写入的固定功能顶点色：gl2ps 以 `GL_3D_COLOR` feedback 逐顶点捕获固定功能主色（`gl2ps.c:6208`，`gl2psGetVertex` 直接读 p[3..6] 作 RGBA），而 GLSL 330 着色器不写 `gl_FrontColor`、修复前的模块里没有任何 `glColor*` 调用（仅 `qwt3d_io_gl2ps.cpp:435/476` 为文本颜色保存/恢复），捕获到的因此是未定义值（实测 alpha=0），所有填充完全透明，曲面在矢量输出中不可见。这不是测量误差，源码自己已声明这是已知局限（`qwt3d_io_gl2ps.h:14-17`："gl2ps relies on the Compatibility Profile GL state... vector export may not reflect the correct transformation... full modernization requires generating vector output from VBO vertex data directly"，`.cpp` 的 docstring 同义）。旧 `QwtPlot3D` 时代 gl2ps 能工作，是因为当时用立即模式 + `glColor` 绘制，feedback buffer 捕获的就是真实颜色。 v7.5.1 修复：`Qwt3DSurface`（以及坐标系网格/轴线/图例）在反馈回放时改用即时模式提交，顶点用与着色器相同的矩阵在 CPU 侧变换成裁剪坐标，颜色经 `glColor4f` 逐顶点给出（`qwt3dEmitVerticesForVectorExport()`，`qwt3d_io_gl2ps.cpp`），因此 feedback 缓冲记录到的就是着色器本该画出的颜色；`Qwt3DPlot::isVectorExportActive()` 由 GL 渲染模式（`GL_FEEDBACK`）判定。定向验证（常量红色 functor，`surface_export_check.cpp`）：修复前 on-page 多边形无一携带数据色（着色率 0.0%），修复后 640/2321 多边形、53.2% 面积占比由数据色覆盖，回归测试固化在 `tests/plot3d_vector_export_test`。
 
-因此当前版本的取舍是明确的：3D 导出用光栅路径（`savePixmap`/`save`，约 0.1 s 恒定，与网格规模无关，耗时被 readback + 编码主导）。矢量路径在 v7.5.1 前只对文本/线段类内容（经 `drawDeviceText` 的标签）有意义，曲面矢量化的正解是按源码注释的方向从 VBO 数据直接生成矢量输出。两个使用层面的坑：v7.5.1 前格式注册表大小写敏感，光栅格式键是小写（`"png"`），`savePixmap(file, "PNG")` 会静默返回 false，官方示例 `examples/3D/qwtplot3d` 恰好踩中；PNG 文件大小随网格增大反而变小（64² 132 KB → 1024² 8 KB），因为 64² 的粗网格线是高熵边缘而 1024² 的亚像素网格线被 MSAA 平均成平滑渐变；帧缓冲内容另行做过像素级验证（诊断程序在 (30°, 0°) 视角下 1024² 场景含 15.3 万非背景像素、包围盒覆盖视口中心区域），排除了"大网格渲染为空导致文件小"的可能。（v7.5.1 更新：格式查表、注册与格式判定改为大小写不敏感（`qwt3d_io.cpp:88, 98, 353-363`）并对未注册格式给出 qWarning 警告，示例按文件后缀推导格式（`examples/3D/qwtplot3d/MainWindow.cpp:386-390`）并在失败时提示；"曲面在矢量输出中不可见"也已修复，见上段；时间与体积的取舍仍然成立。）
+因此当前版本的取舍是明确的：3D 导出用光栅路径（`savePixmap`/`save`，约 0.1 s 恒定，与网格规模无关，耗时被 readback + 编码主导）。矢量路径在 v7.5.1 前只对文本/线段类内容（经 `drawDeviceText` 的标签）有意义，曲面矢量化的正解是按源码注释的方向从 VBO 数据直接生成矢量输出。两个使用层面的坑：v7.5.1 前格式注册表大小写敏感，光栅格式键是小写（`"png"`），`savePixmap(file, "PNG")` 会静默返回 false，官方示例 `examples/gallery/3D/qwtplot3d` 恰好踩中；PNG 文件大小随网格增大反而变小（64² 132 KB → 1024² 8 KB），因为 64² 的粗网格线是高熵边缘而 1024² 的亚像素网格线被 MSAA 平均成平滑渐变；帧缓冲内容另行做过像素级验证（诊断程序在 (30°, 0°) 视角下 1024² 场景含 15.3 万非背景像素、包围盒覆盖视口中心区域），排除了"大网格渲染为空导致文件小"的可能。（v7.5.1 更新：格式查表、注册与格式判定改为大小写不敏感（`qwt3d_io.cpp:88, 98, 353-363`）并对未注册格式给出 qWarning 警告，示例按文件后缀推导格式（`examples/gallery/3D/qwtplot3d/MainWindow.cpp:386-390`）并在失败时提示；"曲面在矢量输出中不可见"也已修复，见上段；时间与体积的取舍仍然成立。）
 
 ## 6. 讨论：失效模式
 
@@ -346,7 +346,7 @@ PDF/SIMPLE 的时间与大小都随源三角形数近线性（时间 $b = 1.05$�
 7. 默认样式最贵：FILLEDMESH 双 pass 在 1024² 比 FILLED 慢 94%（GPU 完成口径，19.56 vs 10.08 ms）。大网格交互优先考虑 FILLED，或接受 resolution 抽取。
 8. MSAA 4× 在大网格值 29%：示例默认开 4；核显上 1024² 交互可关。
 9. `setResolution` 文档曾与实现不符（v7.5.1 已对齐）：docstring 原先声称免重建，实际置 dirty 全量重建（只有索引变稀疏）。逐帧调 resolution 做 LOD 会付出每次 40–80 ms（1024²）的重建代价，只能用于静态设置。（v7.5.1：docstring 已如实说明"索引步进 + 全量重建/重上传"，LOD 用途仍受限。）
-10. 格式注册表曾大小写敏感（v7.5.1 修复）：`savePixmap(file, "PNG")` 原先静默失败（注册键为小写），官方示例 `examples/3D/qwtplot3d` 踩中此坑。v7.5.1 起查表、注册与 `saveVector`/`savePixmap` 的格式判定全部大小写不敏感（`qwt3d_io.cpp:88, 98, 353-363`），未注册格式给出 qWarning 警告，示例改为按文件后缀推导格式并提示失败。
+10. 格式注册表曾大小写敏感（v7.5.1 修复）：`savePixmap(file, "PNG")` 原先静默失败（注册键为小写），官方示例 `examples/gallery/3D/qwtplot3d` 踩中此坑。v7.5.1 起查表、注册与 `saveVector`/`savePixmap` 的格式判定全部大小写不敏感（`qwt3d_io.cpp:88, 98, 353-363`），未注册格式给出 qWarning 警告，示例改为按文件后缀推导格式并提示失败。
 11. `QOpenGLWidget::repaint()` 是 no-op：逐帧驱动必须 `update()` + 事件泵（或定时器），直接 `repaint()` 得到 0 帧。bench 开发中实测确认，自定义渲染循环要注意。
 12. Qt 版本边界：测量仅覆盖 Qt 5.15 + Windows/DWM。Qt 6 的 `QOpenGLWidget` 经 RHI，feedback 模式（gl2ps 依赖）在 RHI 下是否可用存疑，矢量导出路径可能整体失效；着色器 `#version 330` 与默认兼容 profile 上下文（实测 4.6 兼容）的组合在 Qt6 需要显式 core profile 格式。
 
@@ -462,7 +462,7 @@ QWT 3D 表面管线把几何处理全部放在 GPU：CPU 每帧只付 3 个 unif
 
 1. QWT 源码：`src/plot3d/qwt3d_surface.h/.cpp`（loadFromData、buildVBO、draw、六种 PLOTSTYLE 分支、硬编码光照 uniform）、`qwt3d_surface_p.h`（SurfaceVertex 40 B 布局）、`qwt3d_plot.h/.cpp`（paintGL 每帧矩阵、initializeGL 共享着色器、recalculateScene/itemChanged）、`qwt3d_plotitem.h/.cpp`（attach/detach/itemChanged 契约）、`qwt3d_coordsys.cpp`（每帧 VBO 重建的网格线/刻度绘制）、`qwt3d_axis.cpp`（每帧 autoscale 与刻度标签）、`qwt3d_label.cpp`（每帧纹理上传）、`qwt3d_lighting.cpp`（光照参数 stub）、`qwt3d_theme.cpp`（apply 与光照预设映射）、`qwt3d_io.cpp`（格式注册表、save/saveVector/savePixmap）、`qwt3d_io_gl2ps.cpp/.h`（feedback 捕获流程与已知局限声明）、`src/plot3d/shaders/surface.vert|frag`（GLSL 3.3 着色器源码）、`src/plot3d/3rdparty/gl2ps/`（gl2ps 1.4.3）。
 2. gl2ps 项目：C. Geuzaine, "gl2ps: an OpenGL to PostScript printing library", https://geuz.org/gl2ps/ （feedback buffer 捕获机制与排序模式）。
-3. 示例：`examples/3D/qwtplot3d`（表面 + 主题 + 属性面板）、`examples/3D/waterfall3D`（瀑布图）、`examples/3D/bar3D`、`examples/3D/line3D`、`examples/3D/figureSurface3D`。
+3. 示例：`examples/gallery/3D/qwtplot3d`（表面 + 主题 + 属性面板）、`examples/gallery/3D/waterfall3D`（瀑布图）、`examples/gallery/3D/bar3D`、`examples/gallery/3D/line3D`、`examples/gallery/3D/figureSurface3D`。
 4. 配套基准：`docs/assets/algorithms/surface3d_bench.cpp`（编译命令见文件头）、`surface3d_results.csv`（113 行原始数据 + 协议头注）、`surface3d_experiment.py`（分析与出图，stdout 全量数字）。
 5. 《Raster 与 OpenGL 渲染管线》（[raster-vs-opengl.md](raster-vs-opengl.md)）：2D 侧的帧分解方法学、GL 画布合成开销与机器 GPU 状态依赖——本文的口径设计（提交/完成双轨、重测协议）沿用该篇。
 6. 《曲线降采样：LTTB 与 MinMax 桶》（[curve-downsampling.md](curve-downsampling.md)）：2D 侧 CPU 变换段的标度分析，与本文 GPU 几何段形成对照。

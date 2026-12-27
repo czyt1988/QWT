@@ -16,7 +16,7 @@ Qwt 提供了一系列仪表控件组件，用于数值显示和交互控制。�
 
 ## 使用方法
 
-控件演示的例子位于:`examples/2D/controls`，例子截图如下：
+控件演示的例子位于:`examples/gallery/2D/controls`，例子截图如下：
 
 ![Dial Controls](../../../assets/screenshots/controls-dial.png)
 
@@ -275,9 +275,9 @@ compass->setNeedle(new QwtCompassWindArrow(QwtCompassWindArrow::Style1));
 
 > **示例 — 相关示例**
 >
-> - 控件演示：`examples/2D/controls`
-> - 指南针：`examples/2D/dials`
-> - 飞轮效果滚轮：`examples/2D/radio`
+> - 控件演示：`examples/gallery/2D/controls`
+> - 指南针：`examples/gallery/2D/dials`
+> - 飞轮效果滚轮：`examples/gallery/2D/radio`
 
 控件演示的更多截图如下：
 

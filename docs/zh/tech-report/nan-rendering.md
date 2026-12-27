@@ -469,7 +469,7 @@ QWT7 把 NaN 从"崩溃源"（Qwt 6 的污染包围矩形与野像素）治理�
 1. IEEE Computer Society. *IEEE Standard for Floating-Point Arithmetic (IEEE 754-2019)*：有序/无序比较谓词与 NaN 传播规则。
 2. QWT7 源码：`src/plot/qwt_point_mapper.cpp`（`qwtToPolylineFiltered` 1222–1268、`qwtMapPointsQuad` 218–345、`qwtFindVisibleRange` 349–418、`qwtPixelColumnReduce` 422–535、`qwtMinMaxBucketReduce` 625–863、`qwtLttbReduce` 877–1068、`qwtToPoints` 1135–1194、`toPolygonF` 1493–1530）。
 3. QWT7 源码：`src/plot/qwt_plot_curve.cpp`（`drawLines` 583–698、`drawSticks` 710–756、`drawDots` 768–858、`drawSteps` 871–963）、`src/core/qwt_series_data.cpp`（`qwtBoundingRectT` 217–261）、`src/core/qwt_simd_argminmax_avx2.cpp`（AVX2 内核与 `_CMP_LT_OQ` 有序谓词）、`src/core/qwt_simd_argminmax.cpp`（SSE4.2/标量路径与运行时派发）。
-4. QWT7 示例：`examples/2D/nanperf`（`NanDataGenerator` 八案例矩阵、`FilterModes.h` 五模式、`BenchmarkRunner` 的 boundingRect/replot/fps 分解与 SIMD 悬崖 delta 分析）。
+4. QWT7 示例：`examples/gallery/2D/nanperf`（`NanDataGenerator` 八案例矩阵、`FilterModes.h` 五模式、`BenchmarkRunner` 的 boundingRect/replot/fps 分解与 SIMD 悬崖 delta 分析）。
 5. 本文配套实验：`docs/assets/algorithms/nan_experiment.py`、`nan_mapper_check.cpp`、`nan_bench.cpp`、`nan_results.csv`、`nan_mapper_hashes.csv`。
 6. 提交 `17d0d13` "fix(nan): add NaN skip to 4 missing paths in QwtPlotCurve"：Sticks/Steps/Dots-MinimizeMemory 四处跳过检查的引入点。
 

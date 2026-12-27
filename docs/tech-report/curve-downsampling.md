@@ -663,7 +663,7 @@ const QwtArgMinMaxResult r = qwtSimdArgMinMax(v.data(), int(v.size()));
 | most stable pixel envelope, noise first, fewest points | `FilterPointsPixel` |
 | PDF / SVG export (float path) | `FilterPointsLTTB` or `FilterPointsAdaptive` (sub-pixel exact mapping) |
 | fewer points than 4 × canvas width | no downsampling needed (the reduce algorithms fall back to plain mapping; Adaptive's density gate) |
-| benchmarking | [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) (standalone repository; does not include Adaptive); use the per-paint timing of `examples/2D/downsample_demo` for Adaptive, and see 6.4 for the full current comparison |
+| benchmarking | [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) (standalone repository; does not include Adaptive); use the per-paint timing of `examples/gallery/2D/downsample_demo` for Adaptive, and see 6.4 for the full current comparison |
 
 ## 8. Summary
 
@@ -673,8 +673,8 @@ The MinMax bucket at $N_b = 2W$ is the configuration measured here: it cuts a mi
 
 1. Steinarsson, S. *Downsampling Time Series for Visual Representation.* MSc thesis, University of Iceland, 2013.
 2. QWT7 sources: `src/plot/qwt_point_mapper.cpp` (`qwtLttbReduce`, `qwtMinMaxBucketReduce`, `qwtAdaptiveColumnReduce`, `qwtPixelColumnReduce`, `qwtFindVisibleRange`), `src/core/qwt_simd_argminmax.cpp`.
-3. QWT7 benchmark examples: [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) (live timings and batch comparison of the reduction methods; does not include Adaptive; now in the standalone [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark) repository) and `examples/2D/downsample_demo` (includes Adaptive and its per-paint timing).
-4. QWT7 NaN rendering example: `examples/2D/nanperf` (adjustable NaN ratio, sweeps five paint attribute combinations: the `ClipPolygons` baseline, `FilterPoints`, `FilterPointsAggressive`, `FilterPointsPixel`, `FilterPointsLTTB`).
+3. QWT7 benchmark examples: [`renderbench`](https://github.com/czyt1988/qt-plot-benchmark/tree/main/renderbench) (live timings and batch comparison of the reduction methods; does not include Adaptive; now in the standalone [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark) repository) and `examples/gallery/2D/downsample_demo` (includes Adaptive and its per-paint timing).
+4. QWT7 NaN rendering example: `examples/gallery/2D/nanperf` (adjustable NaN ratio, sweeps five paint attribute combinations: the `ClipPolygons` baseline, `FilterPoints`, `FilterPointsAggressive`, `FilterPointsPixel`, `FilterPointsLTTB`).
 5. CHANGES.md, v7.3.0: "Added `FilterPointsPixel` and `FilterPointsLTTB` paint attributes …"
 
 *Companion article:* [Curve Rendering: Gaussian, Savitzky-Golay and Feature Preservation](curve-smoothing.md) covers how the pixel noise that survives downsampling is removed.

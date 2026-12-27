@@ -76,7 +76,7 @@ classDiagram
 
 ## 使用方法
 
-光谱图的例子位于:`examples/2D/spectrogram`，例子截图如下：
+光谱图的例子位于:`examples/gallery/2D/spectrogram`，例子截图如下：
 
 ![Spectrogram](../../../assets/screenshots/spectrogram.png)
 
@@ -353,4 +353,4 @@ plot->setAxisVisible(QwtAxis::YRight, true);
 
 > **示例 — 相关示例**
 >
-> - 光谱图演示：`examples/2D/spectrogram`
+> - 光谱图演示：`examples/gallery/2D/spectrogram`

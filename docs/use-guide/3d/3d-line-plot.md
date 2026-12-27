@@ -104,7 +104,7 @@ The `Tube` style reuses the lit `surface` shader; `Lines`/`Dots` reuse the share
 
 
 
-The 3D line plot example is located at: `examples/3D/line3D`.
+The 3D line plot example is located at: `examples/gallery/3D/line3D`.
 
 
 
@@ -328,7 +328,7 @@ plot->coordinates()->setTicLengthScale(0.02);
 
 >
 
-> - 3D line plot: `examples/3D/line3D`
+> - 3D line plot: `examples/gallery/3D/line3D`
 
-> - For a live sliding-window of many traces see [3D Waterfall](3d-waterfall.md) (`Qwt3DWaterfall`), demoed by `examples/3D/waterfall3D`
+> - For a live sliding-window of many traces see [3D Waterfall](3d-waterfall.md) (`Qwt3DWaterfall`), demoed by `examples/gallery/3D/waterfall3D`
 

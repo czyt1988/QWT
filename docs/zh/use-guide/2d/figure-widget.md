@@ -137,7 +137,7 @@ figure->setGridEditable(true);                  // 分隔条可拖动
 
 `addAxes()` 会依次发出 `axesAdded()` 和 `currentAxesChanged()`，`addGridItem()` 不涉及坐标轴信号。再次调用 `enableGrid()` 会按新的行列数重建轨道、把比例复位为均等并清空成员登记，成员需要重新添加。
 
-完整的演示位于 `examples/2D/figureGrid`：3×3 网格上有六个成员，包括一个跨三列的频谱图、三个单格绘图、一个跨两列的趋势图和一个用 `addGridItem()` 登记的普通控件；窗口右侧的面板集中了比例预设、间隙、最小轨道像素、命中宽度、拖动预览模式、撤销和成员增删，截图如下：
+完整的演示位于 `examples/gallery/2D/figureGrid`：3×3 网格上有六个成员，包括一个跨三列的频谱图、三个单格绘图、一个跨两列的趋势图和一个用 `addGridItem()` 登记的普通控件；窗口右侧的面板集中了比例预设、间隙、最小轨道像素、命中宽度、拖动预览模式、撤销和成员增删，截图如下：
 
 ![保留式网格布局](../../../assets/screenshots/figure-grid.png)
 
@@ -187,7 +187,7 @@ grid->setColumnSizes(loadColumns());
 - Qt 按安装的相反顺序调用事件过滤器（后装的先调用）。宿主自己的 canvas 过滤器（拾取器、拖动处理器等）应在 `setGridEditable(true)` 之前安装；若之后才安装，再调用一次 `setGridEditable(true)` 即可，对已启用的分隔条再次启用会重新扫描并重装过滤器
 - `QOpenGLWidget` 成员（3D 绘图）不会被拦截，3D 单元格的边界由相邻的 2D 绘图一侧负责命中。寄生绘图对鼠标事件透明，边界同样由宿主绘图负责
 
-下面的动图是 `examples/2D/figureGrid` 中真实拖动的录屏。默认的 `BoundaryLine` 预览下成员保持拖动前的几何，只有蓝色虚线跟随指针；松手时新比例一次性生效，状态栏同步显示比例和撤销历史。在下拉框中选择 `Live` 后，成员在拖动过程中就完成重排和重绘：
+下面的动图是 `examples/gallery/2D/figureGrid` 中真实拖动的录屏。默认的 `BoundaryLine` 预览下成员保持拖动前的几何，只有蓝色虚线跟随指针；松手时新比例一次性生效，状态栏同步显示比例和撤销历史。在下拉框中选择 `Live` 后，成员在拖动过程中就完成重排和重绘：
 
 ![拖动保留式网格的分隔条](../../../assets/screenshots/figure-grid-drag.gif)
 
@@ -265,11 +265,11 @@ figure->addAxes(wavePlot, 0, 0, 1, 3);
 figure->setGridEditable(true);                   // 分隔条交互同样要重新开启
 ```
 
-退出网格不可逆：轨道比例、间隙和成员登记都会被丢弃，`isGridEnabled()` 随即返回 false，分隔条交互被关闭。重新启用网格后要再次调用 `setGridEditable(true)`，并重新登记成员。`examples/2D/figureGrid` 的「Leave grid (keep geometry)」按钮演示了退出与重新登记的完整流程。
+退出网格不可逆：轨道比例、间隙和成员登记都会被丢弃，`isGridEnabled()` 随即返回 false，分隔条交互被关闭。重新启用网格后要再次调用 `setGridEditable(true)`，并重新登记成员。`examples/gallery/2D/figureGrid` 的「Leave grid (keep geometry)」按钮演示了退出与重新登记的完整流程。
 
 #### 示例程序
 
-`examples/2D/figureGrid` 是保留式网格的完整示例，核心代码如下：
+`examples/gallery/2D/figureGrid` 是保留式网格的完整示例，核心代码如下：
 
 ```cpp
 figure->enableGrid(3, 3);
@@ -424,7 +424,7 @@ figure->setGridAxisAlignment(true);
 
 ![figure-grid-aligned](../../../assets/screenshots/figure-grid.png)
 
-上图为自动对齐后的 `examples/2D/figureGrid`：左列的趋势图带有左图例，右列的柱状图带有右坐标轴，中间行的散点图使用两行标题——这些都会改变各自绘图区的边界，自动对齐后整幅图的坐标轴重新落在同一条线上。调用 `setGridAxisAlignment(false)` 后，同一布局中的每个成员会回到自身内容需要的绘图区，坐标轴轴线不再对齐。
+上图为自动对齐后的 `examples/gallery/2D/figureGrid`：左列的趋势图带有左图例，右列的柱状图带有右坐标轴，中间行的散点图使用两行标题——这些都会改变各自绘图区的边界，自动对齐后整幅图的坐标轴重新落在同一条线上。调用 `setGridAxisAlignment(false)` 后，同一布局中的每个成员会回到自身内容需要的绘图区，坐标轴轴线不再对齐。
 
 对于**没有使用保留式网格**的 figure（归一化坐标布局，或添加时只转换一次的旧 `addGridAxes()`），用 `addAxisAlignment()` 显式指定分组：
 
@@ -523,4 +523,4 @@ overlay->showPercentText(false);
 
 > **示例 — 寄生绘图示例**
 >
-> 完整的示例代码可参阅`examples/2D/figure`
+> 完整的示例代码可参阅`examples/gallery/2D/figure`

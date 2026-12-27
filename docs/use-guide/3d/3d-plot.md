@@ -168,7 +168,7 @@ classDiagram
 
 
 
-The 3D plot example is located at: `examples/3D/simpleplot3D`. Screenshot:
+The 3D plot example is located at: `examples/gallery/3D/simpleplot3D`. Screenshot:
 
 
 
@@ -472,7 +472,7 @@ Where to look:
 
 - [3D Waterfall](3d-waterfall.md) - styles, color modes, sliding-window semantics, depth-axis text labels, pitfalls and performance notes
 
-- `examples/3D/waterfall3D` - the complete live demo: 2D spectrum + peak hold on top, 3D sliding-window waterfall below, toolbar for window size / style / colormap / color mode / opacity. It is gallery page `3d/waterfall3d` (`qwt_examples --page 3d/waterfall3d`), keeps `--selftest` and `--fps` automation arguments, and uses the gallery screenshot protocol for captures
+- `examples/gallery/3D/waterfall3D` - the complete live demo: 2D spectrum + peak hold on top, 3D sliding-window waterfall below, toolbar for window size / style / colormap / color mode / opacity. It is gallery page `3d/waterfall3d` (`qwt_examples --page 3d/waterfall3d`), keeps `--selftest` and `--fps` automation arguments, and uses the gallery screenshot protocol for captures
 
 
 
@@ -703,21 +703,21 @@ target_link_libraries(${PROJECT_NAME} PRIVATE qwt::plot3d)
 
 >
 
-> - Basic 3D plot: `examples/3D/simpleplot3D`
+> - Basic 3D plot: `examples/gallery/3D/simpleplot3D`
 
-> - 3D axis configuration: `examples/3D/axes`
+> - 3D axis configuration: `examples/gallery/3D/axes`
 
-> - 3D enrichments: `examples/3D/enrichments`
+> - 3D enrichments: `examples/gallery/3D/enrichments`
 
-> - 3D auto switch: `examples/3D/autoswitch`
+> - 3D auto switch: `examples/gallery/3D/autoswitch`
 
-> - Dynamic 3D surface (QwtFigure integration): `examples/3D/figureSurface3D`
+> - Dynamic 3D surface (QwtFigure integration): `examples/gallery/3D/figureSurface3D`
 
-> - 3D bar chart: `examples/3D/bar3D`
+> - 3D bar chart: `examples/gallery/3D/bar3D`
 
-> - 3D line plot: `examples/3D/line3D`
+> - 3D line plot: `examples/gallery/3D/line3D`
 
-> - 3D waterfall (live sliding window): `examples/3D/waterfall3D`
+> - 3D waterfall (live sliding window): `examples/gallery/3D/waterfall3D`
 
 
 

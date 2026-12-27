@@ -271,9 +271,9 @@ plot->replot();
 
 > **示例 — 相关示例**
 >
-> - 函数生成数据：`examples/2D/sinusplot`
-> - 实时数据：`examples/2D/realtime`
-> - CPU监控：`examples/2D/cpuplot`
+> - 函数生成数据：`examples/gallery/2D/sinusplot`
+> - 实时数据：`examples/gallery/2D/realtime`
+> - CPU监控：`examples/gallery/2D/cpuplot`
 
 实时数据与CPU监控的例子截图如下：
 

@@ -2,7 +2,7 @@
 # environment: Intel i7-14700, Intel UHD 770 (raster software painting), Qt 5.15.16 msvc2019_64,
 #   QWT 7.x Release (MSVC2019 /O2, build-release), Windows 10 19045, "-platform offscreen"
 # canvas 900x500 px (widget 984x528); fixed scales X 0..N-1, Y -1.5..1.5; QwtPlotCanvas::ImmediatePaint
-# perf data: NanDataGenerator mirror (examples/2D/nanperf); signal sin(2pi i/2000)+0.3 sin(2pi i/200)
+# perf data: NanDataGenerator mirror (examples/gallery/2D/nanperf); signal sin(2pi i/2000)+0.3 sin(2pi i/200)
 # protocol: boundingRectMs = min of 5 cold-cache curve->data()->boundingRect() scans (setSamples before each);
 #   replot = 3 warmup frames + batches of 7 timed frames; report min & median; extra batches while
 #   (batchMedian-batchMin)/batchMin > 0.30, max 4 rounds. Sweep S = stricter re-measurement (max 6 rounds,

@@ -8,7 +8,7 @@ QwtAbstractSlider / QwtAbstractScale，**是正常 QObject，有信号槽**（�
 
 | 控件 | 头文件 | 基类 | 示例 |
 |------|--------|------|------|
-| 仪表盘 | `qwt_dial.h` | `QwtAbstractSlider` | `examples/2D/dials`、`controls` |
+| 仪表盘 | `qwt_dial.h` | `QwtAbstractSlider` | `examples/gallery/2D/dials`、`controls` |
 | 旋钮 | `qwt_knob.h` | `QwtAbstractSlider` | `controls`、`oscilloscope`（`Knob.cpp`） |
 | 滑块 | `qwt_slider.h` | `QwtAbstractSlider` | `controls`、`radio` |
 | 滚轮 | `qwt_wheel.h` | `QWidget` | `controls`、`radio` |
@@ -30,15 +30,15 @@ QwtAbstractSlider / QwtAbstractScale，**是正常 QObject，有信号槽**（�
   步进/范围/朝向由 `QwtAbstractSlider`（`setWrapping`/`setTotalSteps`/…）统一定义，
   子类只管 `drawHandle`/`drawScale`。
 - **配色方案**：`QwtDial::setFrameShadow`、调色板 + needle 颜色 API 组合出风格；
-  示例 `examples/2D/dials` 演示了多种盘面组合，是样式定制的最佳范本。
+  示例 `examples/gallery/2D/dials` 演示了多种盘面组合，是样式定制的最佳范本。
 - 文档：`docs/use-guide/widgets-controls.md`（中文 `docs/zh/use-guide/widgets-controls.md`）。
 - 控件常与 `QwtSamplingThread`（`qwt_sampling_thread.h`）配合做实时采集，
-  参见 `examples/2D/oscilloscope`、`cpuplot`。
+  参见 `examples/gallery/2D/oscilloscope`、`cpuplot`。
 
 ## 常见任务路由
 
-- "把旋钮改成只有 270 度" → `QwtDial::setScaleArc()`（`src/plot/qwt_dial.h`）+ `examples/2D/dials`。
+- "把旋钮改成只有 270 度" → `QwtDial::setScaleArc()`（`src/plot/qwt_dial.h`）+ `examples/gallery/2D/dials`。
 - "温度计要竖着放/改填充渐变色" → `src/plot/qwt_thermo.h`（`setOrientation`、
   `setFillBrush`、`setAlarmLevel` 等）。
 - "给控件换皮肤" → `src/plot/qwt_stylesheet_recorder.h`（`QwtStyleSheetRecorder`）+
-  `examples/2D/stylesheets`（支持 stylesheet 换肤的录制/回放）。
+  `examples/gallery/2D/stylesheets`（支持 stylesheet 换肤的录制/回放）。

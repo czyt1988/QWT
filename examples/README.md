@@ -5,6 +5,28 @@ The gallery replaces the former per-example executables: it owns the page
 navigation, lifecycle, lazy construction, cached heavy pages, screenshot
 protocol and the source-path information shown in the status bar.
 
+## Directory layout
+
+The gallery directory owns the application, its shared helpers and every
+example page. The examples root contains no 2D or 3D source trees of its own:
+
+```text
+examples/
+├── gallery/
+│   ├── main.cpp, GalleryWindow.*   gallery application
+│   ├── common/                     shared page helpers and icons
+│   ├── 2D/<page>/                  a 2D page and its private sources
+│   └── 3D/<page>/                  a 3D page and its private sources
+├── staticExample/                  amalgamated single-file build demo
+└── qmakeExample/                   qmake integration demo
+```
+
+Every visual example, including its private headers, sources and UI files,
+lives inside its page directory under `examples/gallery`. The two diagnostic
+harnesses below `examples/gallery/2D` are the only non-page programs in that
+tree; `staticExample` and `qmakeExample` remain separate top-level folders
+because they demonstrate build integration instead of a plot.
+
 ## Build and run
 
 The gallery is built when `QWT_CONFIG_BUILD_EXAMPLE` is enabled (the default):
@@ -38,7 +60,7 @@ The screenshot command line and the regeneration workflow are documented in
 
 ### Intentionally not pages
 
-- `examples/2D/nanperf` and `examples/2D/refreshtest` are standalone
+- `examples/gallery/2D/nanperf` and `examples/gallery/2D/refreshtest` are standalone
   performance/diagnostic harnesses with their own command-line contracts; they
   remain independent executables.
 - `examples/staticExample` and `examples/qmakeExample` demonstrate build and
@@ -47,16 +69,17 @@ The screenshot command line and the regeneration workflow are documented in
 
 ## Add a page
 
-Create `examples/2D/<name>/qwt_example_page.cpp` or
-`examples/3D/<name>/qwt_example_page.cpp` (plus the example's headers and
+Create `examples/gallery/2D/<name>/qwt_example_page.cpp` or
+`examples/gallery/3D/<name>/qwt_example_page.cpp` (plus the example's headers and
 sources). There is no per-example `CMakeLists.txt`: the gallery globs
-`examples/{2D,3D}/*/qwt_example_page.cpp`, compiles every source/header/UI/qrc
+`2D/*/qwt_example_page.cpp` and `3D/*/qwt_example_page.cpp` below its own
+directory, compiles every source/header/UI/qrc
 in the directory, and links it into `qwt_examples`.
 
 Put all example classes in a uniquely named namespace, for example
 `QwtExamples::Myexample`, to avoid collisions between same-named classes from
 different examples. Existing `QMainWindow`-based examples should derive from
-`QwtExampleWindow` (`examples/common/qwt_example_window.h`), which provides
+`QwtExampleWindow` (`examples/gallery/common/qwt_example_window.h`), which provides
 toolbars, docks, a status bar and menu-to-toolbar conversion for an embedded
 page. Keep the example widget's parent ownership in mind: the factory receives
 the gallery page parent and must return a new widget.
@@ -98,7 +121,7 @@ bool applyVariant(QWidget* page, const QString& variant)
 
 QWT_EXAMPLE_PAGE(
     "2d/myexample", "My Example", "Charts",
-    "examples/2D/myexample/", QwtExampleFeature::Plot,
+    "examples/gallery/2D/myexample/", QwtExampleFeature::Plot,
     QwtExamples::Myexample::createPage,
     QwtExamples::Myexample::applyVariant,
     nullptr, false );

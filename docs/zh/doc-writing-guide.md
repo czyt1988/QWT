@@ -246,7 +246,7 @@ flowchart TD
 对于效果截图的部分，应在前面文字描述见某个example中，例如：
 
 ```markdown
-箱形图的例子位于:`examples/2D/boxchart`，例子截图如下：
+箱形图的例子位于:`examples/gallery/2D/boxchart`，例子截图如下：
 
 ![BoxChart](../../assets/screenshots/BoxChart.png)
 

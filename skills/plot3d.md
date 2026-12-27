@@ -48,7 +48,7 @@ CMake 选项 `QWT_CONFIG_QWTPLOT_3D`（默认 ON）。依赖 `qwt::core`，**不
   文件读写 `qwt3d_io.h` / `qwt3d_io_reader.h`。
 - 着色器源码在 `src/plot3d/shaders/`，新增绘制风格先看那里。
 
-## 示例（都在 `examples/3D/`）
+## 示例（都在 `examples/gallery/3D/`）
 
 | 示例 | 看什么 |
 |------|--------|

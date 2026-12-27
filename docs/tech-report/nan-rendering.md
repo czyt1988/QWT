@@ -470,7 +470,7 @@ QWT7 has governed NaN from a "crash source" (Qwt 6's polluted bounding rects and
 1. IEEE Computer Society. *IEEE Standard for Floating-Point Arithmetic (IEEE 754-2019)*: ordered/unordered comparison predicates and NaN propagation rules.
 2. QWT7 sources: `src/plot/qwt_point_mapper.cpp` (`qwtToPolylineFiltered` 1222–1268, `qwtMapPointsQuad` 218–345, `qwtFindVisibleRange` 349–418, `qwtPixelColumnReduce` 422–535, `qwtMinMaxBucketReduce` 625–863, `qwtLttbReduce` 877–1068, `qwtToPoints` 1135–1194, `toPolygonF` 1493–1530).
 3. QWT7 sources: `src/plot/qwt_plot_curve.cpp` (`drawLines` 583–698, `drawSticks` 710–756, `drawDots` 768–858, `drawSteps` 871–963), `src/core/qwt_series_data.cpp` (`qwtBoundingRectT` 217–261), `src/core/qwt_simd_argminmax_avx2.cpp` (the AVX2 kernel and the `_CMP_LT_OQ` ordered predicate), `src/core/qwt_simd_argminmax.cpp` (the SSE4.2/scalar paths and the runtime dispatch).
-4. QWT7 example: `examples/2D/nanperf` (`NanDataGenerator`'s eight-case matrix, `FilterModes.h`'s five modes, `BenchmarkRunner`'s boundingRect/replot/fps decomposition and SIMD-cliff delta analysis).
+4. QWT7 example: `examples/gallery/2D/nanperf` (`NanDataGenerator`'s eight-case matrix, `FilterModes.h`'s five modes, `BenchmarkRunner`'s boundingRect/replot/fps decomposition and SIMD-cliff delta analysis).
 5. This article's companion experiments: `docs/assets/algorithms/nan_experiment.py`, `nan_mapper_check.cpp`, `nan_bench.cpp`, `nan_results.csv`, `nan_mapper_hashes.csv`.
 6. Commit `17d0d13` "fix(nan): add NaN skip to 4 missing paths in QwtPlotCurve": where the four skip checks for Sticks/Steps/Dots-MinimizeMemory were introduced.
 

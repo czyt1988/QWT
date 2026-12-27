@@ -161,4 +161,4 @@ renderer.renderDocument(plot, "plot.pdf", sizeMm, 300);  // 300 DPI
 
 > **Example — Related Examples**
 >
-> - Export functionality demo: `examples/2D/barchart`
+> - Export functionality demo: `examples/gallery/2D/barchart`

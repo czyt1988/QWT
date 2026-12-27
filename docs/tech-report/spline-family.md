@@ -28,7 +28,7 @@ Unlike the downsampling problem (see the LTTB downsampling article), the spline 
 
 ### 1.2 The two consumption paths in QWT
 
-The first is the `Fitted` attribute of `QwtPlotCurve`: under the `Lines` style, `drawCurve()` detects `Fitted` and forcibly expands the paint interval to the full data set (`src/plot/qwt_plot_curve.cpp:548-553`, original comment "we always need the complete curve for fitting"), then hands it through `drawLines()` to a `QwtCurveFitter`. The default fitter is `QwtSplineCurveFitter`, which internally holds a `QwtSplineLocal` with Cardinal + uniform parameterization in `Path` mode (`src/plot/qwt_spline_curve_fitter.cpp:39-43`). The second is the direct API: `painterPath()`, `bezierControlLines()`, `polygon(points, tolerance)`, `equidistantPolygon(points, distance, withNodes)`; `SplineFitter::fitCurve()` in the example `examples/2D/splineeditor` takes exactly this route with `m_spline->polygon(points, 0.5)` (`examples/2D/splineeditor/Plot.cpp:162`).
+The first is the `Fitted` attribute of `QwtPlotCurve`: under the `Lines` style, `drawCurve()` detects `Fitted` and forcibly expands the paint interval to the full data set (`src/plot/qwt_plot_curve.cpp:548-553`, original comment "we always need the complete curve for fitting"), then hands it through `drawLines()` to a `QwtCurveFitter`. The default fitter is `QwtSplineCurveFitter`, which internally holds a `QwtSplineLocal` with Cardinal + uniform parameterization in `Path` mode (`src/plot/qwt_spline_curve_fitter.cpp:39-43`). The second is the direct API: `painterPath()`, `bezierControlLines()`, `polygon(points, tolerance)`, `equidistantPolygon(points, distance, withNodes)`; `SplineFitter::fitCurve()` in the example `examples/gallery/2D/splineeditor` takes exactly this route with `m_spline->polygon(points, 0.5)` (`examples/gallery/2D/splineeditor/Plot.cpp:162`).
 
 ### 1.3 Family overview
 
@@ -406,7 +406,7 @@ QwtSplineLocal pchip(QwtSplineLocal::PChip);
 const QVector<QLineF> ctrl = pchip.bezierControlLines(points);  // n-1 cubics
 
 // office look with narrow-angle tension rules; flatten at half a pixel,
-// the same tolerance examples/2D/splineeditor uses
+// the same tolerance examples/gallery/2D/splineeditor uses
 QwtSplinePleasing pleasing;
 const QPolygonF flat = pleasing.polygon(points, 0.5);
 
@@ -454,6 +454,6 @@ The QwtSpline family keeps every path $O(N)$: the price of C2 is one tridiagonal
 7. J. H. Ahlberg, E. N. Nilson, J. L. Walsh. *The Theory of Splines and Their Applications*. Academic Press, 1967: the source of the constants $5/384$ and $3/8$.
 8. F. N. Fritsch, R. E. Carlson. "Monotone Piecewise Cubic Interpolation." *SIAM J. Numer. Anal.* 17(2), 1980: the PChip slope rule.
 9. H. Akima. "A New Method of Interpolation and Smooth Curve Fitting Based on Local Procedures." *J. ACM* 17(4), 1970.
-10. QWT7 development tools: `examples/2D/splineeditor` (interactive comparison of seven splines), `tests/splineprof` ($10^7$-point timing sweeps, not wired into CMake), `tests/splinetest` (boundary-condition consistency checks, not wired into CMake).
+10. QWT7 development tools: `examples/gallery/2D/splineeditor` (interactive comparison of seven splines), `tests/splineprof` ($10^7$-point timing sweeps, not wired into CMake), `tests/splinetest` (boundary-condition consistency checks, not wired into CMake).
 
 *Companion reading:* [Downsampling Curves for the Screen: LTTB Theory and the QWT7 MinMax Bucket](curve-downsampling.md): where the Fitted input polyline comes from; [Curve Rendering, Denoised: Gaussian Convolution, Savitzky-Golay Regression and Feature Preservation](curve-smoothing.md): pixel-noise removal before fitting; [Polygon clipping](polygon-clipping.md): `ClipPolygons` and the fitting order; [Realtime streaming rendering](realtime-streaming.md): the cost of full refitting in streaming scenarios.

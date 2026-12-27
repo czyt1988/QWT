@@ -32,7 +32,7 @@ Qwt 提供三种方式绘制散点图：
 
 ## 使用方法
 
-散点图的例子位于:`examples/2D/scatterplot`，例子截图如下：
+散点图的例子位于:`examples/gallery/2D/scatterplot`，例子截图如下：
 
 ![Scatter Plot](../../../assets/screenshots/scatterplot.png)
 
@@ -274,6 +274,6 @@ scatter->setSymbol(customSymbol);
 
 > **示例 — 相关示例**
 >
-> - 散点图：`examples/2D/scatterplot`
+> - 散点图：`examples/gallery/2D/scatterplot`
 > - 符号演示：`playground/symbols`
-> - 曲线样式：`examples/2D/curvedemo`
+> - 曲线样式：`examples/gallery/2D/curvedemo`

@@ -11,7 +11,7 @@
 # lat_* = per-sample end-to-end latency: virtual arrival (g+0.5)/R -> first paint including the sample (pooled over the rep)
 # paint_events = QwtPlotCanvas::paintEvent count in measured phase; boundary_replots = page-turn full replots (ring/direct strategies)
 # Strategies: ring_dp = ring buffer (custom QwtSeriesData) + QwtPlotDirectPainter incremental, page-static axis, BackingStore off
-#             (mirrors examples/2D/oscilloscope); ring_raw = same but per-tick setRawSamples pointer rebind (SIMD mapper path);
+#             (mirrors examples/gallery/2D/oscilloscope); ring_raw = same but per-tick setRawSamples pointer rebind (SIMD mapper path);
 #             ring_dp_bs = same as ring_dp but BackingStore on (double-paint probe); ring_replot = ring commit + sliding-axis
 #             full replot per tick; setdata = per-tick QVector<QPointF> window copy + setSamples + sliding-axis replot (BackingStore on,
 #             cpuplot-style); window = WindowedSeriesData-style pre-generated arrays + setWindow + sliding-axis replot (renderbench-style)

@@ -28,7 +28,7 @@ $$
 
 ### 1.2 QWT 中的两条消费路径
 
-第一条是 `QwtPlotCurve` 的 `Fitted` 属性：`drawCurve()` 在 `Lines` 样式下检测到 `Fitted` 后把绘制区间强制扩到全量数据（`src/plot/qwt_plot_curve.cpp:548-553`，注释原文 "we always need the complete curve for fitting"），再经 `drawLines()` 交给 `QwtCurveFitter`。默认 fitter 是 `QwtSplineCurveFitter`，内部持有一个使用 Cardinal + 均匀参数化的 `QwtSplineLocal`，模式为 `Path`（`src/plot/qwt_spline_curve_fitter.cpp:39-43`）。第二条是直接 API：`painterPath()`、`bezierControlLines()`、`polygon(points, tolerance)`、`equidistantPolygon(points, distance, withNodes)`，示例 `examples/2D/splineeditor` 的 `SplineFitter::fitCurve()` 走的就是 `m_spline->polygon(points, 0.5)`（`examples/2D/splineeditor/Plot.cpp:162`）。
+第一条是 `QwtPlotCurve` 的 `Fitted` 属性：`drawCurve()` 在 `Lines` 样式下检测到 `Fitted` 后把绘制区间强制扩到全量数据（`src/plot/qwt_plot_curve.cpp:548-553`，注释原文 "we always need the complete curve for fitting"），再经 `drawLines()` 交给 `QwtCurveFitter`。默认 fitter 是 `QwtSplineCurveFitter`，内部持有一个使用 Cardinal + 均匀参数化的 `QwtSplineLocal`，模式为 `Path`（`src/plot/qwt_spline_curve_fitter.cpp:39-43`）。第二条是直接 API：`painterPath()`、`bezierControlLines()`、`polygon(points, tolerance)`、`equidistantPolygon(points, distance, withNodes)`，示例 `examples/gallery/2D/splineeditor` 的 `SplineFitter::fitCurve()` 走的就是 `m_spline->polygon(points, 0.5)`（`examples/gallery/2D/splineeditor/Plot.cpp:162`）。
 
 ### 1.3 家族总览
 
@@ -406,7 +406,7 @@ QwtSplineLocal pchip(QwtSplineLocal::PChip);
 const QVector<QLineF> ctrl = pchip.bezierControlLines(points);  // n-1 cubics
 
 // office look with narrow-angle tension rules; flatten at half a pixel,
-// the same tolerance examples/2D/splineeditor uses
+// the same tolerance examples/gallery/2D/splineeditor uses
 QwtSplinePleasing pleasing;
 const QPolygonF flat = pleasing.polygon(points, 0.5);
 
@@ -454,6 +454,6 @@ QwtSpline 家族在工程实现上全部保持 $O(N)$：C2 的代价是一次（
 7. J. H. Ahlberg, E. N. Nilson, J. L. Walsh. *The Theory of Splines and Their Applications*. Academic Press, 1967：$5/384$ 与 $3/8$ 常数的出处。
 8. F. N. Fritsch, R. E. Carlson. "Monotone Piecewise Cubic Interpolation." *SIAM J. Numer. Anal.* 17(2), 1980：PChip 斜率规则。
 9. H. Akima. "A New Method of Interpolation and Smooth Curve Fitting Based on Local Procedures." *J. ACM* 17(4), 1970.
-10. QWT7 开发工具：`examples/2D/splineeditor`（交互式对比七种样条）、`tests/splineprof`（$10^7$ 点计时扫参，未接入 CMake）、`tests/splinetest`（边界条件一致性核对，未接入 CMake）。
+10. QWT7 开发工具：`examples/gallery/2D/splineeditor`（交互式对比七种样条）、`tests/splineprof`（$10^7$ 点计时扫参，未接入 CMake）、`tests/splinetest`（边界条件一致性核对，未接入 CMake）。
 
 *配套阅读：* [LTTB 降采样算法原理与 QWT7 的 MinMax 桶实现](curve-downsampling.md)：Fitted 输入折线的来源；[曲线渲染平滑：高斯卷积、Savitzky-Golay 回归与特征保护](curve-smoothing.md)：拟合之前的像素噪声移除；[多边形裁剪](polygon-clipping.md)：`ClipPolygons` 与拟合顺序；[实时流式渲染](realtime-streaming.md)：全量重拟合在流式场景的代价。

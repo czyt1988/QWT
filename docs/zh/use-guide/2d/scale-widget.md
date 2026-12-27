@@ -225,7 +225,7 @@ plot->axisWidget(QwtAxis::XBottom)->setTitlePlacement(QwtScaleWidget::TitleOutsi
 plot->setAxisTitlePlacement(QwtAxis::YLeft, QwtScaleWidget::TitleInside);
 ```
 
-效果（来自示例 `examples/2D/outsideTitle`；左：单 plot，右：带 parasite 层的多轴图，每层标题位于各自轴列的正下方）：
+效果（来自示例 `examples/gallery/2D/outsideTitle`；左：单 plot，右：带 parasite 层的多轴图，每层标题位于各自轴列的正下方）：
 
 ![outside-title](../../../assets/screenshots/outside-title.png)
 
@@ -275,7 +275,7 @@ plot->setAxisTitlePlacement(QwtAxis::YLeft, QwtScaleWidget::TitleInside);
 
 > **示例 — 相关示例**
 >
-> - 坐标轴交互：`examples/2D` 中多个示例
-> - 外置轴标题：`examples/2D/outsideTitle`
-> - 颜色条：`examples/2D/spectrogram`
+> - 坐标轴交互：`examples/gallery/2D` 中多个示例
+> - 外置轴标题：`examples/gallery/2D/outsideTitle`
+> - 颜色条：`examples/gallery/2D/spectrogram`
 > - 刻度演示：`playground/scaleengine`

@@ -199,7 +199,7 @@ arrow->setLegendIconSize(QSize(32, 16));
 
 > **示例 — 相关示例**
 >
-> - 箭头标注示例：`examples/2D/sinusplot`
+> - 箭头标注示例：`examples/gallery/2D/sinusplot`
 
 箭头标注的例子截图如下：
 

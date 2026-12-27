@@ -106,8 +106,8 @@ For selection criteria and measured data see the technical report [Raster vs. Op
 
 > **Example — Related examples**
 >
-> - `examples/2D/realtime` for real-time plotting with high data throughput
-> - `examples/2D/oscilloscope` for oscilloscope-style waveform display
+> - `examples/gallery/2D/realtime` for real-time plotting with high data throughput
+> - `examples/gallery/2D/oscilloscope` for oscilloscope-style waveform display
 
 Screenshots of real-time plotting and oscilloscope:
 

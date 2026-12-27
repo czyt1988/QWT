@@ -271,4 +271,4 @@ plot->replot();
 
 > **示例 — 相关示例**
 >
-> - 所有绘图示例都包含网格：`examples/2D/` 目录
+> - 所有绘图示例都包含网格：`examples/gallery/2D/` 目录

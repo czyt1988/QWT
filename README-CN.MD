@@ -303,7 +303,7 @@ Qwt 7：
 
 ![QwtFigure 保留式网格布局与可拖拽分隔线](./docs/assets/screenshots/figure-grid.png)
 
-具体可参见教程：[Figure 绘图容器](https://czyt1988.github.io/QWT/zh/use-guide/2d/figure-widget/)，以及 [`figureGrid`](./examples/2D/figureGrid) 示例。
+具体可参见教程：[Figure 绘图容器](https://czyt1988.github.io/QWT/zh/use-guide/2d/figure-widget/)，以及 [`figureGrid`](./examples/gallery/2D/figureGrid) 示例。
 
 ### 支持多坐标轴
 
@@ -381,7 +381,7 @@ plot->replot();
 
 ![ticks_inside](./docs/assets/screenshots/ticks_inside.png)
 
-具体可参见教程：[刻度朝内显示使用指南](https://czyt1988.github.io/QWT/zh/use-guide/2d/ticks-inside/)，示例代码位于 [`examples/2D/ticks_inside`](./examples/2D/ticks_inside)。
+具体可参见教程：[刻度朝内显示使用指南](https://czyt1988.github.io/QWT/zh/use-guide/2d/ticks-inside/)，示例代码位于 [`examples/gallery/2D/ticks_inside`](./examples/gallery/2D/ticks_inside)。
 
 ### Matplotlib 风格绘图接口（`QwtPyPlot`）
 
@@ -453,7 +453,7 @@ waterfall->setColorRange(0.0, 1.0);                    // 固定色标范围，�
 waterfall->pushTrace(frame);                           // QVector<double>
 ```
 
-交互与导出均为内置能力：左键拖动旋转、滚轮缩放、`Ctrl` + 左键拖动平移，`setMouseSpeed()` 调整拖动灵敏度，`setRollMouse()` 可指定滚转（roll）手势；位图通过 `savePixmap()` 导出，PDF/SVG 矢量图通过 gl2ps 导出。3D 绘图本身也是 widget，可以直接放进 `QwtFigure` 与 2D 绘图组合布局，[`examples/3D/figureSurface3D`](./examples/3D/figureSurface3D) 演示了 3D 曲面与 2D 截面曲线、时间序列曲线的联动。
+交互与导出均为内置能力：左键拖动旋转、滚轮缩放、`Ctrl` + 左键拖动平移，`setMouseSpeed()` 调整拖动灵敏度，`setRollMouse()` 可指定滚转（roll）手势；位图通过 `savePixmap()` 导出，PDF/SVG 矢量图通过 gl2ps 导出。3D 绘图本身也是 widget，可以直接放进 `QwtFigure` 与 2D 绘图组合布局，[`examples/gallery/3D/figureSurface3D`](./examples/gallery/3D/figureSurface3D) 演示了 3D 曲面与 2D 截面曲线、时间序列曲线的联动。
 
 具体可参见教程：[3D 绘图简介](https://czyt1988.github.io/QWT/zh/use-guide/3d/3d-plot/)，以及各 item 的专页：[3D 柱状图](https://czyt1988.github.io/QWT/zh/use-guide/3d/3d-bar-chart/)、[3D 线图](https://czyt1988.github.io/QWT/zh/use-guide/3d/3d-line-plot/)、[3D 瀑布图](https://czyt1988.github.io/QWT/zh/use-guide/3d/3d-waterfall/)。
 
@@ -552,106 +552,106 @@ target_link_libraries(${YOUR_APP_TARGET} PUBLIC qwt::core)
 ||||
 |:---:|:---:|:---:|
 |![Figure Widget](./docs/assets/picture/figure-scale-aligment.png)|![Simple Plot](./docs/assets/screenshots/simpleplot.png)|![Bar Chart - Grouped](./docs/assets/screenshots/BarChart-grouped.png)|
-|`examples/2D/figure`|`examples/2D/simpleplot`|`examples/2D/barchart`|
+|`examples/gallery/2D/figure`|`examples/gallery/2D/simpleplot`|`examples/gallery/2D/barchart`|
 
 ||||
 |:---:|:---:|:---:|
 |![Bar Chart - Stacked](./docs/assets/screenshots/BarChart-stacked.png)|![Scatter Plot](./docs/assets/screenshots/scatterplot.png)|![Curve Demo](./docs/assets/screenshots/curvedemo.png)|
-|`examples/2D/barchart`|`examples/2D/scatterplot`|`examples/2D/curvedemo`|
+|`examples/gallery/2D/barchart`|`examples/gallery/2D/scatterplot`|`examples/gallery/2D/curvedemo`|
 
 ### 实时可视化
 
 ||||
 |:---:|:---:|:---:|
 |![CPU Monitor](./docs/assets/screenshots/cpuplot.png)|![Real-Time Plot](./docs/assets/screenshots/realtime.png)|![Oscilloscope](./docs/assets/screenshots/oscilloscope.png)|
-|`examples/2D/cpuplot`|`examples/2D/realtime`|`examples/2D/oscilloscope`|
+|`examples/gallery/2D/cpuplot`|`examples/gallery/2D/realtime`|`examples/gallery/2D/oscilloscope`|
 
 ### 高级图表
 
 ||||
 |:---:|:---:|:---:|
 |![Polar Demo](./docs/assets/screenshots/polardemo.png)|![Spectrogram](./docs/assets/screenshots/spectrogram.png)|![Contour Spectrogram](./docs/assets/screenshots/spectrogram-contour.png)|
-|`examples/2D/polardemo`|`examples/2D/spectrogram`|`examples/2D/spectrogram`|
+|`examples/gallery/2D/polardemo`|`examples/gallery/2D/spectrogram`|`examples/gallery/2D/spectrogram`|
 
 ||||
 |:---:|:---:|:---:|
 |![Vector Field](./docs/assets/screenshots/vectorfield.png)|![Stock Chart](./docs/assets/screenshots/stockchart.png)|![Bode Plot](./docs/assets/screenshots/bode.png)|
-|`playground/vectorfield`|`examples/2D/stockchart`|`examples/2D/bode`|
+|`playground/vectorfield`|`examples/gallery/2D/stockchart`|`examples/gallery/2D/bode`|
 
 ||||
 |:---:|:---:|:---:|
 |![Tube Display](./docs/assets/screenshots/friedberg-tube.png)|![Plot Matrix](./docs/assets/screenshots/plotmatrix.png)|![Scale Engine](./docs/assets/screenshots/scaleengine.png)|
-|`examples/2D/friedberg`|`playground/plotmatrix`|`playground/scaleengine`|
+|`examples/gallery/2D/friedberg`|`playground/plotmatrix`|`playground/scaleengine`|
 
 ||||
 |:---:|:---:|:---:|
 |![Rescaler](./docs/assets/screenshots/rescaler.png)|![Graphics Scale](./docs/assets/screenshots/graphicscale.png)|![Spline Editor](./docs/assets/screenshots/splineeditor.png)|
-|`playground/rescaler`|`playground/graphicscale`|`examples/2D/splineeditor`|
+|`playground/rescaler`|`playground/graphicscale`|`examples/gallery/2D/splineeditor`|
 
 ||||
 |:---:|:---:|:---:|
 |![Ticks Inside](./docs/assets/screenshots/ticks_inside.png)|![Box Chart](./docs/assets/screenshots/BoxChart.png)|![Parasite Plot](./docs/assets/screenshots/parasite-plot.png)|
-|`examples/2D/ticks_inside`|`examples/2D/boxchart`|`examples/2D/parasitePlot`|
+|`examples/gallery/2D/ticks_inside`|`examples/gallery/2D/boxchart`|`examples/gallery/2D/parasitePlot`|
 
 ||||
 |:---:|:---:|:---:|
 |![System Info](./docs/assets/screenshots/sysinfo.png)|![Distro Watch](./docs/assets/screenshots/distrowatch.png)|![Raster View 1](./docs/assets/screenshots/rasterview-1.png)|
-|`examples/2D/sysinfo`|`examples/2D/distrowatch`|`examples/2D/rasterview`|
+|`examples/gallery/2D/sysinfo`|`examples/gallery/2D/distrowatch`|`examples/gallery/2D/rasterview`|
 
 ||||
 |:---:|:---:|:---:|
 |![Raster View 2](./docs/assets/screenshots/rasterview-2.png)|![SVG Map](./docs/assets/screenshots/svgmap.png)|![Item Editor](./docs/assets/screenshots/itemeditor.png)|
-|`examples/2D/rasterview`|`playground/svgmap`|`examples/2D/itemeditor`|
+|`examples/gallery/2D/rasterview`|`playground/svgmap`|`examples/gallery/2D/itemeditor`|
 
 ||||
 |:---:|:---:|:---:|
 |![保留式网格布局](./docs/assets/screenshots/figure-grid.png)|||
-|`examples/2D/figureGrid`|||
+|`examples/gallery/2D/figureGrid`|||
 
 ### 3D 可视化
 
 ||||
 |:---:|:---:|:---:|
 |![Comprehensive 3D Demo](./docs/assets/screenshots-3D/simpleplot3D.png)|![3D Bar Chart](./docs/assets/screenshots-3D/bar3D.png)|![3D Line Plot](./docs/assets/screenshots-3D/line3D.png)|
-|`examples/3D/qwtplot3d`|`examples/3D/bar3D`|`examples/3D/line3D`|
+|`examples/gallery/3D/qwtplot3d`|`examples/gallery/3D/bar3D`|`examples/gallery/3D/line3D`|
 
 ||||
 |:---:|:---:|:---:|
 |![3D Waterfall](./docs/assets/screenshots-3D/waterfall3D.png)|![3D Waterfall - Wireframe](./docs/assets/screenshots-3D/waterfall3D-2.png)|![3D Surface in a Figure](./docs/assets/screenshots-3D/figureSurface3D.png)|
-|`examples/3D/waterfall3D`|`examples/3D/waterfall3D --style 2`|`examples/3D/figureSurface3D`|
+|`examples/gallery/3D/waterfall3D`|`examples/gallery/3D/waterfall3D --style 2`|`examples/gallery/3D/figureSurface3D`|
 
 ### 动态演示
 
 ||||
 |:---:|:---:|:---:|
 |![Animated Demo](./docs/assets/screenshots/animated.png)|![Curve Tracker](./docs/assets/screenshots/curvetracker.png)|![Refresh Test](./docs/assets/screenshots/refreshtest.png)|
-|`examples/2D/animation`|`playground/curvetracker`|`examples/2D/refreshtest`|
+|`examples/gallery/2D/animation`|`playground/curvetracker`|`examples/gallery/2D/refreshtest`|
 
 ### 样式与符号
 
 ||||
 |:---:|:---:|:---:|
 |![Legends Demo](./docs/assets/screenshots/legends.png)|![Symbols Demo](./docs/assets/screenshots/symbols.png)|![Shape Rendering](./docs/assets/screenshots/shapes.png)|
-|`examples/2D/legends`|`playground/symbols`|`playground/shapes`|
+|`examples/gallery/2D/legends`|`playground/symbols`|`playground/shapes`|
 
 ### 控件
 
 ||||
 |:---:|:---:|:---:|
 |![Dial Controls](./docs/assets/screenshots/controls-dial.png)|![Knob Controls](./docs/assets/screenshots/controls-knob.png)|![Slider Controls](./docs/assets/screenshots/controls-sliders.png)|
-|`examples/2D/controls`|`examples/2D/controls`|`examples/2D/controls`|
+|`examples/gallery/2D/controls`|`examples/gallery/2D/controls`|`examples/gallery/2D/controls`|
 
 ||||
 |:---:|:---:|:---:|
 |![Wheel & Thermo](./docs/assets/screenshots/controls-wheel-thermo.png)|![Radio Buttons](./docs/assets/screenshots/radio.png)|![Time Scale Demo](./docs/assets/screenshots/timescale.png)|
-|`examples/2D/controls`|`examples/2D/radio`|`playground/timescale`|
+|`examples/gallery/2D/controls`|`examples/gallery/2D/radio`|`playground/timescale`|
 
 ### 仪表盘
 
 ||||
 |:---:|:---:|:---:|
 |![Compass Dial](./docs/assets/screenshots/dials-compass.png)|![Cockpit Dials](./docs/assets/screenshots/dials-cockpit.png)||
-|`examples/2D/dials`|`examples/2D/dials`||
+|`examples/gallery/2D/dials`|`examples/gallery/2D/dials`||
 
 ## 路线图与进度
 

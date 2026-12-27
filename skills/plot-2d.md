@@ -10,14 +10,14 @@
 1. **坐标轴用 `QwtAxisId`（Position + 序号），不是 int**：`QwtAxis::XBottom/YLeft/XTop/YRight`；
    旧枚举 `QwtPlot::yLeft` 等仍通过 `QWT_AXIS_COMPAT` 兼容。API 形如
    `setAxisScale(QwtAxis::XBottom, ...)` / `enableAxis(QwtAxis::YRight)`。
-   参考 `examples/2D/parasitePlot`（多轴）与 `docs/use-guide/parasite-axes.md`。
+   参考 `examples/gallery/2D/parasitePlot`（多轴）与 `docs/use-guide/parasite-axes.md`。
 2. **画布是 `QwtPlotCanvas`（QWidget）**：`plot->canvas()`；
    透明画布 `QwtPlotTransparentCanvas`、OpenGL 画布 `QwtPlotGLCanvas` /
-   `QwtPlotOpenGLCanvas`（示例 `examples/2D/animation`、`refreshtest`，文档 `opengl.md`）。
+   `QwtPlotOpenGLCanvas`（示例 `examples/gallery/2D/animation`、`refreshtest`，文档 `opengl.md`）。
 3. **所有"画的东西"都是 `QwtPlotItem`**，通过 `item->attach(plot)` 挂载。
    ⚠ `QwtPlotItem` **不是 QObject**，没有信号槽——详见 `gotchas.md`。
 
-从零开始的最短路径：`examples/2D/simpleplot`（最小可运行）+ `docs/use-guide/first-plot.md`。
+从零开始的最短路径：`examples/gallery/2D/simpleplot`（最小可运行）+ `docs/use-guide/first-plot.md`。
 
 ## PlotItem 家族：要画什么，读哪个文件、抄哪个示例
 
@@ -87,7 +87,7 @@
 
 ## 建议的阅读顺序（接到"用 Qwt 画个 XX 图"的任务时）
 
-1. `examples/2D/simpleplot/main.cpp` —— 建立最小骨架（plot → item → attach → show）。
+1. `examples/gallery/2D/simpleplot/main.cpp` —— 建立最小骨架（plot → item → attach → show）。
 2. 在上表找到离任务最近的示例，读它的 `Plot.h/Plot.cpp`（不是 `main.cpp`）。
 3. 对照 `docs/use-guide/<对应文档>.md`（中文版在 `docs/zh/use-guide/`）确认 API 全貌。
 4. 仍不确定某个 setter 语义时，直接读 `src/plot/qwt_plot_*.h` 的头文件注释——
