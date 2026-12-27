@@ -49,7 +49,7 @@ public:
 
 ## Usage
 
-The vector field example is located at: `playground/vectorfield`. Screenshot below:
+The vector field example is located at: `examples/gallery/2D/vectorfield`. Screenshot below:
 
 ![Vector Field](../../assets/screenshots/vectorfield.png)
 
@@ -182,4 +182,4 @@ vectorField->setMagnitudeRange(QwtInterval(0.0, 2.0));
 
 > **Example — Related Examples**
 >
-> - Vector field demo: `playground/vectorfield`
+> - Vector field demo: `examples/gallery/2D/vectorfield`

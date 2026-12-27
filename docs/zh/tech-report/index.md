@@ -61,7 +61,7 @@ QWT 技术报告面向希望深入理解库内部原理的开发者，按学术�
 |------|------|----------|----------|
 | [QwtSpline 样条家族](spline-family.md) | 六种参数化增量公式与仿射等价性、矩法三对角推导与 O(h⁴)/O(h²) 收敛阶实测、弦长参数化起环机理、Fitted 属性的渲染代价 | `src/plot/qwt_spline*` | `examples/gallery/2D/splineeditor`、`tests/splineprof` |
 | [多边形裁剪算法（QwtClipper）](polygon-clipping.md) | Sutherland–Hodgman 逐函数算法识别与正确性证明、平移/缩放顶点放大率实测、退化输入行为矩阵（2337 组 C++ 位级交叉验证） | `src/core/qwt_clipper.*` | `examples/gallery/2D/animation` |
-| [刻度引擎的"漂亮数字"算法](scale-engine.md) | {1,2,5} 步长基准集合的十进对偶闭包唯一性与 minimax 差距、线性/对数/日期三引擎剖析、日期刻度八级回退决策树（3013 组 C++ 交叉验证） | `src/core/qwt_scale_engine.*`、`src/plot/qwt_date_scale_engine.*` | `examples/gallery/2D/bode`、`examples/gallery/2D/stockchart` |
+| [刻度引擎的"漂亮数字"算法](scale-engine.md) | {1,2,5} 步长基准集合的十进对偶闭包唯一性与 minimax 差距、线性/对数/日期三引擎剖析、日期刻度八级回退决策树（3013 组 C++ 交叉验证） | `src/core/qwt_scale_engine.*`、`src/plot/qwt_date_scale_engine.*` | `examples/gallery/2D/scaleengine`、`examples/gallery/2D/timescale`、`examples/gallery/2D/bode`、`examples/gallery/2D/stockchart` |
 | [箱线图统计量的分位数算法](boxplot-quantiles.md) | QwtBoxStatisticsCalculator 的 R-7 分位数身份判定（34,440 探针零失配）、九种 R 型定义的差异与衰减规律、1.5×IQR 离群判定敏感性与小样本病态 | `src/core/qwt_box_statistics.*` | `examples/gallery/2D/boxchart` |
 | [科学 Colormap 的色彩科学评估](colormap-color-science.md) | 22 种预设的 CIEDE2000 感知均匀性、亮度单调性、色觉缺陷模拟下的可区分性评测与场景化选择指南 | `src/core/qwt_colormap_preset.*`、`src/core/qwt_colormap.*` | `examples/gallery/2D/colormap` |
 

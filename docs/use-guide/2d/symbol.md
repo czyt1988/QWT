@@ -35,7 +35,7 @@ Predefined shapes include ellipse, rectangle, diamond, triangle and cross, and a
 
 ## Usage
 
-The symbol demo is located at: `playground/symbols`. Screenshot:
+The symbol demo is located at: `examples/gallery/2D/symbols`. Screenshot:
 
 ![Symbols Demo](../../assets/screenshots/symbols.png)
 
@@ -230,4 +230,4 @@ symbol->setPen(Qt::NoPen);
 
 > **Example — Related Examples**
 >
-> - Symbol demo: `playground/symbols`
+> - Symbol demo: `examples/gallery/2D/symbols`

@@ -35,7 +35,7 @@
 
 ## 使用方法
 
-符号演示的例子位于:`playground/symbols`，例子截图如下：
+符号演示的例子位于:`examples/gallery/2D/symbols`，例子截图如下：
 
 ![Symbols Demo](../../../assets/screenshots/symbols.png)
 
@@ -229,4 +229,4 @@ symbol->setPen(Qt::NoPen);
 
 > **示例 — 相关示例**
 >
-> - 符号演示：`playground/symbols`
+> - 符号演示：`examples/gallery/2D/symbols`

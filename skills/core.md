@@ -39,7 +39,7 @@
 - **对数轴刻度不好看/想自动刻度** → `src/core/qwt_scale_engine.h`（`QwtScaleEngine` 及
   Linear/Log 子类，core 里没有日期引擎）；对照组示例 `examples/gallery/2D/bode`（对数轴）。
   日期时间轴在 2D 侧：`src/plot/qwt_date_scale_engine.h` + `qwt_date_scale_draw.h`，
-  示例 `playground/timescale`、文档 `docs/use-guide/scale-engine.md`。
+  示例 `examples/gallery/2D/timescale`、文档 `docs/use-guide/scale-engine.md`。
 - **Qt5/Qt6 兼容 bug（鼠标坐标偏、滚轮方向反）** → 一律改用
   `qwt::compat::eventPos()` / `qwt::compat::wheelEventDelta()`，见 `qwt_qt5qt6_compat.hpp`。
 - **曲线平滑/降采样算法** → 平滑在 2D 侧（`src/plot/qwt_curve_smoothing.h`，

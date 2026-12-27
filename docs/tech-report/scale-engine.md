@@ -442,7 +442,7 @@ public:
 
 ### 8.4 Example path erratum
 
-The topic roadmap once listed `examples/gallery/2D/scaleengine`; that directory does not exist in the current repository. The real scale/time-axis examples are `examples/gallery/2D/bode` (log), `examples/gallery/2D/stockchart` (date + a custom `QwtDateScaleDraw` subclass) and `examples/gallery/2D/cpuplot` (real-time scrolling time axis). All example references follow these three.
+The interactive scale examples are `examples/gallery/2D/scaleengine` (axis transformations applied to a plot) and `examples/gallery/2D/timescale` (date/time axes with engine limits). Further scale/time-axis examples are `examples/gallery/2D/bode` (log), `examples/gallery/2D/stockchart` (date + a custom `QwtDateScaleDraw` subclass) and `examples/gallery/2D/cpuplot` (real-time scrolling time axis).
 
 ## 9. Summary
 

@@ -142,7 +142,7 @@ shapeItem->setBrush(QBrush(Qt::yellow, Qt::FDiagPattern));  // Diagonal line fil
 
 > **Example — Related Examples**
 >
-> - Shape demo: `playground/shapes`
+> - Shape demo: `examples/gallery/2D/shapes`
 
 Screenshot of the shape demo:
 

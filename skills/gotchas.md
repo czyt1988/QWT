@@ -61,7 +61,7 @@ GL/透明变体；3D 全面重构为 Plot+Item）。**拿不准就打开对应�
   但**直接改外部缓冲区**再期望画面更新是不行的，要重新 `setRawSamples` 或调 `itemChanged()`。
 - `QwtPlot::autoReplot`（默认 true）控制是否自动重画；高频实时场景示例里常见
   临时 `setAutoReplot(false)` + 手动 `replot()`，别把这当成"不需要通知"。
-- 数据范围变了想让轴自动缩：`QwtPlotRescaler`（`playground/rescaler`），
+- 数据范围变了想让轴自动缩：`QwtPlotRescaler`（`examples/gallery/2D/rescaler`），
   不要手写 `setAxisScale` + 遍历。
 
 ## 6. 3D 模块的三个专属坑
@@ -96,7 +96,7 @@ GL/透明变体；3D 全面重构为 Plot+Item）。**拿不准就打开对应�
   返回非零退出码——这是**已知失败**，不代表你的改动有问题；判断成败看 qwt 主库目标。
 - 声称"编译通过"前必须真的跑过构建；验证渲染相关改动的回路是运行
   `examples/gallery/2D/` 或 `examples/gallery/3D/` 下最接近的示例，而不是空想。
-- `playground/` 是实验代码，**不是 API 范本**；要抄写法抄 `examples/`。
+- 其余 `playground/` 实验代码**不是 API 范本**；要抄写法抄 `examples/`。
 
 ## 10. 日志、指针、小细节
 

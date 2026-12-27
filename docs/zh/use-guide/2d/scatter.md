@@ -275,5 +275,5 @@ scatter->setSymbol(customSymbol);
 > **示例 — 相关示例**
 >
 > - 散点图：`examples/gallery/2D/scatterplot`
-> - 符号演示：`playground/symbols`
+> - 符号演示：`examples/gallery/2D/symbols`
 > - 曲线样式：`examples/gallery/2D/curvedemo`

@@ -278,4 +278,4 @@ plot->setAxisTitlePlacement(QwtAxis::YLeft, QwtScaleWidget::TitleInside);
 > - 坐标轴交互：`examples/gallery/2D` 中多个示例
 > - 外置轴标题：`examples/gallery/2D/outsideTitle`
 > - 颜色条：`examples/gallery/2D/spectrogram`
-> - 刻度演示：`playground/scaleengine`
+> - 刻度演示：`examples/gallery/2D/scaleengine`

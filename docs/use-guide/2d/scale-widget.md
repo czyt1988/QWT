@@ -278,4 +278,4 @@ Behavior notes
 > - Axis interaction: Multiple examples in `examples/gallery/2D`
 > - Outside axis titles: `examples/gallery/2D/outsideTitle`
 > - Color bar: `examples/gallery/2D/spectrogram`
-> - Tick demo: `playground/scaleengine`
+> - Tick demo: `examples/gallery/2D/scaleengine`

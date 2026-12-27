@@ -65,7 +65,8 @@ The screenshot command line and the regeneration workflow are documented in
   remain independent executables.
 - `examples/staticExample` and `examples/qmakeExample` demonstrate build and
   deployment integration rather than a visual example.
-- `playground/` experiments are not part of the examples build.
+- `playground/` keeps the remaining experiments that have not been ported to the
+  gallery; they are not part of the examples build.
 
 ## Add a page
 

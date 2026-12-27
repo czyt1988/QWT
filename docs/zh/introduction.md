@@ -137,7 +137,7 @@ auto* curve = new QwtPlotCurve("Data");
   `examples/gallery/2D/spectrogram`
 
 - ![Vector Field](../assets/screenshots/vectorfield.png)
-  `playground/vectorfield`
+  `examples/gallery/2D/vectorfield`
 
 - ![Stock Chart](../assets/screenshots/stockchart.png)
   `examples/gallery/2D/stockchart`
@@ -152,10 +152,10 @@ auto* curve = new QwtPlotCurve("Data");
   `examples/gallery/2D/bode`
 
 - ![Shapes](../assets/screenshots/shapes.png)
-  `playground/shapes`
+  `examples/gallery/2D/shapes`
 
 - ![Scale Engine](../assets/screenshots/scaleengine.png)
-  `playground/scaleengine`
+  `examples/gallery/2D/scaleengine`
 
 - ![PyPlot](../assets/screenshots/pyplot.png)
   `examples/gallery/2D/pyplot`
@@ -194,22 +194,22 @@ auto* curve = new QwtPlotCurve("Data");
   `examples/gallery/2D/tvplot`
 
 - ![Curve Tracker](../assets/screenshots/curvetracker.png)
-  `playground/curvetracker`
+  `examples/gallery/2D/curvetracker`
 
 - ![Graphic Scale](../assets/screenshots/graphicscale.png)
   `playground/graphicscale`
 
 - ![Plot Matrix](../assets/screenshots/plotmatrix.png)
-  `playground/plotmatrix`
+  `examples/gallery/2D/plotmatrix`
 
 - ![Rescaler](../assets/screenshots/rescaler.png)
-  `playground/rescaler`
+  `examples/gallery/2D/rescaler`
 
 - ![SVG Map](../assets/screenshots/svgmap.png)
   `playground/svgmap`
 
 - ![Time Scale](../assets/screenshots/timescale.png)
-  `playground/timescale`
+  `examples/gallery/2D/timescale`
 
 </div>
 

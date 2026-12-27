@@ -7,6 +7,7 @@
     - Each page is registered from its `qwt_example_page.cpp` via `QWT_EXAMPLE_PAGE` (factory, feature requirements, optional screenshot-variant and headless handlers). The gallery is built by `QWT_CONFIG_BUILD_EXAMPLE`; `nanperf` and `refreshtest` stay standalone diagnostics. See `examples/README.md` and `examples/SCREENSHOTS.md`.
     - The gallery now owns its complete source tree below `examples/gallery/`: the page directories are in `examples/gallery/2D` and `examples/gallery/3D`, and the shared helpers and icons are in `examples/gallery/common`. Only `gallery`, `staticExample` and `qmakeExample` remain as top-level example folders, and the source paths reported by `qwt_examples` point to the new locations.
     - Screenshot generation now drives `qwt_examples --page <id>` and keeps the manifest, `-Only` filters and variant protocol. `colormap` exports via `--colormap-export`, the downsampling demo via `--downsample-batch`, and `waterfall3D` keeps `--selftest`/`--fps`.
+    - The `curvetracker`, `plotmatrix`, `rescaler`, `scaleengine`, `shapes`, `symbols`, `timescale` and `vectorfield` playground experiments are now gallery pages under `examples/gallery/2D`. They are grouped into `Editing & Interaction`, the new `Axes & Scales` and `Shapes & Symbols` categories, and `Data & Analysis`; their screenshots are regenerated from the manifest instead of being skipped.
 
 - **Amalgamated sources can now be included module by module**
     - `src-amalgamate/modules/` provides three independent pairs: `QwtCore.h/.cpp`, `QwtPlot2D.h/.cpp` (including widgets), and `QwtPlot3D.h/.cpp`. Projects using only 2D can leave out the 3D pair; projects using only 3D do not need the 2D/widgets pair.
@@ -17,6 +18,7 @@
 
 - **Per-example executables replaced by the gallery**
     - The old standalone example targets (`BoxChart`, `bode`, `sinusplot`, `qwtplot3D`, ...) and their per-directory `main.cpp`/`CMakeLists.txt` are removed. Launch `qwt_examples --page <id>` instead; the page ids are listed by `qwt_examples --list-pages`. `nanperf` and `refreshtest` remain standalone diagnostic executables.
+    - The eight migrated playground plotting targets (`curvetracker`, `plotmatrix`, `rescaler`, `scaleengine`, `shapes`, `symbols`, `timescale`, `vectorfield`) and their qmake/CMake project files are removed too; use `qwt_examples --page 2d/<name>`. The remaining playground experiments stay outside the examples build.
 
 - **Benchmarks moved to a standalone repository; QIm dependency and benchmark build options removed**
     - `examples/bench` (`chartbench` and `renderbench`), the QIm git submodule, the four-library comparison report (`docs/tech-report/plot-library-benchmark*.md`) and its raw data, figures and analysis scripts (`docs/assets/bench/`) moved to [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark). The old report URLs remain as migration summaries pointing there.

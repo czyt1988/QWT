@@ -238,7 +238,7 @@ cmake --build build --config Release --target qwt_examples
 页面注册、命令行参数与模块要求见[示例图库指南](./examples/README.md)，
 重新生成文档截图见[截图工作流](./examples/SCREENSHOTS.md)。
 `nanperf`、`refreshtest` 仍为独立的诊断程序；静态/qmake 集成示例和
-playground 实验不属于图库。
+其余 playground 实验不属于图库。
 
 ### 基准程序
 
@@ -576,17 +576,17 @@ target_link_libraries(${YOUR_APP_TARGET} PUBLIC qwt::core)
 ||||
 |:---:|:---:|:---:|
 |![Vector Field](./docs/assets/screenshots/vectorfield.png)|![Stock Chart](./docs/assets/screenshots/stockchart.png)|![Bode Plot](./docs/assets/screenshots/bode.png)|
-|`playground/vectorfield`|`examples/gallery/2D/stockchart`|`examples/gallery/2D/bode`|
+|`examples/gallery/2D/vectorfield`|`examples/gallery/2D/stockchart`|`examples/gallery/2D/bode`|
 
 ||||
 |:---:|:---:|:---:|
 |![Tube Display](./docs/assets/screenshots/friedberg-tube.png)|![Plot Matrix](./docs/assets/screenshots/plotmatrix.png)|![Scale Engine](./docs/assets/screenshots/scaleengine.png)|
-|`examples/gallery/2D/friedberg`|`playground/plotmatrix`|`playground/scaleengine`|
+|`examples/gallery/2D/friedberg`|`examples/gallery/2D/plotmatrix`|`examples/gallery/2D/scaleengine`|
 
 ||||
 |:---:|:---:|:---:|
 |![Rescaler](./docs/assets/screenshots/rescaler.png)|![Graphics Scale](./docs/assets/screenshots/graphicscale.png)|![Spline Editor](./docs/assets/screenshots/splineeditor.png)|
-|`playground/rescaler`|`playground/graphicscale`|`examples/gallery/2D/splineeditor`|
+|`examples/gallery/2D/rescaler`|`playground/graphicscale`|`examples/gallery/2D/splineeditor`|
 
 ||||
 |:---:|:---:|:---:|
@@ -625,14 +625,14 @@ target_link_libraries(${YOUR_APP_TARGET} PUBLIC qwt::core)
 ||||
 |:---:|:---:|:---:|
 |![Animated Demo](./docs/assets/screenshots/animated.png)|![Curve Tracker](./docs/assets/screenshots/curvetracker.png)|![Refresh Test](./docs/assets/screenshots/refreshtest.png)|
-|`examples/gallery/2D/animation`|`playground/curvetracker`|`examples/gallery/2D/refreshtest`|
+|`examples/gallery/2D/animation`|`examples/gallery/2D/curvetracker`|`examples/gallery/2D/refreshtest`|
 
 ### 样式与符号
 
 ||||
 |:---:|:---:|:---:|
 |![Legends Demo](./docs/assets/screenshots/legends.png)|![Symbols Demo](./docs/assets/screenshots/symbols.png)|![Shape Rendering](./docs/assets/screenshots/shapes.png)|
-|`examples/gallery/2D/legends`|`playground/symbols`|`playground/shapes`|
+|`examples/gallery/2D/legends`|`examples/gallery/2D/symbols`|`examples/gallery/2D/shapes`|
 
 ### 控件
 
@@ -644,7 +644,7 @@ target_link_libraries(${YOUR_APP_TARGET} PUBLIC qwt::core)
 ||||
 |:---:|:---:|:---:|
 |![Wheel & Thermo](./docs/assets/screenshots/controls-wheel-thermo.png)|![Radio Buttons](./docs/assets/screenshots/radio.png)|![Time Scale Demo](./docs/assets/screenshots/timescale.png)|
-|`examples/gallery/2D/controls`|`examples/gallery/2D/radio`|`playground/timescale`|
+|`examples/gallery/2D/controls`|`examples/gallery/2D/radio`|`examples/gallery/2D/timescale`|
 
 ### 仪表盘
 

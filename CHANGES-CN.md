@@ -7,6 +7,7 @@
     - 每个页面在 `qwt_example_page.cpp` 中通过 `QWT_EXAMPLE_PAGE` 注册（工厂、模块要求、可选的截图变体与 headless 处理器）。图库由 `QWT_CONFIG_BUILD_EXAMPLE` 构建；`nanperf` 与 `refreshtest` 保持为独立诊断程序。详见 `examples/README.md` 与 `examples/SCREENSHOTS.md`。
     - 图库现在完整拥有 `examples/gallery/` 下的源码树：页面目录位于 `examples/gallery/2D` 与 `examples/gallery/3D`，共享辅助代码与图标位于 `examples/gallery/common`。顶层示例文件夹只保留 `gallery`、`staticExample` 和 `qmakeExample`，`qwt_examples` 显示的源码路径也指向新位置。
     - 截图生成改为驱动 `qwt_examples --page <id>`，保留 manifest、`-Only` 过滤与变体协议；`colormap` 通过 `--colormap-export` 导出，降采样演示通过 `--downsample-batch` 导出，`waterfall3D` 保留 `--selftest`/`--fps`。
+    - `playground` 中的 `curvetracker`、`plotmatrix`、`rescaler`、`scaleengine`、`shapes`、`symbols`、`timescale` 与 `vectorfield` 实验已迁移为 `examples/gallery/2D` 下的图库页面，分别归入 `Editing & Interaction`、新增的 `Axes & Scales` 与 `Shapes & Symbols` 分类以及 `Data & Analysis`；它们的截图改由清单统一生成，不再跳过。
 
 - **合并文件现在可以按模块选择引入**
     - `src-amalgamate/modules/` 提供三组独立文件：`QwtCore.h/.cpp`、`QwtPlot2D.h/.cpp`（包含 widgets）和 `QwtPlot3D.h/.cpp`。只使用 2D 的工程可以不引入 3D；只使用 3D 的工程不需要 2D 和 widgets。
@@ -17,6 +18,7 @@
 
 - **独立示例程序合并为图库**
     - 原有独立示例目标（`BoxChart`、`bode`、`sinusplot`、`qwtplot3D` 等）及各自的 `main.cpp`/`CMakeLists.txt` 已移除。请改用 `qwt_examples --page <id>`，页面 id 可通过 `qwt_examples --list-pages` 查看。`nanperf` 与 `refreshtest` 仍为独立诊断程序。
+    - 从 playground 迁移的八个绘图目标（`curvetracker`、`plotmatrix`、`rescaler`、`scaleengine`、`shapes`、`symbols`、`timescale`、`vectorfield`）及其 qmake/CMake 工程文件也一并移除，请改用 `qwt_examples --page 2d/<name>`。其余 playground 实验仍不属于示例构建。
 
 - **基准程序迁出为独立仓库；移除 QIm 依赖与基准构建选项**
     - `examples/bench`（`chartbench` 与 `renderbench`）、QIm git 子模块、四库绘图性能对比报告（`docs/tech-report/plot-library-benchmark*.md`）及其原始数据、插图与分析脚本（`docs/assets/bench/`）已迁移到独立仓库 [qt-plot-benchmark](https://github.com/czyt1988/qt-plot-benchmark)。旧报告 URL 保留为迁移摘要页并指向新仓库。

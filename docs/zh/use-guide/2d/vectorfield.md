@@ -49,7 +49,7 @@ public:
 
 ## 使用方法
 
-向量场的例子位于:`playground/vectorfield`，例子截图如下：
+向量场的例子位于:`examples/gallery/2D/vectorfield`，例子截图如下：
 
 ![Vector Field](../../../assets/screenshots/vectorfield.png)
 
@@ -182,4 +182,4 @@ vectorField->setMagnitudeRange(QwtInterval(0.0, 2.0));
 
 > **示例 — 相关示例**
 >
-> - 向量场演示：`playground/vectorfield`
+> - 向量场演示：`examples/gallery/2D/vectorfield`

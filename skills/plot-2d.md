@@ -36,7 +36,7 @@
 | 交易/K线曲线 | `QwtPlotTradingCurve` `qwt_plot_tradingcurve.h` | `stockchart` | `tradingcurve.md` |
 | 区间曲线（误差棒） | `QwtPlotIntervalCurve` `qwt_plot_intervalcurve.h` | `friedberg` | `intervalcurve.md` |
 | 散点图 | `QwtPlotCurve` + `QwtSymbol::Ellipse`/`XCross` | `scatterplot` | `scatter.md` |
-| 矢量场/风向 | `QwtPlotVectorField` `qwt_plot_vectorfield.h` | `parasitePlot`、`playground/vectorfield` | `vectorfield.md` |
+| 矢量场/风向 | `QwtPlotVectorField` `qwt_plot_vectorfield.h` | `parasitePlot`、`examples/gallery/2D/vectorfield` | `vectorfield.md` |
 | 图形标注（矩形/椭圆/路径） | `QwtPlotShapeItem` `qwt_plot_shapeitem.h` | `itemeditor`（含交互编辑） | `shapeitem.md` |
 | 图片/图标 | `QwtPlotGraphicItem`、`QwtPlotSvgItem` | —（看头文件 usage + `qwt_graphic.h`） | — |
 | 文字标注 | `QwtPlotTextLabel` `qwt_plot_textlabel.h` | — | `textlabel.md` |
@@ -60,7 +60,7 @@
 | 鼠标拾取值/最近点 | `QwtPlotPicker` / `QwtPlotSeriesDataPicker`（含 `...Group` 版多曲线联动） | `scatterplot`、`stockchart`、`figure` |
 | 自定义拾取状态机 | `QwtPickerMachine` `qwt_picker_machine.h`；事件键位 `QwtEventPattern` | 文档 `picker-state-machine.md`、`pick-value.md` |
 | 轴上滚轮滚动 | `QwtPlotAxisWheelInteraction` | 文档 `scale-builtin-action.md` |
-| 数据范围变化自动重算轴 | `QwtPlotRescaler` `qwt_plot_rescaler.h` | `playground/rescaler` |
+| 数据范围变化自动重算轴 | `QwtPlotRescaler` `qwt_plot_rescaler.h` | `examples/gallery/2D/rescaler` |
 | 轴事件统一分发 | `QwtPlotScaleEventDispatcher` | — |
 
 拾取器是"挂在 canvas 上的 QObject 事件过滤器"，所以才需要
@@ -69,7 +69,7 @@
 ## 刻度、网格、样式、导出
 
 - **刻度**：`QwtScaleDraw`（`src/plot/qwt_scale_draw.h`）+ `QwtScaleWidget`（轴本体）；
-  日期轴 `QwtDateScaleDraw/QwtDateScaleEngine`（示例 `playground/timescale`）；
+  日期轴 `QwtDateScaleDraw/QwtDateScaleEngine`（示例 `examples/gallery/2D/timescale`）；
   刻度内嵌 `ticks_inside` 示例；文档 `scale-widget.md` / `scale-engine.md`。
 - **网格**：`QwtPlotGrid` `qwt_plot_grid.h`，文档 `grid.md`。
 - **文字/富文本**：`QwtText` `qwt_text.h`（跨引擎渲染），`QwtTextLabel`（独立控件版）。

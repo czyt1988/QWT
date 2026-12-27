@@ -442,7 +442,7 @@ public:
 
 ### 8.4 示例路径勘误
 
-选题路线图曾列 `examples/gallery/2D/scaleengine`，该目录在当前仓库不存在；刻度/时间轴的真实示例是 `examples/gallery/2D/bode`（对数）、`examples/gallery/2D/stockchart`（日期 + 自定义 `QwtDateScaleDraw` 子类）、`examples/gallery/2D/cpuplot`（时间轴实时滚动）。所有示例引用以这三个为准。
+刻度变换的交互式示例是 `examples/gallery/2D/scaleengine`（把坐标轴变换应用到绘图）和 `examples/gallery/2D/timescale`（带引擎限制的日期/时间轴）；其他刻度/时间轴示例包括 `examples/gallery/2D/bode`（对数）、`examples/gallery/2D/stockchart`（日期 + 自定义 `QwtDateScaleDraw` 子类）和 `examples/gallery/2D/cpuplot`（时间轴实时滚动）。
 
 ## 9. 小结
 

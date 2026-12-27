@@ -57,7 +57,7 @@ src/
 examples/
   2D/           按功能分类的示例（曲线、动画、实时、频谱图、极坐标、PyPlot、样式表…）
   3D/           bar3D、line3D、qwtplot3d、figureSurface3D
-playground/     实验性代码（vectorfield、plotmatrix、curvetracker…），不是稳定 API 范本
+playground/     其余实验性代码（graphicscale、svgmap、布局复现程序），不是稳定 API 范本
 tests/          Qt Test 单元测试，构建需 -DQWT_CONFIG_BUILD_TESTS=ON
 docs/
   use-guide/    英文使用指南（按功能一篇，如 curve.md / spectrogram.md / zoomer.md）

@@ -35,7 +35,7 @@ cmake --build build --target update-screenshots
 - 截图时窗口会短暂弹出，运行期间不要移动鼠标或切换窗口。
 - 脚本强制 `QT_SCREEN_SCALE_FACTORS=1`，与桌面缩放无关。
 - 失败的条目不会破坏旧截图（先写临时文件，成功后才替换）。
-- GIF 动图、playground 例子的截图不在本脚本范围内，原因见
+- GIF 动图、尚未迁移的 playground 例子的截图不在本脚本范围内，原因见
   `screenshots-manifest.json` 的 `skipped` 段。
 
 ## 统一入口

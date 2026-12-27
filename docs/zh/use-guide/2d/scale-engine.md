@@ -210,7 +210,7 @@ plot->setAxisScaleDiv(QwtAxis::XBottom, scaleDiv);
 
 > **示例 — 相关示例**
 >
-> - 刻度引擎演示：`playground/scaleengine`
+> - 刻度引擎演示：`examples/gallery/2D/scaleengine`
 
 刻度引擎演示的例子截图如下：
 
