@@ -98,6 +98,12 @@
             ]
         },
         {
+            "page": "2d/curvetracker",
+            "shots": [
+                { "output": "screenshots/curvetracker.png", "size": "602x432" }
+            ]
+        },
+        {
             "page": "2d/dials",
             "shots": [
                 { "output": "screenshots/dials-compass.png", "size": "454x296", "variant": "compass" },
@@ -167,6 +173,12 @@
             ]
         },
         {
+            "page": "2d/plotmatrix",
+            "shots": [
+                { "output": "screenshots/plotmatrix.png", "size": "961x674" }
+            ]
+        },
+        {
             "page": "2d/polardemo",
             "shots": [
                 { "output": "screenshots/polardemo.png", "size": "802x632" }
@@ -212,9 +224,27 @@
             ]
         },
         {
+            "page": "2d/rescaler",
+            "shots": [
+                { "output": "screenshots/rescaler.png", "size": "802x632" }
+            ]
+        },
+        {
+            "page": "2d/scaleengine",
+            "shots": [
+                { "output": "screenshots/scaleengine.png", "size": "802x703" }
+            ]
+        },
+        {
             "page": "2d/scatterplot",
             "shots": [
                 { "output": "screenshots/scatterplot.png", "size": "802x632" }
+            ]
+        },
+        {
+            "page": "2d/shapes",
+            "shots": [
+                { "output": "screenshots/shapes.png", "size": "602x432" }
             ]
         },
         {
@@ -255,6 +285,12 @@
             ]
         },
         {
+            "page": "2d/symbols",
+            "shots": [
+                { "output": "screenshots/symbols.png", "size": "602x432" }
+            ]
+        },
+        {
             "page": "2d/sysinfo",
             "shots": [
                 { "output": "screenshots/sysinfo.png", "size": "602x432" }
@@ -267,9 +303,21 @@
             ]
         },
         {
+            "page": "2d/timescale",
+            "shots": [
+                { "output": "screenshots/timescale.png", "size": "812x632" }
+            ]
+        },
+        {
             "page": "2d/tvplot",
             "shots": [
                 { "output": "screenshots/tvplot.png", "size": "602x461", "delay": 2500 }
+            ]
+        },
+        {
+            "page": "2d/vectorfield",
+            "shots": [
+                { "output": "screenshots/vectorfield.png", "size": "602x432" }
             ]
         },
         {
@@ -309,16 +357,8 @@
         }
     ],
     "skipped": [
-        { "output": "screenshots/curvetracker.png", "reason": "playground example, not built by default" },
         { "output": "screenshots/graphicscale.png", "reason": "playground example, not built by default" },
-        { "output": "screenshots/plotmatrix.png", "reason": "playground example, not built by default" },
-        { "output": "screenshots/rescaler.png", "reason": "playground example, not built by default" },
-        { "output": "screenshots/scaleengine.png", "reason": "playground example, not built by default" },
-        { "output": "screenshots/shapes.png", "reason": "playground example, not built by default" },
         { "output": "screenshots/svgmap.png", "reason": "playground example, not built by default" },
-        { "output": "screenshots/symbols.png", "reason": "playground example, not built by default" },
-        { "output": "screenshots/timescale.png", "reason": "playground example, not built by default" },
-        { "output": "screenshots/vectorfield.png", "reason": "playground example, not built by default" },
         { "output": "screenshots/series-data-picker.png", "reason": "interactive tooltip capture, no example binary produces it" },
         { "output": "screenshots/figure-widget-overlay.gif", "reason": "animated GIF, requires screen recording" },
         { "output": "screenshots/qwt-realtime-panner.gif", "reason": "animated GIF, requires screen recording" },

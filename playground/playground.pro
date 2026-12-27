@@ -9,16 +9,6 @@ TEMPLATE = subdirs
 
 contains(QWT_CONFIG, QwtPlot) {
     
-    SUBDIRS += \
-        plotmatrix \
-        timescale \
-        scaleengine \
-        rescaler \
-        shapes \
-        curvetracker \
-        vectorfield \
-        symbols
-
     greaterThan(QT_MAJOR_VERSION, 4) {
         qtHaveModule(svg) {
             # we only need SVG support from Qt, but not from Qwt
