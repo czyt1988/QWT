@@ -69,7 +69,7 @@ namespace
     {
         static const QHash< QString, QString > descriptions = {
             { QStringLiteral("viridis"), QObject::tr("Perceptually uniform, colorblind safe; matplotlib default") },
-            { QStringLiteral("plasma"), QObject::tr("Perceptually uniform, purple to bright yellow") },
+            { QObject::tr( "plasma" ), QObject::tr("Perceptually uniform, purple to bright yellow") },
             { QStringLiteral("inferno"), QObject::tr("Perceptually uniform, black to bright yellow") },
             { QStringLiteral("magma"), QObject::tr("Perceptually uniform, black to pinkish white") },
             { QStringLiteral("cividis"), QObject::tr("Blue to yellow, readable when printed grayscale") },
@@ -95,8 +95,6 @@ namespace
         return descriptions.value(name);
     }
 
-    const QString kBackdropLight(QObject::tr("Light"));
-    const QString kBackdropDark(QObject::tr("Dark"));
 }
 
 MainWindow::MainWindow(QWidget* parent)
@@ -124,8 +122,8 @@ MainWindow::MainWindow(QWidget* parent)
     setCentralWidget(splitter);
 
     m_backdropBox = new QComboBox();
-    m_backdropBox->addItem(kBackdropLight);
-    m_backdropBox->addItem(kBackdropDark);
+    m_backdropBox->addItem(tr("Light"));
+    m_backdropBox->addItem(tr("Dark"));
 
     m_contourBox = new QCheckBox(tr("Contours"));
 
@@ -138,8 +136,7 @@ MainWindow::MainWindow(QWidget* parent)
     QToolButton* screenshotButton = new QToolButton();
     screenshotButton->setText(tr("Save Screenshots..."));
     screenshotButton->setIcon(QIcon(":/icons/camera.svg"));
-    screenshotButton->setIconSize(QSize(20, 20));
-    screenshotButton->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
+    screenshotButton->setToolTip(tr("Save screenshots of all colormap presets to a directory"));
 
     QToolBar* toolBar = new QToolBar();
     toolBar->setMovable(false);
@@ -335,4 +332,3 @@ void MainWindow::chooseScreenshotDirectory()
 
 }
 }
-

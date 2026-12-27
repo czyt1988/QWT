@@ -199,7 +199,7 @@ Plot::Plot(QWidget* parent) : QwtPlot(parent), m_updateTimer(nullptr)
 {
     setAutoReplot(false);
 
-    setTitle("Animated Curves");
+    setTitle(QObject::tr( "Animated Curves" ));
 
     // hide all axes
     for (int axisPos = 0; axisPos < QwtAxis::AxisPositions; axisPos++)

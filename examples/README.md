@@ -58,6 +58,52 @@ limit of one; ordinary pages stay cached while switching.
 The screenshot command line and the regeneration workflow are documented in
 [SCREENSHOTS.md](SCREENSHOTS.md).
 
+## Toolbars
+
+Every gallery toolbar follows the shared rules implemented in
+`common/qwt_example_toolbar.h` (`QwtExampleUi`):
+
+- tool buttons are icon-only (`Qt::ToolButtonIconOnly`); the action text stays
+  the accessible name and is never painted under or beside the icon;
+- the icon extent matches the height of a combo box of the same style
+  (`QwtExampleUi::controlIconSize()` resolves it from a polished probe combo),
+  so icons and the configuration widgets line up across fonts and DPI;
+- every icon action and every widget-based `QToolButton` has a descriptive
+  tooltip; `QwtExampleUi::polishToolBar()` falls back to the button text when
+  a tooltip was forgotten.
+
+`QwtExampleWindow::addToolBar()` and the window's `showEvent()` apply the rules
+to every toolbar of a page, including toolbars created from designer `.ui`
+files or populated after `addToolBar()`. `GalleryWindow::runSmokeTest()`
+asserts the rules on every page. New icon buttons should use
+`QwtExampleUi::createToolButton()` for toolbar widgets or an icon `QAction`
+with `setToolTip()`.
+
+## Translations
+
+The gallery ships a Simplified Chinese catalogue,
+`i18n/qwt_examples_zh_CN.ts`. At startup `main.cpp` checks the operating
+system locale: a Chinese locale installs the embedded catalogue and shows
+Chinese, every other locale keeps English. `--language zh_CN` and
+`--language en` override the detection for testing and screenshots.
+
+The build regenerates the translation on every compile in which a gallery
+source or the `.ts` changed: `lupdate` refreshes `qwt_examples_zh_CN.ts` from
+the sources, `lrelease` compiles it to `qwt_examples_zh_CN.qm` below the build
+tree (`examples/gallery/i18n`), and `rcc` embeds the QM at `:/i18n/`. The Qt
+`LinguistTools` component (or `lupdate`/`lrelease` on `PATH`) is therefore
+needed for the gallery build; without the tools CMake warns and the gallery
+keeps the English UI.
+
+Mark user-visible strings with `tr()` in `QObject` subclasses or with
+`QObject::tr()` (the shared context used by the example pages) so `lupdate`
+extracts them, then add the Chinese text to the TS file (or edit it with Qt
+Linguist). Page titles and categories are extracted through the anchors in
+`common/qwt_example_page_messages.cpp` and translated by `GalleryWindow` at
+display time; extend that file when adding a page. Strings looked up through
+`QObject::tr( variable )` also need an anchor there with the context
+`QObject`.
+
 ### Intentionally not pages
 
 - `examples/gallery/2D/nanperf` and `examples/gallery/2D/refreshtest` are standalone

@@ -27,35 +27,35 @@ Panel::Panel( QWidget* parent )
 {
     // create widgets
 
-    m_legend.checkBox = new QCheckBox( "Enabled" );
+    m_legend.checkBox = new QCheckBox( QObject::tr( "Enabled" ) );
 
     m_legend.positionBox = new QComboBox();
-    m_legend.positionBox->addItem( "Left", QwtPlot::LeftLegend );
-    m_legend.positionBox->addItem( "Right", QwtPlot::RightLegend );
-    m_legend.positionBox->addItem( "Bottom", QwtPlot::BottomLegend );
-    m_legend.positionBox->addItem( "Top", QwtPlot::TopLegend );
-    m_legend.positionBox->addItem( "External", QwtPlot::TopLegend + 1 );
+    m_legend.positionBox->addItem( QObject::tr( "Left" ), QwtPlot::LeftLegend );
+    m_legend.positionBox->addItem( QObject::tr( "Right" ), QwtPlot::RightLegend );
+    m_legend.positionBox->addItem( QObject::tr( "Bottom" ), QwtPlot::BottomLegend );
+    m_legend.positionBox->addItem( QObject::tr( "Top" ), QwtPlot::TopLegend );
+    m_legend.positionBox->addItem( QObject::tr( "External" ), QwtPlot::TopLegend + 1 );
 
-    m_legendItem.checkBox = new QCheckBox( "Enabled" );
+    m_legendItem.checkBox = new QCheckBox( QObject::tr( "Enabled" ) );
 
     m_legendItem.numColumnsBox = new QSpinBox();
     m_legendItem.numColumnsBox->setRange( 0, 10 );
-    m_legendItem.numColumnsBox->setSpecialValueText( "Unlimited" );
+    m_legendItem.numColumnsBox->setSpecialValueText( QObject::tr( "Unlimited" ) );
 
     m_legendItem.hAlignmentBox = new QComboBox();
-    m_legendItem.hAlignmentBox->addItem( "Left", Qt::AlignLeft );
-    m_legendItem.hAlignmentBox->addItem( "Centered", Qt::AlignHCenter );
-    m_legendItem.hAlignmentBox->addItem( "Right", Qt::AlignRight );
+    m_legendItem.hAlignmentBox->addItem( QObject::tr( "Left" ), Qt::AlignLeft );
+    m_legendItem.hAlignmentBox->addItem( QObject::tr( "Centered" ), Qt::AlignHCenter );
+    m_legendItem.hAlignmentBox->addItem( QObject::tr( "Right" ), Qt::AlignRight );
 
     m_legendItem.vAlignmentBox = new QComboBox();
-    m_legendItem.vAlignmentBox->addItem( "Top", Qt::AlignTop );
-    m_legendItem.vAlignmentBox->addItem( "Centered", Qt::AlignVCenter );
-    m_legendItem.vAlignmentBox->addItem( "Bottom", Qt::AlignBottom );
+    m_legendItem.vAlignmentBox->addItem( QObject::tr( "Top" ), Qt::AlignTop );
+    m_legendItem.vAlignmentBox->addItem( QObject::tr( "Centered" ), Qt::AlignVCenter );
+    m_legendItem.vAlignmentBox->addItem( QObject::tr( "Bottom" ), Qt::AlignBottom );
 
     m_legendItem.backgroundBox = new QComboBox();
-    m_legendItem.backgroundBox->addItem( "Legend",
+    m_legendItem.backgroundBox->addItem( QObject::tr( "Legend" ),
         QwtPlotLegendItem::LegendBackground );
-    m_legendItem.backgroundBox->addItem( "Items",
+    m_legendItem.backgroundBox->addItem( QObject::tr( "Items" ),
         QwtPlotLegendItem::ItemBackground );
 
     m_legendItem.sizeBox = new QSpinBox();
@@ -68,52 +68,52 @@ Panel::Panel( QWidget* parent )
 
     // layout
 
-    QGroupBox* legendBox = new QGroupBox( "Legend" );
+    QGroupBox* legendBox = new QGroupBox( QObject::tr( "Legend" ) );
     QGridLayout* legendBoxLayout = new QGridLayout( legendBox );
 
     int row = 0;
     legendBoxLayout->addWidget( m_legend.checkBox, row, 0, 1, -1 );
 
     row++;
-    legendBoxLayout->addWidget( new QLabel( "Position" ), row, 0 );
+    legendBoxLayout->addWidget( new QLabel( QObject::tr( "Position" ) ), row, 0 );
     legendBoxLayout->addWidget( m_legend.positionBox, row, 1 );
 
 
-    QGroupBox* legendItemBox = new QGroupBox( "Legend Item" );
+    QGroupBox* legendItemBox = new QGroupBox( QObject::tr( "Legend Item" ) );
     QGridLayout* legendItemBoxLayout = new QGridLayout( legendItemBox );
 
     row = 0;
     legendItemBoxLayout->addWidget( m_legendItem.checkBox, row, 0, 1, -1 );
 
     row++;
-    legendItemBoxLayout->addWidget( new QLabel( "Columns" ), row, 0 );
+    legendItemBoxLayout->addWidget( new QLabel( QObject::tr( "Columns" ) ), row, 0 );
     legendItemBoxLayout->addWidget( m_legendItem.numColumnsBox, row, 1 );
 
     row++;
-    legendItemBoxLayout->addWidget( new QLabel( "Horizontal" ), row, 0 );
+    legendItemBoxLayout->addWidget( new QLabel( QObject::tr( "Horizontal" ) ), row, 0 );
     legendItemBoxLayout->addWidget( m_legendItem.hAlignmentBox, row, 1 );
 
     row++;
-    legendItemBoxLayout->addWidget( new QLabel( "Vertical" ), row, 0 );
+    legendItemBoxLayout->addWidget( new QLabel( QObject::tr( "Vertical" ) ), row, 0 );
     legendItemBoxLayout->addWidget( m_legendItem.vAlignmentBox, row, 1 );
 
     row++;
-    legendItemBoxLayout->addWidget( new QLabel( "Background" ), row, 0 );
+    legendItemBoxLayout->addWidget( new QLabel( QObject::tr( "Background" ) ), row, 0 );
     legendItemBoxLayout->addWidget( m_legendItem.backgroundBox, row, 1 );
 
     row++;
-    legendItemBoxLayout->addWidget( new QLabel( "Size" ), row, 0 );
+    legendItemBoxLayout->addWidget( new QLabel( QObject::tr( "Size" ) ), row, 0 );
     legendItemBoxLayout->addWidget( m_legendItem.sizeBox, row, 1 );
 
-    QGroupBox* curveBox = new QGroupBox( "Curves" );
+    QGroupBox* curveBox = new QGroupBox( QObject::tr( "Curves" ) );
     QGridLayout* curveBoxLayout = new QGridLayout( curveBox );
 
     row = 0;
-    curveBoxLayout->addWidget( new QLabel( "Number" ), row, 0 );
+    curveBoxLayout->addWidget( new QLabel( QObject::tr( "Number" ) ), row, 0 );
     curveBoxLayout->addWidget( m_curve.numCurves, row, 1 );
 
     row++;
-    curveBoxLayout->addWidget( new QLabel( "Title" ), row, 0 );
+    curveBoxLayout->addWidget( new QLabel( QObject::tr( "Title" ) ), row, 0 );
     curveBoxLayout->addWidget( m_curve.title, row, 1 );
 
     QVBoxLayout* layout = new QVBoxLayout( this );

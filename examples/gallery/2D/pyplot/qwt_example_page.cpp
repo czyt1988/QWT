@@ -49,9 +49,9 @@ QWidget* createSimplePlotDemo()
     
     // Plot with format string: red line with circle markers
     plt.plot(x, y, "r-o", "sin(x)");
-    plt.setTitle("Simple Sine Wave");
-    plt.setXLabel("Time (s)");
-    plt.setYLabel("Amplitude");
+    plt.setTitle(QObject::tr( "Simple Sine Wave" ));
+    plt.setXLabel(QObject::tr( "Time (s)" ));
+    plt.setYLabel(QObject::tr( "Amplitude" ));
     plt.grid(true);
     plt.legend();
     
@@ -87,16 +87,16 @@ QWidget* createSubplotDemo()
     plt.plot(x, y1, "b-", "sin(x)");
     plt.plot(x, y2, "g--", "cos(x)");
     plt.plot(x, y3, "r:", "sin(x)*cos(x)");
-    plt.setTitle("Trigonometric Functions");
+    plt.setTitle(QObject::tr( "Trigonometric Functions" ));
     plt.grid(true);
     plt.legend();
     
     // Second subplot: bar chart
     plt.subplot(2, 1, 2);
     QVector<double> values = {23, 45, 12, 67, 34, 89, 56};
-    plt.bar(values, "c", "Sales Data");
-    plt.setTitle("Bar Chart Demo");
-    plt.setYLabel("Value");
+    plt.bar(values, "c", QObject::tr( "Sales Data" ));
+    plt.setTitle(QObject::tr( "Bar Chart Demo" ));
+    plt.setYLabel(QObject::tr( "Value" ));
     
     layout->addWidget(figure);
     return widget;
@@ -123,11 +123,11 @@ QWidget* createScatterDemo()
         y2.append(std::cos(i * 0.3) * 8 + (i % 3));
     }
     
-    plt.scatter(x1, y1, 30, "r", "Group A");
-    plt.scatter(x2, y2, 40, "b", "Group B");
-    plt.setTitle("Scatter Plot Demo");
-    plt.setXLabel("X Coordinate");
-    plt.setYLabel("Y Coordinate");
+    plt.scatter(x1, y1, 30, "r", QObject::tr( "Group A" ));
+    plt.scatter(x2, y2, 40, "b", QObject::tr( "Group B" ));
+    plt.setTitle(QObject::tr( "Scatter Plot Demo" ));
+    plt.setXLabel(QObject::tr( "X Coordinate" ));
+    plt.setYLabel(QObject::tr( "Y Coordinate" ));
     plt.legend();
     plt.grid(true, true);  // major + minor grid
     
@@ -158,10 +158,10 @@ QWidget* createHistogramDemo()
         data.append(val);
     }
     
-    plt.hist(data, 20, "m", "Distribution");
-    plt.setTitle("Histogram Demo (20 bins)");
-    plt.setXLabel("Value");
-    plt.setYLabel("Frequency");
+    plt.hist(data, 20, "m", QObject::tr( "Distribution" ));
+    plt.setTitle(QObject::tr( "Histogram Demo (20 bins)" ));
+    plt.setXLabel(QObject::tr( "Value" ));
+    plt.setYLabel(QObject::tr( "Frequency" ));
     plt.grid(true);
     
     layout->addWidget(plot);
@@ -194,7 +194,7 @@ QWidget* createHeatmapDemo()
     }
     
     plt.imshow(data, "viridis");
-    plt.setTitle("Heatmap Demo (2D Gaussian)");
+    plt.setTitle(QObject::tr( "Heatmap Demo (2D Gaussian)" ));
     
     layout->addWidget(plot);
     return widget;
@@ -224,11 +224,11 @@ QWidget* createFillBetweenDemo()
     plt.fillBetween(x, y_lower, y_upper, "blue", 0.3);
     
     // Plot the center line
-    plt.plot(x, y_mid, "b-", "Mean ± Std");
+    plt.plot(x, y_mid, "b-", QObject::tr( "Mean ± Std" ));
     
-    plt.setTitle("Fill Between Demo (Confidence Band)");
-    plt.setXLabel("Time");
-    plt.setYLabel("Value");
+    plt.setTitle(QObject::tr( "Fill Between Demo (Confidence Band)" ));
+    plt.setXLabel(QObject::tr( "Time" ));
+    plt.setYLabel(QObject::tr( "Value" ));
     plt.legend();
     plt.grid(true);
     
@@ -260,8 +260,8 @@ QWidget* createTwinAxisDemo()
     for (double t : x) {
         temp.append(20 + 5 * std::sin(t * 0.5));
     }
-    plt.plot(x, temp, "r-", "Temperature (°C)");
-    plt.setYLabel("Temperature (°C)");
+    plt.plot(x, temp, "r-", QObject::tr( "Temperature (°C)" ));
+    plt.setYLabel(QObject::tr( "Temperature (°C)" ));
     plt.setYLim(10, 30);
     
     // Create twin axis for humidity on right Y-axis
@@ -272,12 +272,12 @@ QWidget* createTwinAxisDemo()
     for (double t : x) {
         humidity.append(50 + 20 * std::cos(t * 0.3));
     }
-    plt.plot(x, humidity, "b--", "Humidity (%)");
-    plt.setYLabel("Humidity (%)");
+    plt.plot(x, humidity, "b--", QObject::tr( "Humidity (%)" ));
+    plt.setYLabel(QObject::tr( "Humidity (%)" ));
     plt.setYLim(20, 80);
     
     plt.sca(ax1);
-    plt.setTitle("Twin Axis Demo (Temperature & Humidity)");
+    plt.setTitle(QObject::tr( "Twin Axis Demo (Temperature & Humidity)" ));
     plt.grid(true);
     plt.legend();
     
@@ -303,7 +303,7 @@ QWidget* createAnnotationDemo()
         y.append(std::sin(t) * std::exp(-t * 0.1));
     }
     
-    plt.plot(x, y, "g-", "Damped Sine");
+    plt.plot(x, y, "g-", QObject::tr( "Damped Sine" ));
     
     // Add reference lines
     plt.axhline(0, "k--");
@@ -312,9 +312,9 @@ QWidget* createAnnotationDemo()
     // Add highlighted zone
     plt.axvspan(3, 7, "yellow", 0.2);
     
-    plt.setTitle("Annotation Demo");
-    plt.setXLabel("Time (s)");
-    plt.setYLabel("Amplitude");
+    plt.setTitle(QObject::tr( "Annotation Demo" ));
+    plt.setXLabel(QObject::tr( "Time (s)" ));
+    plt.setYLabel(QObject::tr( "Amplitude" ));
     plt.legend();
     plt.grid(true);
     
@@ -325,18 +325,18 @@ QWidget* createAnnotationDemo()
 QWidget* createPage(QWidget* parent)
 {
     QTabWidget* tabWidget = new QTabWidget(parent);
-    tabWidget->setWindowTitle("QwtPyPlot Demo - Matplotlib-like API for Qwt");
+    tabWidget->setWindowTitle(QObject::tr( "QwtPyPlot Demo - Matplotlib-like API for Qwt" ));
     tabWidget->resize(900, 600);
     
     // Add all demo tabs
-    tabWidget->addTab(createSimplePlotDemo(), "Simple Plot");
-    tabWidget->addTab(createSubplotDemo(), "Subplots");
-    tabWidget->addTab(createScatterDemo(), "Scatter");
-    tabWidget->addTab(createHistogramDemo(), "Histogram");
-    tabWidget->addTab(createHeatmapDemo(), "Heatmap");
-    tabWidget->addTab(createFillBetweenDemo(), "Fill Between");
-    tabWidget->addTab(createTwinAxisDemo(), "Twin Axis");
-    tabWidget->addTab(createAnnotationDemo(), "Annotations");
+    tabWidget->addTab(createSimplePlotDemo(), QObject::tr( "Simple Plot" ));
+    tabWidget->addTab(createSubplotDemo(), QObject::tr( "Subplots" ));
+    tabWidget->addTab(createScatterDemo(), QObject::tr( "Scatter" ));
+    tabWidget->addTab(createHistogramDemo(), QObject::tr( "Histogram" ));
+    tabWidget->addTab(createHeatmapDemo(), QObject::tr( "Heatmap" ));
+    tabWidget->addTab(createFillBetweenDemo(), QObject::tr( "Fill Between" ));
+    tabWidget->addTab(createTwinAxisDemo(), QObject::tr( "Twin Axis" ));
+    tabWidget->addTab(createAnnotationDemo(), QObject::tr( "Annotations" ));
 
     return tabWidget;
 }

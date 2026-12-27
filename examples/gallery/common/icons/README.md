@@ -63,7 +63,15 @@ Icon families use a common prefix: `coord-box`, `coord-frame`,
 - SVG icons are loaded through Qt's SVG image format plugin, i.e. the
   `QtSvg` module has to be installed with the Qt runtime used to run the
   examples ( Qwt itself only needs it for its optional SVG export ).
-- Toolbars with mixed icon/text buttons should set a tool button style
-  ( `Qt::ToolButtonTextBesideIcon` / `Qt::ToolButtonTextUnderIcon` ) and
-  optionally `setIconSize( QSize( 20, 20 ) )` so that the label and the
-  icon are both visible.
+- Gallery toolbars are icon-only and follow the shared rules in
+  `examples/gallery/common/qwt_example_toolbar.h`:
+  `QwtExampleUi::polishToolBar()` sets `Qt::ToolButtonIconOnly`, sizes the
+  icons to the height of a combo box of the same style and keeps the action
+  text as tooltip / accessible name. Set a descriptive tooltip explicitly
+  with `QToolButton::setToolTip()` or `QAction::setToolTip()`; the text alone
+  should describe the action when read by a screen reader.
+- Add page toolbars through `QwtExampleWindow::addToolBar()` ( or place them
+  in a designer `.ui` file below the page root ); the window polishes every
+  toolbar when the page is first shown. Use
+  `QwtExampleUi::createToolButton()` for tool buttons added with
+  `QToolBar::addWidget()` so they follow the same icon size from the start.

@@ -36,22 +36,20 @@ MainWindow::MainWindow( QWidget* parent )
     QToolBar* toolBar = new QToolBar( this );
 
     QComboBox* orientationBox = new QComboBox( toolBar );
-    orientationBox->addItem( "Vertical" );
-    orientationBox->addItem( "Horizontal" );
+    orientationBox->addItem( QObject::tr( "Vertical" ) );
+    orientationBox->addItem( QObject::tr( "Horizontal" ) );
     orientationBox->setSizePolicy( QSizePolicy::Fixed, QSizePolicy::Fixed );
 
     QToolButton* btnExport = new QToolButton( toolBar );
-    btnExport->setText( "Export" );
+    btnExport->setText( QObject::tr( "Export" ) );
     btnExport->setIcon( QIcon( ":/icons/export.svg" ) );
-    btnExport->setIconSize( QSize( 20, 20 ) );
-    btnExport->setToolButtonStyle( Qt::ToolButtonTextUnderIcon );
+    btnExport->setToolTip( QObject::tr( "Export the distribution chart as an image" ) );
     connect( btnExport, SIGNAL(clicked()), chart, SLOT(exportChart()) );
 
     QToolButton* btnScreenshot = new QToolButton( toolBar );
-    btnScreenshot->setText( "Screenshot" );
+    btnScreenshot->setText( QObject::tr( "Screenshot" ) );
     btnScreenshot->setIcon( QIcon( ":/icons/camera.svg" ) );
-    btnScreenshot->setIconSize( QSize( 20, 20 ) );
-    btnScreenshot->setToolButtonStyle( Qt::ToolButtonTextUnderIcon );
+    btnScreenshot->setToolTip( QObject::tr( "Save a screenshot of the chart" ) );
     connect( btnScreenshot, SIGNAL(clicked()), chart, SLOT(doScreenShot()) );
 
     toolBar->addWidget( orientationBox );

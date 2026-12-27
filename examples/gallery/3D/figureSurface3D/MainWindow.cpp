@@ -29,15 +29,15 @@ namespace FigureSurface3D
 MainWindow::MainWindow(QWidget* parent)
     : QwtExampleWindow(parent)
 {
-    setWindowTitle("Qwt3D Dynamic Surface in QwtFigure");
+    setWindowTitle(QObject::tr( "Qwt3D Dynamic Surface in QwtFigure" ));
     resize(1280, 800);
 
     createWidgets();
     createToolBar();
 
     // Status bar
-    m_rotationLabel = new QLabel("Rotation: 30, 0, 15");
-    m_zoomLabel = new QLabel("Zoom: 0.9");
+    m_rotationLabel = new QLabel(QObject::tr( "Rotation: 30, 0, 15" ));
+    m_zoomLabel = new QLabel(QObject::tr( "Zoom: 0.9" ));
     m_timeLabel = new QLabel("t = 0.000");
     statusBar()->addPermanentWidget(m_rotationLabel);
     statusBar()->addPermanentWidget(m_zoomLabel);
@@ -90,7 +90,7 @@ void MainWindow::createWidgets()
 
     // Create 2D cross-section plot (right column, rows 0-1)
     m_crossSectionPlot = new QwtPlot();
-    m_crossSectionPlot->setTitle("Cross Section (y = 0)");
+    m_crossSectionPlot->setTitle(QObject::tr( "Cross Section (y = 0)" ));
     m_crossSectionPlot->setAxisTitle(QwtPlot::xBottom, "X");
     m_crossSectionPlot->setAxisTitle(QwtPlot::yLeft, "Z");
     m_crossSectionPlot->enableAxis(QwtPlot::yRight, false);
@@ -114,8 +114,8 @@ void MainWindow::createWidgets()
 
     // Create 2D time-series plot (bottom row, spanning all columns)
     m_timeSeriesPlot = new QwtPlot();
-    m_timeSeriesPlot->setTitle("Z(0, 0) Over Time");
-    m_timeSeriesPlot->setAxisTitle(QwtPlot::xBottom, "Time (t)");
+    m_timeSeriesPlot->setTitle(QObject::tr( "Z(0, 0) Over Time" ));
+    m_timeSeriesPlot->setAxisTitle(QwtPlot::xBottom, QObject::tr( "Time (t)" ));
     m_timeSeriesPlot->setAxisTitle(QwtPlot::yLeft, "Z");
     m_timeSeriesPlot->enableAxis(QwtPlot::yRight, false);
     m_timeSeriesPlot->enableAxis(QwtPlot::xTop, false);
@@ -137,14 +137,13 @@ void MainWindow::createWidgets()
 
 void MainWindow::createToolBar()
 {
-    auto* toolbar = addToolBar("Controls");
+    auto* toolbar = addToolBar(QObject::tr( "Controls" ));
     toolbar->setMovable(false);
-    toolbar->setIconSize(QSize(20, 20));
-    toolbar->setToolButtonStyle(Qt::ToolButtonIconOnly);
 
     // Animation toggle (auto-start deferred until event loop runs, after GL context is ready)
-    auto* animAction = toolbar->addAction("Animate Surface");
+    auto* animAction = toolbar->addAction(QObject::tr( "Animate Surface" ));
     animAction->setIcon(QIcon(":/icons/play.svg"));
+    animAction->setToolTip(QObject::tr("Start or pause the surface animation"));
     animAction->setCheckable(true);
     connect(animAction, &QAction::toggled, this, &MainWindow::onAnimationToggled);
     connect(animAction, &QAction::toggled, this, [animAction](bool on) {
@@ -153,15 +152,16 @@ void MainWindow::createToolBar()
     QTimer::singleShot(0, animAction, [animAction]() { animAction->setChecked(true); });
 
     // Auto-rotate toggle
-    auto* rotateAction = toolbar->addAction("Auto Rotate");
+    auto* rotateAction = toolbar->addAction(QObject::tr( "Auto Rotate" ));
     rotateAction->setIcon(QIcon(":/icons/auto-rotate.svg"));
+    rotateAction->setToolTip(QObject::tr("Automatically rotate the 3D view"));
     rotateAction->setCheckable(true);
     connect(rotateAction, &QAction::toggled, this, &MainWindow::onAutoRotateToggled);
 
     toolbar->addSeparator();
 
     // Theme selector
-    auto* themeLabel = new QLabel("Theme:");
+    auto* themeLabel = new QLabel(QObject::tr( "Theme:" ));
     toolbar->addWidget(themeLabel);
     m_themeCombo = new QComboBox();
     m_themeCombo->addItems(Qwt3DTheme::availablePresets());
@@ -173,8 +173,9 @@ void MainWindow::createToolBar()
 
     // Plot style group
     auto* plotStyleGroup = createPlotStyleGroup();
-    auto* plotStyleMenu = toolbar->addAction("Plot Style");
+    auto* plotStyleMenu = toolbar->addAction(QObject::tr( "Plot Style" ));
     plotStyleMenu->setIcon(QIcon(":/icons/plot-style.svg"));
+    plotStyleMenu->setToolTip(QObject::tr("Choose the plot style of the surface"));
     plotStyleMenu->setMenu(new QMenu(toolbar));
     for (auto* action : plotStyleGroup->actions())
         plotStyleMenu->menu()->addAction(action);
@@ -183,8 +184,9 @@ void MainWindow::createToolBar()
 
     // Floor style group
     auto* floorStyleGroup = createFloorStyleGroup();
-    auto* floorStyleMenu = toolbar->addAction("Floor Style");
+    auto* floorStyleMenu = toolbar->addAction(QObject::tr( "Floor Style" ));
     floorStyleMenu->setIcon(QIcon(":/icons/floor-style.svg"));
+    floorStyleMenu->setToolTip(QObject::tr("Choose the floor style"));
     floorStyleMenu->setMenu(new QMenu(toolbar));
     for (auto* action : floorStyleGroup->actions())
         floorStyleMenu->menu()->addAction(action);
@@ -193,8 +195,9 @@ void MainWindow::createToolBar()
 
     // Coordinate style group
     auto* coordStyleGroup = createCoordStyleGroup();
-    auto* coordStyleMenu = toolbar->addAction("Coord Style");
+    auto* coordStyleMenu = toolbar->addAction(QObject::tr( "Coord Style" ));
     coordStyleMenu->setIcon(QIcon(":/icons/coord-style.svg"));
+    coordStyleMenu->setToolTip(QObject::tr("Choose the coordinate system style"));
     coordStyleMenu->setMenu(new QMenu(toolbar));
     for (auto* action : coordStyleGroup->actions())
         coordStyleMenu->menu()->addAction(action);
@@ -204,22 +207,25 @@ void MainWindow::createToolBar()
     toolbar->addSeparator();
 
     // Lighting toggle
-    auto* lightAction = toolbar->addAction("Lighting");
+    auto* lightAction = toolbar->addAction(QObject::tr( "Lighting" ));
     lightAction->setIcon(QIcon(":/icons/lighting.svg"));
+    lightAction->setToolTip(QObject::tr("Toggle lighting"));
     lightAction->setCheckable(true);
     lightAction->setChecked(true);
     connect(lightAction, &QAction::toggled, this, &MainWindow::onLightingToggled);
 
     // Legend toggle
-    auto* legendAction = toolbar->addAction("Color Legend");
+    auto* legendAction = toolbar->addAction(QObject::tr( "Color Legend" ));
     legendAction->setIcon(QIcon(":/icons/legend.svg"));
+    legendAction->setToolTip(QObject::tr("Show or hide the color legend"));
     legendAction->setCheckable(true);
     legendAction->setChecked(true);
     connect(legendAction, &QAction::toggled, this, &MainWindow::onLegendToggled);
 
     // Ortho/Perspective toggle
-    auto* orthoAction = toolbar->addAction("Orthographic");
+    auto* orthoAction = toolbar->addAction(QObject::tr( "Orthographic" ));
     orthoAction->setIcon(QIcon(":/icons/ortho.svg"));
+    orthoAction->setToolTip(QObject::tr("Toggle between orthographic and perspective projection"));
     orthoAction->setCheckable(true);
     orthoAction->setChecked(false);
     connect(orthoAction, &QAction::toggled, this, &MainWindow::onOrthoToggled);
@@ -227,12 +233,14 @@ void MainWindow::createToolBar()
     toolbar->addSeparator();
 
     // Reset view
-    auto* resetAction = toolbar->addAction("Reset View", this, &MainWindow::onResetView);
+    auto* resetAction = toolbar->addAction(QObject::tr( "Reset View" ), this, &MainWindow::onResetView);
     resetAction->setIcon(QIcon(":/icons/reset-view.svg"));
+    resetAction->setToolTip(QObject::tr("Reset the view rotation, zoom and pan"));
 
     // Save figure
-    auto* saveAction = toolbar->addAction("Save Figure", this, &MainWindow::onSaveFigure);
+    auto* saveAction = toolbar->addAction(QObject::tr( "Save Figure" ), this, &MainWindow::onSaveFigure);
     saveAction->setIcon(QIcon(":/icons/save.svg"));
+    saveAction->setToolTip(QObject::tr("Save the figure as an image"));
 }
 
 QActionGroup* MainWindow::createPlotStyleGroup()
@@ -240,24 +248,24 @@ QActionGroup* MainWindow::createPlotStyleGroup()
     auto* group = new QActionGroup(this);
     group->setExclusive(true);
 
-    auto* wireframe = group->addAction("Wireframe");
+    auto* wireframe = group->addAction(QObject::tr( "Wireframe" ));
     wireframe->setCheckable(true);
     wireframe->setData(int(WIREFRAME));
 
-    auto* filled = group->addAction("Filled");
+    auto* filled = group->addAction(QObject::tr( "Filled" ));
     filled->setCheckable(true);
     filled->setChecked(true);
     filled->setData(int(FILLED));
 
-    auto* filledMesh = group->addAction("FilledMesh");
+    auto* filledMesh = group->addAction(QObject::tr( "FilledMesh" ));
     filledMesh->setCheckable(true);
     filledMesh->setData(int(FILLEDMESH));
 
-    auto* hiddenLine = group->addAction("HiddenLine");
+    auto* hiddenLine = group->addAction(QObject::tr( "HiddenLine" ));
     hiddenLine->setCheckable(true);
     hiddenLine->setData(int(HIDDENLINE));
 
-    auto* points = group->addAction("Points");
+    auto* points = group->addAction(QObject::tr( "Points" ));
     points->setCheckable(true);
     points->setData(int(QWT3D_POINTS));
 
@@ -269,16 +277,16 @@ QActionGroup* MainWindow::createFloorStyleGroup()
     auto* group = new QActionGroup(this);
     group->setExclusive(true);
 
-    auto* none = group->addAction("No Floor");
+    auto* none = group->addAction(QObject::tr( "No Floor" ));
     none->setCheckable(true);
     none->setData(int(NOFLOOR));
 
-    auto* iso = group->addAction("Floor Iso");
+    auto* iso = group->addAction(QObject::tr( "Floor Iso" ));
     iso->setCheckable(true);
     iso->setChecked(true);
     iso->setData(int(FLOORISO));
 
-    auto* data = group->addAction("Floor Data");
+    auto* data = group->addAction(QObject::tr( "Floor Data" ));
     data->setCheckable(true);
     data->setData(int(FLOORDATA));
 
@@ -290,16 +298,16 @@ QActionGroup* MainWindow::createCoordStyleGroup()
     auto* group = new QActionGroup(this);
     group->setExclusive(true);
 
-    auto* box = group->addAction("Box");
+    auto* box = group->addAction(QObject::tr( "Box" ));
     box->setCheckable(true);
     box->setChecked(true);
     box->setData(int(BOX));
 
-    auto* frame = group->addAction("Frame");
+    auto* frame = group->addAction(QObject::tr( "Frame" ));
     frame->setCheckable(true);
     frame->setData(int(FRAME));
 
-    auto* noCoord = group->addAction("None");
+    auto* noCoord = group->addAction(QObject::tr( "None" ));
     noCoord->setCheckable(true);
     noCoord->setData(int(NOCOORD));
 
@@ -414,15 +422,15 @@ void MainWindow::onResetView()
 void MainWindow::onSaveFigure()
 {
     QString fileName = QFileDialog::getSaveFileName(
-            this, "Save Figure", "figure_surface_3d.png",
-            "PNG Files (*.png);;JPEG Files (*.jpg);;All Files (*)");
+            this, QObject::tr( "Save Figure" ), "figure_surface_3d.png",
+            QObject::tr( "PNG Files (*.png);;JPEG Files (*.jpg);;All Files (*)" ));
     if (!fileName.isEmpty())
         m_figure->saveFig(fileName, 150);
 }
 
 void MainWindow::showRotation(double x, double y, double z)
 {
-    m_rotationLabel->setText(QString("Rotation: %1, %2, %3")
+    m_rotationLabel->setText(QObject::tr( "Rotation: %1, %2, %3" )
                                      .arg(x, 0, 'f', 1)
                                      .arg(y, 0, 'f', 1)
                                      .arg(z, 0, 'f', 1));
@@ -430,9 +438,8 @@ void MainWindow::showRotation(double x, double y, double z)
 
 void MainWindow::showZoom(double z)
 {
-    m_zoomLabel->setText(QString("Zoom: %1").arg(z, 0, 'f', 2));
+    m_zoomLabel->setText(QObject::tr( "Zoom: %1" ).arg(z, 0, 'f', 2));
 }
 
 }
 }
-

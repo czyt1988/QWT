@@ -93,12 +93,12 @@ MainWindow::MainWindow(QWidget* parent) : QwtExampleWindow(parent)
 
     m_transformPlot = new TransformPlot(splitter);
 
-    m_transformPlot->insertTransformation("Square Root", QColor("DarkSlateGray"), new QwtPowerTransform(0.5));
-    m_transformPlot->insertTransformation("Linear", QColor("Peru"), new QwtNullTransform());
-    m_transformPlot->insertTransformation("Cubic", QColor("OliveDrab"), new QwtPowerTransform(3.0));
-    m_transformPlot->insertTransformation("Power 10", QColor("Indigo"), new QwtPowerTransform(10.0));
-    m_transformPlot->insertTransformation("Log", QColor("SteelBlue"), new QwtLogTransform());
-    m_transformPlot->insertTransformation("At 400", QColor("Crimson"), new TransformPos(400.0, 100.0, 1.4));
+    m_transformPlot->insertTransformation(QObject::tr( "Square Root" ), QColor("DarkSlateGray"), new QwtPowerTransform(0.5));
+    m_transformPlot->insertTransformation(QObject::tr( "Linear" ), QColor("Peru"), new QwtNullTransform());
+    m_transformPlot->insertTransformation(QObject::tr( "Cubic" ), QColor("OliveDrab"), new QwtPowerTransform(3.0));
+    m_transformPlot->insertTransformation(QObject::tr( "Power 10" ), QColor("Indigo"), new QwtPowerTransform(10.0));
+    m_transformPlot->insertTransformation(QObject::tr( "Log" ), QColor("SteelBlue"), new QwtLogTransform());
+    m_transformPlot->insertTransformation(QObject::tr( "At 400" ), QColor("Crimson"), new TransformPos(400.0, 100.0, 1.4));
 
     const QwtPlotItemList curves = m_transformPlot->itemList(QwtPlotItem::Rtti_PlotCurve);
     if (!curves.isEmpty())

@@ -24,7 +24,7 @@ class ScatterPlot : public Plot
   public:
     ScatterPlot()
     {
-        setTitle( "Scatter Plot" );
+        setTitle( QObject::tr( "Scatter Plot" ) );
 
         // a million points
 

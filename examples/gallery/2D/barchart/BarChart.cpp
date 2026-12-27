@@ -26,12 +26,12 @@ BarChart::BarChart(QWidget* parent) : QwtPlot(parent)
     setPalette(Qt::white);
     canvas()->setPalette(QColor("LemonChiffon"));
 
-    setTitle("Bar Chart");
+    setTitle(QObject::tr( "Bar Chart" ));
 
-    setAxisTitle(QwtAxis::YLeft, "Whatever");
-    setAxisTitle(QwtAxis::XBottom, "Whatever");
+    setAxisTitle(QwtAxis::YLeft, QObject::tr( "Whatever" ));
+    setAxisTitle(QwtAxis::XBottom, QObject::tr( "Whatever" ));
 
-    m_barChartItem = new QwtPlotMultiBarChart("Bar Chart ");
+    m_barChartItem = new QwtPlotMultiBarChart(QObject::tr( "Bar Chart " ));
     m_barChartItem->setLayoutPolicy(QwtPlotMultiBarChart::AutoAdjustSamples);
     m_barChartItem->setSpacing(20);
     m_barChartItem->setMargin(3);
@@ -55,7 +55,7 @@ void BarChart::populate()
 
     QList< QwtText > titles;
     for (int i = 0; i < numBars; i++) {
-        QString title("Bar %1");
+        QString title(QObject::tr( "Bar %1" ));
         titles += title.arg(i);
     }
     m_barChartItem->setBarTitles(titles);

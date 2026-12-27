@@ -57,7 +57,7 @@ public:
 
 TVPlot::TVPlot(QWidget* parent) : QwtPlot(parent)
 {
-    setTitle("Watching TV during a weekend");
+    setTitle(QObject::tr( "Watching TV during a weekend" ));
 
     QwtPlotCanvas* canvas = new QwtPlotCanvas();
     canvas->setPalette(Qt::white);
@@ -66,8 +66,8 @@ TVPlot::TVPlot(QWidget* parent) : QwtPlot(parent)
 
     plotLayout()->setAlignCanvasToScales(true);
 
-    setAxisTitle(QwtAxis::YLeft, "Number of People");
-    setAxisTitle(QwtAxis::XBottom, "Number of Hours");
+    setAxisTitle(QwtAxis::YLeft, QObject::tr( "Number of People" ));
+    setAxisTitle(QwtAxis::XBottom, QObject::tr( "Number of Hours" ));
 
     QwtLegend* legend = new QwtLegend;
     legend->setDefaultItemMode(QwtLegendData::Checkable);
@@ -110,11 +110,11 @@ void TVPlot::populate()
     const double juneValues[]     = { 7, 19, 24, 32, 10, 5, 3 };
     const double novemberValues[] = { 4, 15, 22, 34, 13, 8, 4 };
 
-    Histogram* histogramJune = new Histogram("Summer", Qt::red);
+    Histogram* histogramJune = new Histogram(QObject::tr( "Summer" ), Qt::red);
     histogramJune->setValues(sizeof(juneValues) / sizeof(double), juneValues);
     histogramJune->attach(this);
 
-    Histogram* histogramNovember = new Histogram("Winter", Qt::blue);
+    Histogram* histogramNovember = new Histogram(QObject::tr( "Winter" ), Qt::blue);
     histogramNovember->setValues(sizeof(novemberValues) / sizeof(double), novemberValues);
     histogramNovember->attach(this);
 }

@@ -27,8 +27,8 @@ Plot::Plot(QWidget* parent) : QwtPlot(parent)
 
     plotLayout()->setAlignCanvasToScales(true);
 
-    initAxis(QwtAxis::YLeft, "Local Time", Qt::LocalTime);
-    initAxis(QwtAxis::YRight, "Coordinated Universal Time ( UTC )", Qt::UTC);
+    initAxis(QwtAxis::YLeft, QObject::tr( "Local Time" ), Qt::LocalTime);
+    initAxis(QwtAxis::YRight, QObject::tr( "Coordinated Universal Time ( UTC )" ), Qt::UTC);
 
     QwtPlotPanner* panner       = new QwtPlotPanner(canvas());
     QwtPlotMagnifier* magnifier = new QwtPlotMagnifier(canvas());

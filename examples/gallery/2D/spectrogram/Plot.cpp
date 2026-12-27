@@ -217,7 +217,7 @@ Plot::Plot(QWidget* parent) : QwtPlot(parent), m_alpha(255)
 
     // A color bar on the right axis
     QwtScaleWidget* rightAxis = axisWidget(QwtAxis::YRight);
-    rightAxis->setTitle("Intensity");
+    rightAxis->setTitle(QObject::tr( "Intensity" ));
     rightAxis->setColorBarEnabled(true);
 
     setAxisScale(QwtAxis::YRight, zInterval.minValue(), zInterval.maxValue());
@@ -370,7 +370,7 @@ void Plot::drawItems(QPainter* painter, const QRectF& canvasRect, const QwtScale
     if (m_spectrogram) {
         Spectrogram* spectrogram = static_cast< Spectrogram* >(m_spectrogram);
 
-        QString info("%1 x %2 pixels: %3 ms");
+        QString info(QObject::tr( "%1 x %2 pixels: %3 ms" ));
         info = info.arg(spectrogram->renderedSize().width());
         info = info.arg(spectrogram->renderedSize().height());
         info = info.arg(spectrogram->elapsed());

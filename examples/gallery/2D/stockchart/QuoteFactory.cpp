@@ -866,7 +866,7 @@ QString QuoteFactory::title( Stock stock )
             break;
     }
 
-    return "Unknown";
+    return QObject::tr( "Unknown" );
 }
 
 }

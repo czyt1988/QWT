@@ -111,15 +111,15 @@ QStandardItem* LegendTreeView::insertRootItem(int rtti)
 
     switch (rtti) {
     case QwtPlotItem::Rtti_PlotTradingCurve: {
-        item->setText("Curves");
+        item->setText(QObject::tr( "Curves" ));
         break;
     }
     case QwtPlotItem::Rtti_PlotZone: {
-        item->setText("Zones");
+        item->setText(QObject::tr( "Zones" ));
         break;
     }
     case QwtPlotItem::Rtti_PlotMarker: {
-        item->setText("Events");
+        item->setText(QObject::tr( "Events" ));
         break;
     }
     default:

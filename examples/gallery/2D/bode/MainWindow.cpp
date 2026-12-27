@@ -84,29 +84,26 @@ MainWindow::MainWindow(QWidget* parent) : QwtExampleWindow(parent)
     QToolBar* toolBar = new QToolBar(this);
 
     QToolButton* btnZoom = new QToolButton(toolBar);
-    btnZoom->setText("Zoom");
+    btnZoom->setText(QObject::tr( "Zoom" ));
     btnZoom->setIcon(QIcon(":/icons/zoom.svg"));
-    btnZoom->setIconSize(QSize(20, 20));
     btnZoom->setCheckable(true);
-    btnZoom->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+    btnZoom->setToolTip( QObject::tr( "Zoom in or out of the plot; when enabled, drag to zoom and use the right mouse button to zoom out" ) );
     toolBar->addWidget(btnZoom);
     connect(btnZoom, SIGNAL(toggled(bool)), SLOT(enableZoomMode(bool)));
 
 #ifndef QT_NO_PRINTER
     QToolButton* btnPrint = new QToolButton(toolBar);
-    btnPrint->setText("Print");
+    btnPrint->setText(QObject::tr( "Print" ));
     btnPrint->setIcon(QIcon(":/icons/print.svg"));
-    btnPrint->setIconSize(QSize(20, 20));
-    btnPrint->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+    btnPrint->setToolTip( QObject::tr( "Print the Bode plot" ) );
     toolBar->addWidget(btnPrint);
     connect(btnPrint, SIGNAL(clicked()), SLOT(print()));
 #endif
 
     QToolButton* btnExport = new QToolButton(toolBar);
-    btnExport->setText("Export");
+    btnExport->setText(QObject::tr( "Export" ));
     btnExport->setIcon(QIcon(":/icons/export.svg"));
-    btnExport->setIconSize(QSize(20, 20));
-    btnExport->setToolButtonStyle(Qt::ToolButtonTextUnderIcon);
+    btnExport->setToolTip( QObject::tr( "Export the Bode plot as a PDF document" ) );
     toolBar->addWidget(btnExport);
     connect(btnExport, SIGNAL(clicked()), SLOT(exportDocument()));
 
@@ -117,7 +114,7 @@ MainWindow::MainWindow(QWidget* parent) : QwtExampleWindow(parent)
     QHBoxLayout* layout = new QHBoxLayout(hBox);
     layout->setSpacing(0);
     layout->addWidget(new QWidget(hBox), 10);  // spacer
-    layout->addWidget(new QLabel("Damping Factor", hBox), 0);
+    layout->addWidget(new QLabel(QObject::tr( "Damping Factor" ), hBox), 0);
     layout->addSpacing(10);
 
     QwtCounter* cntDamp = new QwtCounter(hBox);
@@ -155,7 +152,7 @@ void MainWindow::print()
         printer.setDocName(docName);
     }
 
-    printer.setCreator("Bode example");
+    printer.setCreator(QObject::tr( "Bode example" ));
 #if QT_VERSION >= 0x050300
     printer.setPageOrientation(QPageLayout::Landscape);
 #else
@@ -203,9 +200,9 @@ void MainWindow::showInfo(QString text)
 {
     if (text.isEmpty()) {
         if (m_picker->rubberBand())
-            text = "Cursor Pos: Press left mouse button in plot region";
+            text = QObject::tr( "Cursor Pos: Press left mouse button in plot region" );
         else
-            text = "Zoom: Press mouse button and drag";
+            text = QObject::tr( "Zoom: Press mouse button and drag" );
     }
 
 #ifndef QT_NO_STATUSBAR
@@ -217,7 +214,7 @@ void MainWindow::moved(const QPoint& pos)
 {
     using namespace QwtAxis;
 
-    QString info("Freq=%1, Ampl=%2, Phase=%3");
+    QString info(QObject::tr( "Freq=%1, Ampl=%2, Phase=%3" ));
     info = info.arg(m_plot->invTransform(XBottom, pos.x()));
     info = info.arg(m_plot->invTransform(YLeft, pos.y()));
     info = info.arg(m_plot->invTransform(YRight, pos.y()));
@@ -234,4 +231,3 @@ void MainWindow::selected(const QPolygon&)
 
 }
 }
-

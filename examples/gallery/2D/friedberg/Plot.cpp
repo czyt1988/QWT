@@ -76,13 +76,13 @@ public:
 Plot::Plot(QWidget* parent) : QwtPlot(parent)
 {
     setObjectName("FriedbergPlot");
-    setTitle("Temperature of Friedberg/Germany");
+    setTitle(QObject::tr( "Temperature of Friedberg/Germany" ));
 
     setAxisTitle(QwtAxis::XBottom, "2007");
     setAxisScaleDiv(QwtAxis::XBottom, yearScaleDiv());
     setAxisScaleDraw(QwtAxis::XBottom, new YearScaleDraw());
 
-    setAxisTitle(QwtAxis::YLeft, QString("Temperature [%1C]").arg(QChar(0x00B0)));
+    setAxisTitle(QwtAxis::YLeft, QObject::tr( "Temperature [%1C]" ).arg(QChar(0x00B0)));
 
     QwtPlotCanvas* canvas = new QwtPlotCanvas();
     canvas->setPalette(Qt::white);
@@ -106,8 +106,8 @@ Plot::Plot(QWidget* parent) : QwtPlot(parent)
         rangeData[ i ]       = QwtIntervalSample(double(i), QwtInterval(t.minValue, t.maxValue));
     }
 
-    insertCurve("Average", averageData, QColor("#1f77b4"));
-    insertErrorBars("Range", rangeData, QColor("#ff7f0e"));
+    insertCurve(QObject::tr( "Average" ), averageData, QColor("#1f77b4"));
+    insertErrorBars(QObject::tr( "Range" ), rangeData, QColor("#ff7f0e"));
 
     /*
         LeftButton for the zooming

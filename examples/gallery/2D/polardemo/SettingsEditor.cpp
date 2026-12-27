@@ -19,7 +19,7 @@ SettingsEditor::SettingsEditor( QWidget* parent )
 {
     const int margin = 20;
 
-    QGroupBox* axesBox = new QGroupBox( "Axes", this );
+    QGroupBox* axesBox = new QGroupBox( QObject::tr( "Axes" ), this );
     QVBoxLayout* axesBoxLayout = new QVBoxLayout( axesBox );
     axesBoxLayout->setContentsMargins( margin, margin, margin, margin );
 
@@ -30,7 +30,7 @@ SettingsEditor::SettingsEditor( QWidget* parent )
         axesBoxLayout->addWidget( m_checkBox[i] );
     }
 
-    QGroupBox* gridBox = new QGroupBox( "Grids", this );
+    QGroupBox* gridBox = new QGroupBox( QObject::tr( "Grids" ), this );
     QVBoxLayout* gridBoxLayout = new QVBoxLayout( gridBox );
     gridBoxLayout->setContentsMargins( margin, margin, margin, margin );
 
@@ -46,7 +46,7 @@ SettingsEditor::SettingsEditor( QWidget* parent )
     }
     gridBoxLayout->addStretch( 10 );
 
-    QGroupBox* otherBox = new QGroupBox( "Other", this );
+    QGroupBox* otherBox = new QGroupBox( QObject::tr( "Other" ), this );
     QVBoxLayout* otherBoxLayout = new QVBoxLayout( otherBox );
     otherBoxLayout->setContentsMargins( margin, margin, margin, margin );
 
@@ -109,49 +109,49 @@ QString SettingsEditor::label( int flag ) const
     switch( flag )
     {
         case PlotSettings::MajorGridBegin + QwtPolar::ScaleAzimuth:
-            return "Azimuth";
+            return QObject::tr( "Azimuth" );
 
         case PlotSettings::MajorGridBegin + QwtPolar::ScaleRadius:
-            return "Radius";
+            return QObject::tr( "Radius" );
 
         case PlotSettings::MinorGridBegin + QwtPolar::ScaleAzimuth:
-            return "Azimuth Minor";
+            return QObject::tr( "Azimuth Minor" );
 
         case PlotSettings::MinorGridBegin + QwtPolar::ScaleRadius:
-            return "Radius Minor";
+            return QObject::tr( "Radius Minor" );
 
         case PlotSettings::AxisBegin + QwtPolar::AxisAzimuth:
-            return "Azimuth";
+            return QObject::tr( "Azimuth" );
 
         case PlotSettings::AxisBegin + QwtPolar::AxisLeft:
-            return "Left";
+            return QObject::tr( "Left" );
 
         case PlotSettings::AxisBegin + QwtPolar::AxisRight:
-            return "Right";
+            return QObject::tr( "Right" );
 
         case PlotSettings::AxisBegin + QwtPolar::AxisTop:
-            return "Top";
+            return QObject::tr( "Top" );
 
         case PlotSettings::AxisBegin + QwtPolar::AxisBottom:
-            return "Bottom";
+            return QObject::tr( "Bottom" );
 
         case PlotSettings::AutoScaling:
-            return "Auto Scaling";
+            return QObject::tr( "Auto Scaling" );
 
         case PlotSettings::Inverted:
-            return "Inverted";
+            return QObject::tr( "Inverted" );
 
         case PlotSettings::Logarithmic:
-            return "Logarithmic";
+            return QObject::tr( "Logarithmic" );
 
         case PlotSettings::Antialiasing:
-            return "Antialiasing";
+            return QObject::tr( "Antialiasing" );
 
         case PlotSettings::CurveBegin + PlotSettings::Spiral:
-            return "Spiral Curve";
+            return QObject::tr( "Spiral Curve" );
 
         case PlotSettings::CurveBegin + PlotSettings::Rose:
-            return "Rose Curve";
+            return QObject::tr( "Rose Curve" );
     }
 
     return QString();

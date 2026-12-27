@@ -35,7 +35,7 @@ MainWindow::MainWindow( QWidget* parent )
     settings.legendItem.size = m_plot->canvas()->font().pointSize();
 
     settings.curve.numCurves = 4;
-    settings.curve.title = "Curve";
+    settings.curve.title = QObject::tr( "Curve" );
 
     m_panel = new Panel();
     m_panel->setSettings( settings );
@@ -50,10 +50,9 @@ MainWindow::MainWindow( QWidget* parent )
     QToolBar* toolBar = new QToolBar( this );
 
     QToolButton* btnExport = new QToolButton( toolBar );
-    btnExport->setText( "Export" );
+    btnExport->setText( QObject::tr( "Export" ) );
     btnExport->setIcon( QIcon( ":/icons/export.svg" ) );
-    btnExport->setIconSize( QSize( 20, 20 ) );
-    btnExport->setToolButtonStyle( Qt::ToolButtonTextUnderIcon );
+    btnExport->setToolTip( QObject::tr( "Export the plot with its legend as a PDF document" ) );
     toolBar->addWidget( btnExport );
 
     addToolBar( toolBar );
@@ -79,4 +78,3 @@ void MainWindow::exportPlot()
 
 }
 }
-

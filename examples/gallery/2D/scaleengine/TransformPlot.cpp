@@ -56,7 +56,7 @@ private:
 
 TransformPlot::TransformPlot(QWidget* parent) : QwtPlot(parent)
 {
-    setTitle("Transformations");
+    setTitle(QObject::tr( "Transformations" ));
     setCanvasBackground(Qt::white);
 
     setAxisScale(QwtAxis::XBottom, 0.0, 1.0);

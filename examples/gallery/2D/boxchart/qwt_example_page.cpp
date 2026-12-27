@@ -35,34 +35,33 @@ MainWindow::MainWindow( QWidget* parent )
 
     QToolBar* toolBar = new QToolBar();
 
-    QLabel* styleLabel = new QLabel( "Box Style:", toolBar );
+    QLabel* styleLabel = new QLabel( QObject::tr( "Box Style:" ), toolBar );
     toolBar->addWidget( styleLabel );
 
     QComboBox* styleBox = new QComboBox( toolBar );
-    styleBox->addItem( "Rect" );
-    styleBox->addItem( "Diamond" );
-    styleBox->addItem( "Notch" );
+    styleBox->addItem( QObject::tr( "Rect" ) );
+    styleBox->addItem( QObject::tr( "Diamond" ) );
+    styleBox->addItem( QObject::tr( "Notch" ) );
     styleBox->setSizePolicy( QSizePolicy::Fixed, QSizePolicy::Fixed );
     toolBar->addWidget( styleBox );
 
     toolBar->addSeparator();
 
-    QLabel* orientLabel = new QLabel( "Orientation:", toolBar );
+    QLabel* orientLabel = new QLabel( QObject::tr( "Orientation:" ), toolBar );
     toolBar->addWidget( orientLabel );
 
     QComboBox* orientationBox = new QComboBox( toolBar );
-    orientationBox->addItem( "Vertical" );
-    orientationBox->addItem( "Horizontal" );
+    orientationBox->addItem( QObject::tr( "Vertical" ) );
+    orientationBox->addItem( QObject::tr( "Horizontal" ) );
     orientationBox->setSizePolicy( QSizePolicy::Fixed, QSizePolicy::Fixed );
     toolBar->addWidget( orientationBox );
 
     toolBar->addSeparator();
 
     QToolButton* btnExport = new QToolButton( toolBar );
-    btnExport->setText( "Export" );
+    btnExport->setText( QObject::tr( "Export" ) );
     btnExport->setIcon( QIcon( ":/icons/export.svg" ) );
-    btnExport->setIconSize( QSize( 20, 20 ) );
-    btnExport->setToolButtonStyle( Qt::ToolButtonTextUnderIcon );
+    btnExport->setToolTip( QObject::tr( "Export the box chart as an image" ) );
     connect( btnExport, SIGNAL(clicked()), chart, SLOT(exportChart()) );
     toolBar->addWidget( btnExport );
 

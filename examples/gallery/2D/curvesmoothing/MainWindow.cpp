@@ -36,12 +36,12 @@ namespace
     const int kBenchmarkIterations = 50;
 
     const char* const kDownsampleNames[ MainWindow::DownsampleMethodCount ] = {
-        "None ( raw samples )",
-        "FilterPoints",
-        "FilterPointsAggressive",
-        "FilterPointsPixel",
-        "FilterPointsLTTB",
-        "FilterPointsMinMaxLTTB"};
+        QT_TRANSLATE_NOOP( "QObject", "None ( raw samples )" ),
+        QT_TRANSLATE_NOOP( "QObject", "FilterPoints" ),
+        QT_TRANSLATE_NOOP( "QObject", "FilterPointsAggressive" ),
+        QT_TRANSLATE_NOOP( "QObject", "FilterPointsPixel" ),
+        QT_TRANSLATE_NOOP( "QObject", "FilterPointsLTTB" ),
+        QT_TRANSLATE_NOOP( "QObject", "FilterPointsMinMaxLTTB" ) };
 
     double gaussianPeak(double x, double center, double sigma)
     {
@@ -142,18 +142,18 @@ MainWindow::MainWindow(QWidget* parent)
     , m_plainZoomer(nullptr)
     , m_smoothZoomer(nullptr)
     , m_syncingZoom(false)
-    , m_plainTimeLabel(new QLabel(QStringLiteral("last: -"), this))
-    , m_smoothTimeLabel(new QLabel(QStringLiteral("last: -"), this))
+    , m_plainTimeLabel(new QLabel(QObject::tr( "last: -" ), this))
+    , m_smoothTimeLabel(new QLabel(QObject::tr( "last: -" ), this))
     , m_filterInfoLabel(new QLabel(this))
     , m_algorithmBox(new QComboBox(this))
     , m_downsampleBox(new QComboBox(this))
     , m_windowSpin(new QSpinBox(this))
     , m_orderSpin(new QSpinBox(this))
     , m_preserveSpin(new QDoubleSpinBox(this))
-    , m_zoomCheck(new QCheckBox(QStringLiteral("Zoom"), this))
-    , m_autoYCheck(new QCheckBox(QStringLiteral("Auto Y"), this))
+    , m_zoomCheck(new QCheckBox(QObject::tr( "Zoom" ), this))
+    , m_autoYCheck(new QCheckBox(QObject::tr( "Auto Y" ), this))
     , m_benchmarkButton(
-          new QPushButton(QStringLiteral("Run Benchmark (%1 replots each)").arg(kBenchmarkIterations), this))
+          new QPushButton(QObject::tr( "Run Benchmark (%1 replots each)" ).arg(kBenchmarkIterations), this))
     , m_fullYMin(0.0)
     , m_fullYMax(0.0)
 {
@@ -163,10 +163,10 @@ MainWindow::MainWindow(QWidget* parent)
     for (int i = 0; i < m_samples.size(); i++)
         m_yValues += m_samples[ i ].y();
 
-    m_plainPlot  = createPlot(QStringLiteral("No Smoothing"));
+    m_plainPlot  = createPlot(QObject::tr( "No Smoothing" ));
     m_plainCurve = createCurve(m_plainPlot);
 
-    m_smoothPlot  = createPlot(QStringLiteral("Render Smoothing"));
+    m_smoothPlot  = createPlot(QObject::tr( "Render Smoothing" ));
     m_smoothCurve = createCurve(m_smoothPlot);
 
     // enable the smoothing of the right plot, matching the initial
@@ -199,7 +199,7 @@ MainWindow::MainWindow(QWidget* parent)
     updateTitles();
     updateFilterInfo();
 
-    setWindowTitle(QStringLiteral("curvesmoothing - Downsampling vs. Render Smoothing"));
+    setWindowTitle(QObject::tr( "curvesmoothing - Downsampling vs. Render Smoothing" ));
 }
 
 MainWindow::~MainWindow()
@@ -223,15 +223,15 @@ QwtPlot* MainWindow::createPlot(const QString& title)
     grid->attach(plot);
 
     plot->setAxisScale(QwtAxis::XBottom, 0.0, kNumPoints - 1.0);
-    plot->setAxisTitle(QwtAxis::XBottom, QStringLiteral("Frequency Bin"));
-    plot->setAxisTitle(QwtAxis::YLeft, QStringLiteral("Amplitude"));
+    plot->setAxisTitle(QwtAxis::XBottom, QObject::tr( "Frequency Bin" ));
+    plot->setAxisTitle(QwtAxis::YLeft, QObject::tr( "Amplitude" ));
 
     return plot;
 }
 
 QwtPlotCurve* MainWindow::createCurve(QwtPlot* plot)
 {
-    auto* curve = new QwtPlotCurve(QStringLiteral("Spectrum"));
+    auto* curve = new QwtPlotCurve(QObject::tr( "Spectrum" ));
     curve->setPen(QColor("#1f77b4"), 1.0);
     curve->setRenderHint(QwtPlotItem::RenderAntialiased, true);
     curve->setSamples(m_samples);
@@ -249,13 +249,13 @@ QGridLayout* MainWindow::buildControls()
 
     // row 1: smoothing
     auto* smoothRow = new QHBoxLayout;
-    smoothRow->addWidget(new QLabel(QStringLiteral("Algorithm:"), this));
+    smoothRow->addWidget(new QLabel(QObject::tr( "Algorithm:" ), this));
 
-    m_algorithmBox->addItem(QStringLiteral("Gaussian"));
+    m_algorithmBox->addItem(QObject::tr( "Gaussian" ));
     m_algorithmBox->addItem(QStringLiteral("Savitzky-Golay"));
     smoothRow->addWidget(m_algorithmBox);
 
-    smoothRow->addWidget(new QLabel(QStringLiteral("Window:"), this));
+    smoothRow->addWidget(new QLabel(QObject::tr( "Window:" ), this));
 
     // odd values only
     m_windowSpin->setRange(3, 99);
@@ -263,22 +263,22 @@ QGridLayout* MainWindow::buildControls()
     m_windowSpin->setValue(15);
     smoothRow->addWidget(m_windowSpin);
 
-    smoothRow->addWidget(new QLabel(QStringLiteral("SG Order:"), this));
+    smoothRow->addWidget(new QLabel(QObject::tr( "SG Order:" ), this));
 
     m_orderSpin->setRange(1, 5);
     m_orderSpin->setValue(3);
     m_orderSpin->setEnabled(false);
     smoothRow->addWidget(m_orderSpin);
 
-    smoothRow->addWidget(new QLabel(QStringLiteral("Preserve:"), this));
+    smoothRow->addWidget(new QLabel(QObject::tr( "Preserve:" ), this));
 
     // feature preservation threshold in multiples of the noise level,
     // 0 disables it ( pure low pass filter )
     m_preserveSpin->setRange(0.0, 20.0);
     m_preserveSpin->setSingleStep(0.5);
     m_preserveSpin->setValue(3.0);
-    m_preserveSpin->setToolTip(QStringLiteral("Multiples of the noise level above which peaks/dips "
-                                              "keep their original height. 0 = pure low pass."));
+    m_preserveSpin->setToolTip(QObject::tr( "Multiples of the noise level above which peaks/dips "
+                                              "keep their original height. 0 = pure low pass." ));
     smoothRow->addWidget(m_preserveSpin);
 
     smoothRow->addStretch(1);
@@ -288,13 +288,13 @@ QGridLayout* MainWindow::buildControls()
 
     // row 2: downsampling
     auto* downsampleRow = new QHBoxLayout;
-    downsampleRow->addWidget(new QLabel(QStringLiteral("Downsampling:"), this));
+    downsampleRow->addWidget(new QLabel(QObject::tr( "Downsampling:" ), this));
 
     for (int i = 0; i < DownsampleMethodCount; i++)
-        m_downsampleBox->addItem(QLatin1String(kDownsampleNames[ i ]));
+        m_downsampleBox->addItem(QObject::tr(kDownsampleNames[ i ]));
 
     m_downsampleBox->setCurrentIndex(DownsampleFilterPointsLTTB);
-    m_downsampleBox->setToolTip(QStringLiteral("QwtPlotCurve::PaintAttribute, applied to both plots."));
+    m_downsampleBox->setToolTip(QObject::tr( "QwtPlotCurve::PaintAttribute, applied to both plots." ));
     downsampleRow->addWidget(m_downsampleBox);
 
     downsampleRow->addStretch(1);
@@ -302,11 +302,11 @@ QGridLayout* MainWindow::buildControls()
 
     // row 3: zoom
     auto* zoomRow = new QHBoxLayout;
-    zoomRow->addWidget(new QLabel(QStringLiteral("Zoom:"), this));
+    zoomRow->addWidget(new QLabel(QObject::tr( "Zoom:" ), this));
 
     m_zoomCheck->setChecked(true);
-    m_zoomCheck->setToolTip(QStringLiteral("Rubber band zoom ( left button ), zoom out ( right button ),\n"
-                                           "wheel zoom and undo/redo/home keys."));
+    m_zoomCheck->setToolTip(QObject::tr( "Rubber band zoom ( left button ), zoom out ( right button ),\n"
+                                           "wheel zoom and undo/redo/home keys." ));
     zoomRow->addWidget(m_zoomCheck);
 
     struct Preset
@@ -320,13 +320,13 @@ QGridLayout* MainWindow::buildControls()
     // active, the fallback threshold around 8 samples/pixel ( the bucket
     // based methods use 4 * canvasWidth buckets ) and single features
     const Preset presets[] = {
-        {"Hump 30000", 30000.0, 30000.0},
-        {"Peak 15000", 15000.0, 1200.0},
-        {"Dip 45000", 45000.0, 600.0},
-        {"Peak 85000", 85000.0, 400.0}};
+        {QT_TRANSLATE_NOOP( "QObject", "Hump 30000" ), 30000.0, 30000.0},
+        {QT_TRANSLATE_NOOP( "QObject", "Peak 15000" ), 15000.0, 1200.0},
+        {QT_TRANSLATE_NOOP( "QObject", "Dip 45000" ), 45000.0, 600.0},
+        {QT_TRANSLATE_NOOP( "QObject", "Peak 85000" ), 85000.0, 400.0}};
 
     for (const Preset& preset : presets) {
-        auto* button = new QPushButton(QLatin1String(preset.text), this);
+        auto* button = new QPushButton(QObject::tr(preset.text), this);
 
         const double center = preset.center;
         const double count = preset.count;
@@ -334,45 +334,45 @@ QGridLayout* MainWindow::buildControls()
         const int canvasWidth = qMax(1, m_plainPlot->canvas()->width());
         const double samplesPerPixel = count / canvasWidth;
 
-        button->setToolTip(QStringLiteral("Zoom both plots to the window [%1, %2]\n%3 samples/pixel: %4")
+        button->setToolTip(QObject::tr( "Zoom both plots to the window [%1, %2]\n%3 samples/pixel: %4" )
                                .arg(center - 0.5 * count)
                                .arg(center + 0.5 * count)
                                .arg(samplesPerPixel, 0, 'f', 1)
-                               .arg(samplesPerPixel < 8.0 ? QStringLiteral("below the filter threshold")
-                                                          : QStringLiteral("downsampling active")));
+                               .arg(samplesPerPixel < 8.0 ? QObject::tr( "below the filter threshold" )
+                                                          : QObject::tr( "downsampling active" )));
 
         connect(button, &QPushButton::clicked, this, [ this, center, count ]() { zoomToSampleWindow(center, count); });
         zoomRow->addWidget(button);
     }
 
-    auto* fullRangeButton = new QPushButton(QStringLiteral("Full range"), this);
+    auto* fullRangeButton = new QPushButton(QObject::tr( "Full range" ), this);
     connect(fullRangeButton, &QPushButton::clicked, this, &MainWindow::zoomToFullRange);
     zoomRow->addWidget(fullRangeButton);
 
-    auto* undoButton = new QPushButton(QStringLiteral("Undo"), this);
-    undoButton->setToolTip(QStringLiteral("Zoom out ( one step of the zoom stack )"));
+    auto* undoButton = new QPushButton(QObject::tr( "Undo" ), this);
+    undoButton->setToolTip(QObject::tr( "Zoom out ( one step of the zoom stack )" ));
     connect(undoButton, &QPushButton::clicked, this, [ this ]() {
         if (m_plainZoomer)
             m_plainZoomer->zoom(-1);
     });
     zoomRow->addWidget(undoButton);
 
-    auto* redoButton = new QPushButton(QStringLiteral("Redo"), this);
-    redoButton->setToolTip(QStringLiteral("Zoom in ( one step of the zoom stack )"));
+    auto* redoButton = new QPushButton(QObject::tr( "Redo" ), this);
+    redoButton->setToolTip(QObject::tr( "Zoom in ( one step of the zoom stack )" ));
     connect(redoButton, &QPushButton::clicked, this, [ this ]() {
         if (m_plainZoomer)
             m_plainZoomer->zoom(+1);
     });
     zoomRow->addWidget(redoButton);
 
-    auto* resetButton = new QPushButton(QStringLiteral("Reset"), this);
-    resetButton->setToolTip(QStringLiteral("Back to the initial view"));
+    auto* resetButton = new QPushButton(QObject::tr( "Reset" ), this);
+    resetButton->setToolTip(QObject::tr( "Back to the initial view" ));
     connect(resetButton, &QPushButton::clicked, this, &MainWindow::zoomToFullRange);
     zoomRow->addWidget(resetButton);
 
     m_autoYCheck->setChecked(true);
-    m_autoYCheck->setToolTip(QStringLiteral("Scale the y axes to the visible samples: without it the\n"
-                                            "smoothing is hard to see in a zoomed window."));
+    m_autoYCheck->setToolTip(QObject::tr( "Scale the y axes to the visible samples: without it the\n"
+                                            "smoothing is hard to see in a zoomed window." ));
     zoomRow->addWidget(m_autoYCheck);
 
     zoomRow->addStretch(1);
@@ -629,19 +629,19 @@ void MainWindow::applySmoothing()
 
 void MainWindow::updateTitles()
 {
-    const QString downsample = QString::fromLatin1(kDownsampleNames[ m_downsampleBox->currentIndex() ]);
+    const QString downsample = QObject::tr(kDownsampleNames[ m_downsampleBox->currentIndex() ]);
 
     const bool isSavitzkyGolay = (m_algorithmBox->currentIndex() == 1);
     const QString algorithmName = isSavitzkyGolay
-        ? QStringLiteral("Savitzky-Golay ( order %1 )").arg(m_orderSpin->value())
-        : QStringLiteral("Gaussian");
+        ? QObject::tr( "Savitzky-Golay ( order %1 )" ).arg(m_orderSpin->value())
+        : QObject::tr( "Gaussian" );
 
-    const QString smoothing = QStringLiteral("Render Smoothing: %1 ( window %2 )")
+    const QString smoothing = QObject::tr( "Render Smoothing: %1 ( window %2 )" )
                                   .arg(algorithmName)
                                   .arg(m_windowSpin->value());
 
-    m_plainPlot->setTitle(QStringLiteral("No Smoothing | Downsampling: %1").arg(downsample));
-    m_smoothPlot->setTitle(QStringLiteral("%1 | Downsampling: %2").arg(smoothing).arg(downsample));
+    m_plainPlot->setTitle(QObject::tr( "No Smoothing | Downsampling: %1" ).arg(downsample));
+    m_smoothPlot->setTitle(QObject::tr( "%1 | Downsampling: %2" ).arg(smoothing).arg(downsample));
 }
 
 // Reports how the visible range relates to the paint resolution: the
@@ -661,11 +661,11 @@ void MainWindow::updateFilterInfo()
     // below ~8 samples per pixel all methods fall back to plain mapping
     QString note;
     if (samplesPerPixel < 8.0)
-        note = QStringLiteral("below the filter threshold: all methods paint every sample");
+        note = QObject::tr( "below the filter threshold: all methods paint every sample" );
     else
-        note = QStringLiteral("filter active: the methods differ here");
+        note = QObject::tr( "filter active: the methods differ here" );
 
-    m_filterInfoLabel->setText(QStringLiteral("visible: %L1 samples ( %2 samples/pixel ) - %3")
+    m_filterInfoLabel->setText(QObject::tr( "visible: %L1 samples ( %2 samples/pixel ) - %3" )
                                    .arg(visible)
                                    .arg(samplesPerPixel, 0, 'f', 1)
                                    .arg(note));
@@ -707,7 +707,7 @@ void MainWindow::replotMeasured(QwtPlot* plot, RenderStats& stats, QLabel* label
 
     stats.add(timer.nsecsElapsed() / 1.0e6);
 
-    label->setText(QStringLiteral("last: %1 ms | avg: %2 ms | min: %3 ms | max: %4 ms | replots: %5")
+    label->setText(QObject::tr( "last: %1 ms | avg: %2 ms | min: %3 ms | max: %4 ms | replots: %5" )
                        .arg(stats.lastMs, 0, 'f', 2)
                        .arg(stats.avgMs, 0, 'f', 2)
                        .arg(stats.minMs, 0, 'f', 2)
@@ -788,4 +788,3 @@ void MainWindow::resizeEvent(QResizeEvent* event)
 
 }
 }
-

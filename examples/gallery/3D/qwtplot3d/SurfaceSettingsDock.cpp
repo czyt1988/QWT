@@ -73,17 +73,17 @@ QString SurfaceSettingsDock::axisName(int axis)
 // Constructor / Destructor
 // ---------------------------------------------------------------------------
 SurfaceSettingsDock::SurfaceSettingsDock(QWidget* parent)
-    : QDockWidget(QStringLiteral("3D Settings"), parent)
+    : QDockWidget(QObject::tr( "3D Settings" ), parent)
 {
     setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
     setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable);
 
     m_tabs = new QTabWidget(this);
-    m_tabs->addTab(createSurfaceTab(), QStringLiteral("Surface"));
-    m_tabs->addTab(createAxesTab(), QStringLiteral("Axes"));
-    m_tabs->addTab(createLegendTab(), QStringLiteral("Legend"));
-    m_tabs->addTab(createViewLightTab(), QStringLiteral("View & Light"));
-    m_tabs->addTab(createEnrichmentsTab(), QStringLiteral("Enrichments"));
+    m_tabs->addTab(createSurfaceTab(), QObject::tr( "Surface" ));
+    m_tabs->addTab(createAxesTab(), QObject::tr( "Axes" ));
+    m_tabs->addTab(createLegendTab(), QObject::tr( "Legend" ));
+    m_tabs->addTab(createViewLightTab(), QObject::tr( "View & Light" ));
+    m_tabs->addTab(createEnrichmentsTab(), QObject::tr( "Enrichments" ));
 
     QScrollArea* scroll = new QScrollArea(this);
     scroll->setFrameShape(QFrame::NoFrame);
@@ -278,37 +278,37 @@ QWidget* SurfaceSettingsDock::createSurfaceTab()
     auto* form = new QFormLayout(w);
 
     m_plotStyleCombo = new QComboBox;
-    m_plotStyleCombo->addItems({QStringLiteral("Wireframe"), QStringLiteral("Filled"),
-                                QStringLiteral("FilledMesh"), QStringLiteral("HiddenLine"),
-                                QStringLiteral("Points")});
+    m_plotStyleCombo->addItems({QObject::tr( "Wireframe" ), QObject::tr( "Filled" ),
+                                QObject::tr( "FilledMesh" ), QObject::tr( "HiddenLine" ),
+                                QObject::tr( "Points" )});
     m_plotStyleCombo->setCurrentIndex(2); // FILLEDMESH
     connect(m_plotStyleCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &SurfaceSettingsDock::onPlotStyleChanged);
-    form->addRow(QStringLiteral("Plot Style:"), m_plotStyleCombo);
+    form->addRow(QObject::tr( "Plot Style:" ), m_plotStyleCombo);
 
     m_floorStyleCombo = new QComboBox;
-    m_floorStyleCombo->addItems({QStringLiteral("No Floor"), QStringLiteral("Floor Iso"),
-                                 QStringLiteral("Floor Data")});
+    m_floorStyleCombo->addItems({QObject::tr( "No Floor" ), QObject::tr( "Floor Iso" ),
+                                 QObject::tr( "Floor Data" )});
     m_floorStyleCombo->setCurrentIndex(1); // FLOORISO
     connect(m_floorStyleCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &SurfaceSettingsDock::onFloorStyleChanged);
-    form->addRow(QStringLiteral("Floor Style:"), m_floorStyleCombo);
+    form->addRow(QObject::tr( "Floor Style:" ), m_floorStyleCombo);
 
     m_shadingCombo = new QComboBox;
-    m_shadingCombo->addItems({QStringLiteral("Flat"), QStringLiteral("Gouraud")});
+    m_shadingCombo->addItems({QObject::tr( "Flat" ), QObject::tr( "Gouraud" )});
     m_shadingCombo->setCurrentIndex(1); // GOURAUD
     connect(m_shadingCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &SurfaceSettingsDock::onShadingChanged);
-    form->addRow(QStringLiteral("Shading:"), m_shadingCombo);
+    form->addRow(QObject::tr( "Shading:" ), m_shadingCombo);
 
     // --- Mesh properties ---
-    auto* meshGroup = new QGroupBox(QStringLiteral("Mesh"));
+    auto* meshGroup = new QGroupBox(QObject::tr( "Mesh" ));
     auto* meshForm = new QFormLayout(meshGroup);
 
-    m_meshColorBtn = new QPushButton(QStringLiteral("Choose..."));
+    m_meshColorBtn = new QPushButton(QObject::tr( "Choose..." ));
     styleColorButton(m_meshColorBtn, QColor(0, 0, 0));
     connect(m_meshColorBtn, &QPushButton::clicked, this, &SurfaceSettingsDock::onMeshColor);
-    meshForm->addRow(QStringLiteral("Mesh Color:"), m_meshColorBtn);
+    meshForm->addRow(QObject::tr( "Mesh Color:" ), m_meshColorBtn);
 
     m_meshLineWidthSpin = new QDoubleSpinBox;
     m_meshLineWidthSpin->setRange(0.1, 5.0);
@@ -316,9 +316,9 @@ QWidget* SurfaceSettingsDock::createSurfaceTab()
     m_meshLineWidthSpin->setValue(0.5);
     connect(m_meshLineWidthSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
             this, &SurfaceSettingsDock::onMeshLineWidth);
-    meshForm->addRow(QStringLiteral("Line Width:"), m_meshLineWidthSpin);
+    meshForm->addRow(QObject::tr( "Line Width:" ), m_meshLineWidthSpin);
 
-    m_smoothMeshCheck = new QCheckBox(QStringLiteral("Smooth"));
+    m_smoothMeshCheck = new QCheckBox(QObject::tr( "Smooth" ));
     connect(m_smoothMeshCheck, &QCheckBox::toggled, this, &SurfaceSettingsDock::onSmoothMesh);
     meshForm->addRow(QString(), m_smoothMeshCheck);
 
@@ -327,7 +327,7 @@ QWidget* SurfaceSettingsDock::createSurfaceTab()
     m_isolinesSpin->setValue(10);
     connect(m_isolinesSpin, QOverload<int>::of(&QSpinBox::valueChanged),
             this, &SurfaceSettingsDock::onIsolines);
-    meshForm->addRow(QStringLiteral("Isolines:"), m_isolinesSpin);
+    meshForm->addRow(QObject::tr( "Isolines:" ), m_isolinesSpin);
 
     m_polygonOffsetSpin = new QDoubleSpinBox;
     m_polygonOffsetSpin->setRange(0.0, 2.0);
@@ -335,12 +335,12 @@ QWidget* SurfaceSettingsDock::createSurfaceTab()
     m_polygonOffsetSpin->setValue(0.8);
     connect(m_polygonOffsetSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
             this, &SurfaceSettingsDock::onPolygonOffset);
-    meshForm->addRow(QStringLiteral("Polygon Offset:"), m_polygonOffsetSpin);
+    meshForm->addRow(QObject::tr( "Polygon Offset:" ), m_polygonOffsetSpin);
 
     form->addRow(meshGroup);
 
     // --- Data color ---
-    auto* colorGroup = new QGroupBox(QStringLiteral("Data Color"));
+    auto* colorGroup = new QGroupBox(QObject::tr( "Data Color" ));
     auto* colorForm = new QFormLayout(colorGroup);
 
     m_colorPresetCombo = new QComboBox;
@@ -348,7 +348,7 @@ QWidget* SurfaceSettingsDock::createSurfaceTab()
     m_colorPresetCombo->setCurrentText(QStringLiteral("viridis"));
     connect(m_colorPresetCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &SurfaceSettingsDock::onColorPresetChanged);
-    colorForm->addRow(QStringLiteral("Preset:"), m_colorPresetCombo);
+    colorForm->addRow(QObject::tr( "Preset:" ), m_colorPresetCombo);
 
     auto* alphaLayout = new QHBoxLayout;
     m_colorAlphaSlider = new QSlider(Qt::Horizontal);
@@ -356,7 +356,7 @@ QWidget* SurfaceSettingsDock::createSurfaceTab()
     m_colorAlphaSlider->setValue(255);
     connect(m_colorAlphaSlider, &QSlider::valueChanged, this, &SurfaceSettingsDock::onColorAlpha);
     alphaLayout->addWidget(m_colorAlphaSlider);
-    colorForm->addRow(QStringLiteral("Alpha:"), alphaLayout);
+    colorForm->addRow(QObject::tr( "Alpha:" ), alphaLayout);
 
     form->addRow(colorGroup);
 
@@ -366,13 +366,13 @@ QWidget* SurfaceSettingsDock::createSurfaceTab()
     m_resolutionSpin->setValue(1);
     connect(m_resolutionSpin, QOverload<int>::of(&QSpinBox::valueChanged),
             this, &SurfaceSettingsDock::onResolution);
-    form->addRow(QStringLiteral("Resolution:"), m_resolutionSpin);
+    form->addRow(QObject::tr( "Resolution:" ), m_resolutionSpin);
 
     // --- Normals ---
-    auto* normalsGroup = new QGroupBox(QStringLiteral("Normals"));
+    auto* normalsGroup = new QGroupBox(QObject::tr( "Normals" ));
     auto* normalsForm = new QFormLayout(normalsGroup);
 
-    m_showNormalsCheck = new QCheckBox(QStringLiteral("Show"));
+    m_showNormalsCheck = new QCheckBox(QObject::tr( "Show" ));
     connect(m_showNormalsCheck, &QCheckBox::toggled, this, &SurfaceSettingsDock::onShowNormals);
     normalsForm->addRow(QString(), m_showNormalsCheck);
 
@@ -382,14 +382,14 @@ QWidget* SurfaceSettingsDock::createSurfaceTab()
     m_normalLengthSpin->setValue(0.1);
     connect(m_normalLengthSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
             this, &SurfaceSettingsDock::onNormalLength);
-    normalsForm->addRow(QStringLiteral("Length:"), m_normalLengthSpin);
+    normalsForm->addRow(QObject::tr( "Length:" ), m_normalLengthSpin);
 
     m_normalQualitySpin = new QSpinBox;
     m_normalQualitySpin->setRange(3, 20);
     m_normalQualitySpin->setValue(3);
     connect(m_normalQualitySpin, QOverload<int>::of(&QSpinBox::valueChanged),
             this, &SurfaceSettingsDock::onNormalQuality);
-    normalsForm->addRow(QStringLiteral("Quality:"), m_normalQualitySpin);
+    normalsForm->addRow(QObject::tr( "Quality:" ), m_normalQualitySpin);
 
     form->addRow(normalsGroup);
 
@@ -405,7 +405,7 @@ QWidget* SurfaceSettingsDock::createAxesTab()
     auto* form = new QFormLayout(w);
 
     // --- Per-axis section ---
-    auto* axisGroup = new QGroupBox(QStringLiteral("Individual Axis"));
+    auto* axisGroup = new QGroupBox(QObject::tr( "Individual Axis" ));
     auto* axisForm = new QFormLayout(axisGroup);
 
     m_axisSelector = new QComboBox;
@@ -414,46 +414,46 @@ QWidget* SurfaceSettingsDock::createAxesTab()
     m_axisSelector->setCurrentIndex(2); // Z1
     connect(m_axisSelector, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &SurfaceSettingsDock::onAxisSelectionChanged);
-    axisForm->addRow(QStringLiteral("Axis:"), m_axisSelector);
+    axisForm->addRow(QObject::tr( "Axis:" ), m_axisSelector);
 
     m_axisLabelEdit = new QLineEdit;
     connect(m_axisLabelEdit, &QLineEdit::textChanged, this, &SurfaceSettingsDock::onAxisLabelChanged);
-    axisForm->addRow(QStringLiteral("Label:"), m_axisLabelEdit);
+    axisForm->addRow(QObject::tr( "Label:" ), m_axisLabelEdit);
 
     m_axisMajorsSpin = new QSpinBox;
     m_axisMajorsSpin->setRange(1, 20);
     m_axisMajorsSpin->setValue(5);
     connect(m_axisMajorsSpin, QOverload<int>::of(&QSpinBox::valueChanged),
             this, &SurfaceSettingsDock::onAxisMajors);
-    axisForm->addRow(QStringLiteral("Majors:"), m_axisMajorsSpin);
+    axisForm->addRow(QObject::tr( "Majors:" ), m_axisMajorsSpin);
 
     m_axisMinorsSpin = new QSpinBox;
     m_axisMinorsSpin->setRange(0, 20);
     m_axisMinorsSpin->setValue(4);
     connect(m_axisMinorsSpin, QOverload<int>::of(&QSpinBox::valueChanged),
             this, &SurfaceSettingsDock::onAxisMinors);
-    axisForm->addRow(QStringLiteral("Minors:"), m_axisMinorsSpin);
+    axisForm->addRow(QObject::tr( "Minors:" ), m_axisMinorsSpin);
 
-    m_axisNumbersCheck = new QCheckBox(QStringLiteral("Show Numbers"));
+    m_axisNumbersCheck = new QCheckBox(QObject::tr( "Show Numbers" ));
     m_axisNumbersCheck->setChecked(true);
     connect(m_axisNumbersCheck, &QCheckBox::toggled, this, &SurfaceSettingsDock::onAxisNumbers);
     axisForm->addRow(QString(), m_axisNumbersCheck);
 
-    m_axisScalingCheck = new QCheckBox(QStringLiteral("Show Scale"));
+    m_axisScalingCheck = new QCheckBox(QObject::tr( "Show Scale" ));
     m_axisScalingCheck->setChecked(true);
     connect(m_axisScalingCheck, &QCheckBox::toggled, this, &SurfaceSettingsDock::onAxisScaling);
     axisForm->addRow(QString(), m_axisScalingCheck);
 
-    m_axisAutoScaleCheck = new QCheckBox(QStringLiteral("Auto Scale"));
+    m_axisAutoScaleCheck = new QCheckBox(QObject::tr( "Auto Scale" ));
     m_axisAutoScaleCheck->setChecked(true);
     connect(m_axisAutoScaleCheck, &QCheckBox::toggled, this, &SurfaceSettingsDock::onAxisAutoScale);
     axisForm->addRow(QString(), m_axisAutoScaleCheck);
 
     m_axisScaleTypeCombo = new QComboBox;
-    m_axisScaleTypeCombo->addItems({QStringLiteral("Linear"), QStringLiteral("Log10")});
+    m_axisScaleTypeCombo->addItems({QObject::tr( "Linear" ), QObject::tr( "Log10" )});
     connect(m_axisScaleTypeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &SurfaceSettingsDock::onAxisScaleTypeChanged);
-    axisForm->addRow(QStringLiteral("Scale Type:"), m_axisScaleTypeCombo);
+    axisForm->addRow(QObject::tr( "Scale Type:" ), m_axisScaleTypeCombo);
 
     m_axisLineWidthSpin = new QDoubleSpinBox;
     m_axisLineWidthSpin->setRange(0.1, 10.0);
@@ -461,7 +461,7 @@ QWidget* SurfaceSettingsDock::createAxesTab()
     m_axisLineWidthSpin->setValue(1.0);
     connect(m_axisLineWidthSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
             this, &SurfaceSettingsDock::onAxisLineWidth);
-    axisForm->addRow(QStringLiteral("Line Width:"), m_axisLineWidthSpin);
+    axisForm->addRow(QObject::tr( "Line Width:" ), m_axisLineWidthSpin);
 
     m_axisTicMajorSpin = new QDoubleSpinBox;
     m_axisTicMajorSpin->setRange(0.0, 1.0);
@@ -469,7 +469,7 @@ QWidget* SurfaceSettingsDock::createAxesTab()
     m_axisTicMajorSpin->setValue(0.03);
     connect(m_axisTicMajorSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
             this, &SurfaceSettingsDock::onAxisTicMajor);
-    axisForm->addRow(QStringLiteral("Tic Major:"), m_axisTicMajorSpin);
+    axisForm->addRow(QObject::tr( "Tic Major:" ), m_axisTicMajorSpin);
 
     m_axisTicMinorSpin = new QDoubleSpinBox;
     m_axisTicMinorSpin->setRange(0.0, 1.0);
@@ -477,70 +477,70 @@ QWidget* SurfaceSettingsDock::createAxesTab()
     m_axisTicMinorSpin->setValue(0.015);
     connect(m_axisTicMinorSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
             this, &SurfaceSettingsDock::onAxisTicMinor);
-    axisForm->addRow(QStringLiteral("Tic Minor:"), m_axisTicMinorSpin);
+    axisForm->addRow(QObject::tr( "Tic Minor:" ), m_axisTicMinorSpin);
 
-    m_axisSymmetricTicsCheck = new QCheckBox(QStringLiteral("Symmetric Tics"));
+    m_axisSymmetricTicsCheck = new QCheckBox(QObject::tr( "Symmetric Tics" ));
     connect(m_axisSymmetricTicsCheck, &QCheckBox::toggled, this, &SurfaceSettingsDock::onAxisSymmetricTics);
     axisForm->addRow(QString(), m_axisSymmetricTicsCheck);
 
     form->addRow(axisGroup);
 
     // --- Common section ---
-    auto* commonGroup = new QGroupBox(QStringLiteral("Common (All Axes)"));
+    auto* commonGroup = new QGroupBox(QObject::tr( "Common (All Axes)" ));
     auto* commonForm = new QFormLayout(commonGroup);
 
-    m_axesColorBtn = new QPushButton(QStringLiteral("Choose..."));
+    m_axesColorBtn = new QPushButton(QObject::tr( "Choose..." ));
     styleColorButton(m_axesColorBtn, QColor(80, 80, 80));
     connect(m_axesColorBtn, &QPushButton::clicked, this, &SurfaceSettingsDock::onAxesColor);
-    commonForm->addRow(QStringLiteral("Axes Color:"), m_axesColorBtn);
+    commonForm->addRow(QObject::tr( "Axes Color:" ), m_axesColorBtn);
 
-    m_gridLinesColorBtn = new QPushButton(QStringLiteral("Choose..."));
+    m_gridLinesColorBtn = new QPushButton(QObject::tr( "Choose..." ));
     styleColorButton(m_gridLinesColorBtn, QColor(200, 200, 200));
     connect(m_gridLinesColorBtn, &QPushButton::clicked, this, &SurfaceSettingsDock::onGridLinesColor);
-    commonForm->addRow(QStringLiteral("Grid Color:"), m_gridLinesColorBtn);
+    commonForm->addRow(QObject::tr( "Grid Color:" ), m_gridLinesColorBtn);
 
     auto* gridSidesLayout = new QVBoxLayout;
-    const char* sideNames[] = {"Left", "Right", "Ceil", "Floor", "Front", "Back"};
+    const QString sideNames[] = {QObject::tr( "Left" ), QObject::tr( "Right" ), QObject::tr( "Ceil" ), QObject::tr( "Floor" ), QObject::tr( "Front" ), QObject::tr( "Back" )};
     for (int i = 0; i < 6; ++i) {
-        m_gridSideChecks[i] = new QCheckBox(QString::fromLatin1(sideNames[i]));
+        m_gridSideChecks[i] = new QCheckBox(sideNames[i]);
         connect(m_gridSideChecks[i], &QCheckBox::toggled, this, &SurfaceSettingsDock::onGridSideToggled);
         gridSidesLayout->addWidget(m_gridSideChecks[i]);
     }
-    commonForm->addRow(QStringLiteral("Grid Sides:"), gridSidesLayout);
+    commonForm->addRow(QObject::tr( "Grid Sides:" ), gridSidesLayout);
 
-    m_gridMajorsCheck = new QCheckBox(QStringLiteral("Major Grid Lines"));
+    m_gridMajorsCheck = new QCheckBox(QObject::tr( "Major Grid Lines" ));
     connect(m_gridMajorsCheck, &QCheckBox::toggled, this, &SurfaceSettingsDock::onGridMajorsToggled);
     commonForm->addRow(QString(), m_gridMajorsCheck);
 
-    m_gridMinorsCheck = new QCheckBox(QStringLiteral("Minor Grid Lines"));
+    m_gridMinorsCheck = new QCheckBox(QObject::tr( "Minor Grid Lines" ));
     connect(m_gridMinorsCheck, &QCheckBox::toggled, this, &SurfaceSettingsDock::onGridMinorsToggled);
     commonForm->addRow(QString(), m_gridMinorsCheck);
 
     // --- Interior grid section ---
-    auto* interiorGroup = new QGroupBox(QStringLiteral("Interior Grid"));
+    auto* interiorGroup = new QGroupBox(QObject::tr( "Interior Grid" ));
     auto* interiorForm = new QFormLayout(interiorGroup);
 
     auto* interiorSidesLayout = new QVBoxLayout;
-    const char* interiorSideNames[] = {"X Inner", "Y Inner", "Z Inner"};
+    const QString interiorSideNames[] = {QObject::tr( "X Inner" ), QObject::tr( "Y Inner" ), QObject::tr( "Z Inner" )};
     for (int i = 0; i < 3; ++i) {
-        m_interiorGridSideChecks[i] = new QCheckBox(QString::fromLatin1(interiorSideNames[i]));
+        m_interiorGridSideChecks[i] = new QCheckBox(interiorSideNames[i]);
         connect(m_interiorGridSideChecks[i], &QCheckBox::toggled, this, &SurfaceSettingsDock::onInteriorGridSideToggled);
         interiorSidesLayout->addWidget(m_interiorGridSideChecks[i]);
     }
-    interiorForm->addRow(QStringLiteral("Directions:"), interiorSidesLayout);
+    interiorForm->addRow(QObject::tr( "Directions:" ), interiorSidesLayout);
 
-    m_interiorGridMajorsCheck = new QCheckBox(QStringLiteral("Major"));
+    m_interiorGridMajorsCheck = new QCheckBox(QObject::tr( "Major" ));
     connect(m_interiorGridMajorsCheck, &QCheckBox::toggled, this, &SurfaceSettingsDock::onInteriorGridMajorsToggled);
     interiorForm->addRow(QString(), m_interiorGridMajorsCheck);
 
-    m_interiorGridMinorsCheck = new QCheckBox(QStringLiteral("Minor"));
+    m_interiorGridMinorsCheck = new QCheckBox(QObject::tr( "Minor" ));
     connect(m_interiorGridMinorsCheck, &QCheckBox::toggled, this, &SurfaceSettingsDock::onInteriorGridMinorsToggled);
     interiorForm->addRow(QString(), m_interiorGridMinorsCheck);
 
-    m_interiorGridLinesColorBtn = new QPushButton(QStringLiteral("Choose..."));
+    m_interiorGridLinesColorBtn = new QPushButton(QObject::tr( "Choose..." ));
     styleColorButton(m_interiorGridLinesColorBtn, QColor(153, 153, 153, 128));
     connect(m_interiorGridLinesColorBtn, &QPushButton::clicked, this, &SurfaceSettingsDock::onInteriorGridLinesColor);
-    interiorForm->addRow(QStringLiteral("Color:"), m_interiorGridLinesColorBtn);
+    interiorForm->addRow(QObject::tr( "Color:" ), m_interiorGridLinesColorBtn);
 
     m_interiorGridMajWidthSpin = new QDoubleSpinBox;
     m_interiorGridMajWidthSpin->setRange(0.1, 5.0);
@@ -548,7 +548,7 @@ QWidget* SurfaceSettingsDock::createAxesTab()
     m_interiorGridMajWidthSpin->setValue(0.5);
     connect(m_interiorGridMajWidthSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
             this, &SurfaceSettingsDock::onInteriorGridMajorWidth);
-    interiorForm->addRow(QStringLiteral("Major Width:"), m_interiorGridMajWidthSpin);
+    interiorForm->addRow(QObject::tr( "Major Width:" ), m_interiorGridMajWidthSpin);
 
     m_interiorGridMinWidthSpin = new QDoubleSpinBox;
     m_interiorGridMinWidthSpin->setRange(0.1, 5.0);
@@ -556,22 +556,22 @@ QWidget* SurfaceSettingsDock::createAxesTab()
     m_interiorGridMinWidthSpin->setValue(0.3);
     connect(m_interiorGridMinWidthSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
             this, &SurfaceSettingsDock::onInteriorGridMinorWidth);
-    interiorForm->addRow(QStringLiteral("Minor Width:"), m_interiorGridMinWidthSpin);
+    interiorForm->addRow(QObject::tr( "Minor Width:" ), m_interiorGridMinWidthSpin);
 
     form->addRow(interiorGroup);
 
-    m_autoDecorationCheck = new QCheckBox(QStringLiteral("Auto Decoration"));
+    m_autoDecorationCheck = new QCheckBox(QObject::tr( "Auto Decoration" ));
     m_autoDecorationCheck->setChecked(true);
     connect(m_autoDecorationCheck, &QCheckBox::toggled, this, &SurfaceSettingsDock::onAutoDecoration);
     commonForm->addRow(QString(), m_autoDecorationCheck);
 
     m_tickPositionCombo = new QComboBox;
-    m_tickPositionCombo->addItems({QStringLiteral("Bottom"), QStringLiteral("Top")});
+    m_tickPositionCombo->addItems({QObject::tr( "Bottom" ), QObject::tr( "Top" )});
     connect(m_tickPositionCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &SurfaceSettingsDock::onTickPositionChanged);
-    commonForm->addRow(QStringLiteral("Tick Position:"), m_tickPositionCombo);
+    commonForm->addRow(QObject::tr( "Tick Position:" ), m_tickPositionCombo);
 
-    m_lineSmoothCheck = new QCheckBox(QStringLiteral("Smooth Lines"));
+    m_lineSmoothCheck = new QCheckBox(QObject::tr( "Smooth Lines" ));
     m_lineSmoothCheck->setChecked(true);
     connect(m_lineSmoothCheck, &QCheckBox::toggled, this, &SurfaceSettingsDock::onLineSmooth);
     commonForm->addRow(QString(), m_lineSmoothCheck);
@@ -591,38 +591,38 @@ QWidget* SurfaceSettingsDock::createLegendTab()
 
     m_legendPositionCombo = new QComboBox;
     m_legendPositionCombo->addItems({
-        QStringLiteral("Top-Left"), QStringLiteral("Top-Center"), QStringLiteral("Top-Right"),
-        QStringLiteral("Left-Center"), QStringLiteral("Center"), QStringLiteral("Right-Center"),
-        QStringLiteral("Bottom-Left"), QStringLiteral("Bottom-Center"), QStringLiteral("Bottom-Right")
+        QObject::tr( "Top-Left" ), QObject::tr( "Top-Center" ), QObject::tr( "Top-Right" ),
+        QObject::tr( "Left-Center" ), QObject::tr( "Center" ), QObject::tr( "Right-Center" ),
+        QObject::tr( "Bottom-Left" ), QObject::tr( "Bottom-Center" ), QObject::tr( "Bottom-Right" )
     });
     m_legendPositionCombo->setCurrentIndex(4); // Center
     connect(m_legendPositionCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &SurfaceSettingsDock::onLegendPositionChanged);
-    form->addRow(QStringLiteral("Position:"), m_legendPositionCombo);
+    form->addRow(QObject::tr( "Position:" ), m_legendPositionCombo);
 
     m_legendOrientationCombo = new QComboBox;
-    m_legendOrientationCombo->addItems({QStringLiteral("Bottom-Top"), QStringLiteral("Left-Right")});
+    m_legendOrientationCombo->addItems({QObject::tr( "Bottom-Top" ), QObject::tr( "Left-Right" )});
     connect(m_legendOrientationCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &SurfaceSettingsDock::onLegendOrientationChanged);
-    form->addRow(QStringLiteral("Orientation:"), m_legendOrientationCombo);
+    form->addRow(QObject::tr( "Orientation:" ), m_legendOrientationCombo);
 
     m_legendScalePosCombo = new QComboBox;
     connect(m_legendScalePosCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &SurfaceSettingsDock::onLegendScalePositionChanged);
     updateLegendScalePosCombo();
-    form->addRow(QStringLiteral("Scale Position:"), m_legendScalePosCombo);
+    form->addRow(QObject::tr( "Scale Position:" ), m_legendScalePosCombo);
 
-    m_legendDrawScaleCheck = new QCheckBox(QStringLiteral("Draw Scale"));
+    m_legendDrawScaleCheck = new QCheckBox(QObject::tr( "Draw Scale" ));
     m_legendDrawScaleCheck->setChecked(true);
     connect(m_legendDrawScaleCheck, &QCheckBox::toggled, this, &SurfaceSettingsDock::onLegendDrawScale);
     form->addRow(QString(), m_legendDrawScaleCheck);
 
-    m_legendDrawNumbersCheck = new QCheckBox(QStringLiteral("Draw Numbers"));
+    m_legendDrawNumbersCheck = new QCheckBox(QObject::tr( "Draw Numbers" ));
     m_legendDrawNumbersCheck->setChecked(true);
     connect(m_legendDrawNumbersCheck, &QCheckBox::toggled, this, &SurfaceSettingsDock::onLegendDrawNumbers);
     form->addRow(QString(), m_legendDrawNumbersCheck);
 
-    m_legendAutoScaleCheck = new QCheckBox(QStringLiteral("Auto Scale"));
+    m_legendAutoScaleCheck = new QCheckBox(QObject::tr( "Auto Scale" ));
     m_legendAutoScaleCheck->setChecked(true);
     connect(m_legendAutoScaleCheck, &QCheckBox::toggled, this, &SurfaceSettingsDock::onLegendAutoScale);
     form->addRow(QString(), m_legendAutoScaleCheck);
@@ -632,14 +632,14 @@ QWidget* SurfaceSettingsDock::createLegendTab()
     m_legendMajorsSpin->setValue(5);
     connect(m_legendMajorsSpin, QOverload<int>::of(&QSpinBox::valueChanged),
             this, &SurfaceSettingsDock::onLegendMajors);
-    form->addRow(QStringLiteral("Majors:"), m_legendMajorsSpin);
+    form->addRow(QObject::tr( "Majors:" ), m_legendMajorsSpin);
 
     m_legendMinorsSpin = new QSpinBox;
     m_legendMinorsSpin->setRange(0, 20);
     m_legendMinorsSpin->setValue(4);
     connect(m_legendMinorsSpin, QOverload<int>::of(&QSpinBox::valueChanged),
             this, &SurfaceSettingsDock::onLegendMinors);
-    form->addRow(QStringLiteral("Minors:"), m_legendMinorsSpin);
+    form->addRow(QObject::tr( "Minors:" ), m_legendMinorsSpin);
 
     m_legendTitleEdit = new QLineEdit;
     connect(m_legendTitleEdit, &QLineEdit::textChanged, this, &SurfaceSettingsDock::onLegendTitleChanged);
@@ -659,7 +659,7 @@ QWidget* SurfaceSettingsDock::createLegendTab()
     limitsLayout->addWidget(m_legendLimitStartSpin);
     limitsLayout->addWidget(new QLabel(QStringLiteral("..")));
     limitsLayout->addWidget(m_legendLimitStopSpin);
-    form->addRow(QStringLiteral("Limits:"), limitsLayout);
+    form->addRow(QObject::tr( "Limits:" ), limitsLayout);
 
     return w;
 }
@@ -673,7 +673,7 @@ QWidget* SurfaceSettingsDock::createViewLightTab()
     auto* form = new QFormLayout(w);
 
     // --- View ---
-    auto* viewGroup = new QGroupBox(QStringLiteral("View"));
+    auto* viewGroup = new QGroupBox(QObject::tr( "View" ));
     auto* viewForm = new QFormLayout(viewGroup);
 
     auto* rotLayout = new QHBoxLayout;
@@ -683,10 +683,10 @@ QWidget* SurfaceSettingsDock::createViewLightTab()
     rotLayout->addWidget(new QLabel("X")); rotLayout->addWidget(m_rotXSpin);
     rotLayout->addWidget(new QLabel("Y")); rotLayout->addWidget(m_rotYSpin);
     rotLayout->addWidget(new QLabel("Z")); rotLayout->addWidget(m_rotZSpin);
-    auto* rotApplyBtn = new QPushButton(QStringLiteral("Apply"));
+    auto* rotApplyBtn = new QPushButton(QObject::tr( "Apply" ));
     connect(rotApplyBtn, &QPushButton::clicked, this, &SurfaceSettingsDock::onRotationChanged);
     rotLayout->addWidget(rotApplyBtn);
-    viewForm->addRow(QStringLiteral("Rotation:"), rotLayout);
+    viewForm->addRow(QObject::tr( "Rotation:" ), rotLayout);
 
     auto* shiftLayout = new QHBoxLayout;
     m_shiftXSpin = new QDoubleSpinBox; m_shiftXSpin->setRange(-1, 1); m_shiftXSpin->setSingleStep(0.05);
@@ -695,20 +695,20 @@ QWidget* SurfaceSettingsDock::createViewLightTab()
     shiftLayout->addWidget(new QLabel("X")); shiftLayout->addWidget(m_shiftXSpin);
     shiftLayout->addWidget(new QLabel("Y")); shiftLayout->addWidget(m_shiftYSpin);
     shiftLayout->addWidget(new QLabel("Z")); shiftLayout->addWidget(m_shiftZSpin);
-    auto* shiftApplyBtn = new QPushButton(QStringLiteral("Apply"));
+    auto* shiftApplyBtn = new QPushButton(QObject::tr( "Apply" ));
     connect(shiftApplyBtn, &QPushButton::clicked, this, &SurfaceSettingsDock::onShiftChanged);
     shiftLayout->addWidget(shiftApplyBtn);
-    viewForm->addRow(QStringLiteral("Shift:"), shiftLayout);
+    viewForm->addRow(QObject::tr( "Shift:" ), shiftLayout);
 
     auto* vpShiftLayout = new QHBoxLayout;
     m_vpShiftXSpin = new QDoubleSpinBox; m_vpShiftXSpin->setRange(-1, 1); m_vpShiftXSpin->setSingleStep(0.05); m_vpShiftXSpin->setValue(0.05);
     m_vpShiftYSpin = new QDoubleSpinBox; m_vpShiftYSpin->setRange(-1, 1); m_vpShiftYSpin->setSingleStep(0.05);
     vpShiftLayout->addWidget(new QLabel("X")); vpShiftLayout->addWidget(m_vpShiftXSpin);
     vpShiftLayout->addWidget(new QLabel("Y")); vpShiftLayout->addWidget(m_vpShiftYSpin);
-    auto* vpApplyBtn = new QPushButton(QStringLiteral("Apply"));
+    auto* vpApplyBtn = new QPushButton(QObject::tr( "Apply" ));
     connect(vpApplyBtn, &QPushButton::clicked, this, &SurfaceSettingsDock::onViewportShiftChanged);
     vpShiftLayout->addWidget(vpApplyBtn);
-    viewForm->addRow(QStringLiteral("Viewport Shift:"), vpShiftLayout);
+    viewForm->addRow(QObject::tr( "Viewport Shift:" ), vpShiftLayout);
 
     auto* scaleLayout = new QHBoxLayout;
     m_scaleXSpin = new QDoubleSpinBox; m_scaleXSpin->setRange(0.01, 10); m_scaleXSpin->setValue(1);
@@ -717,10 +717,10 @@ QWidget* SurfaceSettingsDock::createViewLightTab()
     scaleLayout->addWidget(new QLabel("X")); scaleLayout->addWidget(m_scaleXSpin);
     scaleLayout->addWidget(new QLabel("Y")); scaleLayout->addWidget(m_scaleYSpin);
     scaleLayout->addWidget(new QLabel("Z")); scaleLayout->addWidget(m_scaleZSpin);
-    auto* scaleApplyBtn = new QPushButton(QStringLiteral("Apply"));
+    auto* scaleApplyBtn = new QPushButton(QObject::tr( "Apply" ));
     connect(scaleApplyBtn, &QPushButton::clicked, this, &SurfaceSettingsDock::onScaleChanged);
     scaleLayout->addWidget(scaleApplyBtn);
-    viewForm->addRow(QStringLiteral("Scale:"), scaleLayout);
+    viewForm->addRow(QObject::tr( "Scale:" ), scaleLayout);
 
     m_zoomSpin = new QDoubleSpinBox;
     m_zoomSpin->setRange(0.01, 10);
@@ -728,28 +728,28 @@ QWidget* SurfaceSettingsDock::createViewLightTab()
     m_zoomSpin->setValue(0.9);
     connect(m_zoomSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
             this, &SurfaceSettingsDock::onZoomChanged);
-    viewForm->addRow(QStringLiteral("Zoom:"), m_zoomSpin);
+    viewForm->addRow(QObject::tr( "Zoom:" ), m_zoomSpin);
 
     m_aspectRatioCombo = new QComboBox;
-    m_aspectRatioCombo->addItem(QStringLiteral("Auto Fill"), AUTOFILL);
-    m_aspectRatioCombo->addItem(QStringLiteral("Data Ratio"), DATARATIO);
+    m_aspectRatioCombo->addItem(QObject::tr( "Auto Fill" ), AUTOFILL);
+    m_aspectRatioCombo->addItem(QObject::tr( "Data Ratio" ), DATARATIO);
     m_aspectRatioCombo->setCurrentIndex(0);
     connect(m_aspectRatioCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &SurfaceSettingsDock::onAspectRatioChanged);
-    viewForm->addRow(QStringLiteral("Aspect Ratio:"), m_aspectRatioCombo);
+    viewForm->addRow(QObject::tr( "Aspect Ratio:" ), m_aspectRatioCombo);
 
-    m_bgColorBtn = new QPushButton(QStringLiteral("Choose..."));
+    m_bgColorBtn = new QPushButton(QObject::tr( "Choose..." ));
     styleColorButton(m_bgColorBtn, Qt::white);
     connect(m_bgColorBtn, &QPushButton::clicked, this, &SurfaceSettingsDock::onBackgroundColor);
-    viewForm->addRow(QStringLiteral("Background:"), m_bgColorBtn);
+    viewForm->addRow(QObject::tr( "Background:" ), m_bgColorBtn);
 
     form->addRow(viewGroup);
 
     // --- Lighting ---
-    auto* lightGroup = new QGroupBox(QStringLiteral("Lighting"));
+    auto* lightGroup = new QGroupBox(QObject::tr( "Lighting" ));
     auto* lightForm = new QFormLayout(lightGroup);
 
-    m_lightingCheck = new QCheckBox(QStringLiteral("Enabled"));
+    m_lightingCheck = new QCheckBox(QObject::tr( "Enabled" ));
     m_lightingCheck->setChecked(true);
     connect(m_lightingCheck, &QCheckBox::toggled, this, &SurfaceSettingsDock::onLightingEnabled);
     lightForm->addRow(QString(), m_lightingCheck);
@@ -763,7 +763,7 @@ QWidget* SurfaceSettingsDock::createViewLightTab()
         connect(m_lightButtons[i], &QPushButton::clicked, this, [this, i]() { onIlluminateLight(i); });
         lightsLayout->addWidget(m_lightButtons[i]);
     }
-    lightForm->addRow(QStringLiteral("Lights:"), lightsLayout);
+    lightForm->addRow(QObject::tr( "Lights:" ), lightsLayout);
 
     auto* lightRotLayout = new QHBoxLayout;
     m_lightRotXSpin = new QDoubleSpinBox; m_lightRotXSpin->setRange(-360, 360); m_lightRotXSpin->setValue(20);
@@ -772,10 +772,10 @@ QWidget* SurfaceSettingsDock::createViewLightTab()
     lightRotLayout->addWidget(new QLabel("X")); lightRotLayout->addWidget(m_lightRotXSpin);
     lightRotLayout->addWidget(new QLabel("Y")); lightRotLayout->addWidget(m_lightRotYSpin);
     lightRotLayout->addWidget(new QLabel("Z")); lightRotLayout->addWidget(m_lightRotZSpin);
-    auto* lightRotBtn = new QPushButton(QStringLiteral("Apply"));
+    auto* lightRotBtn = new QPushButton(QObject::tr( "Apply" ));
     connect(lightRotBtn, &QPushButton::clicked, this, &SurfaceSettingsDock::onLightRotationChanged);
     lightRotLayout->addWidget(lightRotBtn);
-    lightForm->addRow(QStringLiteral("Light Rotation:"), lightRotLayout);
+    lightForm->addRow(QObject::tr( "Light Rotation:" ), lightRotLayout);
 
     auto* lightShiftLayout = new QHBoxLayout;
     m_lightShiftXSpin = new QDoubleSpinBox; m_lightShiftXSpin->setRange(-10, 10);
@@ -784,33 +784,33 @@ QWidget* SurfaceSettingsDock::createViewLightTab()
     lightShiftLayout->addWidget(new QLabel("X")); lightShiftLayout->addWidget(m_lightShiftXSpin);
     lightShiftLayout->addWidget(new QLabel("Y")); lightShiftLayout->addWidget(m_lightShiftYSpin);
     lightShiftLayout->addWidget(new QLabel("Z")); lightShiftLayout->addWidget(m_lightShiftZSpin);
-    auto* lightShiftBtn = new QPushButton(QStringLiteral("Apply"));
+    auto* lightShiftBtn = new QPushButton(QObject::tr( "Apply" ));
     connect(lightShiftBtn, &QPushButton::clicked, this, &SurfaceSettingsDock::onLightShiftChanged);
     lightShiftLayout->addWidget(lightShiftBtn);
-    lightForm->addRow(QStringLiteral("Light Shift:"), lightShiftLayout);
+    lightForm->addRow(QObject::tr( "Light Shift:" ), lightShiftLayout);
 
     m_shininessSpin = new QDoubleSpinBox;
     m_shininessSpin->setRange(0, 128);
     m_shininessSpin->setValue(10);
     connect(m_shininessSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
             this, &SurfaceSettingsDock::onShininess);
-    lightForm->addRow(QStringLiteral("Shininess:"), m_shininessSpin);
+    lightForm->addRow(QObject::tr( "Shininess:" ), m_shininessSpin);
 
     form->addRow(lightGroup);
 
     // --- Title ---
-    auto* titleGroup = new QGroupBox(QStringLiteral("Title"));
+    auto* titleGroup = new QGroupBox(QObject::tr( "Title" ));
     auto* titleForm = new QFormLayout(titleGroup);
 
     m_titleEdit = new QLineEdit;
-    m_titleEdit->setText(QStringLiteral("Qwt3D Surface Plot"));
+    m_titleEdit->setText(QObject::tr( "Qwt3D Surface Plot" ));
     connect(m_titleEdit, &QLineEdit::textChanged, this, &SurfaceSettingsDock::onTitleChanged);
-    titleForm->addRow(QStringLiteral("Text:"), m_titleEdit);
+    titleForm->addRow(QObject::tr( "Text:" ), m_titleEdit);
 
-    m_titleColorBtn = new QPushButton(QStringLiteral("Choose..."));
+    m_titleColorBtn = new QPushButton(QObject::tr( "Choose..." ));
     styleColorButton(m_titleColorBtn, QColor(30, 30, 30));
     connect(m_titleColorBtn, &QPushButton::clicked, this, &SurfaceSettingsDock::onTitleColor);
-    titleForm->addRow(QStringLiteral("Color:"), m_titleColorBtn);
+    titleForm->addRow(QObject::tr( "Color:" ), m_titleColorBtn);
 
     auto* titlePosLayout = new QHBoxLayout;
     m_titleRelYSpin = new QDoubleSpinBox; m_titleRelYSpin->setRange(0, 1); m_titleRelYSpin->setSingleStep(0.05);
@@ -818,18 +818,18 @@ QWidget* SurfaceSettingsDock::createViewLightTab()
     titlePosLayout->addWidget(new QLabel("Y")); titlePosLayout->addWidget(m_titleRelYSpin);
     titlePosLayout->addWidget(new QLabel("X")); titlePosLayout->addWidget(m_titleRelXSpin);
     m_titleAnchorCombo = new QComboBox;
-    m_titleAnchorCombo->addItems({QStringLiteral("BottomLeft"), QStringLiteral("BottomRight"),
-                                  QStringLiteral("BottomCenter"), QStringLiteral("TopLeft"),
-                                  QStringLiteral("TopRight"), QStringLiteral("TopCenter"),
-                                  QStringLiteral("CenterLeft"), QStringLiteral("CenterRight"),
-                                  QStringLiteral("Center")});
+    m_titleAnchorCombo->addItems({QObject::tr( "BottomLeft" ), QObject::tr( "BottomRight" ),
+                                  QObject::tr( "BottomCenter" ), QObject::tr( "TopLeft" ),
+                                  QObject::tr( "TopRight" ), QObject::tr( "TopCenter" ),
+                                  QObject::tr( "CenterLeft" ), QObject::tr( "CenterRight" ),
+                                  QObject::tr( "Center" )});
     m_titleAnchorCombo->setCurrentIndex(5); // TopCenter
-    titlePosLayout->addWidget(new QLabel("Anchor"));
+    titlePosLayout->addWidget(new QLabel(QObject::tr( "Anchor" )));
     titlePosLayout->addWidget(m_titleAnchorCombo);
-    auto* titlePosBtn = new QPushButton(QStringLiteral("Apply"));
+    auto* titlePosBtn = new QPushButton(QObject::tr( "Apply" ));
     connect(titlePosBtn, &QPushButton::clicked, this, &SurfaceSettingsDock::onTitlePositionChanged);
     titlePosLayout->addWidget(titlePosBtn);
-    titleForm->addRow(QStringLiteral("Position:"), titlePosLayout);
+    titleForm->addRow(QObject::tr( "Position:" ), titlePosLayout);
 
     form->addRow(titleGroup);
 
@@ -845,23 +845,23 @@ QWidget* SurfaceSettingsDock::createEnrichmentsTab()
     auto* form = new QFormLayout(w);
 
     m_enrichmentTypeCombo = new QComboBox;
-    m_enrichmentTypeCombo->addItems({QStringLiteral("CrossHair"), QStringLiteral("Dot"),
-                                     QStringLiteral("Cone"), QStringLiteral("Arrow")});
-    form->addRow(QStringLiteral("Type:"), m_enrichmentTypeCombo);
+    m_enrichmentTypeCombo->addItems({QObject::tr( "CrossHair" ), QObject::tr( "Dot" ),
+                                     QObject::tr( "Cone" ), QObject::tr( "Arrow" )});
+    form->addRow(QObject::tr( "Type:" ), m_enrichmentTypeCombo);
 
-    m_addEnrichmentBtn = new QPushButton(QStringLiteral("Add"));
+    m_addEnrichmentBtn = new QPushButton(QObject::tr( "Add" ));
     connect(m_addEnrichmentBtn, &QPushButton::clicked, this, &SurfaceSettingsDock::onAddEnrichment);
     form->addRow(QString(), m_addEnrichmentBtn);
 
     m_enrichmentList = new QListWidget;
-    form->addRow(QStringLiteral("Active:"), m_enrichmentList);
+    form->addRow(QObject::tr( "Active:" ), m_enrichmentList);
 
-    m_removeEnrichmentBtn = new QPushButton(QStringLiteral("Remove Selected"));
+    m_removeEnrichmentBtn = new QPushButton(QObject::tr( "Remove Selected" ));
     connect(m_removeEnrichmentBtn, &QPushButton::clicked, this, &SurfaceSettingsDock::onRemoveEnrichment);
     form->addRow(QString(), m_removeEnrichmentBtn);
 
-    auto* hint = new QLabel(QStringLiteral("Enrichments are vertex-dependent visual objects\n"
-                                          "drawn at each data point on the surface."));
+    auto* hint = new QLabel(QObject::tr( "Enrichments are vertex-dependent visual objects\n"
+                                          "drawn at each data point on the surface." ));
     hint->setWordWrap(true);
     form->addRow(QString(), hint);
 
@@ -1019,7 +1019,7 @@ void SurfaceSettingsDock::applyMeshColor()
 
 void SurfaceSettingsDock::onMeshColor()
 {
-    QColor c = QColorDialog::getColor(getColorFromButton(m_meshColorBtn), this, "Mesh Color");
+    QColor c = QColorDialog::getColor(getColorFromButton(m_meshColorBtn), this, QObject::tr( "Mesh Color" ));
     if (!c.isValid())
         return;
     styleColorButton(m_meshColorBtn, c);
@@ -1180,7 +1180,7 @@ void SurfaceSettingsDock::applyAxesColor()
 
 void SurfaceSettingsDock::onAxesColor()
 {
-    QColor c = QColorDialog::getColor(getColorFromButton(m_axesColorBtn), this, "Axes Color");
+    QColor c = QColorDialog::getColor(getColorFromButton(m_axesColorBtn), this, QObject::tr( "Axes Color" ));
     if (!c.isValid())
         return;
     styleColorButton(m_axesColorBtn, c);
@@ -1196,7 +1196,7 @@ void SurfaceSettingsDock::applyGridLinesColor()
 
 void SurfaceSettingsDock::onGridLinesColor()
 {
-    QColor c = QColorDialog::getColor(getColorFromButton(m_gridLinesColorBtn), this, "Grid Lines Color");
+    QColor c = QColorDialog::getColor(getColorFromButton(m_gridLinesColorBtn), this, QObject::tr( "Grid Lines Color" ));
     if (!c.isValid())
         return;
     styleColorButton(m_gridLinesColorBtn, c);
@@ -1248,7 +1248,7 @@ void SurfaceSettingsDock::onInteriorGridMinorsToggled(bool)
 
 void SurfaceSettingsDock::onInteriorGridLinesColor()
 {
-    QColor c = QColorDialog::getColor(getColorFromButton(m_interiorGridLinesColorBtn), this, "Interior Grid Lines Color");
+    QColor c = QColorDialog::getColor(getColorFromButton(m_interiorGridLinesColorBtn), this, QObject::tr( "Interior Grid Lines Color" ));
     if (!c.isValid())
         return;
     styleColorButton(m_interiorGridLinesColorBtn, c);
@@ -1319,14 +1319,14 @@ void SurfaceSettingsDock::updateLegendScalePosCombo()
     bool isVertical = (m_legendOrientationCombo->currentIndex() == 0); // BottomTop = vertical
 
     if (isVertical) {
-        m_legendScalePosCombo->addItem(QStringLiteral("Left"),
+        m_legendScalePosCombo->addItem(QObject::tr( "Left" ),
             static_cast<int>(Qwt3DColorLegend::Left));
-        m_legendScalePosCombo->addItem(QStringLiteral("Right"),
+        m_legendScalePosCombo->addItem(QObject::tr( "Right" ),
             static_cast<int>(Qwt3DColorLegend::Right));
     } else {
-        m_legendScalePosCombo->addItem(QStringLiteral("Top"),
+        m_legendScalePosCombo->addItem(QObject::tr( "Top" ),
             static_cast<int>(Qwt3DColorLegend::Top));
-        m_legendScalePosCombo->addItem(QStringLiteral("Bottom"),
+        m_legendScalePosCombo->addItem(QObject::tr( "Bottom" ),
             static_cast<int>(Qwt3DColorLegend::Bottom));
     }
 
@@ -1493,7 +1493,7 @@ void SurfaceSettingsDock::applyBackgroundColor()
 
 void SurfaceSettingsDock::onBackgroundColor()
 {
-    QColor c = QColorDialog::getColor(getColorFromButton(m_bgColorBtn), this, "Background Color");
+    QColor c = QColorDialog::getColor(getColorFromButton(m_bgColorBtn), this, QObject::tr( "Background Color" ));
     if (!c.isValid())
         return;
     styleColorButton(m_bgColorBtn, c);
@@ -1555,7 +1555,7 @@ void SurfaceSettingsDock::applyTitleColor()
 
 void SurfaceSettingsDock::onTitleColor()
 {
-    QColor c = QColorDialog::getColor(getColorFromButton(m_titleColorBtn), this, "Title Color");
+    QColor c = QColorDialog::getColor(getColorFromButton(m_titleColorBtn), this, QObject::tr( "Title Color" ));
     if (!c.isValid())
         return;
     styleColorButton(m_titleColorBtn, c);

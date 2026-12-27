@@ -28,18 +28,17 @@ namespace
             setCentralWidget( plot );
 
             QComboBox* typeBox = new QComboBox();
-            typeBox->addItem( "Outline" );
-            typeBox->addItem( "Columns" );
-            typeBox->addItem( "Lines" );
-            typeBox->addItem( "Column Symbol" );
+            typeBox->addItem( QObject::tr( "Outline" ) );
+            typeBox->addItem( QObject::tr( "Columns" ) );
+            typeBox->addItem( QObject::tr( "Lines" ) );
+            typeBox->addItem( QObject::tr( "Column Symbol" ) );
             typeBox->setCurrentIndex( typeBox->count() - 1 );
             typeBox->setSizePolicy( QSizePolicy::Fixed, QSizePolicy::Fixed );
 
             QToolButton* btnExport = new QToolButton();
-            btnExport->setText( "Export" );
+            btnExport->setText( QObject::tr( "Export" ) );
             btnExport->setIcon( QIcon( ":/icons/export.svg" ) );
-            btnExport->setIconSize( QSize( 20, 20 ) );
-            btnExport->setToolButtonStyle( Qt::ToolButtonTextUnderIcon );
+            btnExport->setToolTip( QObject::tr( "Export the plot as an image" ) );
             connect( btnExport, SIGNAL(clicked()), plot, SLOT(exportPlot()) );
 
             QToolBar* toolBar = new QToolBar( this );

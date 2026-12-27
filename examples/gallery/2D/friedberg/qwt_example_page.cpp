@@ -30,16 +30,15 @@ namespace
 
             QComboBox* typeBox = new QComboBox();
             typeBox->setObjectName( "typeBox" );
-            typeBox->addItem( "Bars" );
-            typeBox->addItem( "Tube" );
+            typeBox->addItem( QObject::tr( "Bars" ) );
+            typeBox->addItem( QObject::tr( "Tube" ) );
             typeBox->setCurrentIndex( 1 );
             typeBox->setSizePolicy( QSizePolicy::Fixed, QSizePolicy::Fixed );
 
             QToolButton* btnExport = new QToolButton();
-            btnExport->setText( "Export" );
+            btnExport->setText( QObject::tr( "Export" ) );
             btnExport->setIcon( QIcon( ":/icons/export.svg" ) );
-            btnExport->setIconSize( QSize( 20, 20 ) );
-            btnExport->setToolButtonStyle( Qt::ToolButtonTextUnderIcon );
+            btnExport->setToolTip( QObject::tr( "Export the plot as an image" ) );
             connect( btnExport, SIGNAL(clicked()), plot, SLOT(exportPlot()) );
 
             QToolBar* toolBar = new QToolBar();

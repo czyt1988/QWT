@@ -140,7 +140,7 @@ Plot::Plot(QWidget* parent, const QwtInterval& interval) : QwtPlot(parent)
     }
 
     TextItem* textItem = new TextItem();
-    textItem->setText("Navigation Example");
+    textItem->setText(QObject::tr( "Navigation Example" ));
     textItem->attach(this);
 
     m_rectItem = new RectItem(RectItem::Rect);

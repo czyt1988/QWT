@@ -35,7 +35,7 @@ public:
     explicit LineWindow(QWidget* parent = nullptr)
         : QwtExampleWindow(parent)
     {
-        setWindowTitle("Qwt3D Line Plot (3D helix)");
+        setWindowTitle(QObject::tr( "Qwt3D Line Plot (3D helix)" ));
         resize(960, 720);
 
         m_plot = new Qwt3DPlot(this);
@@ -44,7 +44,7 @@ public:
         m_line = new Qwt3DLine();
         m_line->attach(m_plot);
 
-        m_plot->setTitle("3D helix: (cos t, sin t, t)");
+        m_plot->setTitle(QObject::tr( "3D helix: (cos t, sin t, t)" ));
         m_plot->setTitleFont("Arial", 12, QFont::Bold);
         m_plot->setTitleColor(RGBA(0.1, 0.1, 0.1, 1.0));
 
@@ -100,10 +100,8 @@ private:
 
     void createToolbar()
     {
-        auto* tb = addToolBar("Controls");
+        auto* tb = addToolBar(QObject::tr( "Controls" ));
         tb->setMovable(false);
-        tb->setIconSize(QSize(20, 20));
-        tb->setToolButtonStyle(Qt::ToolButtonIconOnly);
 
         // Coord style menu (Box / Frame / None)
         auto* coordGroup = new QActionGroup(this);
@@ -114,11 +112,12 @@ private:
             a->setChecked(checked);
             a->setData(int(v));
         };
-        addCoord(QStringLiteral("Box"), BOX, true);
-        addCoord(QStringLiteral("Frame"), FRAME);
-        addCoord(QStringLiteral("None"), NOCOORD);
-        auto* coordAction = tb->addAction(QStringLiteral("Coord Style"));
+        addCoord(QObject::tr( "Box" ), BOX, true);
+        addCoord(QObject::tr( "Frame" ), FRAME);
+        addCoord(QObject::tr( "None" ), NOCOORD);
+        auto* coordAction = tb->addAction(QObject::tr( "Coord Style" ));
         coordAction->setIcon(QIcon(QStringLiteral(":/icons/coord-style.svg")));
+        coordAction->setToolTip(QObject::tr("Choose the coordinate system style: box, frame or none"));
         coordAction->setMenu(new QMenu(tb));
         for (auto* a : coordGroup->actions())
             coordAction->menu()->addAction(a);
@@ -130,7 +129,7 @@ private:
         tb->addSeparator();
 
         // Theme selector
-        tb->addWidget(new QLabel(QStringLiteral("Theme:")));
+        tb->addWidget(new QLabel(QObject::tr( "Theme:" )));
         m_themeCombo = new QComboBox();
         m_themeCombo->addItems(Qwt3DTheme::availablePresets());
         tb->addWidget(m_themeCombo);
@@ -143,8 +142,9 @@ private:
 
         tb->addSeparator();
 
-        auto* lightAction = tb->addAction(QStringLiteral("Lighting"));
+        auto* lightAction = tb->addAction(QObject::tr( "Lighting" ));
         lightAction->setIcon(QIcon(QStringLiteral(":/icons/lighting.svg")));
+        lightAction->setToolTip(QObject::tr("Toggle lighting"));
         lightAction->setCheckable(true);
         lightAction->setChecked(true);
         connect(lightAction, &QAction::toggled, this, [this](bool on) {
@@ -152,8 +152,9 @@ private:
             m_plot->update();
         });
 
-        auto* legendAction = tb->addAction(QStringLiteral("Color Legend"));
+        auto* legendAction = tb->addAction(QObject::tr( "Color Legend" ));
         legendAction->setIcon(QIcon(QStringLiteral(":/icons/legend.svg")));
+        legendAction->setToolTip(QObject::tr("Show or hide the color legend"));
         legendAction->setCheckable(true);
         legendAction->setChecked(true);
         connect(legendAction, &QAction::toggled, this, [this](bool on) {
@@ -163,8 +164,9 @@ private:
 
         tb->addSeparator();
 
-        auto* resetAction = tb->addAction(QStringLiteral("Reset View"), this, [this] { resetView(); });
+        auto* resetAction = tb->addAction(QObject::tr( "Reset View" ), this, [this] { resetView(); });
         resetAction->setIcon(QIcon(QStringLiteral(":/icons/reset-view.svg")));
+        resetAction->setToolTip(QObject::tr("Reset the view rotation, shift, scale and zoom"));
     }
 
     Qwt3DPlot* m_plot = nullptr;

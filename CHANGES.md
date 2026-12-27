@@ -2,6 +2,22 @@
 
 ### New Features
 
+- **Unified icon-only example toolbars and Simplified Chinese gallery UI**
+    - Every toolbar of the gallery is now icon-only. A shared helper
+      (`examples/gallery/common/qwt_example_toolbar.h`) applies
+      `Qt::ToolButtonIconOnly`, sizes the icons to the height of a combo box
+      of the same style and guarantees a descriptive tooltip for each icon
+      action and widget button. `QwtExampleWindow` polishes toolbars added
+      through `addToolBar()` as well as toolbars from designer `.ui` files or
+      populated later; the gallery smoke test checks the rules on all pages.
+    - The gallery gains a Simplified Chinese translation
+      (`examples/gallery/i18n/qwt_examples_zh_CN.ts`). `qwt_examples` installs
+      it automatically when the operating system locale is Chinese and keeps
+      English elsewhere; `--language zh_CN` / `--language en` overrides the
+      detection. On every build where gallery sources or the `.ts` changed,
+      CMake runs `lupdate` to refresh the catalogue and `lrelease` to compile
+      it, then embeds the QM in the executable through `rcc`.
+
 - **Unified example gallery (`qwt_examples`)**
     - The interactive 2D and 3D examples are now pages of one application with a category navigator, direct `--page <id>` links, lazy page construction and a one-page cache for heavy pages. The status bar shows each page's source directory and can open it.
     - Each page is registered from its `qwt_example_page.cpp` via `QWT_EXAMPLE_PAGE` (factory, feature requirements, optional screenshot-variant and headless handlers). The gallery is built by `QWT_CONFIG_BUILD_EXAMPLE`; `nanperf` and `refreshtest` stay standalone diagnostics. See `examples/README.md` and `examples/SCREENSHOTS.md`.

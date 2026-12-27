@@ -97,23 +97,26 @@ MainWindow::MainWindow()
 
 QToolBar* MainWindow::toolBar()
 {
-    m_startAction = new QAction( QIcon( ":/icons/play.svg" ), "Start", this );
+    m_startAction = new QAction( QIcon( ":/icons/play.svg" ), QObject::tr( "Start" ), this );
     m_startAction->setCheckable( true );
-    m_clearAction = new QAction( QIcon( ":/icons/clear.svg" ), "Clear", this );
+    m_startAction->setToolTip( QObject::tr( "Start or stop generating random points" ) );
+    m_clearAction = new QAction( QIcon( ":/icons/clear.svg" ), QObject::tr( "Clear" ), this );
+    m_clearAction->setToolTip( QObject::tr( "Remove all points from the plot" ) );
 
     QAction* whatsThisAction = QWhatsThis::createAction();
-    whatsThisAction->setText( "Help" );
+    whatsThisAction->setText( QObject::tr( "Help" ) );
     whatsThisAction->setIcon( QIcon( ":/icons/help.svg" ) );
+    whatsThisAction->setToolTip( QObject::tr( "Show help for the controls (What's This?)" ) );
 
     QWidget* hBox = new QWidget();
 
-    m_symbolType = new QCheckBox( "Symbols", hBox );
+    m_symbolType = new QCheckBox( QObject::tr( "Symbols" ), hBox );
     m_symbolType->setChecked( true );
 
-    m_randomCount = new Counter( "Points", QString(), 1, 100000, 100 );
+    m_randomCount = new Counter( QObject::tr( "Points" ), QString(), 1, 100000, 100 );
     m_randomCount->setValue( 1000 );
 
-    m_timerCount = new Counter( "Delay", "ms", 0, 100000, 100 );
+    m_timerCount = new Counter( QObject::tr( "Delay" ), "ms", 0, 100000, 100 );
     m_timerCount->setValue( 0 );
 
     QHBoxLayout* layout = new QHBoxLayout( hBox );
@@ -131,8 +134,6 @@ QToolBar* MainWindow::toolBar()
 
     ToolBar* toolBar = new ToolBar( this );
     toolBar->setAllowedAreas( Qt::TopToolBarArea | Qt::BottomToolBarArea );
-    toolBar->setIconSize( QSize( 22, 22 ) );
-    toolBar->setToolButtonStyle( Qt::ToolButtonTextUnderIcon );
     toolBar->addAction( m_startAction );
     toolBar->addAction( m_clearAction );
     toolBar->addAction( whatsThisAction );
@@ -159,7 +160,7 @@ void MainWindow::showRunning( bool running )
     m_randomCount->setEnabled( !running );
     m_timerCount->setEnabled( !running );
     m_startAction->setChecked( running );
-    m_startAction->setText( running ? "Stop" : "Start" );
+    m_startAction->setText( running ? QObject::tr( "Stop" ) : QObject::tr( "Start" ) );
     m_startAction->setIcon( QIcon( running ? ":/icons/pause.svg" : ":/icons/play.svg" ) );
 }
 
@@ -167,29 +168,29 @@ void MainWindow::showElapsed( int ms )
 {
     QString text;
     text.setNum( ms );
-    text += " ms";
+    text += QObject::tr( " ms" );
 
     statusBar()->showMessage( text );
 }
 
 void MainWindow::initWhatsThis()
 {
-    const char* text1 =
-        "Zooming is enabled until the selected area gets "
+    const QString text1 =
+        QObject::tr( "Zooming is enabled until the selected area gets "
         "too small for the significance on the axes.\n\n"
         "You can zoom in using the left mouse button.\n"
         "The middle mouse button is used to go back to the "
         "previous zoomed area.\n"
-        "The right mouse button is used to unzoom completely.";
+        "The right mouse button is used to unzoom completely." );
 
-    const char* text2 =
-        "Number of random points that will be generated.";
+    const QString text2 =
+        QObject::tr( "Number of random points that will be generated." );
 
-    const char* text3 =
-        "Delay between the generation of two random points.";
+    const QString text3 =
+        QObject::tr( "Delay between the generation of two random points." );
 
-    const char* text4 =
-        "Start generation of random points.\n\n"
+    const QString text4 =
+        QObject::tr( "Start generation of random points.\n\n"
         "The intention of this example is to show how to implement "
         "growing curves. The points will be generated and displayed "
         "one after the other.\n"
@@ -197,9 +198,9 @@ void MainWindow::initWhatsThis()
         "of points are useful. To watch the curve growing, a delay "
         " > 300 ms and less points are better.\n"
         "To inspect the curve, stacked zooming is implemented using the "
-        "mouse buttons on the plot.";
+        "mouse buttons on the plot." );
 
-    const char* text5 = "Remove all points.";
+    const QString text5 = QObject::tr( "Remove all points." );
 
     m_plot->setWhatsThis( text1 );
     m_randomCount->setWhatsThis( text2 );
@@ -212,4 +213,3 @@ void MainWindow::initWhatsThis()
 
 }
 }
-

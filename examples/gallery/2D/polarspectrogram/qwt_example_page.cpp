@@ -30,8 +30,6 @@ namespace
             : QToolButton( parent )
         {
             setText( text );
-            setIconSize( QSize( 20, 20 ) );
-            setToolButtonStyle( Qt::ToolButtonTextUnderIcon );
         };
     };
 
@@ -48,17 +46,21 @@ MainWindow::MainWindow( QWidget* parent )
     PlotWindow* plotWindow = new PlotWindow();
     setCentralWidget( plotWindow );
 
-    ToolButton* btnGrid = new ToolButton( "Grid" );
+    ToolButton* btnGrid = new ToolButton( QObject::tr( "Grid" ) );
     btnGrid->setIcon( QIcon( ":/icons/grid.svg" ) );
+    btnGrid->setToolTip( QObject::tr( "Show or hide the polar grid" ) );
     btnGrid->setCheckable( true );
     btnGrid->setChecked( true );
 
-    ToolButton* btnExport = new ToolButton( "Export" );
+    ToolButton* btnExport = new ToolButton( QObject::tr( "Export" ) );
     btnExport->setIcon( QIcon( ":/icons/export.svg" ) );
-    ToolButton* btnRotate = new ToolButton( "Rotate" );
+    btnExport->setToolTip( QObject::tr( "Export the polar spectrogram as a PDF document" ) );
+    ToolButton* btnRotate = new ToolButton( QObject::tr( "Rotate" ) );
     btnRotate->setIcon( QIcon( ":/icons/rotate.svg" ) );
-    ToolButton* btnMirror = new ToolButton( "Mirror" );
+    btnRotate->setToolTip( QObject::tr( "Rotate the spectrogram by 90 degrees" ) );
+    ToolButton* btnMirror = new ToolButton( QObject::tr( "Mirror" ) );
     btnMirror->setIcon( QIcon( ":/icons/mirror.svg" ) );
+    btnMirror->setToolTip( QObject::tr( "Mirror the spectrogram" ) );
 
     QComboBox* themeBox = new QComboBox();
     for ( const QString& name : QwtColorMapPreset::availablePresets() )
@@ -71,7 +73,7 @@ MainWindow::MainWindow( QWidget* parent )
     toolBar->addWidget( btnGrid );
     toolBar->addWidget( btnRotate );
     toolBar->addWidget( btnMirror );
-    toolBar->addWidget( new QLabel( "  Theme " ) );
+    toolBar->addWidget( new QLabel( QObject::tr( "  Theme " ) ) );
     toolBar->addWidget( themeBox );
 
     addToolBar( toolBar );

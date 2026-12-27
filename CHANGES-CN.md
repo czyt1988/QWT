@@ -2,6 +2,19 @@
 
 ### 新功能
 
+- **统一为纯图标的示例工具栏，并新增简体中文界面**
+    - 图库所有工具栏现在都只显示图标。共享辅助模块
+      （`examples/gallery/common/qwt_example_toolbar.h`）统一设置
+      `Qt::ToolButtonIconOnly`，让图标大小与同风格的 combo box 高度相当，并
+      确保每个图标动作及通过 `addWidget()` 加入的按钮都有说明性 tooltip。
+      `QwtExampleWindow` 会对 `addToolBar()` 添加的工具栏以及来自 `.ui`
+      文件或稍后填充内容的工具栏应用同样的规则；图库冒烟测试会逐页检查这些规则。
+    - 图库新增简体中文翻译（`examples/gallery/i18n/qwt_examples_zh_CN.ts`）。
+      `qwt_examples` 在操作系统区域设置为中文时自动加载中文，其余区域保持英文；
+      也可用 `--language zh_CN` / `--language en` 覆盖自动检测。每次编译时只要
+      图库源码或 `.ts` 发生变化，CMake 就运行 `lupdate` 刷新翻译源文件、运行
+      `lrelease` 编译为 `.qm`，再通过 `rcc` 将 `.qm` 嵌入可执行文件。
+
 - **统一示例图库（`qwt_examples`）**
     - 交互式 2D/3D 示例现在都是同一个应用的页面，具有分类导航、`--page <id>` 直达、按需创建以及重页面单页缓存。状态栏显示并可以打开每个页面的源码目录。
     - 每个页面在 `qwt_example_page.cpp` 中通过 `QWT_EXAMPLE_PAGE` 注册（工厂、模块要求、可选的截图变体与 headless 处理器）。图库由 `QWT_CONFIG_BUILD_EXAMPLE` 构建；`nanperf` 与 `refreshtest` 保持为独立诊断程序。详见 `examples/README.md` 与 `examples/SCREENSHOTS.md`。

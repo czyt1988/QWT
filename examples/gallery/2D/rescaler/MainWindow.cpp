@@ -43,14 +43,14 @@ MainWindow::MainWindow(QWidget* parent) : QwtExampleWindow(parent)
 
 QWidget* MainWindow::createPanel(QWidget* parent)
 {
-    QGroupBox* panel = new QGroupBox("Navigation Panel", parent);
+    QGroupBox* panel = new QGroupBox(QObject::tr( "Navigation Panel" ), parent);
 
     QComboBox* rescaleBox = new QComboBox(panel);
     rescaleBox->setEditable(false);
-    rescaleBox->insertItem(KeepScales, "None");
-    rescaleBox->insertItem(Fixed, "Fixed");
-    rescaleBox->insertItem(Expanding, "Expanding");
-    rescaleBox->insertItem(Fitting, "Fitting");
+    rescaleBox->insertItem(KeepScales, QObject::tr( "None" ));
+    rescaleBox->insertItem(Fixed, QObject::tr( "Fixed" ));
+    rescaleBox->insertItem(Expanding, QObject::tr( "Expanding" ));
+    rescaleBox->insertItem(Fitting, QObject::tr( "Fitting" ));
 
     connect(rescaleBox, SIGNAL(activated(int)), SLOT(setRescaleMode(int)));
 
@@ -94,23 +94,23 @@ void MainWindow::setRescaleMode(int mode)
     switch (mode) {
     case KeepScales: {
         doEnable = false;
-        info     = "All scales remain unchanged, when the plot is resized";
+        info     = QObject::tr( "All scales remain unchanged, when the plot is resized" );
         break;
     }
     case Fixed: {
         m_rescaler->setRescalePolicy(QwtPlotRescaler::Fixed);
-        info = "The scale of the bottom axis remains unchanged, "
+        info = QObject::tr( "The scale of the bottom axis remains unchanged, "
                "when the plot is resized. All other scales are changed, "
                "so that a pixel on screen means the same distance for"
-               "all scales.";
+               "all scales." );
         break;
     }
     case Expanding: {
         m_rescaler->setRescalePolicy(QwtPlotRescaler::Expanding);
-        info = "The scales of all axis are shrinked/expanded, when "
+        info = QObject::tr( "The scales of all axis are shrinked/expanded, when "
                "resizing the plot, keeping the distance that is represented "
-               "by one pixel.";
-        m_rescaleInfo->setText("Expanding");
+               "by one pixel." );
+        m_rescaleInfo->setText(QObject::tr( "Expanding" ));
         break;
     }
     case Fitting: {
@@ -121,7 +121,7 @@ void MainWindow::setRescaleMode(int mode)
         rectOfInterest = QRectF(xIntv.minValue(), yIntv.minValue(), xIntv.width(), yIntv.width());
         direction      = QwtPlotRescaler::ExpandBoth;
 
-        info = "Fitting";
+        info = QObject::tr( "Fitting" );
         break;
     }
     }

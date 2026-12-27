@@ -47,7 +47,7 @@ Plot::Plot(QWidget* parent) : QwtPlot(parent)
 {
     setAutoReplot(false);
 
-    setTitle("Frequency Response of a Second-Order System");
+    setTitle(QObject::tr( "Frequency Response of a Second-Order System" ));
 
     QwtPlotCanvas* canvas = new QwtPlotCanvas();
     canvas->setBorderRadius(0);
@@ -68,23 +68,23 @@ Plot::Plot(QWidget* parent) : QwtPlot(parent)
 
     // axes
     setAxisVisible(QwtAxis::YRight);
-    setAxisTitle(QwtAxis::XBottom, "Normalized Frequency");
-    setAxisTitle(QwtAxis::YLeft, "Amplitude [dB]");
-    setAxisTitle(QwtAxis::YRight, "Phase [deg]");
+    setAxisTitle(QwtAxis::XBottom, QObject::tr( "Normalized Frequency" ));
+    setAxisTitle(QwtAxis::YLeft, QObject::tr( "Amplitude [dB]" ));
+    setAxisTitle(QwtAxis::YRight, QObject::tr( "Phase [deg]" ));
 
     setAxisMaxMajor(QwtAxis::XBottom, 6);
     setAxisMaxMinor(QwtAxis::XBottom, 9);
     setAxisScaleEngine(QwtAxis::XBottom, new QwtLogScaleEngine);
 
     // curves
-    m_curve1 = new QwtPlotCurve("Amplitude");
+    m_curve1 = new QwtPlotCurve(QObject::tr( "Amplitude" ));
     m_curve1->setRenderHint(QwtPlotItem::RenderAntialiased);
     m_curve1->setPen(QColor("#1f77b4"), 2);
     m_curve1->setLegendAttribute(QwtPlotCurve::LegendShowLine);
     m_curve1->setYAxis(QwtAxis::YLeft);
     m_curve1->attach(this);
 
-    m_curve2 = new QwtPlotCurve("Phase");
+    m_curve2 = new QwtPlotCurve(QObject::tr( "Phase" ));
     m_curve2->setRenderHint(QwtPlotItem::RenderAntialiased);
     m_curve2->setPen(QColor("#ff7f0e"), 2);
     m_curve2->setLegendAttribute(QwtPlotCurve::LegendShowLine);
@@ -119,7 +119,7 @@ void Plot::showData(const double* frequency, const double* amplitude, const doub
 
 void Plot::showPeak(double freq, double amplitude)
 {
-    QString label("Peak: ");
+    QString label(QObject::tr( "Peak: " ));
     label += QString::number(amplitude, 'g', 3);
     label += " dB";
 
@@ -133,7 +133,7 @@ void Plot::showPeak(double freq, double amplitude)
 
 void Plot::show3dB(double freq)
 {
-    QString label("-3 dB at f = ");
+    QString label(QObject::tr( "-3 dB at f = " ));
     label += QString::number(freq, 'g', 3);
 
     QwtText text(label);

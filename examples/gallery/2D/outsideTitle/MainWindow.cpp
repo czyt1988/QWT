@@ -53,33 +53,35 @@ QwtPlotCurve* attachCurve(QwtPlot* plot, const QString& name, const QVector< QPo
 
 MainWindow::MainWindow(QWidget* parent) : QwtExampleWindow(parent), m_singlePlot(nullptr), m_hostPlot(nullptr)
 {
-    setWindowTitle("Outside Axis Titles");
+    setWindowTitle(QObject::tr("Outside Axis Titles"));
 
     QSplitter* splitter = new QSplitter(Qt::Horizontal, this);
     m_singlePlot        = createSinglePlot(splitter);
     m_hostPlot          = createMultiAxisPlot(splitter);
     setCentralWidget(splitter);
 
-    QToolBar* toolBar = addToolBar("Tools");
+    QToolBar* toolBar = addToolBar(QObject::tr( "Tools" ));
     toolBar->setObjectName("ToolsToolBar");
-    toolBar->setIconSize(QSize(20, 20));
-    toolBar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
 
-    QAction* actOutsideY = toolBar->addAction(QIcon(":/icons/title-y-outside.svg"), "Y Titles Outside");
+    QAction* actOutsideY = toolBar->addAction(QIcon(":/icons/title-y-outside.svg"), QObject::tr( "Y Titles Outside" ));
     actOutsideY->setCheckable(true);
     actOutsideY->setChecked(true);
+    actOutsideY->setToolTip(QObject::tr("Place the Y axis titles outside the plot"));
     connect(actOutsideY, &QAction::toggled, this, &MainWindow::applyOutsideYTitles);
 
-    QAction* actOutsideX = toolBar->addAction(QIcon(":/icons/title-x-outside.svg"), "X Titles Outside");
+    QAction* actOutsideX = toolBar->addAction(QIcon(":/icons/title-x-outside.svg"), QObject::tr( "X Titles Outside" ));
     actOutsideX->setCheckable(true);
+    actOutsideX->setToolTip(QObject::tr("Place the X axis titles outside the plot"));
     connect(actOutsideX, &QAction::toggled, this, &MainWindow::applyOutsideXTitles);
 
     toolBar->addSeparator();
 
-    QAction* actPng = toolBar->addAction(QIcon(":/icons/export-png.svg"), "Export PNG");
+    QAction* actPng = toolBar->addAction(QIcon(":/icons/export-png.svg"), QObject::tr( "Export PNG" ));
+    actPng->setToolTip(QObject::tr("Export the plots as PNG images"));
     connect(actPng, &QAction::triggered, this, [this]() { exportPlot("png"); });
 
-    QAction* actSvg = toolBar->addAction(QIcon(":/icons/export-svg.svg"), "Export SVG");
+    QAction* actSvg = toolBar->addAction(QIcon(":/icons/export-svg.svg"), QObject::tr( "Export SVG" ));
+    actSvg->setToolTip(QObject::tr("Export the plots as SVG images"));
     connect(actSvg, &QAction::triggered, this, [this]() { exportPlot("svg"); });
 
     // Apply the initial toolbar state
@@ -87,15 +89,15 @@ MainWindow::MainWindow(QWidget* parent) : QwtExampleWindow(parent), m_singlePlot
     applyOutsideXTitles(false);
 
     statusBar()->showMessage(
-        "Vertical axis titles are painted horizontally below their scale widgets "
-        "(QwtScaleWidget::TitleOutside). Resize the window - the captions follow the layout.");
+        QObject::tr( "Vertical axis titles are painted horizontally below their scale widgets "
+        "(QwtScaleWidget::TitleOutside). Resize the window - the captions follow the layout." ));
     resize(1200, 560);
 }
 
 QwtPlot* MainWindow::createSinglePlot(QWidget* parent)
 {
     QwtPlot* plot = new QwtPlot(parent);
-    plot->setTitle("Single Plot");
+    plot->setTitle(QObject::tr( "Single Plot" ));
     plot->setCanvasBackground(Qt::white);
 
     QwtPlotGrid* grid = new QwtPlotGrid();
@@ -107,13 +109,13 @@ QwtPlot* MainWindow::createSinglePlot(QWidget* parent)
     const QColor voltageColor(31, 119, 180);
     const QColor currentColor(214, 39, 40);
 
-    attachCurve(plot, "Voltage", generateSineData(100, 1.2, 0.8), voltageColor);
-    QwtPlotCurve* currentCurve = attachCurve(plot, "Current", generateSineData(100, 60.0, 1.6, M_PI / 3.0), currentColor);
+    attachCurve(plot, QObject::tr( "Voltage" ), generateSineData(100, 1.2, 0.8), voltageColor);
+    QwtPlotCurve* currentCurve = attachCurve(plot, QObject::tr( "Current" ), generateSineData(100, 60.0, 1.6, M_PI / 3.0), currentColor);
     currentCurve->setYAxis(QwtAxis::YRight);
 
-    plot->setAxisTitle(QwtAxis::XBottom, "Time (s)");
-    plot->setAxisTitle(QwtAxis::YLeft, "U (V)");
-    plot->setAxisTitle(QwtAxis::YRight, "I (mA)");
+    plot->setAxisTitle(QwtAxis::XBottom, QObject::tr( "Time (s)" ));
+    plot->setAxisTitle(QwtAxis::YLeft, QObject::tr( "U (V)" ));
+    plot->setAxisTitle(QwtAxis::YRight, QObject::tr( "I (mA)" ));
 
     plot->axisWidget(QwtAxis::YRight)->setTextColor(currentColor);
     plot->axisWidget(QwtAxis::YRight)->setScaleColor(currentColor);
@@ -125,7 +127,7 @@ QwtPlot* MainWindow::createSinglePlot(QWidget* parent)
 QwtPlot* MainWindow::createMultiAxisPlot(QWidget* parent)
 {
     QwtPlot* hostPlot = new QwtPlot(parent);
-    hostPlot->setTitle("Multi Axis Plot (host + 2 parasites)");
+    hostPlot->setTitle(QObject::tr( "Multi Axis Plot (host + 2 parasites)" ));
     hostPlot->setCanvasBackground(Qt::white);
 
     QwtPlotGrid* grid = new QwtPlotGrid();
@@ -133,9 +135,9 @@ QwtPlot* MainWindow::createMultiAxisPlot(QWidget* parent)
     grid->attach(hostPlot);
 
     const QColor hostColor(31, 119, 180);
-    attachCurve(hostPlot, "Host Sine", generateSineData(100, 1.2, 0.8), hostColor);
-    hostPlot->setAxisTitle(QwtAxis::XBottom, "Frequency (Hz)");
-    hostPlot->setAxisTitle(QwtAxis::YLeft, "v (m/s)");
+    attachCurve(hostPlot, QObject::tr( "Host Sine" ), generateSineData(100, 1.2, 0.8), hostColor);
+    hostPlot->setAxisTitle(QwtAxis::XBottom, QObject::tr( "Frequency (Hz)" ));
+    hostPlot->setAxisTitle(QwtAxis::YLeft, QObject::tr( "v (m/s)" ));
     hostPlot->axisWidget(QwtAxis::YLeft)->setTextColor(hostColor);
     hostPlot->axisWidget(QwtAxis::YLeft)->setScaleColor(hostColor);
 
@@ -143,7 +145,7 @@ QwtPlot* MainWindow::createMultiAxisPlot(QWidget* parent)
     // the host has a visible axis, so enable YRight on the host as well
     const QColor hostRightColor(148, 103, 189);
     hostPlot->enableAxis(QwtAxis::YRight, true);
-    hostPlot->setAxisTitle(QwtAxis::YRight, "v2 (m/s)");
+    hostPlot->setAxisTitle(QwtAxis::YRight, QObject::tr( "v2 (m/s)" ));
     hostPlot->axisWidget(QwtAxis::YRight)->setTextColor(hostRightColor);
     hostPlot->axisWidget(QwtAxis::YRight)->setScaleColor(hostRightColor);
 
@@ -151,8 +153,8 @@ QwtPlot* MainWindow::createMultiAxisPlot(QWidget* parent)
     QwtPlot* parasite1 = hostPlot->createParasitePlot(QwtAxis::YLeft);
     parasite1->setParasiteShareAxis(QwtAxis::XBottom);
     const QColor p1Color(44, 160, 44);
-    attachCurve(parasite1, "Pressure", generateSineData(100, 2000.0, 2.3), p1Color);
-    parasite1->setAxisTitle(QwtAxis::YLeft, "p (kPa)");
+    attachCurve(parasite1, QObject::tr( "Pressure" ), generateSineData(100, 2000.0, 2.3), p1Color);
+    parasite1->setAxisTitle(QwtAxis::YLeft, QObject::tr( "p (kPa)" ));
     parasite1->axisWidget(QwtAxis::YLeft)->setTextColor(p1Color);
     parasite1->axisWidget(QwtAxis::YLeft)->setScaleColor(p1Color);
 
@@ -160,9 +162,9 @@ QwtPlot* MainWindow::createMultiAxisPlot(QWidget* parent)
     QwtPlot* parasite2 = hostPlot->createParasitePlot(QwtAxis::YRight);
     parasite2->setParasiteShareAxis(QwtAxis::XBottom);
     const QColor p2Color(255, 127, 14);
-    QwtPlotCurve* p2Curve = attachCurve(parasite2, "Temperature", generateSineData(100, 85.0, 0.5, M_PI / 2.0), p2Color);
+    QwtPlotCurve* p2Curve = attachCurve(parasite2, QObject::tr( "Temperature" ), generateSineData(100, 85.0, 0.5, M_PI / 2.0), p2Color);
     p2Curve->setYAxis(QwtAxis::YRight);
-    parasite2->setAxisTitle(QwtAxis::YRight, "T (K)");
+    parasite2->setAxisTitle(QwtAxis::YRight, QObject::tr( "T (K)" ));
     parasite2->axisWidget(QwtAxis::YRight)->setTextColor(p2Color);
     parasite2->axisWidget(QwtAxis::YRight)->setScaleColor(p2Color);
 
@@ -214,9 +216,9 @@ void MainWindow::applyOutsideXTitles(bool on)
 void MainWindow::exportPlot(const QString& format)
 {
     const QString defaultName = QStringLiteral("outsideTitle.%1").arg(format);
-    const QString filter      = (format == "svg") ? QStringLiteral("SVG files (*.svg)") : QStringLiteral("PNG images (*.png)");
+    const QString filter      = (format == "svg") ? QObject::tr( "SVG files (*.svg)" ) : QObject::tr( "PNG images (*.png)" );
 
-    const QString fileName = QFileDialog::getSaveFileName(this, QStringLiteral("Export Single Plot"), defaultName, filter);
+    const QString fileName = QFileDialog::getSaveFileName(this, QObject::tr( "Export Single Plot" ), defaultName, filter);
     if (fileName.isEmpty())
         return;
 
@@ -224,7 +226,7 @@ void MainWindow::exportPlot(const QString& format)
     renderer.setDiscardFlag(QwtPlotRenderer::DiscardBackground, false);
     renderer.renderDocument(m_singlePlot, fileName, QSizeF(300, 200), 85);
 
-    statusBar()->showMessage(QStringLiteral("Exported: %1").arg(fileName), 5000);
+    statusBar()->showMessage(QObject::tr( "Exported: %1" ).arg(fileName), 5000);
 }
 
 bool MainWindow::runSelfTest(const QString& dir)
@@ -277,4 +279,3 @@ bool MainWindow::runSelfTest(const QString& dir)
 
 }
 }
-

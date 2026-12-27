@@ -63,7 +63,7 @@ private:
 class ChartItem : public QwtPlotBarChart
 {
 public:
-    ChartItem() : QwtPlotBarChart("Page Hits")
+    ChartItem() : QwtPlotBarChart(QObject::tr( "Page Hits" ))
     {
         setLegendMode(QwtPlotBarChart::LegendBarTitles);
         setLegendIconSize(QSize(10, 14));
@@ -140,7 +140,7 @@ BarChart::BarChart(QWidget* parent) : QwtPlot(parent)
 
     setCanvas(canvas);
 
-    setTitle("DistroWatch Page Hit Ranking, April 2012");
+    setTitle(QObject::tr( "DistroWatch Page Hit Ranking, April 2012" ));
 
     ChartItem* chartItem = new ChartItem();
 
@@ -176,11 +176,11 @@ void BarChart::setOrientation(int o)
 
     m_chartItem->setOrientation(orientation);
 
-    setAxisTitle(axis1, "Distros");
+    setAxisTitle(axis1, QObject::tr( "Distros" ));
     setAxisMaxMinor(axis1, 3);
     setAxisScaleDraw(axis1, new ScaleDraw(orientation, m_distros));
 
-    setAxisTitle(axis2, "Hits per day ( HPD )");
+    setAxisTitle(axis2, QObject::tr( "Hits per day ( HPD )" ));
     setAxisMaxMinor(axis2, 3);
 
     QwtScaleDraw* scaleDraw = new QwtScaleDraw();

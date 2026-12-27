@@ -41,7 +41,7 @@ DynamicSurfacePlot::DynamicSurfacePlot(QWidget* parent)
     m_surface = new Qwt3DSurface();
     m_surface->attach(m_plot);
 
-    m_plot->setTitle("Dynamic Ripple Surface: z = sin(2t + sqrt(x^2 + y^2))");
+    m_plot->setTitle(QObject::tr( "Dynamic Ripple Surface: z = sin(2t + sqrt(x^2 + y^2))" ));
     m_plot->setTitleFont("Arial", 12, QFont::Bold);
     m_plot->setTitleColor(RGBA(0.1, 0.1, 0.1, 1.0));
 

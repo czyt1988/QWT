@@ -164,7 +164,7 @@ class Plot : public QwtPlot
   public:
     Plot()
     {
-        setTitle( "Plot Demo" );
+        setTitle( QObject::tr( "Plot Demo" ) );
         setCanvasBackground( Qt::white );
 
         setAxisScale( QwtAxis::XBottom, -1.0, 6.0 );
@@ -190,25 +190,25 @@ class Plot : public QwtPlot
             {
                 brush = Qt::magenta;
                 style = QwtSymbol::Path;
-                title = "Path";
+                title = QObject::tr( "Path" );
             }
             else if ( i == 2 )
             {
                 brush = Qt::red;
                 style = QwtSymbol::Graphic;
-                title = "Graphic";
+                title = QObject::tr( "Graphic" );
             }
             else if ( i == 1 )
             {
                 brush = Qt::yellow;
                 style = QwtSymbol::SvgDocument;
-                title = "Svg";
+                title = QObject::tr( "Svg" );
             }
             else if ( i == 3 )
             {
                 brush = Qt::cyan;
                 style = QwtSymbol::Pixmap;
-                title = "Pixmap";
+                title = QObject::tr( "Pixmap" );
             }
 
             MySymbol* symbol = new MySymbol( style, brush );

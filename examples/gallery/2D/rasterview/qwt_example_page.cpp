@@ -32,28 +32,27 @@ namespace
             QToolBar* toolBar = new QToolBar( this );
 
             QComboBox* rasterBox = new QComboBox( toolBar );
-            rasterBox->addItem( "Wikipedia" );
+            rasterBox->addItem( QObject::tr( "Wikipedia" ) );
 
-            toolBar->addWidget( new QLabel( "Data ", toolBar ) );
+            toolBar->addWidget( new QLabel( QObject::tr( "Data " ), toolBar ) );
             toolBar->addWidget( rasterBox );
             toolBar->addSeparator();
 
             QComboBox* modeBox = new QComboBox( toolBar );
             modeBox->setObjectName( "resampleModeBox" );
-            modeBox->addItem( "Nearest Neighbour" );
-            modeBox->addItem( "Bilinear Interpolation" );
-            modeBox->addItem( "Bicubic Interpolation" );
+            modeBox->addItem( QObject::tr( "Nearest Neighbour" ) );
+            modeBox->addItem( QObject::tr( "Bilinear Interpolation" ) );
+            modeBox->addItem( QObject::tr( "Bicubic Interpolation" ) );
 
-            toolBar->addWidget( new QLabel( "Resampling ", toolBar ) );
+            toolBar->addWidget( new QLabel( QObject::tr( "Resampling " ), toolBar ) );
             toolBar->addWidget( modeBox );
 
             toolBar->addSeparator();
 
             QToolButton* btnExport = new QToolButton( toolBar );
-            btnExport->setText( "Export" );
+            btnExport->setText( QObject::tr( "Export" ) );
             btnExport->setIcon( QIcon( ":/icons/export.svg" ) );
-            btnExport->setIconSize( QSize( 20, 20 ) );
-            btnExport->setToolButtonStyle( Qt::ToolButtonTextUnderIcon );
+            btnExport->setToolTip( QObject::tr( "Export the raster image as a file" ) );
             toolBar->addWidget( btnExport );
 
             addToolBar( toolBar );

@@ -6,11 +6,13 @@
 #include "GalleryWindow.h"
 
 #include "common/qwt_example_page.h"
+#include "common/qwt_example_toolbar.h"
 
 #include <QAction>
 #include <QApplication>
 #include <QClipboard>
 #include <QCloseEvent>
+#include <QCoreApplication>
 #include <QDesktopServices>
 #include <QDir>
 #include <QDockWidget>
@@ -26,6 +28,7 @@
 #include <QStackedWidget>
 #include <QStatusBar>
 #include <QTimer>
+#include <QToolBar>
 #include <QToolButton>
 #include <QTreeWidget>
 #include <QUrl>
@@ -56,6 +59,81 @@ QString firstPageId( const QTreeWidget* tree )
 
     return QString();
 }
+
+QString translatedPageText( const QString& text )
+{
+    if ( text.isEmpty() )
+        return text;
+
+    const QByteArray utf8 = text.toUtf8();
+    return QCoreApplication::translate( "QwtExamplePages", utf8.constData() );
+}
+
+QStringList toolbarPresentationProblems( const QWidget* page )
+{
+    QStringList problems;
+    if ( !page )
+        return problems;
+
+    const QList< QToolBar* > toolbars = page->findChildren< QToolBar* >();
+    for ( const QToolBar* toolbar : toolbars ) {
+        QList< const QAction* > iconActions;
+        const QList< QAction* > actions = toolbar->actions();
+        for ( const QAction* action : actions ) {
+            if ( action && !action->icon().isNull() )
+                iconActions += action;
+        }
+
+        QList< const QToolButton* > iconButtons;
+        const QList< QToolButton* > buttons =
+            toolbar->findChildren< QToolButton* >( QString(), Qt::FindDirectChildrenOnly );
+        for ( const QToolButton* button : buttons ) {
+            if ( button->objectName() == QLatin1String( "qt_toolbar_ext_button" ) )
+                continue;
+
+            if ( !button->icon().isNull() )
+                iconButtons += button;
+        }
+
+        if ( iconActions.isEmpty() && iconButtons.isEmpty() )
+            continue;
+
+        if ( toolbar->toolButtonStyle() != Qt::ToolButtonIconOnly ) {
+            problems += QStringLiteral(
+                "Toolbar '%1' does not use the icon-only tool button style" )
+                .arg( toolbar->objectName() );
+        }
+
+        for ( const QAction* action : iconActions ) {
+            if ( action->toolTip().isEmpty() ) {
+                problems += QStringLiteral( "Toolbar action '%1' has no tooltip" )
+                    .arg( action->text() );
+            }
+        }
+
+        for ( const QToolButton* button : iconButtons ) {
+            if ( button->toolButtonStyle() != Qt::ToolButtonIconOnly ) {
+                problems += QStringLiteral( "Tool button '%1' does not use the icon-only style" )
+                    .arg( button->text() );
+            }
+            if ( button->toolTip().isEmpty() ) {
+                problems += QStringLiteral( "Tool button '%1' has no tooltip" )
+                    .arg( button->text() );
+            }
+            if ( button->iconSize() != toolbar->iconSize() ) {
+                problems += QStringLiteral( "Tool button '%1' does not follow the toolbar icon size" )
+                    .arg( button->text() );
+            }
+        }
+
+        if ( !iconButtons.isEmpty() && toolbar->iconSize() != QwtExampleUi::controlIconSize( toolbar ) ) {
+            problems += QStringLiteral( "Toolbar '%1' does not size its icons like a combo box" )
+                .arg( toolbar->objectName() );
+        }
+    }
+
+    return problems;
+}
 }
 
 /*!
@@ -77,13 +155,13 @@ GalleryWindow::GalleryWindow( QWidget* parent )
     , m_persistState( true )
 {
     setObjectName( QStringLiteral( "qwtExamplesWindow" ) );
-    setWindowTitle( QStringLiteral( "Qwt Examples" ) );
+    setWindowTitle( tr( "Qwt Examples" ) );
     resize( 1280, 820 );
 
     m_stack = new QStackedWidget( this );
     m_placeholder = new QWidget( m_stack );
     m_placeholderLabel = new QLabel(
-        QStringLiteral( "Select an example from the navigator." ), m_placeholder );
+        tr( "Select an example from the navigator." ), m_placeholder );
     m_placeholderLabel->setAlignment( Qt::AlignCenter );
     m_placeholderLabel->setWordWrap( true );
 
@@ -92,7 +170,7 @@ GalleryWindow::GalleryWindow( QWidget* parent )
     m_stack->addWidget( m_placeholder );
     setCentralWidget( m_stack );
 
-    m_navigatorDock = new QDockWidget( QStringLiteral( "Example Navigator" ), this );
+    m_navigatorDock = new QDockWidget( tr( "Example Navigator" ), this );
     m_navigatorDock->setObjectName( QStringLiteral( "exampleNavigatorDock" ) );
     m_navigatorDock->setAllowedAreas( Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea );
     m_navigatorDock->setFeatures( QDockWidget::DockWidgetClosable
@@ -146,13 +224,14 @@ void GalleryWindow::buildTree()
 
     QMap< QString, QList< const QwtExamplePageDefinition* > > groups;
     for ( const QwtExamplePageDefinition& page : pages )
-        groups[ page.category ] += &page;
+        groups[ translatedPageText( page.category ) ] += &page;
 
     for ( auto it = groups.constBegin(); it != groups.constEnd(); ++it ) {
         QList< const QwtExamplePageDefinition* > entries = it.value();
         std::sort( entries.begin(), entries.end(),
             []( const QwtExamplePageDefinition* a, const QwtExamplePageDefinition* b ) {
-                return a->title.localeAwareCompare( b->title ) < 0;
+                return translatedPageText( a->title ).localeAwareCompare(
+                    translatedPageText( b->title ) ) < 0;
             } );
 
         QTreeWidgetItem* category = new QTreeWidgetItem( m_tree, QStringList( it.key() ) );
@@ -161,7 +240,8 @@ void GalleryWindow::buildTree()
         category->setExpanded( true );
 
         for ( const QwtExamplePageDefinition* page : entries ) {
-            QTreeWidgetItem* item = new QTreeWidgetItem( category, QStringList( page->title ) );
+            QTreeWidgetItem* item = new QTreeWidgetItem( category,
+                QStringList( translatedPageText( page->title ) ) );
             item->setData( 0, Qt::UserRole, QString::fromLatin1( page->id ) );
             item->setToolTip( 0, page->sourcePath );
             m_treeItems.insert( page->id, item );
@@ -181,7 +261,7 @@ void GalleryWindow::buildStatusBar()
     layout->setContentsMargins( 0, 0, 0, 0 );
     layout->setSpacing( 6 );
 
-    QLabel* prefix = new QLabel( QStringLiteral( "Source:" ), pathWidget );
+    QLabel* prefix = new QLabel( tr( "Source:" ), pathWidget );
     m_sourcePathLabel = new QLabel( pathWidget );
     m_sourcePathLabel->setObjectName( QStringLiteral( "sourcePathLabel" ) );
     m_sourcePathLabel->setTextInteractionFlags(
@@ -189,19 +269,19 @@ void GalleryWindow::buildStatusBar()
     m_sourcePathLabel->setCursor( Qt::IBeamCursor );
     m_sourcePathLabel->setSizePolicy( QSizePolicy::Minimum, QSizePolicy::Preferred );
     m_sourcePathLabel->setToolTip(
-        QStringLiteral( "Repository-relative directory of the current example" ) );
+        tr( "Repository-relative directory of the current example" ) );
 
     m_copySourceButton = new QToolButton( pathWidget );
     m_copySourceButton->setObjectName( QStringLiteral( "copySourcePathButton" ) );
-    m_copySourceButton->setText( QStringLiteral( "Copy" ) );
+    m_copySourceButton->setText( tr( "Copy" ) );
     m_copySourceButton->setAutoRaise( true );
-    m_copySourceButton->setToolTip( QStringLiteral( "Copy the source path" ) );
+    m_copySourceButton->setToolTip( tr( "Copy the source path" ) );
 
     m_openSourceButton = new QToolButton( pathWidget );
     m_openSourceButton->setObjectName( QStringLiteral( "openSourceDirectoryButton" ) );
-    m_openSourceButton->setText( QStringLiteral( "Open" ) );
+    m_openSourceButton->setText( tr( "Open" ) );
     m_openSourceButton->setAutoRaise( true );
-    m_openSourceButton->setToolTip( QStringLiteral( "Open the source directory" ) );
+    m_openSourceButton->setToolTip( tr( "Open the source directory" ) );
 
     layout->addWidget( prefix );
     layout->addWidget( m_sourcePathLabel );
@@ -223,17 +303,17 @@ void GalleryWindow::buildStatusBar()
  */
 void GalleryWindow::buildMenus()
 {
-    QMenu* viewMenu = menuBar()->addMenu( QStringLiteral( "&View" ) );
+    QMenu* viewMenu = menuBar()->addMenu( tr( "&View" ) );
 
     m_navigatorAction = m_navigatorDock->toggleViewAction();
-    m_navigatorAction->setText( QStringLiteral( "Example &Navigator" ) );
+    m_navigatorAction->setText( tr( "Example &Navigator" ) );
     viewMenu->addAction( m_navigatorAction );
     viewMenu->addSeparator();
 
-    QAction* copyAction = viewMenu->addAction( QStringLiteral( "&Copy Source Path" ) );
+    QAction* copyAction = viewMenu->addAction( tr( "&Copy Source Path" ) );
     connect( copyAction, &QAction::triggered, this, &GalleryWindow::copySourcePath );
 
-    QAction* openAction = viewMenu->addAction( QStringLiteral( "&Open Source Directory" ) );
+    QAction* openAction = viewMenu->addAction( tr( "&Open Source Directory" ) );
     connect( openAction, &QAction::triggered, this, &GalleryWindow::openSourceDirectory );
 }
 
@@ -493,8 +573,8 @@ void GalleryWindow::updateSourcePath()
     const bool sourceAvailable = !path.isEmpty() && sourceDirectoryAvailable();
     m_openSourceButton->setEnabled( sourceAvailable );
     m_openSourceButton->setToolTip( sourceAvailable
-        ? QStringLiteral( "Open the source directory" )
-        : QStringLiteral( "The source directory is not available on this machine" ) );
+        ? tr( "Open the source directory" )
+        : tr( "The source directory is not available on this machine" ) );
 }
 
 /*!
@@ -550,7 +630,7 @@ void GalleryWindow::copySourcePath()
         return;
 
     QApplication::clipboard()->setText( path );
-    statusBar()->showMessage( QStringLiteral( "Copied: %1" ).arg( path ), 2000 );
+    statusBar()->showMessage( tr( "Copied: %1" ).arg( path ), 2000 );
 }
 
 /*!
@@ -806,6 +886,13 @@ int GalleryWindow::runSmokeTest()
             qCritical( "Wrong current page after selecting '%s'.", qPrintable( id ) );
             ++failures;
             continue;
+        }
+
+        const QStringList toolbarProblems = toolbarPresentationProblems( currentPage() );
+        for ( const QString& problem : toolbarProblems ) {
+            qCritical( "Toolbar presentation check failed on page '%s': %s",
+                qPrintable( id ), qPrintable( problem ) );
+            ++failures;
         }
 
         if ( currentSourcePath() != page.sourcePath

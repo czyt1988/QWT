@@ -26,7 +26,7 @@ namespace
     {
       public:
         VectorField()
-            : QwtPlotVectorField( "Vector Field" )
+            : QwtPlotVectorField( QObject::tr( "Vector Field" ) )
         {
             setRenderHint( QwtPlotItem::RenderAntialiased, true );
             setLegendIconSize( QSize( 20, 10 ) );
@@ -86,7 +86,7 @@ namespace
       public:
         Plot()
         {
-            setTitle( "Vector Field" );
+            setTitle( QObject::tr( "Vector Field" ) );
             setCanvasBackground( Qt::white );
 
             insertLegend( new QwtLegend() );

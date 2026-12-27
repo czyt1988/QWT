@@ -56,7 +56,7 @@ static void styleColorButton(QPushButton* btn, const QColor& color)
 // ---------------------------------------------------------------------------
 
 BarSettingsDock::BarSettingsDock(QWidget* parent)
-    : QDockWidget(QStringLiteral("Bar Settings"), parent)
+    : QDockWidget(QObject::tr( "Bar Settings" ), parent)
 {
     setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
     setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable);
@@ -216,7 +216,7 @@ void BarSettingsDock::onBaseline(double val)
 void BarSettingsDock::onMeshColor()
 {
     QColor c = QColorDialog::getColor(getColorFromButton(m_meshColorBtn), this,
-                                      QStringLiteral("Mesh Color"),
+                                      QObject::tr( "Mesh Color" ),
                                       QColorDialog::ShowAlphaChannel);
     if (!c.isValid())
         return;
@@ -302,23 +302,23 @@ QWidget* BarSettingsDock::createContentWidget()
 
     // --- Data group ---
     {
-        auto* group = new QGroupBox(QStringLiteral("Data"));
+        auto* group = new QGroupBox(QObject::tr( "Data" ));
         auto* form = new QFormLayout(group);
 
         m_gridResolutionSpin = new QSpinBox;
         m_gridResolutionSpin->setRange(5, 30);
         m_gridResolutionSpin->setValue(9);
-        form->addRow(QStringLiteral("Grid Resolution:"), m_gridResolutionSpin);
+        form->addRow(QObject::tr( "Grid Resolution:" ), m_gridResolutionSpin);
 
         m_functionTypeCombo = new QComboBox;
-        m_functionTypeCombo->addItem(QStringLiteral("Gaussian"), 0);
-        m_functionTypeCombo->addItem(QStringLiteral("Saddle"), 1);
-        m_functionTypeCombo->addItem(QStringLiteral("Ridge"), 2);
-        m_functionTypeCombo->addItem(QStringLiteral("Sombrero"), 3);
-        m_functionTypeCombo->addItem(QStringLiteral("Wave"), 4);
-        form->addRow(QStringLiteral("Function Type:"), m_functionTypeCombo);
+        m_functionTypeCombo->addItem(QObject::tr( "Gaussian" ), 0);
+        m_functionTypeCombo->addItem(QObject::tr( "Saddle" ), 1);
+        m_functionTypeCombo->addItem(QObject::tr( "Ridge" ), 2);
+        m_functionTypeCombo->addItem(QObject::tr( "Sombrero" ), 3);
+        m_functionTypeCombo->addItem(QObject::tr( "Wave" ), 4);
+        form->addRow(QObject::tr( "Function Type:" ), m_functionTypeCombo);
 
-        m_regenerateBtn = new QPushButton(QStringLiteral("Regenerate"));
+        m_regenerateBtn = new QPushButton(QObject::tr( "Regenerate" ));
         connect(m_regenerateBtn, &QPushButton::clicked, this, &BarSettingsDock::onRegenerateData);
         auto* regenLayout = new QHBoxLayout;
         regenLayout->addStretch();
@@ -330,43 +330,43 @@ QWidget* BarSettingsDock::createContentWidget()
 
     // --- Bar style group ---
     {
-        auto* group = new QGroupBox(QStringLiteral("Bar Style"));
+        auto* group = new QGroupBox(QObject::tr( "Bar Style" ));
         auto* form = new QFormLayout(group);
 
         m_barStyleCombo = new QComboBox;
-        m_barStyleCombo->addItem(QStringLiteral("Filled"), int(Qwt3DBar::Filled));
-        m_barStyleCombo->addItem(QStringLiteral("FilledMesh"), int(Qwt3DBar::FilledMesh));
-        m_barStyleCombo->addItem(QStringLiteral("Wireframe"), int(Qwt3DBar::Wireframe));
+        m_barStyleCombo->addItem(QObject::tr( "Filled" ), int(Qwt3DBar::Filled));
+        m_barStyleCombo->addItem(QObject::tr( "FilledMesh" ), int(Qwt3DBar::FilledMesh));
+        m_barStyleCombo->addItem(QObject::tr( "Wireframe" ), int(Qwt3DBar::Wireframe));
         m_barStyleCombo->setCurrentIndex(1);
         connect(m_barStyleCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
                 this, &BarSettingsDock::onBarStyleChanged);
-        form->addRow(QStringLiteral("Style:"), m_barStyleCombo);
+        form->addRow(QObject::tr( "Style:" ), m_barStyleCombo);
 
         layout->addWidget(group);
     }
 
     // --- Geometry group ---
     {
-        auto* group = new QGroupBox(QStringLiteral("Geometry"));
+        auto* group = new QGroupBox(QObject::tr( "Geometry" ));
         auto* form = new QFormLayout(group);
 
         m_barWidthSpin = new QDoubleSpinBox;
         m_barWidthSpin->setRange(0.0, 2.0);
         m_barWidthSpin->setSingleStep(0.05);
         m_barWidthSpin->setValue(0.0);
-        m_barWidthSpin->setToolTip(QStringLiteral("0 means auto (80% of spacing)"));
+        m_barWidthSpin->setToolTip(QObject::tr( "0 means auto (80% of spacing)" ));
         connect(m_barWidthSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
                 this, &BarSettingsDock::onBarWidth);
-        form->addRow(QStringLiteral("Bar Width (0=auto):"), m_barWidthSpin);
+        form->addRow(QObject::tr( "Bar Width (0=auto):" ), m_barWidthSpin);
 
         m_barDepthSpin = new QDoubleSpinBox;
         m_barDepthSpin->setRange(0.0, 2.0);
         m_barDepthSpin->setSingleStep(0.05);
         m_barDepthSpin->setValue(0.0);
-        m_barDepthSpin->setToolTip(QStringLiteral("0 means auto (80% of spacing)"));
+        m_barDepthSpin->setToolTip(QObject::tr( "0 means auto (80% of spacing)" ));
         connect(m_barDepthSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
                 this, &BarSettingsDock::onBarDepth);
-        form->addRow(QStringLiteral("Bar Depth (0=auto):"), m_barDepthSpin);
+        form->addRow(QObject::tr( "Bar Depth (0=auto):" ), m_barDepthSpin);
 
         m_baselineSpin = new QDoubleSpinBox;
         m_baselineSpin->setRange(-2.0, 2.0);
@@ -374,20 +374,20 @@ QWidget* BarSettingsDock::createContentWidget()
         m_baselineSpin->setValue(0.0);
         connect(m_baselineSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
                 this, &BarSettingsDock::onBaseline);
-        form->addRow(QStringLiteral("Baseline:"), m_baselineSpin);
+        form->addRow(QObject::tr( "Baseline:" ), m_baselineSpin);
 
         layout->addWidget(group);
     }
 
     // --- Mesh group ---
     {
-        auto* group = new QGroupBox(QStringLiteral("Mesh"));
+        auto* group = new QGroupBox(QObject::tr( "Mesh" ));
         auto* form = new QFormLayout(group);
 
-        m_meshColorBtn = new QPushButton(QStringLiteral("Choose..."));
+        m_meshColorBtn = new QPushButton(QObject::tr( "Choose..." ));
         styleColorButton(m_meshColorBtn, rgbaToQColor(RGBA(0.1, 0.1, 0.1, 0.4)));
         connect(m_meshColorBtn, &QPushButton::clicked, this, &BarSettingsDock::onMeshColor);
-        form->addRow(QStringLiteral("Mesh Color:"), m_meshColorBtn);
+        form->addRow(QObject::tr( "Mesh Color:" ), m_meshColorBtn);
 
         m_meshLineWidthSpin = new QDoubleSpinBox;
         m_meshLineWidthSpin->setRange(0.1, 5.0);
@@ -395,14 +395,14 @@ QWidget* BarSettingsDock::createContentWidget()
         m_meshLineWidthSpin->setValue(1.0);
         connect(m_meshLineWidthSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
                 this, &BarSettingsDock::onMeshLineWidth);
-        form->addRow(QStringLiteral("Line Width:"), m_meshLineWidthSpin);
+        form->addRow(QObject::tr( "Line Width:" ), m_meshLineWidthSpin);
 
         layout->addWidget(group);
     }
 
     // --- Color group ---
     {
-        auto* group = new QGroupBox(QStringLiteral("Color"));
+        auto* group = new QGroupBox(QObject::tr( "Color" ));
         auto* form = new QFormLayout(group);
 
         m_colorPresetCombo = new QComboBox;
@@ -410,13 +410,13 @@ QWidget* BarSettingsDock::createContentWidget()
         m_colorPresetCombo->setCurrentText(QStringLiteral("viridis"));
         connect(m_colorPresetCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
                 this, &BarSettingsDock::onColorPresetChanged);
-        form->addRow(QStringLiteral("Preset:"), m_colorPresetCombo);
+        form->addRow(QObject::tr( "Preset:" ), m_colorPresetCombo);
 
         m_colorAlphaSlider = new QSlider(Qt::Horizontal);
         m_colorAlphaSlider->setRange(0, 255);
         m_colorAlphaSlider->setValue(255);
         connect(m_colorAlphaSlider, &QSlider::valueChanged, this, &BarSettingsDock::onColorAlpha);
-        form->addRow(QStringLiteral("Alpha:"), m_colorAlphaSlider);
+        form->addRow(QObject::tr( "Alpha:" ), m_colorAlphaSlider);
 
         layout->addWidget(group);
     }

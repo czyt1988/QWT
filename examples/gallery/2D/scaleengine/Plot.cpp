@@ -38,7 +38,7 @@ void Plot::populate()
     grid->attach(this);
 
     QwtPlotCurve* curve = new QwtPlotCurve();
-    curve->setTitle("Some Points");
+    curve->setTitle(QObject::tr( "Some Points" ));
     curve->setPen(Qt::blue, 4), curve->setRenderHint(QwtPlotItem::RenderAntialiased, true);
 
     QwtSymbol* symbol = new QwtSymbol(QwtSymbol::Ellipse, QBrush(Qt::yellow), QPen(Qt::red, 2), QSize(8, 8));

@@ -11,8 +11,10 @@
 #include <QApplication>
 #include <QCoreApplication>
 #include <QFileInfo>
+#include <QLocale>
 #include <QTextStream>
 #include <QTimer>
+#include <QTranslator>
 
 namespace
 {
@@ -46,6 +48,8 @@ void printUsage()
     out << "  --screenshot-delay <ms>  Wait before taking the screenshot\n";
     out << "  --size <WxH>             Resize the window before taking the screenshot\n";
     out << "  --variant <name>         Select a page-specific visual variant\n";
+    out << "  --language <code>        Override the UI language (en, zh_CN);\n";
+    out << "                           defaults to the operating system locale\n";
 }
 
 QString findValidationSourceRoot( const QStringList& arguments )
@@ -57,6 +61,32 @@ QString findValidationSourceRoot( const QStringList& arguments )
     }
 
     return GalleryWindow::findSourceRoot();
+}
+
+QString defaultGalleryLanguage()
+{
+    return QLocale::system().language() == QLocale::Chinese
+        ? QStringLiteral( "zh_CN" ) : QStringLiteral( "en" );
+}
+
+bool installGalleryTranslator( QApplication& app, const QStringList& arguments )
+{
+    const QString requested = optionValue( arguments, QStringLiteral( "--language" ) );
+    const QString language = requested.isEmpty() ? defaultGalleryLanguage() : requested;
+
+    if ( language.compare( QLatin1String( "zh_CN" ), Qt::CaseInsensitive ) != 0
+        && language.compare( QLatin1String( "zh" ), Qt::CaseInsensitive ) != 0 ) {
+        return false;
+    }
+
+    QTranslator* translator = new QTranslator( &app );
+    if ( !translator->load( QStringLiteral( ":/i18n/qwt_examples_zh_CN.qm" ) ) ) {
+        delete translator;
+        return false;
+    }
+
+    app.installTranslator( translator );
+    return true;
 }
 }
 
@@ -120,6 +150,7 @@ int main( int argc, char* argv[] )
     QCoreApplication::setApplicationName( QStringLiteral( "qwt_examples" ) );
 
     QApplication app( argc, argv );
+    installGalleryTranslator( app, arguments );
 
     QwtExamplePageRegistry& registry = QwtExamplePageRegistry::instance();
     QStringList errors;

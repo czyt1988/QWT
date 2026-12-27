@@ -24,7 +24,7 @@ class ShapeItem : public QwtPlotShapeItem
 {
   public:
     ShapeItem()
-        : QwtPlotShapeItem( "Shape" )
+        : QwtPlotShapeItem( QObject::tr( "Shape" ) )
     {
         setRenderHint( QwtPlotItem::RenderAntialiased, true );
         setRenderTolerance( 1.0 );
@@ -55,7 +55,7 @@ class ShapeItem : public QwtPlotShapeItem
         QFont font;
         font.setPointSizeF( 200 );
         QPainterPath textPath;
-        textPath.addText( rect.center(), font, "Shape" );
+        textPath.addText( rect.center(), font, QObject::tr( "Shape" ) );
 
         QTransform transform;
         transform.translate( rect.center().x() - 600, rect.center().y() + 50 );
@@ -84,7 +84,7 @@ class Plot : public QwtPlot
         // zoom in/out with the wheel
         ( void ) new QwtPlotMagnifier( canvas() );
 
-        setTitle( "Shapes" );
+        setTitle( QObject::tr( "Shapes" ) );
         insertLegend( new QwtLegend(), QwtPlot::RightLegend );
 
         // axes

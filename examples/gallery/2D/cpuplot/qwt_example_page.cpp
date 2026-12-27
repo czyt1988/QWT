@@ -17,15 +17,15 @@ namespace Cpuplot
 QWidget* createPage( QWidget* parent )
 {
     QWidget* vBox = new QWidget( parent );
-    vBox->setWindowTitle( "Cpu Plot" );
+    vBox->setWindowTitle( QObject::tr( "Cpu Plot" ) );
 
     CpuPlot* plot = new CpuPlot( vBox );
-    plot->setTitle( "History" );
+    plot->setTitle( QObject::tr( "History" ) );
 
     const int margin = 5;
     plot->setContentsMargins( margin, margin, margin, margin );
 
-    QString info( "Press the legend to en/disable a curve" );
+    QString info( QObject::tr( "Press the legend to en/disable a curve" ) );
 
     QLabel* label = new QLabel( info, vBox );
 

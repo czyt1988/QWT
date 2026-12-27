@@ -116,12 +116,12 @@ public:
     {
         QwtSplineC2* splineC2 = dynamic_cast< QwtSplineC2* >(m_spline);
         if (splineC2) {
-            if (condition == "Cubic Runout") {
+            if (condition == QObject::tr( "Cubic Runout" )) {
                 setBoundaryConditions(QwtSplineC2::CubicRunout);
                 return;
             }
 
-            if (condition == "Not a Knot") {
+            if (condition == QObject::tr( "Not a Knot" )) {
                 setBoundaryConditions(QwtSplineC2::NotAKnot);
                 return;
             }
@@ -129,12 +129,12 @@ public:
 
         QwtSplineC1* splineC1 = dynamic_cast< QwtSplineC1* >(m_spline);
         if (splineC1) {
-            if (condition == "Linear Runout") {
+            if (condition == QObject::tr( "Linear Runout" )) {
                 setBoundaryConditions(QwtSpline::LinearRunout, 0.0);
                 return;
             }
 
-            if (condition == "Parabolic Runout") {
+            if (condition == QObject::tr( "Parabolic Runout" )) {
                 // Parabolic Runout means clamping the 3rd derivative to 0.0
                 setBoundaryConditions(QwtSpline::Clamped3, 0.0);
                 return;
@@ -149,13 +149,13 @@ public:
     {
         QwtSplineParametrization::Type type = QwtSplineParametrization::ParameterX;
 
-        if (parameterType == "Uniform") {
+        if (parameterType == QObject::tr( "Uniform" )) {
             type = QwtSplineParametrization::ParameterUniform;
-        } else if (parameterType == "Centripetral") {
+        } else if (parameterType == QObject::tr( "Centripetral" )) {
             type = QwtSplineParametrization::ParameterCentripetal;
-        } else if (parameterType == "Chordal") {
+        } else if (parameterType == QObject::tr( "Chordal" )) {
             type = QwtSplineParametrization::ParameterChordal;
-        } else if (parameterType == "Manhattan") {
+        } else if (parameterType == QObject::tr( "Manhattan" )) {
             type = QwtSplineParametrization::ParameterManhattan;
         }
 
@@ -212,7 +212,7 @@ public:
         setLineStyle(QwtPlotMarker::VLine);
         setLinePen(QPen(color, 0, Qt::DotLine));
 
-        QwtText text("click on the axes");
+        QwtText text(QObject::tr( "click on the axes" ));
         text.setBackgroundBrush(Qt::white);
         text.setColor(Qt::darkRed);
 
@@ -225,7 +225,7 @@ public:
 
 Plot::Plot(bool parametric, QWidget* parent) : QwtPlot(parent), m_boundaryCondition(QwtSplineC1::Clamped2)
 {
-    setTitle("Points can be dragged using the mouse");
+    setTitle(QObject::tr( "Points can be dragged using the mouse" ));
 
     setCanvasBackground(Qt::white);
 #ifndef QT_NO_CURSOR
@@ -245,11 +245,11 @@ Plot::Plot(bool parametric, QWidget* parent) : QwtPlot(parent), m_boundaryCondit
     sd->setMinimumExtent(sd->extent(axisWidget(QwtAxis::YLeft)->font()));
 
     // pointless marker
-    m_marker = new LineMarker("Marker", QColor("#d62728"));
+    m_marker = new LineMarker(QObject::tr( "Marker" ), QColor("#d62728"));
     m_marker->attach(this);
 
     // curves
-    m_curve = new Curve("Lines", QColor());
+    m_curve = new Curve(QObject::tr( "Lines" ), QColor());
     m_curve->setStyle(QwtPlotCurve::NoCurve);
     m_curve->setSymbol(new Symbol());
     m_curve->setItemAttribute(QwtPlotItem::Legend, false);
@@ -307,31 +307,31 @@ Plot::Plot(bool parametric, QWidget* parent) : QwtPlot(parent), m_boundaryCondit
 
     QVector< Curve* > curves;
 
-    curve = new Curve("Pleasing", QColor("#ff7f0e"));
+    curve = new Curve(QObject::tr( "Pleasing" ), QColor("#ff7f0e"));
     curve->setCurveFitter(new SplineFitter(SplineFitter::PleasingSpline));
     curves += curve;
 
-    curve = new Curve("Cardinal", QColor("#2ca02c"));
+    curve = new Curve(QObject::tr( "Cardinal" ), QColor("#2ca02c"));
     curve->setCurveFitter(new SplineFitter(SplineFitter::CardinalSpline));
     curves += curve;
 
-    curve = new Curve("PChip", QColor("#9467bd"));
+    curve = new Curve(QObject::tr( "PChip" ), QColor("#9467bd"));
     curve->setCurveFitter(new SplineFitter(SplineFitter::PChipSpline));
     curves += curve;
 
-    curve = new Curve("Parabolic Blending", QColor("#1f77b4"));
+    curve = new Curve(QObject::tr( "Parabolic Blending" ), QColor("#1f77b4"));
     curve->setCurveFitter(new SplineFitter(SplineFitter::ParabolicBlendingSpline));
     curves += curve;
 
-    curve = new Curve("Akima", QColor("#8c564b"));
+    curve = new Curve(QObject::tr( "Akima" ), QColor("#8c564b"));
     curve->setCurveFitter(new SplineFitter(SplineFitter::AkimaSpline));
     curves += curve;
 
-    curve = new Curve("Cubic", QColor("#d62728"));
+    curve = new Curve(QObject::tr( "Cubic" ), QColor("#d62728"));
     curve->setCurveFitter(new SplineFitter(SplineFitter::CubicSpline));
     curves += curve;
 
-    curve = new Curve("Basis", QColor("#e377c2"));
+    curve = new Curve(QObject::tr( "Basis" ), QColor("#e377c2"));
     curve->setCurveFitter(new SplineFitter(SplineFitter::BasisSpline));
     curves += curve;
 
@@ -386,8 +386,8 @@ Plot::Plot(bool parametric, QWidget* parent) : QwtPlot(parent), m_boundaryCondit
     // we need the resize events, to lay out the wheel
     canvas()->installEventFilter(this);
 
-    m_wheel->setWhatsThis("With the wheel you can move the visible area.");
-    axisWidget(QwtAxis::XBottom)->setWhatsThis("Selecting a value at the scale will insert a new curve.");
+    m_wheel->setWhatsThis(QObject::tr( "With the wheel you can move the visible area." ));
+    axisWidget(QwtAxis::XBottom)->setWhatsThis(QObject::tr( "Selecting a value at the scale will insert a new curve." ));
 }
 
 void Plot::scrollLeftAxis(double value)

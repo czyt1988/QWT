@@ -16,7 +16,7 @@ namespace FigureGrid
 QWidget* createPage(QWidget* parent)
 {
     GridWindow* window = new GridWindow(parent);
-    window->setWindowTitle(QStringLiteral("QwtFigure retained grid layout example"));
+    window->setWindowTitle(QObject::tr( "QwtFigure retained grid layout example" ));
     window->resize(1280, 820);
     return window;
 }

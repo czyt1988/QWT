@@ -144,23 +144,23 @@ void CurveBox::drawCurves(QPainter* painter)
 
     painter->setPen(Qt::black);
 
-    painter->drawText(0, r.top(), r.width(), painter->fontMetrics().height(), alignment, "Style: Line/Fitted, Symbol: Cross");
+    painter->drawText(0, r.top(), r.width(), painter->fontMetrics().height(), alignment, QObject::tr( "Style: Line/Fitted, Symbol: Cross" ));
     shiftDown(r, deltay);
 
-    painter->drawText(0, r.top(), r.width(), painter->fontMetrics().height(), alignment, "Style: Sticks, Symbol: Ellipse");
+    painter->drawText(0, r.top(), r.width(), painter->fontMetrics().height(), alignment, QObject::tr( "Style: Sticks, Symbol: Ellipse" ));
     shiftDown(r, deltay);
 
-    painter->drawText(0, r.top(), r.width(), painter->fontMetrics().height(), alignment, "Style: Lines, Symbol: None");
+    painter->drawText(0, r.top(), r.width(), painter->fontMetrics().height(), alignment, QObject::tr( "Style: Lines, Symbol: None" ));
     shiftDown(r, deltay);
 
     painter->drawText(
-        0, r.top(), r.width(), painter->fontMetrics().height(), alignment, "Style: Lines, Symbol: None, Antialiased");
+        0, r.top(), r.width(), painter->fontMetrics().height(), alignment, QObject::tr( "Style: Lines, Symbol: None, Antialiased" ));
     shiftDown(r, deltay);
 
-    painter->drawText(0, r.top(), r.width(), painter->fontMetrics().height(), alignment, "Style: Steps, Symbol: None");
+    painter->drawText(0, r.top(), r.width(), painter->fontMetrics().height(), alignment, QObject::tr( "Style: Steps, Symbol: None" ));
     shiftDown(r, deltay);
 
-    painter->drawText(0, r.top(), r.width(), painter->fontMetrics().height(), alignment, "Style: NoCurve, Symbol: XCross");
+    painter->drawText(0, r.top(), r.width(), painter->fontMetrics().height(), alignment, QObject::tr( "Style: NoCurve, Symbol: XCross" ));
 }
 
 QWidget* createPage(QWidget* parent)

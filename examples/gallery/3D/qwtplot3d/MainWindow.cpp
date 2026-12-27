@@ -35,7 +35,7 @@ namespace Qwtplot3d
 MainWindow::MainWindow(QWidget* parent)
     : QwtExampleWindow(parent)
 {
-    setWindowTitle(QStringLiteral("Qwt3D Plot — Comprehensive Demo"));
+    setWindowTitle(QObject::tr( "Qwt3D Plot — Comprehensive Demo" ));
     resize(1280, 800);
 
     createWidgets();
@@ -44,9 +44,9 @@ MainWindow::MainWindow(QWidget* parent)
     createToolBar();
 
     // Status bar
-    m_rotationLabel = new QLabel(QStringLiteral("Rotation: 30, 0, 15"));
-    m_zoomLabel = new QLabel(QStringLiteral("Zoom: 0.9"));
-    m_dataLabel = new QLabel(QStringLiteral("Data: Ripple"));
+    m_rotationLabel = new QLabel(QObject::tr( "Rotation: 30, 0, 15" ));
+    m_zoomLabel = new QLabel(QObject::tr( "Zoom: 0.9" ));
+    m_dataLabel = new QLabel(QObject::tr( "Data: Ripple" ));
     statusBar()->addPermanentWidget(m_rotationLabel);
     statusBar()->addPermanentWidget(m_zoomLabel);
     statusBar()->addPermanentWidget(m_dataLabel);
@@ -102,7 +102,7 @@ void MainWindow::createWidgets()
 
     // Configure background and title
     m_plot->setBackgroundColor(RGBA(1.0, 1.0, 1.0, 1.0));
-    m_plot->setTitle(QStringLiteral("Qwt3D Surface Plot"));
+    m_plot->setTitle(QObject::tr( "Qwt3D Surface Plot" ));
     m_plot->setTitleFont(QStringLiteral("Arial"), 12, QFont::Bold);
     m_plot->setTitleColor(RGBA(0.1, 0.1, 0.1, 1.0));
 
@@ -140,37 +140,37 @@ void MainWindow::createWidgets()
 void MainWindow::createMenuBar()
 {
     // --- File menu ---
-    auto* fileMenu = menuBar()->addMenu(QStringLiteral("&File"));
+    auto* fileMenu = menuBar()->addMenu(QObject::tr( "&File" ));
 
-    fileMenu->addAction(QStringLiteral("Save Pixmap..."), this, &MainWindow::onSavePixmap);
+    fileMenu->addAction(QObject::tr( "Save Pixmap..." ), this, &MainWindow::onSavePixmap);
 
     fileMenu->addSeparator();
-    QAction* exitAction = fileMenu->addAction(QStringLiteral("E&xit"), QKeySequence::Quit);
+    QAction* exitAction = fileMenu->addAction(QObject::tr( "E&xit" ), QKeySequence::Quit);
     connect(exitAction, &QAction::triggered, this, [this]() { window()->close(); });
 
     // --- View menu ---
-    auto* viewMenu = menuBar()->addMenu(QStringLiteral("&View"));
+    auto* viewMenu = menuBar()->addMenu(QObject::tr( "&View" ));
 
-    viewMenu->addAction(QStringLiteral("Reset View"), this, &MainWindow::onResetView);
+    viewMenu->addAction(QObject::tr( "Reset View" ), this, &MainWindow::onResetView);
 
-    auto* mouseAction = viewMenu->addAction(QStringLiteral("Mouse Input"));
+    auto* mouseAction = viewMenu->addAction(QObject::tr( "Mouse Input" ));
     mouseAction->setCheckable(true);
     mouseAction->setChecked(true);
     connect(mouseAction, &QAction::toggled, this, &MainWindow::onToggleMouse);
 
-    auto* keyboardAction = viewMenu->addAction(QStringLiteral("Keyboard Input"));
+    auto* keyboardAction = viewMenu->addAction(QObject::tr( "Keyboard Input" ));
     keyboardAction->setCheckable(true);
     keyboardAction->setChecked(true);
     connect(keyboardAction, &QAction::toggled, this, &MainWindow::onToggleKeyboard);
 
-    auto* orthoAction = viewMenu->addAction(QStringLiteral("Orthographic Projection"));
+    auto* orthoAction = viewMenu->addAction(QObject::tr( "Orthographic Projection" ));
     orthoAction->setCheckable(true);
     connect(orthoAction, &QAction::toggled, this, &MainWindow::onOrthoToggled);
 
     // --- Help menu ---
-    auto* helpMenu = menuBar()->addMenu(QStringLiteral("&Help"));
-    helpMenu->addAction(QStringLiteral("About Qwt3D"), [this]() {
-        statusBar()->showMessage(QStringLiteral("Qwt3D comprehensive property demo — all settable APIs exposed"), 5000);
+    auto* helpMenu = menuBar()->addMenu(QObject::tr( "&Help" ));
+    helpMenu->addAction(QObject::tr( "About Qwt3D" ), [this]() {
+        statusBar()->showMessage(QObject::tr( "Qwt3D comprehensive property demo — all settable APIs exposed" ), 5000);
     });
 }
 
@@ -179,24 +179,23 @@ void MainWindow::createMenuBar()
 // ---------------------------------------------------------------------------
 void MainWindow::createToolBar()
 {
-    auto* toolbar = addToolBar(QStringLiteral("Controls"));
+    auto* toolbar = addToolBar(QObject::tr( "Controls" ));
     toolbar->setMovable(false);
-    toolbar->setIconSize(QSize(20, 20));
-    toolbar->setToolButtonStyle(Qt::ToolButtonIconOnly);
 
     // --- Data source ---
-    toolbar->addWidget(new QLabel(QStringLiteral("Data: ")));
+    toolbar->addWidget(new QLabel(QObject::tr( "Data: " )));
     m_dataCombo = new QComboBox;
-    m_dataCombo->addItems({QStringLiteral("Ripple"), QStringLiteral("Gaussian"),
-                           QStringLiteral("Saddle"), QStringLiteral("Sombrero"),
-                           QStringLiteral("Torus")});
+    m_dataCombo->addItems({QObject::tr( "Ripple" ), QObject::tr( "Gaussian" ),
+                           QObject::tr( "Saddle" ), QObject::tr( "Sombrero" ),
+                           QObject::tr( "Torus" )});
     connect(m_dataCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
             this, &MainWindow::onDataChanged);
     toolbar->addWidget(m_dataCombo);
 
     // Animate toggle
-    m_animateAction = toolbar->addAction(QStringLiteral("Animate"));
+    m_animateAction = toolbar->addAction(QObject::tr( "Animate" ));
     m_animateAction->setIcon(QIcon(QStringLiteral(":/icons/play.svg")));
+    m_animateAction->setToolTip(QObject::tr("Start or pause the animation"));
     m_animateAction->setCheckable(true);
     connect(m_animateAction, &QAction::toggled, this, &MainWindow::onAnimateToggled);
     connect(m_animateAction, &QAction::toggled, this, [this](bool on) {
@@ -210,19 +209,22 @@ void MainWindow::createToolBar()
     auto* coordGroup = new QActionGroup(this);
     coordGroup->setExclusive(true);
 
-    auto* boxAction = coordGroup->addAction(QStringLiteral("Box"));
+    auto* boxAction = coordGroup->addAction(QObject::tr( "Box" ));
     boxAction->setIcon(QIcon(QStringLiteral(":/icons/coord-box.svg")));
+    boxAction->setToolTip(QObject::tr("Use a box coordinate system"));
     boxAction->setCheckable(true);
     boxAction->setChecked(true);
     boxAction->setData(int(BOX));
 
-    auto* frameAction = coordGroup->addAction(QStringLiteral("Frame"));
+    auto* frameAction = coordGroup->addAction(QObject::tr( "Frame" ));
     frameAction->setIcon(QIcon(QStringLiteral(":/icons/coord-frame.svg")));
+    frameAction->setToolTip(QObject::tr("Use a frame coordinate system"));
     frameAction->setCheckable(true);
     frameAction->setData(int(FRAME));
 
-    auto* noneAction = coordGroup->addAction(QStringLiteral("None"));
+    auto* noneAction = coordGroup->addAction(QObject::tr( "None" ));
     noneAction->setIcon(QIcon(QStringLiteral(":/icons/coord-none.svg")));
+    noneAction->setToolTip(QObject::tr("Hide the coordinate system"));
     noneAction->setCheckable(true);
     noneAction->setData(int(NOCOORD));
 
@@ -234,7 +236,7 @@ void MainWindow::createToolBar()
     toolbar->addSeparator();
 
     // --- Theme ---
-    toolbar->addWidget(new QLabel(QStringLiteral("Theme: ")));
+    toolbar->addWidget(new QLabel(QObject::tr( "Theme: " )));
     m_themeCombo = new QComboBox;
     m_themeCombo->addItems(Qwt3DTheme::availablePresets());
     connect(m_themeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
@@ -244,35 +246,41 @@ void MainWindow::createToolBar()
     toolbar->addSeparator();
 
     // --- Toggles ---
-    auto* lightAction = toolbar->addAction(QStringLiteral("Lighting"));
+    auto* lightAction = toolbar->addAction(QObject::tr( "Lighting" ));
     lightAction->setIcon(QIcon(QStringLiteral(":/icons/lighting.svg")));
+    lightAction->setToolTip(QObject::tr("Toggle lighting"));
     lightAction->setCheckable(true);
     lightAction->setChecked(true);
     connect(lightAction, &QAction::toggled, this, &MainWindow::onLightingToggled);
 
-    auto* legendAction = toolbar->addAction(QStringLiteral("Legend"));
+    auto* legendAction = toolbar->addAction(QObject::tr( "Legend" ));
     legendAction->setIcon(QIcon(QStringLiteral(":/icons/legend.svg")));
+    legendAction->setToolTip(QObject::tr("Show or hide the color legend"));
     legendAction->setCheckable(true);
     legendAction->setChecked(true);
     connect(legendAction, &QAction::toggled, this, &MainWindow::onLegendToggled);
 
-    auto* orthoAction = toolbar->addAction(QStringLiteral("Ortho"));
+    auto* orthoAction = toolbar->addAction(QObject::tr( "Ortho" ));
     orthoAction->setIcon(QIcon(QStringLiteral(":/icons/ortho.svg")));
+    orthoAction->setToolTip(QObject::tr("Toggle between orthographic and perspective projection"));
     orthoAction->setCheckable(true);
     connect(orthoAction, &QAction::toggled, this, &MainWindow::onOrthoToggled);
 
-    auto* gridAction = toolbar->addAction(QStringLiteral("Grid"));
+    auto* gridAction = toolbar->addAction(QObject::tr( "Grid" ));
     gridAction->setIcon(QIcon(QStringLiteral(":/icons/grid.svg")));
+    gridAction->setToolTip(QObject::tr("Show or hide the grid"));
     gridAction->setCheckable(true);
     connect(gridAction, &QAction::toggled, this, &MainWindow::onGridToggled);
 
     toolbar->addSeparator();
 
     // --- Actions ---
-    auto* resetAction = toolbar->addAction(QStringLiteral("Reset View"), this, &MainWindow::onResetView);
+    auto* resetAction = toolbar->addAction(QObject::tr( "Reset View" ), this, &MainWindow::onResetView);
     resetAction->setIcon(QIcon(QStringLiteral(":/icons/reset-view.svg")));
-    auto* saveAction = toolbar->addAction(QStringLiteral("Save..."), this, &MainWindow::onSavePixmap);
+    resetAction->setToolTip(QObject::tr("Reset the view rotation, zoom and pan"));
+    auto* saveAction = toolbar->addAction(QObject::tr( "Save..." ), this, &MainWindow::onSavePixmap);
     saveAction->setIcon(QIcon(QStringLiteral(":/icons/save.svg")));
+    saveAction->setToolTip(QObject::tr("Save the plot as an image"));
 }
 
 // ---------------------------------------------------------------------------
@@ -321,7 +329,8 @@ void MainWindow::switchData(int index)
     if (!provider->isAnimated())
         m_animateAction->setChecked(false);
 
-    m_dataLabel->setText(QStringLiteral("Data: %1").arg(provider->name()));
+    m_dataLabel->setText(QObject::tr( "Data: %1" ).arg(
+        QObject::tr(provider->name().toUtf8().constData())));
     m_plot->update();
 }
 
@@ -403,16 +412,16 @@ void MainWindow::onResetView()
 void MainWindow::onSavePixmap()
 {
     const QString fileName = QFileDialog::getSaveFileName(
-        this, QStringLiteral("Save Pixmap"), QStringLiteral("qwtplot3d.png"),
-        QStringLiteral("PNG Files (*.png);;JPEG Files (*.jpg);;All Files (*)"));
+        this, QObject::tr( "Save Pixmap" ), QStringLiteral("qwtplot3d.png"),
+        QObject::tr( "PNG Files (*.png);;JPEG Files (*.jpg);;All Files (*)" ));
     if (fileName.isEmpty())
         return;
 
     // The registered format keys are the ones of QImageWriter::supportedImageFormats()
     const QString format = QFileInfo(fileName).suffix();
     if (format.isEmpty() || !m_plot->savePixmap(fileName, format)) {
-        QMessageBox::warning(this, QStringLiteral("Save Pixmap"),
-                             QStringLiteral("Cannot save '%1'.").arg(fileName));
+        QMessageBox::warning(this, QObject::tr( "Save Pixmap" ),
+                             QObject::tr( "Cannot save '%1'." ).arg(fileName));
     }
 }
 
@@ -428,7 +437,7 @@ void MainWindow::onToggleKeyboard(bool on)
 
 void MainWindow::showRotation(double x, double y, double z)
 {
-    m_rotationLabel->setText(QString(QStringLiteral("Rotation: %1, %2, %3"))
+    m_rotationLabel->setText(QString(QObject::tr( "Rotation: %1, %2, %3" ))
                                      .arg(x, 0, 'f', 1)
                                      .arg(y, 0, 'f', 1)
                                      .arg(z, 0, 'f', 1));
@@ -436,7 +445,7 @@ void MainWindow::showRotation(double x, double y, double z)
 
 void MainWindow::showZoom(double z)
 {
-    m_zoomLabel->setText(QString(QStringLiteral("Zoom: %1")).arg(z, 0, 'f', 2));
+    m_zoomLabel->setText(QString(QObject::tr( "Zoom: %1" )).arg(z, 0, 'f', 2));
 }
 
 }

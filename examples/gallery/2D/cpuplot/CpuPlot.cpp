@@ -97,7 +97,7 @@ CpuPlot::CpuPlot(QWidget* parent) : QwtPlot(parent), m_dataCount(0), m_updateTim
     legend->setDefaultItemMode(QwtLegendData::Checkable);
     insertLegend(legend, QwtPlot::RightLegend);
 
-    setAxisTitle(XBottom, " System Uptime [h:m:s]");
+    setAxisTitle(XBottom, QObject::tr( " System Uptime [h:m:s]" ));
     setAxisScaleDraw(XBottom, new TimeScaleDraw(m_cpuStat.upTime()));
     setAxisScale(XBottom, 0, HISTORY);
     setAxisLabelRotation(XBottom, -50.0);
@@ -116,7 +116,7 @@ CpuPlot::CpuPlot(QWidget* parent) : QwtPlot(parent), m_dataCount(0), m_updateTim
     const int fmh               = QFontMetrics(scaleWidget->font()).height();
     scaleWidget->setMinBorderDist(0, fmh / 2);
 
-    setAxisTitle(YLeft, "Cpu Usage [%]");
+    setAxisTitle(YLeft, QObject::tr( "Cpu Usage [%]" ));
     setAxisScale(YLeft, 0, 100);
 
     Background* bg = new Background();
@@ -127,24 +127,24 @@ CpuPlot::CpuPlot(QWidget* parent) : QwtPlot(parent), m_dataCount(0), m_updateTim
 
     CpuCurve* curve;
 
-    curve = new CpuCurve("System");
+    curve = new CpuCurve(QObject::tr( "System" ));
     curve->setColor(QColor("#d62728"));
     curve->attach(this);
     m_data[ System ].curve = curve;
 
-    curve = new CpuCurve("User");
+    curve = new CpuCurve(QObject::tr( "User" ));
     curve->setColor(QColor("#1f77b4"));
     curve->setZ(curve->z() - 1);
     curve->attach(this);
     m_data[ User ].curve = curve;
 
-    curve = new CpuCurve("Total");
+    curve = new CpuCurve(QObject::tr( "Total" ));
     curve->setColor(QColor("#333333"));
     curve->setZ(curve->z() - 2);
     curve->attach(this);
     m_data[ Total ].curve = curve;
 
-    curve = new CpuCurve("Idle");
+    curve = new CpuCurve(QObject::tr( "Idle" ));
     curve->setColor(QColor("#2ca02c"));
     curve->setZ(curve->z() - 3);
     curve->attach(this);

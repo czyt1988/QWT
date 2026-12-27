@@ -149,15 +149,100 @@ foreach(marker IN LISTS QWT_GALLERY_PAGE_MARKERS)
     list(APPEND QWT_GALLERY_OBJECTS $<TARGET_OBJECTS:${page_target}>)
 endforeach()
 
+# ---------------------------------------------------------------------------
+# Translations
+#
+# The gallery is translated into Simplified Chinese. lupdate refreshes the TS
+# catalogue from the sources and lrelease compiles the QM file on every build
+# in which a source or the catalogue changed; the QM bytes are then embedded
+# through rcc, so the executable finds the translation without installation
+# steps. At runtime the catalogue is installed only when the operating system
+# locale is Chinese.
+# ---------------------------------------------------------------------------
+set(QWT_GALLERY_TS_FILE "${CMAKE_CURRENT_SOURCE_DIR}/i18n/qwt_examples_zh_CN.ts")
+set(QWT_GALLERY_I18N_BINARY_DIR "${CMAKE_CURRENT_BINARY_DIR}/i18n")
+set(QWT_GALLERY_QM_FILE "${QWT_GALLERY_I18N_BINARY_DIR}/qwt_examples_zh_CN.qm")
+set(QWT_GALLERY_I18N_QRC "${QWT_GALLERY_I18N_BINARY_DIR}/qwt_examples_translations.qrc")
+set(QWT_GALLERY_I18N_CPP "${QWT_GALLERY_I18N_BINARY_DIR}/qrc_qwt_examples_translations.cpp")
+
+find_package(Qt${QT_VERSION_MAJOR} COMPONENTS LinguistTools QUIET)
+
+set(_qwt_qt_bin_hint "${Qt${QT_VERSION_MAJOR}_DIR}/../../../bin")
+if(TARGET Qt${QT_VERSION_MAJOR}::lupdate)
+    set(QWT_GALLERY_LUPDATE Qt${QT_VERSION_MAJOR}::lupdate)
+else()
+    find_program(QWT_GALLERY_LUPDATE NAMES lupdate lupdate-qt${QT_VERSION_MAJOR}
+        HINTS "${_qwt_qt_bin_hint}")
+endif()
+if(TARGET Qt${QT_VERSION_MAJOR}::lrelease)
+    set(QWT_GALLERY_LRELEASE Qt${QT_VERSION_MAJOR}::lrelease)
+else()
+    find_program(QWT_GALLERY_LRELEASE NAMES lrelease lrelease-qt${QT_VERSION_MAJOR}
+        HINTS "${_qwt_qt_bin_hint}")
+endif()
+if(TARGET Qt${QT_VERSION_MAJOR}::rcc)
+    set(QWT_GALLERY_RCC Qt${QT_VERSION_MAJOR}::rcc)
+else()
+    find_program(QWT_GALLERY_RCC NAMES rcc rcc-qt${QT_VERSION_MAJOR}
+        HINTS "${_qwt_qt_bin_hint}")
+endif()
+
+set(QWT_GALLERY_TRANSLATION_RESOURCE "")
+if(QWT_GALLERY_LUPDATE AND QWT_GALLERY_LRELEASE AND QWT_GALLERY_RCC)
+    file(MAKE_DIRECTORY "${QWT_GALLERY_I18N_BINARY_DIR}")
+    file(MAKE_DIRECTORY "${CMAKE_CURRENT_SOURCE_DIR}/i18n")
+
+    file(GLOB_RECURSE QWT_GALLERY_TRANSLATION_SOURCES
+        "${CMAKE_CURRENT_SOURCE_DIR}/*.cpp"
+        "${CMAKE_CURRENT_SOURCE_DIR}/*.h"
+        "${CMAKE_CURRENT_SOURCE_DIR}/*.ui"
+    )
+    list(FILTER QWT_GALLERY_TRANSLATION_SOURCES EXCLUDE REGEX "/i18n/")
+
+    add_custom_command(
+        OUTPUT "${QWT_GALLERY_QM_FILE}"
+        COMMAND "${CMAKE_COMMAND}" -E make_directory "${QWT_GALLERY_I18N_BINARY_DIR}"
+        COMMAND ${QWT_GALLERY_LUPDATE} -silent -locations relative -no-obsolete
+            -source-language en -target-language zh_CN
+            "${CMAKE_CURRENT_SOURCE_DIR}" -ts "${QWT_GALLERY_TS_FILE}"
+        COMMAND ${QWT_GALLERY_LRELEASE} -silent "${QWT_GALLERY_TS_FILE}" -qm "${QWT_GALLERY_QM_FILE}"
+        DEPENDS ${QWT_GALLERY_TRANSLATION_SOURCES} "${QWT_GALLERY_TS_FILE}"
+        COMMENT "Updating and compiling the Chinese gallery translation"
+        VERBATIM
+    )
+
+    file(WRITE "${QWT_GALLERY_I18N_QRC}"
+        "<RCC>\n <qresource prefix=\"/i18n\">\n"
+        "  <file alias=\"qwt_examples_zh_CN.qm\">${QWT_GALLERY_QM_FILE}</file>\n"
+        " </qresource>\n</RCC>\n")
+
+    add_custom_command(
+        OUTPUT "${QWT_GALLERY_I18N_CPP}"
+        COMMAND ${QWT_GALLERY_RCC} --name qwt_examples_translations
+            --output "${QWT_GALLERY_I18N_CPP}" "${QWT_GALLERY_I18N_QRC}"
+        DEPENDS "${QWT_GALLERY_I18N_QRC}" "${QWT_GALLERY_QM_FILE}"
+        COMMENT "Embedding the gallery translation"
+        VERBATIM
+    )
+    set(QWT_GALLERY_TRANSLATION_RESOURCE "${QWT_GALLERY_I18N_CPP}")
+else()
+    message(WARNING
+        "Qwt gallery: lupdate/lrelease/rcc were not found, the Chinese translation is not built")
+endif()
+
 add_executable(qwt_examples
     main.cpp
     GalleryWindow.cpp
     GalleryWindow.h
     common/qwt_example_page.cpp
     common/qwt_example_page.h
+    common/qwt_example_page_messages.cpp
     common/qwt_example_window.cpp
     common/qwt_example_window.h
+    common/qwt_example_toolbar.cpp
+    common/qwt_example_toolbar.h
     common/icons/icons.qrc
+    ${QWT_GALLERY_TRANSLATION_RESOURCE}
     ${QWT_GALLERY_OBJECTS}
 )
 

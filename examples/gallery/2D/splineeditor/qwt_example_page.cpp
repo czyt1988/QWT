@@ -23,12 +23,10 @@ namespace
     class ToolButton : public QToolButton
     {
       public:
-        ToolButton( const char* text, const char* iconPath )
+        ToolButton( const QString& text, const char* iconPath )
         {
             setText( text );
             setIcon( QIcon( iconPath ) );
-            setIconSize( QSize( 20, 20 ) );
-            setToolButtonStyle( Qt::ToolButtonTextUnderIcon );
         }
     };
 
@@ -44,14 +42,16 @@ namespace
             QToolBar* toolBar = new QToolBar();
 
 #ifndef QT_NO_PRINTER
-            ToolButton* btnPrint = new ToolButton( "Print", ":/icons/print.svg" );
+            ToolButton* btnPrint = new ToolButton( QObject::tr( "Print" ), ":/icons/print.svg" );
+            btnPrint->setToolTip( QObject::tr( "Print the spline plot" ) );
             toolBar->addWidget( btnPrint );
             QObject::connect( btnPrint, SIGNAL(clicked()),
                 plot, SLOT(printPlot()) );
 #endif
 
-            ToolButton* btnOverlay = new ToolButton( "Overlay", ":/icons/overlay.svg" );
+            ToolButton* btnOverlay = new ToolButton( QObject::tr( "Overlay" ), ":/icons/overlay.svg" );
             btnOverlay->setCheckable( true );
+            btnOverlay->setToolTip( QObject::tr( "Overlay the curve and its control points" ) );
             toolBar->addWidget( btnOverlay );
             QObject::connect( btnOverlay, SIGNAL(toggled(bool)),
                 plot, SLOT(setOverlaying(bool)) );
@@ -60,10 +60,10 @@ namespace
             {
                 QComboBox* parameterBox = new QComboBox();
 
-                parameterBox->addItem( "Uniform" );
-                parameterBox->addItem( "Centripetral" );
-                parameterBox->addItem( "Chordal" );
-                parameterBox->addItem( "Manhattan" );
+                parameterBox->addItem( QObject::tr( "Uniform" ) );
+                parameterBox->addItem( QObject::tr( "Centripetral" ) );
+                parameterBox->addItem( QObject::tr( "Chordal" ) );
+                parameterBox->addItem( QObject::tr( "Manhattan" ) );
                 toolBar->addWidget( parameterBox );
 #if QT_VERSION >= 0x060000
                 connect( parameterBox, SIGNAL(textActivated(const QString&)),
@@ -76,8 +76,9 @@ namespace
                 parameterBox->setCurrentIndex( 2 ); // chordal
                 plot->setParametric( parameterBox->currentText() );
 
-                ToolButton* btnClosed = new ToolButton( "Closed", ":/icons/closed.svg" );
+                ToolButton* btnClosed = new ToolButton( QObject::tr( "Closed" ), ":/icons/closed.svg" );
                 btnClosed->setCheckable( true );
+                btnClosed->setToolTip( QObject::tr( "Close the spline curve" ) );
                 toolBar->addWidget( btnClosed );
                 QObject::connect( btnClosed, SIGNAL(toggled(bool)),
                     plot, SLOT(setClosed(bool)) );
@@ -85,11 +86,11 @@ namespace
 
             QComboBox* boundaryBox = new QComboBox();
 
-            boundaryBox->addItem( "Natural" );
-            boundaryBox->addItem( "Linear Runout" );
-            boundaryBox->addItem( "Parabolic Runout" );
-            boundaryBox->addItem( "Cubic Runout" );
-            boundaryBox->addItem( "Not a Knot" );
+            boundaryBox->addItem( QObject::tr( "Natural" ) );
+            boundaryBox->addItem( QObject::tr( "Linear Runout" ) );
+            boundaryBox->addItem( QObject::tr( "Parabolic Runout" ) );
+            boundaryBox->addItem( QObject::tr( "Cubic Runout" ) );
+            boundaryBox->addItem( QObject::tr( "Not a Knot" ) );
 
             toolBar->addWidget( boundaryBox );
 #if QT_VERSION >= 0x060000
@@ -108,8 +109,8 @@ namespace
 QWidget* createPage( QWidget* parent )
 {
     QTabWidget* tabWidget = new QTabWidget( parent );
-    tabWidget->addTab( new PlotTab( false, tabWidget ), "Non Parametric" );
-    tabWidget->addTab( new PlotTab( true, tabWidget ), "Parametric" );
+    tabWidget->addTab( new PlotTab( false, tabWidget ), QObject::tr( "Non Parametric" ) );
+    tabWidget->addTab( new PlotTab( true, tabWidget ), QObject::tr( "Parametric" ) );
     tabWidget->resize( 800, 600 );
     return tabWidget;
 }

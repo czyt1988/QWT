@@ -49,13 +49,13 @@ MainWindow::MainWindow(QWidget* parent)
     mainLayout->addWidget(createControlPanel());
 
     setCentralWidget(centralWidget);
-    setWindowTitle("Ticks Inside Demo - Log & Inverted Axis Test");
+    setWindowTitle(QObject::tr( "Ticks Inside Demo - Log & Inverted Axis Test" ));
 }
 
 void MainWindow::setupPlot()
 {
     m_plot = new QwtPlot(this);
-    m_plot->setTitle("Tick Direction Demo\n(Log scale on YRight, Inverted scale on YLeft)");
+    m_plot->setTitle(QObject::tr( "Tick Direction Demo\n(Log scale on YRight, Inverted scale on YLeft)" ));
     m_plot->setCanvasBackground(Qt::white);
 
     // Enable all axes
@@ -73,12 +73,12 @@ void MainWindow::setupPlot()
 
     // YLeft: Inverted scale (100 -> 0, values decrease upward)
     m_plot->setAxisScale(QwtAxis::YLeft, 100.0, 0.0);
-    m_plot->setAxisTitle(QwtAxis::YLeft, "YLeft (Inverted 100->0)");
+    m_plot->setAxisTitle(QwtAxis::YLeft, QObject::tr( "YLeft (Inverted 100->0)" ));
 
     // YRight: Logarithmic scale (0.1 -> 1000)
     m_plot->setAxisToLogScale(QwtAxis::YRight);
     m_plot->setAxisScale(QwtAxis::YRight, 0.1, 1000.0);
-    m_plot->setAxisTitle(QwtAxis::YRight, "YRight (Log scale)");
+    m_plot->setAxisTitle(QwtAxis::YRight, QObject::tr( "YRight (Log scale)" ));
 
     // X axes: Linear scale
     m_plot->setAxisScale(QwtAxis::XBottom, 0.0, 10.0);
@@ -94,7 +94,7 @@ void MainWindow::setupPlot()
 
     // Add curve for YLeft (inverted axis) - values mapped to inverted YLeft
     m_curveInverted = new QwtPlotCurve();
-    m_curveInverted->setTitle("Inverted Axis Curve (YLeft)");
+    m_curveInverted->setTitle(QObject::tr( "Inverted Axis Curve (YLeft)" ));
     m_curveInverted->setPen(QColor("#1f77b4"), 2);
     m_curveInverted->setRenderHint(QwtPlotItem::RenderAntialiased, true);
     m_curveInverted->setYAxis(QwtAxis::YLeft);
@@ -110,7 +110,7 @@ void MainWindow::setupPlot()
 
     // Add curve for YRight (logarithmic axis) - exponential growth
     m_curveLog = new QwtPlotCurve();
-    m_curveLog->setTitle("Log Axis Curve (YRight)");
+    m_curveLog->setTitle(QObject::tr( "Log Axis Curve (YRight)" ));
     m_curveLog->setPen(QColor("#d62728"), 2);
     m_curveLog->setRenderHint(QwtPlotItem::RenderAntialiased, true);
     m_curveLog->setYAxis(QwtAxis::YRight);
@@ -126,7 +126,7 @@ void MainWindow::setupPlot()
 
     // Regular curve for XBottom
     m_curve = new QwtPlotCurve();
-    m_curve->setTitle("Regular Curve (XBottom)");
+    m_curve->setTitle(QObject::tr( "Regular Curve (XBottom)" ));
     m_curve->setPen(QColor("#2ca02c"), 2);
     m_curve->setRenderHint(QwtPlotItem::RenderAntialiased, true);
 
@@ -146,13 +146,13 @@ QWidget* MainWindow::createControlPanel()
     QVBoxLayout* layout = new QVBoxLayout(panel);
 
     // Tick Direction Group
-    QGroupBox* tickGroup = new QGroupBox("Tick Direction", this);
+    QGroupBox* tickGroup = new QGroupBox(QObject::tr( "Tick Direction" ), this);
     QVBoxLayout* tickLayout = new QVBoxLayout(tickGroup);
 
-    m_chkYLeft   = new QCheckBox("YLeft Inside (Inverted)", this);
-    m_chkYRight  = new QCheckBox("YRight Inside (Log)", this);
-    m_chkXTop    = new QCheckBox("XTop Inside", this);
-    m_chkXBottom = new QCheckBox("XBottom Inside", this);
+    m_chkYLeft   = new QCheckBox(QObject::tr( "YLeft Inside (Inverted)" ), this);
+    m_chkYRight  = new QCheckBox(QObject::tr( "YRight Inside (Log)" ), this);
+    m_chkXTop    = new QCheckBox(QObject::tr( "XTop Inside" ), this);
+    m_chkXBottom = new QCheckBox(QObject::tr( "XBottom Inside" ), this);
 
     // setupPlot() starts all axes with inside ticks; the boxes are set before
     // the signals are connected, so this only reflects the initial state
@@ -169,8 +169,8 @@ QWidget* MainWindow::createControlPanel()
     tickLayout->addSpacing(10);
 
     QHBoxLayout* buttonLayout  = new QHBoxLayout();
-    QPushButton* btnAllInside  = new QPushButton("All Inside", this);
-    QPushButton* btnAllOutside = new QPushButton("All Outside", this);
+    QPushButton* btnAllInside  = new QPushButton(QObject::tr( "All Inside" ), this);
+    QPushButton* btnAllOutside = new QPushButton(QObject::tr( "All Outside" ), this);
     buttonLayout->addWidget(btnAllInside);
     buttonLayout->addWidget(btnAllOutside);
     tickLayout->addLayout(buttonLayout);
@@ -178,13 +178,13 @@ QWidget* MainWindow::createControlPanel()
     layout->addWidget(tickGroup);
 
     // Axis Type Group
-    QGroupBox* axisGroup = new QGroupBox("Axis Scale Type", this);
+    QGroupBox* axisGroup = new QGroupBox(QObject::tr( "Axis Scale Type" ), this);
     QVBoxLayout* axisLayout = new QVBoxLayout(axisGroup);
 
-    m_chkLogYRight = new QCheckBox("YRight Log Scale", this);
+    m_chkLogYRight = new QCheckBox(QObject::tr( "YRight Log Scale" ), this);
     m_chkLogYRight->setChecked(true);  // Default: log scale
 
-    m_chkInvertedYLeft = new QCheckBox("YLeft Inverted (100->0)", this);
+    m_chkInvertedYLeft = new QCheckBox(QObject::tr( "YLeft Inverted (100->0)" ), this);
     m_chkInvertedYLeft->setChecked(true);  // Default: inverted
 
     axisLayout->addWidget(m_chkLogYRight);
@@ -192,11 +192,11 @@ QWidget* MainWindow::createControlPanel()
 
     // Info label
     QLabel* infoLabel = new QLabel(
-        "YLeft: Inverted axis (100 at bottom, 0 at top)\n"
+        QObject::tr( "YLeft: Inverted axis (100 at bottom, 0 at top)\n"
         "YRight: Logarithmic scale (0.1 to 1000)\n"
         "\n"
         "All axes start with inward ticks.\n"
-        "Uncheck a box to compare with outward ticks.", this);
+        "Uncheck a box to compare with outward ticks." ), this);
     infoLabel->setWordWrap(true);
     infoLabel->setStyleSheet("QLabel { color: gray; font-size: 10px; }");
     axisLayout->addWidget(infoLabel);
@@ -204,10 +204,10 @@ QWidget* MainWindow::createControlPanel()
     layout->addWidget(axisGroup);
 
     // Backbone Pen Width Group
-    QGroupBox* penGroup = new QGroupBox("Backbone Pen Width", this);
+    QGroupBox* penGroup = new QGroupBox(QObject::tr( "Backbone Pen Width" ), this);
     QHBoxLayout* penLayout = new QHBoxLayout(penGroup);
 
-    penLayout->addWidget(new QLabel("Axis pen width (px)", this));
+    penLayout->addWidget(new QLabel(QObject::tr( "Axis pen width (px)" ), this));
 
     m_spinPenWidth = new QDoubleSpinBox(this);
     m_spinPenWidth->setRange(0.5, 3.0);
@@ -281,12 +281,12 @@ void MainWindow::onLogYRightToggled(bool checked)
         // Switch to logarithmic scale
         m_plot->setAxisToLogScale(QwtAxis::YRight);
         m_plot->setAxisScale(QwtAxis::YRight, 0.1, 1000.0);
-        m_plot->setAxisTitle(QwtAxis::YRight, "YRight (Log scale)");
+        m_plot->setAxisTitle(QwtAxis::YRight, QObject::tr( "YRight (Log scale)" ));
     } else {
         // Switch to linear scale
         m_plot->setAxisToLinearScale(QwtAxis::YRight);
         m_plot->setAxisScale(QwtAxis::YRight, 0.0, 1000.0);
-        m_plot->setAxisTitle(QwtAxis::YRight, "YRight (Linear scale)");
+        m_plot->setAxisTitle(QwtAxis::YRight, QObject::tr( "YRight (Linear scale)" ));
     }
     m_plot->replot();
 }
@@ -305,11 +305,11 @@ void MainWindow::onInvertedYLeftToggled(bool checked)
     if (checked) {
         // Inverted scale: 100 at bottom, 0 at top
         m_plot->setAxisScale(QwtAxis::YLeft, 100.0, 0.0);
-        m_plot->setAxisTitle(QwtAxis::YLeft, "YLeft (Inverted 100->0)");
+        m_plot->setAxisTitle(QwtAxis::YLeft, QObject::tr( "YLeft (Inverted 100->0)" ));
     } else {
         // Normal scale: 0 at bottom, 100 at top
         m_plot->setAxisScale(QwtAxis::YLeft, 0.0, 100.0);
-        m_plot->setAxisTitle(QwtAxis::YLeft, "YLeft (Normal 0->100)");
+        m_plot->setAxisTitle(QwtAxis::YLeft, QObject::tr( "YLeft (Normal 0->100)" ));
     }
     m_plot->replot();
 }

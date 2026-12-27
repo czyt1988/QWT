@@ -43,7 +43,7 @@ Plot::Plot(QWidget* parent) : QwtPlot(parent)
 {
     setAutoReplot(false);
 
-    setTitle("Movable Items");
+    setTitle(QObject::tr( "Movable Items" ));
 
     const int margin = 5;
     setContentsMargins(margin, margin, margin, margin);
@@ -81,12 +81,12 @@ Plot::Plot(QWidget* parent) : QwtPlot(parent)
 
 void Plot::populate()
 {
-    addShape("Rectangle", ShapeFactory::Rect, "RoyalBlue", QPointF(30.0, 50.0), QSizeF(40.0, 50.0));
-    addShape("Ellipse", ShapeFactory::Ellipse, "IndianRed", QPointF(80.0, 130.0), QSizeF(50.0, 40.0));
-    addShape("Ring", ShapeFactory::Ring, "DarkOliveGreen", QPointF(30.0, 165.0), QSizeF(40.0, 40.0));
-    addShape("Triangle", ShapeFactory::Triangle, "SandyBrown", QPointF(165.0, 165.0), QSizeF(60.0, 40.0));
-    addShape("Star", ShapeFactory::Star, "DarkViolet", QPointF(165.0, 50.0), QSizeF(40.0, 50.0));
-    addShape("Hexagon", ShapeFactory::Hexagon, "DarkSlateGray", QPointF(120.0, 70.0), QSizeF(50.0, 50.0));
+    addShape(QObject::tr( "Rectangle" ), ShapeFactory::Rect, "RoyalBlue", QPointF(30.0, 50.0), QSizeF(40.0, 50.0));
+    addShape(QObject::tr( "Ellipse" ), ShapeFactory::Ellipse, "IndianRed", QPointF(80.0, 130.0), QSizeF(50.0, 40.0));
+    addShape(QObject::tr( "Ring" ), ShapeFactory::Ring, "DarkOliveGreen", QPointF(30.0, 165.0), QSizeF(40.0, 40.0));
+    addShape(QObject::tr( "Triangle" ), ShapeFactory::Triangle, "SandyBrown", QPointF(165.0, 165.0), QSizeF(60.0, 40.0));
+    addShape(QObject::tr( "Star" ), ShapeFactory::Star, "DarkViolet", QPointF(165.0, 50.0), QSizeF(40.0, 50.0));
+    addShape(QObject::tr( "Hexagon" ), ShapeFactory::Hexagon, "DarkSlateGray", QPointF(120.0, 70.0), QSizeF(50.0, 50.0));
 }
 
 void Plot::addShape(const QString& title, ShapeFactory::Shape shape, const QColor& color, const QPointF& pos, const QSizeF& size)

@@ -51,7 +51,7 @@ class TuningThermo : public QWidget
         m_thermo->setScale( 0.0, 1.0 );
         m_thermo->setFillBrush( Qt::green );
 
-        QLabel* label = new QLabel( "Tuning", this );
+        QLabel* label = new QLabel( QObject::tr( "Tuning" ), this );
         label->setAlignment( Qt::AlignCenter );
 
         QVBoxLayout* layout = new QVBoxLayout( this );

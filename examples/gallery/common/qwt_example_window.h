@@ -12,6 +12,7 @@
 
 class QDockWidget;
 class QMenuBar;
+class QShowEvent;
 class QSplitter;
 class QStatusBar;
 class QToolBar;
@@ -56,7 +57,12 @@ class QwtExampleWindow : public QWidget
     // Move top-level menus into a toolbar and hide the embedded menu bar.
     void convertMenuBarToToolBar();
 
+  protected:
+    void showEvent( QShowEvent* event ) override;
+
   private:
+    void polishToolBars();
+
     QVBoxLayout* m_layout;
     QSplitter* m_body;
     QWidget* m_centralWidget;

@@ -27,33 +27,29 @@ namespace
 
             QToolButton* btnZoom = new QToolButton();
 
-            const QString zoomHelp =
+            const QString zoomHelp = QObject::tr(
                 "Use the wheel to zoom in/out.\n"
                 "When the plot is zoomed in,\n"
-                "use the left mouse button to move it.";
+                "use the left mouse button to move it." );
 
-            btnZoom->setText( "Zoom" );
+            btnZoom->setText( QObject::tr( "Zoom" ) );
             btnZoom->setIcon( QIcon( ":/icons/zoom.svg" ) );
-            btnZoom->setIconSize( QSize( 20, 20 ) );
-            btnZoom->setToolButtonStyle( Qt::ToolButtonTextUnderIcon );
             btnZoom->setToolTip( zoomHelp );
             btnZoom->setCheckable( true );
             connect( btnZoom, SIGNAL(toggled(bool)),
                 plotBox, SLOT(enableZoomMode(bool)) );
 
             QToolButton* btnPrint = new QToolButton();
-            btnPrint->setText( "Print" );
+            btnPrint->setText( QObject::tr( "Print" ) );
             btnPrint->setIcon( QIcon( ":/icons/print.svg" ) );
-            btnPrint->setIconSize( QSize( 20, 20 ) );
-            btnPrint->setToolButtonStyle( Qt::ToolButtonTextUnderIcon );
+            btnPrint->setToolTip( QObject::tr( "Print the polar plot" ) );
             connect( btnPrint, SIGNAL(clicked()),
                 plotBox, SLOT(printDocument()) );
 
             QToolButton* btnExport = new QToolButton();
-            btnExport->setText( "Export" );
+            btnExport->setText( QObject::tr( "Export" ) );
             btnExport->setIcon( QIcon( ":/icons/export.svg" ) );
-            btnExport->setIconSize( QSize( 20, 20 ) );
-            btnExport->setToolButtonStyle( Qt::ToolButtonTextUnderIcon );
+            btnExport->setToolTip( QObject::tr( "Export the polar plot as a PDF document" ) );
 
             QToolBar* toolBar = new QToolBar();
             toolBar->addWidget( btnZoom );

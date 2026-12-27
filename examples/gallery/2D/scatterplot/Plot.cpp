@@ -56,7 +56,7 @@ Plot::Plot(QWidget* parent) : QwtPlot(parent), m_curve(NULL)
     setCanvasBackground(Qt::white);
 
     // attach curve
-    m_curve = new QwtPlotCurve("Scattered Points");
+    m_curve = new QwtPlotCurve(QObject::tr( "Scattered Points" ));
     m_curve->setPen(QColor("#9467bd"));
 
     // when using QwtPlotCurve::ImageBuffer simple dots can be

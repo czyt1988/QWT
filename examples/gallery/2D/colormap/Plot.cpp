@@ -90,7 +90,7 @@ Plot::Plot(QWidget* parent)
 
     // A color bar on the right axis, painted with the same color map
     QwtScaleWidget* rightAxis = axisWidget(QwtAxis::YRight);
-    rightAxis->setTitle("Value");
+    rightAxis->setTitle(QObject::tr( "Value" ));
     rightAxis->setColorBarEnabled(true);
     setAxisScale(QwtAxis::YRight, 0.0, 1.0);
     setAxisVisible(QwtAxis::YRight);

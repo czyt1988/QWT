@@ -36,7 +36,7 @@ Panel::Panel(QWidget* parent) : QWidget(parent)
 
     m_maxWeeks = new QSpinBox();
     m_maxWeeks->setRange(-1, 100);
-    m_maxWeeks->setSpecialValueText("Disabled");
+    m_maxWeeks->setSpecialValueText(QObject::tr( "Disabled" ));
 
     // layout
 
@@ -44,23 +44,23 @@ Panel::Panel(QWidget* parent) : QWidget(parent)
     layout->setAlignment(Qt::AlignLeft | Qt::AlignTop);
 
     int row = 0;
-    layout->addWidget(new QLabel("From"), row, 0);
+    layout->addWidget(new QLabel(QObject::tr( "From" )), row, 0);
     layout->addWidget(m_startDateTime, row, 1);
 
     row++;
-    layout->addWidget(new QLabel("To"), row, 0);
+    layout->addWidget(new QLabel(QObject::tr( "To" )), row, 0);
     layout->addWidget(m_endDateTime, row, 1);
 
     row++;
-    layout->addWidget(new QLabel("Max. Major Steps"), row, 0);
+    layout->addWidget(new QLabel(QObject::tr( "Max. Major Steps" )), row, 0);
     layout->addWidget(m_maxMajorSteps, row, 1);
 
     row++;
-    layout->addWidget(new QLabel("Max. Minor Steps"), row, 0);
+    layout->addWidget(new QLabel(QObject::tr( "Max. Minor Steps" )), row, 0);
     layout->addWidget(m_maxMinorSteps, row, 1);
 
     row++;
-    layout->addWidget(new QLabel("Max Weeks"), row, 0);
+    layout->addWidget(new QLabel(QObject::tr( "Max Weeks" )), row, 0);
     layout->addWidget(m_maxWeeks, row, 1);
 
     connect(m_startDateTime, SIGNAL(dateTimeChanged(const QDateTime&)), SIGNAL(edited()));

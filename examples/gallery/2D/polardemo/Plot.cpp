@@ -100,7 +100,7 @@ public:
 };
 }
 
-Plot::Plot(QWidget* parent) : QwtPolarPlot(QwtText("Polar Plot Demo"), parent)
+Plot::Plot(QWidget* parent) : QwtPolarPlot(QwtText(QObject::tr( "Polar Plot Demo" )), parent)
 {
     setAutoReplot(false);
     setPlotBackground(Qt::white);
@@ -149,7 +149,7 @@ Plot::Plot(QWidget* parent) : QwtPolarPlot(QwtText("Polar Plot Demo"), parent)
     marker->setSymbol(new QwtSymbol(QwtSymbol::Ellipse, QBrush(QColor("#1f77b4")), QPen(QColor("#2ca02c")), QSize(9, 9)));
     marker->setLabelAlignment(Qt::AlignHCenter | Qt::AlignTop);
 
-    QwtText text("Marker");
+    QwtText text(QObject::tr( "Marker" ));
     text.setColor(Qt::black);
     QColor bg(Qt::white);
     bg.setAlpha(200);
@@ -236,14 +236,14 @@ QwtPolarCurve* Plot::createCurve(int id) const
 
     switch (id) {
     case PlotSettings::Spiral: {
-        curve->setTitle("Spiral");
+        curve->setTitle(QObject::tr( "Spiral" ));
         curve->setPen(QPen(QColor("#1f77b4"), 2));
         curve->setSymbol(new QwtSymbol(QwtSymbol::Rect, QBrush(QColor("#ff7f0e")), QPen(QColor("#1f77b4")), QSize(3, 3)));
         curve->setData(new SpiralData(s_radialInterval, s_azimuthInterval, numPoints));
         break;
     }
     case PlotSettings::Rose: {
-        curve->setTitle("Rose");
+        curve->setTitle(QObject::tr( "Rose" ));
         curve->setPen(QPen(QColor("#d62728"), 2));
         curve->setSymbol(new QwtSymbol(QwtSymbol::Rect, QBrush(QColor("#ff7f0e")), QPen(QColor("#d62728")), QSize(3, 3)));
         curve->setData(new RoseData(s_radialInterval, s_azimuthInterval, numPoints));

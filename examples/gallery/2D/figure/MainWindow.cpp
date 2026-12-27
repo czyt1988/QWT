@@ -65,12 +65,12 @@ void MainWindow::initFigure(QwtFigure* figure)
     // 设置X轴为对数坐标
     plot1->setAxisScaleEngine(QwtPlot::xBottom, new QwtLogScaleEngine);
 
-    QwtPlotCurve* curve1 = new QwtPlotCurve("Log X Wave");
+    QwtPlotCurve* curve1 = new QwtPlotCurve(QObject::tr( "Log X Wave" ));
     curve1->setSamples(generateLogXSampleData(200, 2.0));  // 使用适合对数X轴的数据
     curve1->setRenderHint(QwtPlotItem::RenderAntialiased, true);
     curve1->attach(plot1);
 
-    setupPlotStyle(plot1, "Logarithmic X-Axis (Top-Left)", Qt::blue);
+    setupPlotStyle(plot1, QObject::tr( "Logarithmic X-Axis (Top-Left)" ), Qt::blue);
     figure->addAxes(plot1, 0.0, 0.0, 0.5, 0.3333333);  // 左上角
     plot1->setAxisAutoScale(QwtPlot::xBottom, true);
     plot1->setAxisAutoScale(QwtPlot::yLeft, true);
@@ -81,7 +81,7 @@ void MainWindow::initFigure(QwtFigure* figure)
     QwtPlot* plot2                   = new QwtPlot();
     QwtPlotSeriesDataPicker* picker2 = new QwtPlotSeriesDataPicker(plot2->canvas());
 
-    QwtPlotTradingCurve* tradingCurve = new QwtPlotTradingCurve("Stock OHLC");
+    QwtPlotTradingCurve* tradingCurve = new QwtPlotTradingCurve(QObject::tr( "Stock OHLC" ));
     QVector< QwtOHLCSample > ohlcData;
     double basePrice = 100.0;
     for (int i = 0; i < 60; ++i) {
@@ -99,12 +99,12 @@ void MainWindow::initFigure(QwtFigure* figure)
     tradingCurve->setSymbolBrush(QwtPlotTradingCurve::Decreasing, QColor(231, 76, 60));
     tradingCurve->attach(plot2);
 
-    setupPlotStyle(plot2, "Trading Chart - QwtPlotTradingCurve (Top-Right)", QColor(231, 76, 60));
+    setupPlotStyle(plot2, QObject::tr( "Trading Chart - QwtPlotTradingCurve (Top-Right)" ), QColor(231, 76, 60));
     figure->addAxes(plot2, 0.5, 0.0, 0.5, 0.33333333);  // 右上角
     plot2->setAxisAutoScale(QwtPlot::xBottom, true);
     plot2->setAxisAutoScale(QwtPlot::yLeft, true);
-    plot2->setAxisTitle(QwtPlot::xBottom, "Day");
-    plot2->setAxisTitle(QwtPlot::yLeft, "Price");
+    plot2->setAxisTitle(QwtPlot::xBottom, QObject::tr( "Day" ));
+    plot2->setAxisTitle(QwtPlot::yLeft, QObject::tr( "Price" ));
     plot2->replot();
     qDebug() << "plot2 norm rect =" << figure->axesNormRect(plot2);
 
@@ -112,7 +112,7 @@ void MainWindow::initFigure(QwtFigure* figure)
     QwtPlot* plot3                   = new QwtPlot();
     QwtPlotSeriesDataPicker* picker3 = new QwtPlotSeriesDataPicker(plot3->canvas());
 
-    QwtPlotIntervalCurve* intervalCurve = new QwtPlotIntervalCurve("Daily Temperature Range");
+    QwtPlotIntervalCurve* intervalCurve = new QwtPlotIntervalCurve(QObject::tr( "Daily Temperature Range" ));
     QVector< QwtIntervalSample > intervalData;
     for (int i = 0; i < 30; ++i) {
         double base     = 15.0 + 10.0 * sin(i * 0.2);
@@ -126,10 +126,10 @@ void MainWindow::initFigure(QwtFigure* figure)
     intervalCurve->setBrush(QColor(46, 204, 113, 80));
     intervalCurve->attach(plot3);
 
-    setupPlotStyle(plot3, "Interval Curve - QwtPlotIntervalCurve (3x2, Cell 1,0)", QColor(46, 204, 113));
+    setupPlotStyle(plot3, QObject::tr( "Interval Curve - QwtPlotIntervalCurve (3x2, Cell 1,0)" ), QColor(46, 204, 113));
     figure->addGridAxes(plot3, 3, 2, 1, 0);
-    plot3->setAxisTitle(QwtPlot::xBottom, "Day");
-    plot3->setAxisTitle(QwtPlot::yLeft, "Temp (°C)");
+    plot3->setAxisTitle(QwtPlot::xBottom, QObject::tr( "Day" ));
+    plot3->setAxisTitle(QwtPlot::yLeft, QObject::tr( "Temp (°C)" ));
     plot3->setAxisAutoScale(QwtPlot::xBottom, true);
     plot3->setAxisAutoScale(QwtPlot::yLeft, true);
     plot3->replot();
@@ -139,9 +139,9 @@ void MainWindow::initFigure(QwtFigure* figure)
     QwtPlot* plot4                   = new QwtPlot();
     QwtPlotSeriesDataPicker* picker4 = new QwtPlotSeriesDataPicker(plot4->canvas());
 
-    QwtPlotBoxChart* boxChart = new QwtPlotBoxChart("Test Score Distribution");
+    QwtPlotBoxChart* boxChart = new QwtPlotBoxChart(QObject::tr( "Test Score Distribution" ));
     QVector< QwtBoxSample > boxData;
-    const QStringList categories = { "Math", "Physics", "Chemistry", "Biology", "English" };
+    const QStringList categories = { QObject::tr( "Math" ), QObject::tr( "Physics" ), QObject::tr( "Chemistry" ), QObject::tr( "Biology" ), QObject::tr( "English" ) };
     for (int i = 0; i < categories.size(); ++i) {
         double median = 60.0 + rand() % 25;
         double q1     = median - 5 - (rand() % 8);
@@ -161,9 +161,9 @@ void MainWindow::initFigure(QwtFigure* figure)
                            QwtScaleDiv(-0.5, categories.size() - 0.5,
                                        { 0.0, 1.0, 2.0, 3.0, 4.0 }, {}, {}));
 
-    setupPlotStyle(plot4, "Box Chart - QwtPlotBoxChart (3x2, Cell 1,1)", QColor(142, 68, 173));
+    setupPlotStyle(plot4, QObject::tr( "Box Chart - QwtPlotBoxChart (3x2, Cell 1,1)" ), QColor(142, 68, 173));
     figure->addGridAxes(plot4, 3, 2, 1, 1);
-    plot4->setAxisTitle(QwtPlot::yLeft, "Score");
+    plot4->setAxisTitle(QwtPlot::yLeft, QObject::tr( "Score" ));
     plot4->setAxisAutoScale(QwtPlot::yLeft, true);
     plot4->replot();
 
@@ -189,7 +189,7 @@ void MainWindow::initFigure(QwtFigure* figure)
 
     // Create info label at the bottom (created once, the figure can be rebuilt)
     if (!m_clickInfoLabel) {
-        m_clickInfoLabel = new QLabel("Click on a curve to see data");
+        m_clickInfoLabel = new QLabel(QObject::tr( "Click on a curve to see data" ));
         m_clickInfoLabel->setAlignment(Qt::AlignLeft | Qt::AlignVCenter);
         m_clickInfoLabel->setStyleSheet("QLabel { background-color: #f0f0f0; padding: 4px; border: 1px solid #ccc; }");
         m_clickInfoLabel->setMinimumHeight(30);
@@ -202,7 +202,7 @@ void MainWindow::initFigure(QwtFigure* figure)
             }
         }
     } else {
-        m_clickInfoLabel->setText("Click on a curve to see data");
+        m_clickInfoLabel->setText(QObject::tr( "Click on a curve to see data" ));
     }
 }
 
@@ -229,29 +229,29 @@ void MainWindow::initGridDemoFigure(QwtFigure* figure)
 
     // Top row: one plot spanning both columns
     QwtPlot* wavePlot       = new QwtPlot();
-    QwtPlotCurve* waveCurve = new QwtPlotCurve("Waveform");
+    QwtPlotCurve* waveCurve = new QwtPlotCurve(QObject::tr( "Waveform" ));
     waveCurve->setSamples(generateSampleData(400, 1.0, 1.0));
     waveCurve->setRenderHint(QwtPlotItem::RenderAntialiased, true);
     waveCurve->attach(wavePlot);
-    setupPlotStyle(wavePlot, "Draggable grid: waveform (row 0, columns 0-1)", QColor(52, 152, 219));
+    setupPlotStyle(wavePlot, QObject::tr( "Draggable grid: waveform (row 0, columns 0-1)" ), QColor(52, 152, 219));
     figure->addAxes(wavePlot, 0, 0, 1, 2);
 
     // Bottom-left: log X sample data
     QwtPlot* logPlot       = new QwtPlot();
-    QwtPlotCurve* logCurve = new QwtPlotCurve("Log X");
+    QwtPlotCurve* logCurve = new QwtPlotCurve(QObject::tr( "Log X" ));
     logCurve->setSamples(generateLogXSampleData(200, 2.0));
     logCurve->setRenderHint(QwtPlotItem::RenderAntialiased, true);
     logCurve->attach(logPlot);
-    setupPlotStyle(logPlot, "Draggable grid: log X (row 1, column 0)", QColor(46, 204, 113));
+    setupPlotStyle(logPlot, QObject::tr( "Draggable grid: log X (row 1, column 0)" ), QColor(46, 204, 113));
     figure->addAxes(logPlot, 1, 0);
 
     // Bottom-right: exponential sample data
     QwtPlot* expPlot       = new QwtPlot();
-    QwtPlotCurve* expCurve = new QwtPlotCurve("Exponential");
+    QwtPlotCurve* expCurve = new QwtPlotCurve(QObject::tr( "Exponential" ));
     expCurve->setSamples(generateExponentialData(200, 1.0));
     expCurve->setRenderHint(QwtPlotItem::RenderAntialiased, true);
     expCurve->attach(expPlot);
-    setupPlotStyle(expPlot, "Draggable grid: exponential (row 1, column 1)", QColor(231, 76, 60));
+    setupPlotStyle(expPlot, QObject::tr( "Draggable grid: exponential (row 1, column 1)" ), QColor(231, 76, 60));
     figure->addAxes(expPlot, 1, 1);
 
     figure->replotAll();
@@ -319,8 +319,8 @@ void MainWindow::setupPlotStyle(QwtPlot* plot, const QString& title, const QColo
     grid->attach(plot);
 
     // 设置坐标轴
-    plot->setAxisTitle(QwtPlot::xBottom, "X Axis");
-    plot->setAxisTitle(QwtPlot::yLeft, "Y Axis");
+    plot->setAxisTitle(QwtPlot::xBottom, QObject::tr( "X Axis" ));
+    plot->setAxisTitle(QwtPlot::yLeft, QObject::tr( "Y Axis" ));
 
     // 设置曲线颜色
     auto itemlist = plot->itemList();
@@ -342,11 +342,11 @@ QwtPlot* MainWindow::createParasitePlot()
     hostPlot->setCanvasBackground(Qt::white);
 
     //! 设置宿主绘图坐标轴标题
-    hostPlot->setTitle("Grid Layout (3x2, Cell 2,0-1)");
-    hostPlot->setAxisTitle(QwtPlot::xBottom, "X Axis");
-    hostPlot->setAxisTitle(QwtPlot::yLeft, "Y1 Axis");
-    hostPlot->setAxisTitle(QwtPlot::xTop, "X1 Axis Top");
-    hostPlot->setAxisTitle(QwtPlot::yRight, "Y1 Axis Right");
+    hostPlot->setTitle(QObject::tr( "Grid Layout (3x2, Cell 2,0-1)" ));
+    hostPlot->setAxisTitle(QwtPlot::xBottom, QObject::tr( "X Axis" ));
+    hostPlot->setAxisTitle(QwtPlot::yLeft, QObject::tr( "Y1 Axis" ));
+    hostPlot->setAxisTitle(QwtPlot::xTop, QObject::tr( "X1 Axis Top" ));
+    hostPlot->setAxisTitle(QwtPlot::yRight, QObject::tr( "Y1 Axis Right" ));
     hostPlot->enableAxis(QwtPlot::yRight, true);
     hostPlot->enableAxis(QwtPlot::xTop, true);
     QwtPlotScaleItem* innerScale = new QwtPlotScaleItem(QwtScaleDraw::BottomScale);
@@ -359,7 +359,7 @@ QwtPlot* MainWindow::createParasitePlot()
     grid->attach(hostPlot);
 
     //! 给宿主绘图添加曲线
-    QwtPlotCurve* hostCurve = new QwtPlotCurve("Host Sine Wave");
+    QwtPlotCurve* hostCurve = new QwtPlotCurve(QObject::tr( "Host Sine Wave" ));
     hostCurve->setSamples(generateSampleData(100, 1.2, 0.8));
     hostCurve->setPen(Qt::darkCyan, 0.5);
     hostCurve->attach(hostPlot);
@@ -370,15 +370,15 @@ QwtPlot* MainWindow::createParasitePlot()
     QwtPlot* parasitePlot = hostPlot->createParasitePlot(QwtAxis::YLeft);
     parasitePlot->setParasiteShareAxis(QwtAxis::XBottom);
     //! 宿主坐标轴的其他设置
-    parasitePlot->setAxisTitle(QwtPlot::yLeft, "Y2 Axis");
+    parasitePlot->setAxisTitle(QwtPlot::yLeft, QObject::tr( "Y2 Axis" ));
 
     //! 用于宿主坐标的曲线
-    QwtPlotCurve* parasiteCurve = new QwtPlotCurve("Sine Wave 6");
+    QwtPlotCurve* parasiteCurve = new QwtPlotCurve(QObject::tr( "Sine Wave 6" ));
     parasiteCurve->setSamples(generateSampleData(100, 2000, 2.3));
     parasiteCurve->attach(parasitePlot);
 
     //! 在寄生绘图中添加柱状图 (QwtPlotBarChart) — 演示多类型 picker
-    QwtPlotBarChart* barChart = new QwtPlotBarChart("Monthly Sales");
+    QwtPlotBarChart* barChart = new QwtPlotBarChart(QObject::tr( "Monthly Sales" ));
     QVector< QPointF > barData;
     const double sales[] = { 420, 380, 510, 470, 600, 550, 680, 720, 650, 580, 490, 530 };
     for (int i = 0; i < 12; ++i) {
@@ -397,18 +397,18 @@ void MainWindow::onPickerGroupClicked(QwtPlotSeriesDataPicker* picker, const QPo
     Q_UNUSED(pos);
     QList< QwtPlotSeriesDataPicker::FeaturePoint > fps = picker->featurePoints();
     if (fps.isEmpty()) {
-        m_clickInfoLabel->setText("No data at click position");
+        m_clickInfoLabel->setText(QObject::tr( "No data at click position" ));
         return;
     }
     QString info;
     for (const auto& fp : fps) {
-        QString itemName = fp.item ? fp.item->title().text() : "Unknown";
+        QString itemName = fp.item ? fp.item->title().text() : QObject::tr( "Unknown" );
         // Format type-specific detail from sampleData
         QString detail;
         if (fp.sampleData.isValid()) {
             if (fp.sampleData.canConvert< QwtOHLCSample >()) {
                 auto s = fp.sampleData.value< QwtOHLCSample >();
-                detail = QString("O:%1 H:%2 L:%3 C:%4")
+                detail = QObject::tr( "O:%1 H:%2 L:%3 C:%4" )
                              .arg(QString::number(s.open, 'f', 2), QString::number(s.high, 'f', 2),
                                   QString::number(s.low, 'f', 2), QString::number(s.close, 'f', 2));
             } else if (fp.sampleData.canConvert< QwtIntervalSample >()) {
@@ -417,7 +417,7 @@ void MainWindow::onPickerGroupClicked(QwtPlotSeriesDataPicker* picker, const QPo
                                                   QString::number(s.interval.maxValue(), 'f', 1));
             } else if (fp.sampleData.canConvert< QwtBoxSample >()) {
                 auto s = fp.sampleData.value< QwtBoxSample >();
-                detail = QString("Med:%1 Q1:%2 Q3:%3 [%4-%5]")
+                detail = QObject::tr( "Med:%1 Q1:%2 Q3:%3 [%4-%5]" )
                              .arg(QString::number(s.median, 'f', 1), QString::number(s.q1, 'f', 1),
                                   QString::number(s.q3, 'f', 1), QString::number(s.whiskerLower, 'f', 1),
                                   QString::number(s.whiskerUpper, 'f', 1));
@@ -431,7 +431,7 @@ void MainWindow::onPickerGroupClicked(QwtPlotSeriesDataPicker* picker, const QPo
                          .arg(fp.feature.x(), 0, 'f', 2)
                          .arg(fp.feature.y(), 0, 'f', 2);
         }
-        info += QString("%1: %2 [idx=%3]  ").arg(itemName, detail).arg(fp.index);
+        info += QObject::tr( "%1: %2 [idx=%3]  " ).arg(itemName, detail).arg(fp.index);
     }
     m_clickInfoLabel->setText(info);
 }
@@ -488,26 +488,29 @@ void MainWindow::onActionGridDemoTriggered(bool on)
 
 void MainWindow::createToolBar()
 {
-    ui->toolBar->setIconSize( QSize( 20, 20 ) );
-    ui->toolBar->setToolButtonStyle( Qt::ToolButtonTextBesideIcon );
+    ui->toolBar->setToolButtonStyle( Qt::ToolButtonIconOnly );
 
     QAction* actionSave = new QAction( QIcon( ":/icons/save.svg" ), tr("Save"), this);
+    actionSave->setToolTip( tr( "Save the figure as a PNG image" ) );
     connect(actionSave, &QAction::triggered, this, [ this ]() {
         m_figure->saveFig("qwt_figure_log_example.png", 300);
         qDebug() << "Figure saved as 'qwt_figure_log_example.png' with 300 DPI";
     });
 
     QAction* actionClear = new QAction( QIcon( ":/icons/clear.svg" ), tr("Clear All"), this);
+    actionClear->setToolTip( tr( "Remove all plots from the figure" ) );
     connect(actionClear, &QAction::triggered, this, [ this ]() {
         m_figure->clear();
         qDebug() << "All plots cleared";
     });
 
     m_actionResize = new QAction( QIcon( ":/icons/resize.svg" ), tr("Resize"), this);
+    m_actionResize->setToolTip( tr( "Resize the plots of the figure" ) );
     m_actionResize->setCheckable(true);
     connect(m_actionResize, &QAction::triggered, this, &MainWindow::onActionResizeTriggered);
 
     m_actionGridDemo = new QAction( QIcon( ":/icons/grid-layout.svg" ), tr("Grid layout (draggable)"), this);
+    m_actionGridDemo->setToolTip( tr( "Toggle the draggable grid layout demo" ) );
     m_actionGridDemo->setCheckable(true);
     connect(m_actionGridDemo, &QAction::triggered, this, &MainWindow::onActionGridDemoTriggered);
 

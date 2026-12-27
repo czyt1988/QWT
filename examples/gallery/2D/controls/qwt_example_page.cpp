@@ -43,10 +43,10 @@ namespace
             dialTab->setAutoFillBackground( true );
             dialTab->setPalette( Qt::darkGray );
 
-            addTab( sliderTab, "Slider" );
-            addTab( wheelTab, "Wheel/Thermo" );
-            addTab( knobTab, "Knob" );
-            addTab( dialTab, "Dial" );
+            addTab( sliderTab, QObject::tr( "Slider" ) );
+            addTab( wheelTab, QObject::tr( "Wheel/Thermo" ) );
+            addTab( knobTab, QObject::tr( "Knob" ) );
+            addTab( dialTab, QObject::tr( "Dial" ) );
         }
     };
 }

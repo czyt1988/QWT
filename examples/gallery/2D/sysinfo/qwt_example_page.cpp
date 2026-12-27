@@ -114,17 +114,17 @@ namespace
     {
       public:
         MemoryBox()
-            : InfoBox( Qt::Vertical, "Memory Usage" )
+            : InfoBox( Qt::Vertical, QObject::tr( "Memory Usage" ) )
         {
             const Qt::Orientation o = Qt::Horizontal;
 
             auto layout = qobject_cast< QBoxLayout* >( this->layout() );
 
-            layout->addWidget( new ValueBar( o, "Used", 57 ) );
-            layout->addWidget( new ValueBar( o, "Shared", 17 ) );
-            layout->addWidget( new ValueBar( o, "Cache", 30 ) );
-            layout->addWidget( new ValueBar( o, "Buffers", 22 ) );
-            layout->addWidget( new ValueBar( o, "Swap Used", 57 ) );
+            layout->addWidget( new ValueBar( o, QObject::tr( "Used" ), 57 ) );
+            layout->addWidget( new ValueBar( o, QObject::tr( "Shared" ), 17 ) );
+            layout->addWidget( new ValueBar( o, QObject::tr( "Cache" ), 30 ) );
+            layout->addWidget( new ValueBar( o, QObject::tr( "Buffers" ), 22 ) );
+            layout->addWidget( new ValueBar( o, QObject::tr( "Swap Used" ), 57 ) );
             layout->addWidget( new QWidget(), 10 ); // spacer
         }
     };
@@ -133,16 +133,16 @@ namespace
     {
       public:
         CpuBox()
-            : InfoBox( Qt::Horizontal, "Cpu Usage" )
+            : InfoBox( Qt::Horizontal, QObject::tr( "Cpu Usage" ) )
         {
             const Qt::Orientation o = Qt::Vertical;
 
             auto layout = qobject_cast< QBoxLayout* >( this->layout() );
 
-            layout->addWidget( new ValueBar( o, "User", 57 ) );
-            layout->addWidget( new ValueBar( o, "Total", 73 ) );
-            layout->addWidget( new ValueBar( o, "System", 16 ) );
-            layout->addWidget( new ValueBar( o, "Idle", 27 ) );
+            layout->addWidget( new ValueBar( o, QObject::tr( "User" ), 57 ) );
+            layout->addWidget( new ValueBar( o, QObject::tr( "Total" ), 73 ) );
+            layout->addWidget( new ValueBar( o, QObject::tr( "System" ), 16 ) );
+            layout->addWidget( new ValueBar( o, QObject::tr( "Idle" ), 27 ) );
         }
     };
 

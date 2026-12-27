@@ -1,9 +1,9 @@
 # Example toolbars and their icons
 
 Qwt 7 beautified the default widget style (flat instead of the legacy embossed
-look), but the example applications still used text-only tool buttons. This
-page records the toolbar audit of all example programs and the flat SVG icons
-that were added to their toolbar buttons.
+look). This page records the toolbar audit of all example programs, the flat
+SVG icons that were added to their toolbar buttons, and the shared
+presentation rules they follow in the gallery.
 
 The icons themselves, their design rules, palette and file naming are
 documented in [`common/icons/README.md`](common/icons/README.md). All examples
@@ -18,6 +18,20 @@ add_executable(${QWT_APP_NAME} ... ${APP_ICON_RESOURCES})
 The buttons then use `QIcon( ":/icons/<name>.svg" )`; no example links Qt SVG
 explicitly because QIcon resolves the SVG through Qt's SVG image plugin at
 runtime.
+
+## Presentation rules
+
+All gallery toolbars, 2D and 3D, are icon-only: `QToolButtonIconOnly` suppresses
+the action text, while the text remains available as accessible name and as
+tooltip fallback. The toolbar icon size is derived from the height of a combo
+box of the same style (`QwtExampleUi::controlIconSize()`), so the icons line
+up with the combo boxes, sliders and labels that share the toolbar. Every
+icon button carries a descriptive tooltip.
+
+The rules live in `gallery/common/qwt_example_toolbar.h/.cpp`
+(`QwtExampleUi::polishToolBar()`, `createToolButton()`), applied automatically
+by `QwtExampleWindow::addToolBar()` and on the first show of a page.
+`GalleryWindow::runSmokeTest()` checks them on every page.
 
 ## 2D examples
 
@@ -72,9 +86,8 @@ by the shared SVG icons.
 
 ## 3D examples
 
-The 3D toolbars are wider, so they keep `Qt::ToolButtonIconOnly` with the
-action text as tooltip / accessible name; the 2D toolbars show the icon
-together with the label.
+The 3D toolbars follow the same icon-only rules as the 2D galleries: the
+action text serves as tooltip and accessible name.
 
 | Example | Toolbar | Toolbar buttons | Icons |
 |---------|---------|-----------------|-------|
@@ -105,6 +118,5 @@ affected entries were regenerated with the same script:
 powershell -NoProfile -ExecutionPolicy Bypass -File examples\update-screenshots.ps1 -BuildDir build
 ```
 
-Note that a toolbar with `Qt::ToolButtonTextUnderIcon` is slightly taller than
-a text-only one, so a few of the regenerated captures are taller than before
-( the `--size` argument is a request; the window's minimum size hint wins ).
+Toolbars now share one icon-only presentation across all pages, so captures
+are no longer taller because of stacked labels under icons.

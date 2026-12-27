@@ -55,7 +55,7 @@ IncrementalPlot::IncrementalPlot(QWidget* parent) : QwtPlot(parent), m_curve(NUL
         canvas()->setAttribute(Qt::WA_PaintOnScreen, true);
     }
 
-    m_curve = new QwtPlotCurve("Test Curve");
+    m_curve = new QwtPlotCurve(QObject::tr( "Test Curve" ));
     m_curve->setData(new CurveData());
     showSymbols(true);
 

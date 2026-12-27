@@ -43,10 +43,9 @@ MainWindow::MainWindow( QWidget* parent )
 
 #ifndef QT_NO_PRINTER
     QToolButton* btnPrint = new QToolButton();
-    btnPrint->setText( "Print" );
+    btnPrint->setText( QObject::tr( "Print" ) );
     btnPrint->setIcon( QIcon( ":/icons/print.svg" ) );
-    btnPrint->setIconSize( QSize( 20, 20 ) );
-    btnPrint->setToolButtonStyle( Qt::ToolButtonTextUnderIcon );
+    btnPrint->setToolTip( QObject::tr( "Print the spectrogram" ) );
     connect( btnPrint, SIGNAL(clicked()), plot, SLOT(printPlot()) );
 #endif
 
@@ -60,12 +59,12 @@ MainWindow::MainWindow( QWidget* parent )
     mapBox->insertSeparator( mapBox->count() );
 
     // Classic Qwt colormap types (stored as int in itemData)
-    mapBox->addItem( "RGB", Plot::RGBMap );
-    mapBox->addItem( "Hue", Plot::HueMap );
-    mapBox->addItem( "Saturation", Plot::SaturationMap );
-    mapBox->addItem( "Value", Plot::ValueMap );
-    mapBox->addItem( "Sat.+Value", Plot::SVMap );
-    mapBox->addItem( "Alpha", Plot::AlphaMap );
+    mapBox->addItem( QObject::tr( "RGB" ), Plot::RGBMap );
+    mapBox->addItem( QObject::tr( "Hue" ), Plot::HueMap );
+    mapBox->addItem( QObject::tr( "Saturation" ), Plot::SaturationMap );
+    mapBox->addItem( QObject::tr( "Value" ), Plot::ValueMap );
+    mapBox->addItem( QObject::tr( "Sat.+Value" ), Plot::SVMap );
+    mapBox->addItem( QObject::tr( "Alpha" ), Plot::AlphaMap );
 
     mapBox->setCurrentIndex( 0 );
 
@@ -80,7 +79,7 @@ MainWindow::MainWindow( QWidget* parent )
 
 
     QComboBox* colorTableBox = new QComboBox();
-    colorTableBox->addItem( "None" );
+    colorTableBox->addItem( QObject::tr( "None" ) );
     colorTableBox->addItem( "256" );
     colorTableBox->addItem( "1024" );
     colorTableBox->addItem( "16384" );
@@ -92,12 +91,12 @@ MainWindow::MainWindow( QWidget* parent )
     slider->setValue( 255 );
     connect( slider, SIGNAL(valueChanged(int)), plot, SLOT(setAlpha(int)) );
 
-    QCheckBox* btnSpectrogram = new QCheckBox( "Spectrogram" );
+    QCheckBox* btnSpectrogram = new QCheckBox( QObject::tr( "Spectrogram" ) );
     btnSpectrogram->setChecked( true );
     connect( btnSpectrogram, SIGNAL(toggled(bool)),
         plot, SLOT(showSpectrogram(bool)) );
 
-    QCheckBox* btnContour = new QCheckBox( "Contour" );
+    QCheckBox* btnContour = new QCheckBox( QObject::tr( "Contour" ) );
     btnContour->setObjectName( "contourCheckBox" );
     btnContour->setChecked( false );
     connect( btnContour, SIGNAL(toggled(bool)),
@@ -109,13 +108,13 @@ MainWindow::MainWindow( QWidget* parent )
     toolBar->addWidget( btnPrint );
     toolBar->addSeparator();
 #endif
-    toolBar->addWidget( new QLabel("Color Map " ) );
+    toolBar->addWidget( new QLabel(QObject::tr( "Color Map " ) ) );
     toolBar->addWidget( mapBox );
 
-    toolBar->addWidget( new QLabel("Table " ) );
+    toolBar->addWidget( new QLabel(QObject::tr( "Table " ) ) );
     toolBar->addWidget( colorTableBox );
 
-    toolBar->addWidget( new QLabel( " Opacity " ) );
+    toolBar->addWidget( new QLabel( QObject::tr( " Opacity " ) ) );
     toolBar->addWidget( slider );
 
     toolBar->addWidget( new QLabel("   " ) );

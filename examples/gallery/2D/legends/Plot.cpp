@@ -97,8 +97,8 @@ Plot::Plot( QWidget* parent )
 
     setAutoReplot( false );
 
-    setTitle( "Legend Test" );
-    setFooter( "Footer" );
+    setTitle( QObject::tr( "Legend Test" ) );
+    setFooter( QObject::tr( "Footer" ) );
 
     // grid
     QwtPlotGrid* grid = new QwtPlotGrid;
@@ -159,7 +159,7 @@ void Plot::applySettings( const Settings& settings )
             if ( m_externalLegend == NULL )
             {
                 m_externalLegend = new QwtLegend();
-                m_externalLegend->setWindowTitle("Plot Legend");
+                m_externalLegend->setWindowTitle(QObject::tr( "Plot Legend" ));
 
                 connect(
                     this,

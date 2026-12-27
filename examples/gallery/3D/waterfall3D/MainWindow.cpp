@@ -56,7 +56,7 @@ MainWindow::MainWindow(QWidget* parent)
     : QwtExampleWindow(parent)
     , m_generator(new SpectrumGenerator(256))
 {
-    setWindowTitle("Qwt3D Waterfall - live spectrum");
+    setWindowTitle(QObject::tr( "Qwt3D Waterfall - live spectrum" ));
     resize(1000, 720);
 
     m_splitter = new QSplitter(Qt::Vertical, this);
@@ -90,21 +90,21 @@ MainWindow::~MainWindow()
 QWidget* MainWindow::createTopPlot()
 {
     m_topPlot = new QwtPlot();
-    m_topPlot->setTitle("Live spectrum");
-    m_topPlot->setAxisTitle(QwtPlot::xBottom, "Bin");
-    m_topPlot->setAxisTitle(QwtPlot::yLeft, "Amplitude");
+    m_topPlot->setTitle(QObject::tr( "Live spectrum" ));
+    m_topPlot->setAxisTitle(QwtPlot::xBottom, QObject::tr( "Bin" ));
+    m_topPlot->setAxisTitle(QwtPlot::yLeft, QObject::tr( "Amplitude" ));
 
     auto* grid = new QwtPlotGrid();
     grid->setMajorPen(Qt::gray, 0.0, Qt::DotLine);
     grid->attach(m_topPlot);
 
-    m_spectrumCurve = new QwtPlotCurve("Spectrum");
+    m_spectrumCurve = new QwtPlotCurve(QObject::tr( "Spectrum" ));
     m_spectrumCurve->setPen(QPen(QColor(40, 80, 220), 2.0));
     m_spectrumCurve->setBrush(QBrush(QColor(80, 120, 255, 70)));
     m_spectrumCurve->setBaseline(0.0);
     m_spectrumCurve->attach(m_topPlot);
 
-    m_peakCurve = new QwtPlotCurve("Peak hold");
+    m_peakCurve = new QwtPlotCurve(QObject::tr( "Peak hold" ));
     QPen peakPen(QColor(190, 60, 60), 1.0);
     peakPen.setStyle(Qt::DashLine);
     m_peakCurve->setPen(peakPen);
@@ -119,7 +119,7 @@ QWidget* MainWindow::createTopPlot()
 QWidget* MainWindow::createBottomPlot()
 {
     m_plot3d = new Qwt3DPlot();
-    m_plot3d->setWindowTitle("3D waterfall");
+    m_plot3d->setWindowTitle(QObject::tr( "3D waterfall" ));
 
     m_waterfall = new Qwt3DWaterfall();
     m_waterfall->attach(m_plot3d);
@@ -133,9 +133,9 @@ QWidget* MainWindow::createBottomPlot()
 
     // Axis convention: x = bin, y = depth (trace index), z = amplitude
     auto* coords = m_plot3d->coordinates();
-    coords->axes[ X1 ].setLabelString("Bin");
-    coords->axes[ Y1 ].setLabelString("Frames ago");
-    coords->axes[ Z1 ].setLabelString("Amplitude");
+    coords->axes[ X1 ].setLabelString(QObject::tr( "Bin" ));
+    coords->axes[ Y1 ].setLabelString(QObject::tr( "Frames ago" ));
+    coords->axes[ Z1 ].setLabelString(QObject::tr( "Amplitude" ));
     for (unsigned i = 0; i < coords->axes.size(); ++i) {
         coords->axes[ i ].setMajors(5);
         coords->axes[ i ].setMinors(2);
@@ -190,14 +190,13 @@ void MainWindow::fillWindow()
 
 void MainWindow::createToolbar()
 {
-    auto* tb = addToolBar("Controls");
+    auto* tb = addToolBar(QObject::tr( "Controls" ));
     tb->setMovable(false);
-    tb->setIconSize(QSize(20, 20));
-    tb->setToolButtonStyle(Qt::ToolButtonIconOnly);
 
     // Run / pause
-    auto* runAction = tb->addAction("Pause");
+    auto* runAction = tb->addAction(QObject::tr( "Pause" ));
     runAction->setIcon(QIcon(":/icons/pause.svg"));
+    runAction->setToolTip(QObject::tr("Pause or resume the waterfall animation"));
     runAction->setCheckable(true);
     runAction->setChecked(true);
     connect(runAction, &QAction::toggled, this, &MainWindow::onRunToggled);
@@ -205,12 +204,13 @@ void MainWindow::createToolbar()
         runAction->setIcon(QIcon(running ? ":/icons/pause.svg" : ":/icons/play.svg"));
     });
 
-    auto* resetAction = tb->addAction("Reset", this, &MainWindow::onReset);
+    auto* resetAction = tb->addAction(QObject::tr( "Reset" ), this, &MainWindow::onReset);
     resetAction->setIcon(QIcon(":/icons/reset-data.svg"));
+    resetAction->setToolTip(QObject::tr("Reset the waterfall data"));
     tb->addSeparator();
 
     // Window size
-    tb->addWidget(new QLabel("Window: ", tb));
+    tb->addWidget(new QLabel(QObject::tr( "Window: " ), tb));
     m_capacityCombo = new QComboBox(tb);
     for (int capacity : { 16, 32, 64, 128 })
         m_capacityCombo->addItem(QString::number(capacity), capacity);
@@ -220,19 +220,19 @@ void MainWindow::createToolbar()
     tb->addWidget(m_capacityCombo);
 
     // Geometry style
-    tb->addWidget(new QLabel("Style: ", tb));
+    tb->addWidget(new QLabel(QObject::tr( "Style: " ), tb));
     m_styleCombo = new QComboBox(tb);
-    m_styleCombo->addItem("Ribbon");
-    m_styleCombo->addItem("RibbonMesh");
-    m_styleCombo->addItem("Wireframe");
-    m_styleCombo->addItem("Tube");
+    m_styleCombo->addItem(QObject::tr( "Ribbon" ));
+    m_styleCombo->addItem(QObject::tr( "RibbonMesh" ));
+    m_styleCombo->addItem(QObject::tr( "Wireframe" ));
+    m_styleCombo->addItem(QObject::tr( "Tube" ));
     m_styleCombo->setCurrentIndex(1);
     connect(m_styleCombo, QOverload< int >::of(&QComboBox::currentIndexChanged),
         this, &MainWindow::onStyleChanged);
     tb->addWidget(m_styleCombo);
 
     // Colormap
-    tb->addWidget(new QLabel("Colormap: ", tb));
+    tb->addWidget(new QLabel(QObject::tr( "Colormap: " ), tb));
     m_cmapCombo = new QComboBox(tb);
     for (const char* preset : { "viridis", "plasma", "inferno", "turbo", "jet", "hot", "cool" })
         m_cmapCombo->addItem(QString::fromLatin1(preset));
@@ -241,11 +241,11 @@ void MainWindow::createToolbar()
     tb->addWidget(m_cmapCombo);
 
     // Color mode
-    tb->addWidget(new QLabel("Color by: ", tb));
+    tb->addWidget(new QLabel(QObject::tr( "Color by: " ), tb));
     m_colorModeCombo = new QComboBox(tb);
-    m_colorModeCombo->addItem("Depth");
-    m_colorModeCombo->addItem("Amplitude");
-    m_colorModeCombo->addItem("Solid");
+    m_colorModeCombo->addItem(QObject::tr( "Depth" ));
+    m_colorModeCombo->addItem(QObject::tr( "Amplitude" ));
+    m_colorModeCombo->addItem(QObject::tr( "Solid" ));
     m_colorModeCombo->setCurrentIndex(1);
     connect(m_colorModeCombo, QOverload< int >::of(&QComboBox::currentIndexChanged),
         this, &MainWindow::onColorModeChanged);
@@ -254,7 +254,7 @@ void MainWindow::createToolbar()
     tb->addSeparator();
 
     // Opacity
-    tb->addWidget(new QLabel("Opacity: ", tb));
+    tb->addWidget(new QLabel(QObject::tr( "Opacity: " ), tb));
     m_opacitySlider = new QSlider(Qt::Horizontal, tb);
     m_opacitySlider->setRange(20, 100);
     m_opacitySlider->setValue(100);
@@ -265,15 +265,17 @@ void MainWindow::createToolbar()
     tb->addSeparator();
 
     // View
-    auto* resetViewAction = tb->addAction("Reset view", this, &MainWindow::onResetView);
+    auto* resetViewAction = tb->addAction(QObject::tr( "Reset view" ), this, &MainWindow::onResetView);
     resetViewAction->setIcon(QIcon(":/icons/reset-view.svg"));
-    auto* screenshotAction = tb->addAction("Screenshot", this, [this]() {
-        const QString name = QString("waterfall3D_%1.png")
+    resetViewAction->setToolTip(QObject::tr("Reset the view rotation, zoom and pan"));
+    auto* screenshotAction = tb->addAction(QObject::tr( "Screenshot" ), this, [this]() {
+        const QString name = QStringLiteral( "waterfall3D_%1.png" )
             .arg(QDateTime::currentDateTime().toString("hhmmss"));
         if (m_plot3d->grab().save(name))
-            m_statusLabel->setText(QString("Saved %1").arg(name));
+            m_statusLabel->setText(QObject::tr( "Saved %1" ).arg(name));
     });
     screenshotAction->setIcon(QIcon(":/icons/camera.svg"));
+    screenshotAction->setToolTip(QObject::tr("Save a screenshot of the 3D plot"));
 }
 
 void MainWindow::createStatusBar()
@@ -488,8 +490,8 @@ QString MainWindow::statusLine() const
         return QString();
 
     const bool running = m_timer->isActive();
-    return QString("%1   %2 fps   %3/%4 traces   %5 bins")
-        .arg(running ? "Running" : "Paused")
+    return QObject::tr( "%1   %2 fps   %3/%4 traces   %5 bins" )
+        .arg(running ? QObject::tr( "Running" ) : QObject::tr( "Paused" ))
         .arg(QString::number(m_fps, 'f', 1))
         .arg(m_waterfall->traceCount())
         .arg(m_waterfall->traceCapacity())
@@ -503,4 +505,3 @@ void MainWindow::updateStatusBar()
 
 }
 }
-

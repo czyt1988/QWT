@@ -39,7 +39,7 @@ Plot::Plot(QWidget* parent) : QwtPlot(parent)
     setAxisScale(QwtAxis::YLeft, 0.0, 10.0);
 
     // a title
-    QwtText title("Picker Demo");
+    QwtText title(QObject::tr( "Picker Demo" ));
     title.setColor(Qt::white);
     title.setRenderFlags(Qt::AlignHCenter | Qt::AlignTop);
 
@@ -78,13 +78,13 @@ Plot::Plot(QWidget* parent) : QwtPlot(parent)
     points1 << QPointF(0.2, 4.4) << QPointF(1.2, 3.0) << QPointF(2.7, 4.5) << QPointF(3.5, 6.8) << QPointF(4.7, 7.9)
             << QPointF(5.8, 7.1);
 
-    insertCurve("Curve 1", "DarkOrange", points1);
+    insertCurve(QObject::tr( "Curve 1" ), "DarkOrange", points1);
 
     QPolygonF points2;
     points2 << QPointF(0.4, 8.7) << QPointF(1.4, 7.8) << QPointF(2.3, 5.5) << QPointF(3.3, 4.1) << QPointF(4.4, 5.2)
             << QPointF(5.6, 5.7);
 
-    insertCurve("Curve 2", "DodgerBlue", points2);
+    insertCurve(QObject::tr( "Curve 2" ), "DodgerBlue", points2);
 
     CurveTracker* tracker = new CurveTracker(this->canvas());
 

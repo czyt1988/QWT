@@ -36,20 +36,19 @@ MainWindow::MainWindow( QWidget* parent )
 
     QComboBox* typeBox = new QComboBox( toolBar );
     typeBox->setObjectName( "chartTypeBox" );
-    typeBox->addItem( "Grouped" );
-    typeBox->addItem( "Stacked" );
+    typeBox->addItem( QObject::tr( "Grouped" ) );
+    typeBox->addItem( QObject::tr( "Stacked" ) );
     typeBox->setSizePolicy( QSizePolicy::Fixed, QSizePolicy::Fixed );
 
     QComboBox* orientationBox = new QComboBox( toolBar );
-    orientationBox->addItem( "Vertical" );
-    orientationBox->addItem( "Horizontal" );
+    orientationBox->addItem( QObject::tr( "Vertical" ) );
+    orientationBox->addItem( QObject::tr( "Horizontal" ) );
     orientationBox->setSizePolicy( QSizePolicy::Fixed, QSizePolicy::Fixed );
 
     QToolButton* btnExport = new QToolButton( toolBar );
-    btnExport->setText( "Export" );
+    btnExport->setText( QObject::tr( "Export" ) );
     btnExport->setIcon( QIcon( ":/icons/export.svg" ) );
-    btnExport->setIconSize( QSize( 20, 20 ) );
-    btnExport->setToolButtonStyle( Qt::ToolButtonTextUnderIcon );
+    btnExport->setToolTip( QObject::tr( "Export the bar chart as an image" ) );
     connect( btnExport, SIGNAL(clicked()), chart, SLOT(exportChart()) );
 
     toolBar->addWidget( typeBox );

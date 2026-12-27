@@ -6,6 +6,7 @@
 #pragma once
 
 #include <QString>
+#include <QObject>
 
 namespace QwtExamples
 {
@@ -27,7 +28,7 @@ class Settings
         legendItem.size = 12;
 
         curve.numCurves = 0;
-        curve.title = "Curve";
+        curve.title = QObject::tr( "Curve" );
     }
 
     struct
@@ -55,4 +56,3 @@ class Settings
 
 }
 }
-

@@ -147,13 +147,13 @@ private:
 
 AmplifierBox::AmplifierBox(QWidget* p) : QFrame(p)
 {
-    m_knobVolume  = new Knob("Volume", 0, 10);
-    m_knobBalance = new Knob("Balance", -10, 10);
-    m_knobTreble  = new Knob("Treble", -10, 10);
-    m_knobBass    = new Knob("Bass", -10, 10);
+    m_knobVolume  = new Knob(QObject::tr( "Volume" ), 0, 10);
+    m_knobBalance = new Knob(QObject::tr( "Balance" ), -10, 10);
+    m_knobTreble  = new Knob(QObject::tr( "Treble" ), -10, 10);
+    m_knobBass    = new Knob(QObject::tr( "Bass" ), -10, 10);
 
-    m_gaugeLeft  = new Thermo("Left [dB]");
-    m_gaugeRight = new Thermo("Right [dB]");
+    m_gaugeLeft  = new Thermo(QObject::tr( "Left [dB]" ));
+    m_gaugeRight = new Thermo(QObject::tr( "Right [dB]" ));
 
     QHBoxLayout* layout = new QHBoxLayout(this);
     layout->setSpacing(0);

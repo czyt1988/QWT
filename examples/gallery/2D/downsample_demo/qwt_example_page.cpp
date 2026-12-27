@@ -57,10 +57,10 @@
 #include <QLabel>
 #include "../../common/qwt_example_window.h"
 #include <QPainter>
-#include <QPushButton>
 #include <QRandomGenerator>
 #include <QTimer>
 #include <QToolBar>
+#include <QToolButton>
 #include <QVector>
 #include <QtMath>
 
@@ -77,6 +77,7 @@
 #include <QwtPainter>
 #include <QwtScaleMap>
 #include <qwt_axis.h>
+#include "../../common/qwt_example_toolbar.h"
 #include "../../common/qwt_example_page.h"
 
 namespace QwtExamples
@@ -115,14 +116,14 @@ struct AlgoInfo
 };
 
 const AlgoInfo kAlgos[AlgoCount] = {
-    { AlgoNone, "none", "no reduction" },
-    { AlgoWeedOut, "weedout", "FilterPoints" },
-    { AlgoAggressive, "aggressive", "FilterPointsAggressive" },
-    { AlgoPixel, "pixel", "FilterPointsPixel" },
-    { AlgoLTTB, "lttb", "FilterPointsLTTB (default)" },
-    { AlgoMinMaxLTTB, "minmaxlttb", "FilterPointsMinMaxLTTB" },
-    { AlgoAdaptive, "adaptive", "FilterPointsAdaptive" },
-    { AlgoVertical1px, "vertical1px", "vertical 1px per column (reporter's idea)" },
+    { AlgoNone, "none", QT_TRANSLATE_NOOP( "QObject", "no reduction" ) },
+    { AlgoWeedOut, "weedout", QT_TRANSLATE_NOOP( "QObject", "FilterPoints" ) },
+    { AlgoAggressive, "aggressive", QT_TRANSLATE_NOOP( "QObject", "FilterPointsAggressive" ) },
+    { AlgoPixel, "pixel", QT_TRANSLATE_NOOP( "QObject", "FilterPointsPixel" ) },
+    { AlgoLTTB, "lttb", QT_TRANSLATE_NOOP( "QObject", "FilterPointsLTTB (default)" ) },
+    { AlgoMinMaxLTTB, "minmaxlttb", QT_TRANSLATE_NOOP( "QObject", "FilterPointsMinMaxLTTB" ) },
+    { AlgoAdaptive, "adaptive", QT_TRANSLATE_NOOP( "QObject", "FilterPointsAdaptive" ) },
+    { AlgoVertical1px, "vertical1px", QT_TRANSLATE_NOOP( "QObject", "vertical 1px per column (reporter's idea)" ) },
 };
 
 struct ViewInfo
@@ -138,9 +139,9 @@ struct ViewInfo
 // narrower on screen - the condition where the down-sampling artifacts
 // show up.
 const ViewInfo kViews[] = {
-    { "win14", "window 858..872", 858.0, 872.0, false },
-    { "win50", "window 850..900", 850.0, 900.0, false },
-    { "full", "full range 201..1000", 0.0, 0.0, true },
+    { "win14", QT_TRANSLATE_NOOP( "QObject", "window 858..872" ), 858.0, 872.0, false },
+    { "win50", QT_TRANSLATE_NOOP( "QObject", "window 850..900" ), 850.0, 900.0, false },
+    { "full", QT_TRANSLATE_NOOP( "QObject", "full range 201..1000" ), 0.0, 0.0, true },
 };
 const int kViewCount = int(sizeof(kViews) / sizeof(kViews[0]));
 
@@ -214,12 +215,12 @@ QVector< DataSet > makeDataSets()
 
     DataSet many;
     many.key = QStringLiteral("many");
-    many.title = QStringLiteral("many points per peak");
+    many.title = QObject::tr( "many points per peak" );
     many.points = makeSpectrum(0.004, 0x51de1);
 
     DataSet few;
     few.key = QStringLiteral("few");
-    few.title = QStringLiteral("few points per peak");
+    few.title = QObject::tr( "few points per peak" );
     few.points = makeSpectrum(0.043, 0x51de2);
 
     // one order of magnitude above "many" - about 1.23 million samples -
@@ -227,7 +228,7 @@ QVector< DataSet > makeDataSets()
     // sets that are too large to be painted without reduction
     DataSet million;
     million.key = QStringLiteral("million");
-    million.title = QStringLiteral("1.2 million points per range");
+    million.title = QObject::tr( "1.2 million points per range" );
     million.points = makeSpectrum(0.00065, 0x51de3);
 
     sets.append(many);
@@ -462,8 +463,8 @@ QwtPlot* makePlot()
     grid->setMajorPen(QPen(QColor(210, 210, 210), 0, Qt::DotLine));
     grid->attach(plot);
 
-    plot->setAxisTitle(QwtAxis::XBottom, "Wavelength");
-    plot->setAxisTitle(QwtAxis::YLeft, "Intensity");
+    plot->setAxisTitle(QwtAxis::XBottom, QObject::tr( "Wavelength" ));
+    plot->setAxisTitle(QwtAxis::YLeft, QObject::tr( "Intensity" ));
     return plot;
 }
 
@@ -541,7 +542,7 @@ int runBatch(const QString& outDir, const QVector< DataSet >& sets, qreal dpr, b
                 }
 
                 plot->setTitle(QStringLiteral("%1 | %2 | %3")
-                                   .arg(ds.title, QLatin1String(kAlgos[a].label), QLatin1String(kViews[v].label)));
+                                   .arg(ds.title, QObject::tr(kAlgos[a].label), QObject::tr(kViews[v].label)));
                 plot->replot();
 
                 // render into a device with the given pixel ratio, so that
@@ -609,7 +610,7 @@ class DemoWindow : public QwtExampleWindow
                 m_lastPaintedPoints = paintedPointCount();
                 m_countDirty = false;
             }
-            m_timeLabel->setText(QStringLiteral("draw %1 ms | %2 pts").arg(m_lastPaintMs, 0, 'f', 1).arg(m_lastPaintedPoints));
+            m_timeLabel->setText(QObject::tr( "draw %1 ms | %2 pts" ).arg(m_lastPaintMs, 0, 'f', 1).arg(m_lastPaintedPoints));
         };
 
         m_curve = makeCurve(m_plot);
@@ -621,67 +622,67 @@ class DemoWindow : public QwtExampleWindow
         m_dotsItem->attach(m_plot);
         m_dotsItem->setVisible(false);
 
-        QToolBar* bar = addToolBar(QStringLiteral("view"));
+        QToolBar* bar = addToolBar(QObject::tr( "view" ));
         bar->setMovable(false);
 
-        bar->addWidget(new QLabel(QStringLiteral(" dataset ")));
+        bar->addWidget(new QLabel(QObject::tr( " dataset " )));
         m_dataCombo = new QComboBox();
         for (const DataSet& ds : m_sets)
-            m_dataCombo->addItem(QStringLiteral("%1 (%2 points)").arg(ds.title).arg(ds.points.size()));
+            m_dataCombo->addItem(QObject::tr( "%1 (%2 points)" ).arg(ds.title).arg(ds.points.size()));
         bar->addWidget(m_dataCombo);
 
-        bar->addWidget(new QLabel(QStringLiteral("  reduction ")));
+        bar->addWidget(new QLabel(QObject::tr( "  reduction " )));
         m_algoCombo = new QComboBox();
         for (int a = 0; a < AlgoCount; ++a)
-            m_algoCombo->addItem(QLatin1String(kAlgos[a].label));
+            m_algoCombo->addItem(QObject::tr(kAlgos[a].label));
         m_algoCombo->setCurrentIndex(AlgoLTTB);  // the default of QwtPlotCurve
         bar->addWidget(m_algoCombo);
 
-        bar->addWidget(new QLabel(QStringLiteral("  view ")));
+        bar->addWidget(new QLabel(QObject::tr( "  view " )));
         m_viewCombo = new QComboBox();
         for (int v = 0; v < kViewCount; ++v)
-            m_viewCombo->addItem(QLatin1String(kViews[v].label));
+            m_viewCombo->addItem(QObject::tr(kViews[v].label));
         bar->addWidget(m_viewCombo);
 
-        m_dotsCheck = new QCheckBox(QStringLiteral(" mapped points"));
-        m_dotsCheck->setToolTip(QStringLiteral("Draw a dot at every point that is actually painted,\n"
-                                               "i.e. after the selected reduction has been applied."));
+        m_dotsCheck = new QCheckBox(QObject::tr( " mapped points" ));
+        m_dotsCheck->setToolTip(QObject::tr( "Draw a dot at every point that is actually painted,\n"
+                                               "i.e. after the selected reduction has been applied." ));
         bar->addWidget(m_dotsCheck);
 
         // the two global switches QwtPlotCurve::drawLines() looks at - they
         // are shared by every item of the application ( grid, symbols, ... )
-        bar->addWidget(new QLabel(QStringLiteral("  paint ")));
+        bar->addWidget(new QLabel(QObject::tr( "  paint " )));
 
-        m_alignCheck = new QCheckBox(QStringLiteral("pixel align"));
+        m_alignCheck = new QCheckBox(QObject::tr( "pixel align" ));
         m_alignCheck->setChecked(QwtPainter::roundingAlignment());
-        m_alignCheck->setToolTip(QStringLiteral("QwtPainter::roundingAlignment()\n\n"
+        m_alignCheck->setToolTip(QObject::tr( "QwtPainter::roundingAlignment()\n\n"
                                                 "On ( library default ): every mapped vertex is snapped to the device\n"
                                                 "pixel grid ( QwtPointMapper::RoundPoints ), for raster painters even\n"
                                                 "when antialiasing is on - dense curves then look stepped.\n\n"
                                                 "Off: the sub pixel coordinates are kept, but the pixel snapping and\n"
-                                                "the aggressive ( per pixel ) point weeding are lost."));
+                                                "the aggressive ( per pixel ) point weeding are lost." ));
         bar->addWidget(m_alignCheck);
 
-        m_splitCheck = new QCheckBox(QStringLiteral(" polyline split"));
+        m_splitCheck = new QCheckBox(QObject::tr( " polyline split" ));
         m_splitCheck->setChecked(QwtPainter::polylineSplitting());
-        m_splitCheck->setToolTip(QStringLiteral("QwtPainter::polylineSplitting()\n\n"
+        m_splitCheck->setToolTip(QObject::tr( "QwtPainter::polylineSplitting()\n\n"
                                                 "On ( library default ): the raster engine gets the polyline in\n"
                                                 "chunks, which used to be much faster.\n"
-                                                "Off: the polyline is handed over in one piece."));
+                                                "Off: the polyline is handed over in one piece." ));
         bar->addWidget(m_splitCheck);
 
-        m_timeLabel = new QLabel(QStringLiteral("draw -"));
+        m_timeLabel = new QLabel(QObject::tr( "draw -" ));
         m_timeLabel->setMinimumWidth(200);
-        m_timeLabel->setToolTip(QStringLiteral("Paint time of the plot canvas ( grid, curve, markers ) during\n"
+        m_timeLabel->setToolTip(QObject::tr( "Paint time of the plot canvas ( grid, curve, markers ) during\n"
                                                "the last replot and the number of vertices the selected\n"
                                                "algorithm painted - the drawing cost of the current\n"
-                                               "dataset / algorithm / view / paint-switch combination."));
+                                               "dataset / algorithm / view / paint-switch combination." ));
         bar->addWidget(m_timeLabel);
 
-        QPushButton* saveButton = new QPushButton(QStringLiteral("save PNG"));
-        saveButton->setIcon(QIcon(QStringLiteral(":/icons/save.svg")));
-        saveButton->setIconSize(QSize(18, 18));
-        bar->addWidget(saveButton);
+        QToolButton* saveButton = QwtExampleUi::createToolButton(bar,
+            QIcon(QStringLiteral(":/icons/save.svg")),
+            QObject::tr("Save PNG"),
+            QObject::tr("Save the plot as a PNG image"));
 
         connect(m_dataCombo, qOverload< int >(&QComboBox::currentIndexChanged), this, &DemoWindow::updatePlot);
         connect(m_algoCombo, qOverload< int >(&QComboBox::currentIndexChanged), this, &DemoWindow::updatePlot);
@@ -704,7 +705,7 @@ class DemoWindow : public QwtExampleWindow
         // wheel zoom changes the visible window - the painted point count
         // belongs to the new view
         connect(m_zoomer, &QwtPlotCanvasZoomer::zoomed, this, [this] { m_countDirty = true; });
-        connect(saveButton, &QPushButton::clicked, this, &DemoWindow::saveImage);
+        connect(saveButton, &QToolButton::clicked, this, &DemoWindow::saveImage);
 
         resize(1400, 700);
         updatePlot();
@@ -777,7 +778,7 @@ class DemoWindow : public QwtExampleWindow
                              .arg(ds.title, m_algoCombo->currentText(), m_viewCombo->currentText()));
         timedReplot();
         m_zoomer->setZoomBase(false);
-        setWindowTitle(QStringLiteral("downsample demo - %1 points drawn").arg(m_curve->dataSize()));
+        setWindowTitle(QObject::tr( "downsample demo - %1 points drawn" ).arg(m_curve->dataSize()));
     }
 
     // Number of vertices the current algorithm paints for the current view.
@@ -798,7 +799,7 @@ class DemoWindow : public QwtExampleWindow
 
     void saveImage()
     {
-        const QString path = QFileDialog::getSaveFileName(this, QStringLiteral("save plot"), QString(), QStringLiteral("PNG (*.png)"));
+        const QString path = QFileDialog::getSaveFileName(this, QObject::tr( "save plot" ), QString(), QObject::tr( "PNG (*.png)" ));
         if (!path.isEmpty())
             m_plot->grab().save(path);
     }

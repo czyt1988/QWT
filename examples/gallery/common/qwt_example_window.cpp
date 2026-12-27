@@ -4,14 +4,17 @@
  *****************************************************************************/
 
 #include "qwt_example_window.h"
+#include "qwt_example_toolbar.h"
 
 #include <QAction>
 #include <QDockWidget>
 #include <QMenu>
 #include <QMenuBar>
+#include <QShowEvent>
 #include <QSplitter>
 #include <QStatusBar>
 #include <QToolBar>
+#include <QToolButton>
 #include <QVBoxLayout>
 
 /*!
@@ -85,9 +88,18 @@ void QwtExampleWindow::addToolBar( QToolBar* toolbar )
     if ( toolbar->parent() != this )
         toolbar->setParent( this );
 
-    toolbar->setToolButtonStyle( m_toolButtonStyle );
-    if ( m_iconSize.isValid() )
+    QwtExampleUi::polishToolBar( toolbar );
+
+    if ( m_iconSize.isValid() ) {
         toolbar->setIconSize( m_iconSize );
+        const QList< QToolButton* > buttons =
+            toolbar->findChildren< QToolButton* >( QString(), Qt::FindDirectChildrenOnly );
+        for ( QToolButton* button : buttons )
+            button->setIconSize( m_iconSize );
+    }
+
+    if ( m_toolButtonStyle != Qt::ToolButtonIconOnly )
+        toolbar->setToolButtonStyle( m_toolButtonStyle );
 
     const int bodyIndex = m_layout->indexOf( m_body );
     m_layout->insertWidget( bodyIndex, toolbar );
@@ -221,6 +233,34 @@ void QwtExampleWindow::setIconSize( const QSize& size )
     const QList< QToolBar* > toolbars = findChildren< QToolBar* >( QString(), Qt::FindDirectChildrenOnly );
     for ( QToolBar* toolbar : toolbars )
         toolbar->setIconSize( size );
+}
+
+/*!
+  @brief Polish toolbars that were not added through addToolBar()
+
+  Pages with a designer UI file place their toolbar below a plain root widget,
+  so it is only discovered once the page becomes part of the window hierarchy.
+ */
+void QwtExampleWindow::polishToolBars()
+{
+    const QList< QToolBar* > toolbars = findChildren< QToolBar* >();
+    for ( QToolBar* toolbar : toolbars ) {
+        QwtExampleUi::polishToolBar( toolbar );
+
+        if ( m_iconSize.isValid() )
+            toolbar->setIconSize( m_iconSize );
+        if ( m_toolButtonStyle != Qt::ToolButtonIconOnly )
+            toolbar->setToolButtonStyle( m_toolButtonStyle );
+    }
+}
+
+/*!
+  @brief Apply the shared toolbar presentation before a page becomes visible
+ */
+void QwtExampleWindow::showEvent( QShowEvent* event )
+{
+    polishToolBars();
+    QWidget::showEvent( event );
 }
 
 /*!

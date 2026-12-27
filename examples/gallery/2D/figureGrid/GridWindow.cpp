@@ -664,10 +664,9 @@ QWidget* GridWindow::createNotesPanel()
 void GridWindow::createToolBar()
 {
     QToolBar* toolbar = addToolBar(tr("Figure"));
-    toolbar->setIconSize(QSize(20, 20));
-    toolbar->setToolButtonStyle(Qt::ToolButtonTextBesideIcon);
 
     QAction* saveAction = toolbar->addAction(QIcon(":/icons/save.svg"), tr("Save PNG..."));
+    saveAction->setToolTip(tr("Save the figure as a PNG image"));
     connect(saveAction, &QAction::triggered, this, [ this ]() {
         const QString file = QFileDialog::getSaveFileName(this, tr("Save figure"), QStringLiteral("figure_grid.png"),
                                                           tr("PNG image (*.png)"));
@@ -681,14 +680,17 @@ void GridWindow::createToolBar()
 
     toolbar->addSeparator();
     QAction* equalAction = toolbar->addAction(QIcon(":/icons/equal.svg"), tr("Equal"));
+    equalAction->setToolTip(tr("Distribute the rows and columns equally"));
     connect(equalAction, &QAction::triggered, this, [ this ]() {
         applyPreset(QStringLiteral("equal"));
     });
     QAction* focusAction = toolbar->addAction(QIcon(":/icons/focus-top.svg"), tr("Focus top"));
+    focusAction->setToolTip(tr("Give the top row more space"));
     connect(focusAction, &QAction::triggered, this, [ this ]() {
         applyPreset(QStringLiteral("focus-top"));
     });
     QAction* goldenAction = toolbar->addAction(QIcon(":/icons/golden.svg"), tr("Golden"));
+    goldenAction->setToolTip(tr("Apply golden-ratio track sizes"));
     connect(goldenAction, &QAction::triggered, this, [ this ]() {
         applyPreset(QStringLiteral("golden"));
     });
@@ -696,15 +698,18 @@ void GridWindow::createToolBar()
     toolbar->addSeparator();
     QAction* undoAction = m_undoStack->createUndoAction(this, tr("Undo"));
     undoAction->setIcon(QIcon(":/icons/undo.svg"));
+    undoAction->setToolTip(tr("Undo the last layout change"));
     undoAction->setShortcut(QKeySequence::Undo);
     toolbar->addAction(undoAction);
     QAction* redoAction = m_undoStack->createRedoAction(this, tr("Redo"));
     redoAction->setIcon(QIcon(":/icons/redo.svg"));
+    redoAction->setToolTip(tr("Redo the last undone layout change"));
     redoAction->setShortcut(QKeySequence::Redo);
     toolbar->addAction(redoAction);
 
     toolbar->addSeparator();
     QAction* logAction = toolbar->addAction(QIcon(":/icons/log.svg"), tr("Log layout"));
+    logAction->setToolTip(tr("Print the current grid layout to the console"));
     connect(logAction, &QAction::triggered, this, &GridWindow::logLayout);
 }
 
@@ -1202,31 +1207,31 @@ void GridWindow::updateNotesPanel()
 
     const QString mutedStyle = QStringLiteral("color:%1").arg(MUTED);
     QString html;
-    html += QStringLiteral("<div><b>Plain widget member</b><br/>"
+    html += QObject::tr( "<div><b>Plain widget member</b><br/>"
                            "<span style='%1'>This cell is registered with QwtFigure::addGridItem( 2, 2 ): "
-                           "any QWidget can share the tracks of the plots.</span></div>")
+                           "any QWidget can share the tracks of the plots.</span></div>" )
                 .arg(mutedStyle);
-    html += QStringLiteral("<table cellpadding='2' cellspacing='0'>");
-    html += QStringLiteral("<tr><td style='%1'>rows</td><td>%2</td></tr>")
+    html += QObject::tr( "<table cellpadding='2' cellspacing='0'>" );
+    html += QObject::tr( "<tr><td style='%1'>rows</td><td>%2</td></tr>" )
                 .arg(mutedStyle, ratiosText(m_grid->rowSizes()));
-    html += QStringLiteral("<tr><td style='%1'>columns</td><td>%2</td></tr>")
+    html += QObject::tr( "<tr><td style='%1'>columns</td><td>%2</td></tr>" )
                 .arg(mutedStyle, ratiosText(m_grid->columnSizes()));
-    html += QStringLiteral("<tr><td style='%1'>gap</td><td>%2 / %3</td></tr>")
+    html += QObject::tr( "<tr><td style='%1'>gap</td><td>%2 / %3</td></tr>" )
                 .arg(mutedStyle, QString::number(m_grid->wspace(), 'f', 3),
                      QString::number(m_grid->hspace(), 'f', 3));
-    html += QStringLiteral("<tr><td style='%1'>min track</td><td>%2 px</td></tr>")
+    html += QObject::tr( "<tr><td style='%1'>min track</td><td>%2 px</td></tr>" )
                 .arg(mutedStyle)
                 .arg(m_grid->minimumTrackPixels());
-    html += QStringLiteral("<tr><td style='%1'>dividers</td><td>%2 columns + %3 rows</td></tr>")
+    html += QObject::tr( "<tr><td style='%1'>dividers</td><td>%2 columns + %3 rows</td></tr>" )
                 .arg(mutedStyle)
                 .arg(columnDividers)
                 .arg(rowDividers);
-    html += QStringLiteral("<tr><td style='%1'>drag preview</td><td>%2</td></tr>")
+    html += QObject::tr( "<tr><td style='%1'>drag preview</td><td>%2</td></tr>" )
                 .arg(mutedStyle,
                      m_splitter && m_splitter->dragPreviewMode() == QwtFigureGridSplitter::Live
                          ? tr("live refresh")
                          : tr("boundary line"));
-    html += QStringLiteral("<tr><td style='%1'>active axes</td><td>%2</td></tr>").arg(mutedStyle, active);
+    html += QObject::tr( "<tr><td style='%1'>active axes</td><td>%2</td></tr>" ).arg(mutedStyle, active);
     html += QStringLiteral("</table>");
 
     m_notesLabel->setText(html);
@@ -1371,4 +1376,3 @@ void GridWindow::setLiveDragPreview(bool on)
 
 }
 }
-

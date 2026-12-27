@@ -30,9 +30,9 @@ BoxChart::BoxChart( QWidget* parent )
     setPalette( Qt::white );
     canvas()->setPalette( Qt::white );
 
-    setTitle( "Box Chart Example" );
-    setAxisTitle( QwtAxis::YLeft, "Value" );
-    setAxisTitle( QwtAxis::XBottom, "Sample" );
+    setTitle( QObject::tr( "Box Chart Example" ) );
+    setAxisTitle( QwtAxis::YLeft, QObject::tr( "Value" ) );
+    setAxisTitle( QwtAxis::XBottom, QObject::tr( "Sample" ) );
 
     insertLegend( new QwtLegend() );
 
@@ -43,7 +43,7 @@ BoxChart::BoxChart( QWidget* parent )
 
 void BoxChart::populate()
 {
-    m_boxChartItem1 = new QwtPlotBoxChart( "Pre-computed (Manual)" );
+    m_boxChartItem1 = new QwtPlotBoxChart( QObject::tr( "Pre-computed (Manual)" ) );
     m_boxChartItem1->attach( this );
 
     QVector< QwtBoxSample > samples1;
@@ -63,7 +63,7 @@ void BoxChart::populate()
     m_boxChartItem1->setOutlierSymbol( outlierSymbol1 );
     m_boxChartItem1->setOutlierJitter( 0.1 );
 
-    m_boxChartItem2 = new QwtPlotBoxChart( "Calculated from Raw Data" );
+    m_boxChartItem2 = new QwtPlotBoxChart( QObject::tr( "Calculated from Raw Data" ) );
     m_boxChartItem2->attach( this );
 
     QVector< QwtBoxSample > samples2;

@@ -20,6 +20,7 @@
 #include <QLabel>
 #include <QStatusBar>
 
+#include "../../common/qwt_example_toolbar.h"
 #include "qwt_plot_series_data_picker.h"
 #include "qwt_plot_panner.h"
 #include "qwt_plot_canvas_zoomer.h"
@@ -56,8 +57,8 @@ void setupPlotStyle(QwtPlot* plot, const QString& title, const QColor& color)
     grid->attach(plot);
 
     // 设置坐标轴
-    plot->setAxisTitle(QwtPlot::xBottom, "X Axis");
-    plot->setAxisTitle(QwtPlot::yLeft, "Y Axis");
+    plot->setAxisTitle(QwtPlot::xBottom, QObject::tr( "X Axis" ));
+    plot->setAxisTitle(QwtPlot::yLeft, QObject::tr( "Y Axis" ));
 
     // 设置曲线颜色
     auto itemlist = plot->itemList();
@@ -101,12 +102,12 @@ QwtPlot* MainWindow::createPlot(QWidget* par)
     // 创建宿主绘图
     QwtPlot* hostPlot = new QwtPlot(par);
     //! 设置宿主绘图坐标轴标题
-    hostPlot->setTitle("Mult Axes Plot");
-    hostPlot->setFooter("footer");
-    hostPlot->setAxisTitle(QwtPlot::xBottom, "X1 Axis Bottom");
-    hostPlot->setAxisTitle(QwtPlot::yLeft, "Y1 Axis Left");
-    hostPlot->setAxisTitle(QwtPlot::xTop, "X1 Axis Top");
-    hostPlot->setAxisTitle(QwtPlot::yRight, "Y1 Axis Right");
+    hostPlot->setTitle(QObject::tr( "Mult Axes Plot" ));
+    hostPlot->setFooter(QObject::tr( "footer" ));
+    hostPlot->setAxisTitle(QwtPlot::xBottom, QObject::tr( "X1 Axis Bottom" ));
+    hostPlot->setAxisTitle(QwtPlot::yLeft, QObject::tr( "Y1 Axis Left" ));
+    hostPlot->setAxisTitle(QwtPlot::xTop, QObject::tr( "X1 Axis Top" ));
+    hostPlot->setAxisTitle(QwtPlot::yRight, QObject::tr( "Y1 Axis Right" ));
     hostPlot->enableAxis(QwtPlot::yRight, true);
     hostPlot->enableAxis(QwtPlot::xTop, true);
 
@@ -116,14 +117,14 @@ QwtPlot* MainWindow::createPlot(QWidget* par)
     grid->attach(hostPlot);
 
     //! 给宿主绘图添加曲线
-    QwtPlotCurve* hostCurve = new QwtPlotCurve("Host Sine Wave");
+    QwtPlotCurve* hostCurve = new QwtPlotCurve(QObject::tr( "Host Sine Wave" ));
     hostCurve->setSamples(generateSampleData(100, 1.2, 0.8));
     hostCurve->setPen(QColor(31, 119, 180), 1.5);
     hostCurve->attach(hostPlot);
     hostCurve->setRenderHint(QwtPlotItem::RenderAntialiased, true);
 
     //! 给宿主绘图添加直方图 (QwtPlotHistogram) — 演示多类型 picker
-    QwtPlotHistogram* histogram = new QwtPlotHistogram("Frequency Histogram");
+    QwtPlotHistogram* histogram = new QwtPlotHistogram(QObject::tr( "Frequency Histogram" ));
     QVector< QwtIntervalSample > histData;
     for (int i = 0; i < 15; ++i) {
         double low  = i * 0.6;
@@ -138,7 +139,7 @@ QwtPlot* MainWindow::createPlot(QWidget* par)
     histogram->attach(hostPlot);
 
     //! 给宿主绘图添加向量场 (QwtPlotVectorField) — 演示多类型 picker
-    QwtPlotVectorField* vectorField = new QwtPlotVectorField("Wind Vectors");
+    QwtPlotVectorField* vectorField = new QwtPlotVectorField(QObject::tr( "Wind Vectors" ));
     QVector< QwtVectorFieldSample > vecData;
     for (int i = 0; i < 10; ++i) {
         double x  = i * 0.9 + 0.5;
@@ -162,12 +163,12 @@ QwtPlot* MainWindow::createPlot(QWidget* par)
     parasitePlot->setParasiteShareAxis(QwtAxis::XBottom);
 
     //! 宿主坐标轴的其他设置
-    parasitePlot->setAxisTitle(QwtAxis::YLeft, "Y2 Left Axis");
-    parasitePlot->setAxisTitle(QwtAxis::YRight, "Y2 Right Axis");
-    parasitePlot->setAxisTitle(QwtAxis::XTop, "X2 Top Axis");
+    parasitePlot->setAxisTitle(QwtAxis::YLeft, QObject::tr( "Y2 Left Axis" ));
+    parasitePlot->setAxisTitle(QwtAxis::YRight, QObject::tr( "Y2 Right Axis" ));
+    parasitePlot->setAxisTitle(QwtAxis::XTop, QObject::tr( "X2 Top Axis" ));
     //! 用于宿主坐标的曲线
     QColor curColor             = QColor(255, 127, 14);
-    QwtPlotCurve* parasiteCurve = new QwtPlotCurve("parasite sine Wave 1");
+    QwtPlotCurve* parasiteCurve = new QwtPlotCurve(QObject::tr( "parasite sine Wave 1" ));
     parasiteCurve->setSamples(generateSampleData(100, 2000, 2.3));
     parasiteCurve->attach(parasitePlot);
     parasiteCurve->setPen(curColor, 1.5);
@@ -187,12 +188,12 @@ QwtPlot* MainWindow::createPlot(QWidget* par)
     parasitePlot2->setParasiteShareAxis(QwtAxis::XTop);
 
     //! 宿主坐标轴的其他设置
-    parasitePlot2->setAxisTitle(QwtAxis::YLeft, "Y3 Left Axis");
-    parasitePlot2->setAxisTitle(QwtAxis::YRight, "Y3 Right Axis");
-    parasitePlot2->setAxisTitle(QwtAxis::XBottom, "X3 Bottom Axis");
+    parasitePlot2->setAxisTitle(QwtAxis::YLeft, QObject::tr( "Y3 Left Axis" ));
+    parasitePlot2->setAxisTitle(QwtAxis::YRight, QObject::tr( "Y3 Right Axis" ));
+    parasitePlot2->setAxisTitle(QwtAxis::XBottom, QObject::tr( "X3 Bottom Axis" ));
     //! 用于宿主坐标的曲线
     QColor curColor2             = QColor(192, 43, 149);
-    QwtPlotCurve* parasiteCurve2 = new QwtPlotCurve("parasite sine Wave 2");
+    QwtPlotCurve* parasiteCurve2 = new QwtPlotCurve(QObject::tr( "parasite sine Wave 2" ));
     parasiteCurve2->setSamples(generateSampleData(200, 1000, 4.3));
     parasiteCurve2->attach(parasitePlot2);
     parasiteCurve2->setPen(curColor2, 1);
@@ -236,11 +237,14 @@ QwtPlot* MainWindow::createPlot(QWidget* par)
 
 void MainWindow::createToolBar()
 {
+    QwtExampleUi::polishToolBar(ui->toolBar);
+
     // -----------------------------------------------------------------------
     // 1. Picker mode (exclusive group)
     // -----------------------------------------------------------------------
     QActionGroup* group    = new QActionGroup(this);
-    QAction* actPickYValue = ui->toolBar->addAction(QIcon(":/icons/pick-y.svg"), "Pick Y Value");
+    QAction* actPickYValue = ui->toolBar->addAction(QIcon(":/icons/pick-y.svg"), QObject::tr( "Pick Y Value" ));
+    actPickYValue->setToolTip(tr("Pick the Y value of the nearest series at the mouse position"));
     actPickYValue->setCheckable(true);
     connect(actPickYValue, &QAction::triggered, this, [ this ](bool on) {
         if (!(this->m_dataPicker->isEnabled())) {
@@ -251,7 +255,8 @@ void MainWindow::createToolBar()
         }
     });
 
-    QAction* actPickNearestPoint = ui->toolBar->addAction(QIcon(":/icons/pick-point.svg"), "Pick Nearest Point");
+    QAction* actPickNearestPoint = ui->toolBar->addAction(QIcon(":/icons/pick-point.svg"), QObject::tr( "Pick Nearest Point" ));
+    actPickNearestPoint->setToolTip(tr("Pick the nearest data point of the series"));
     actPickNearestPoint->setCheckable(true);
     connect(actPickNearestPoint, &QAction::triggered, this, [ this ](bool on) {
         if (!(this->m_dataPicker->isEnabled())) {
@@ -270,7 +275,8 @@ void MainWindow::createToolBar()
     // -----------------------------------------------------------------------
     // 2. Canvas interactions
     // -----------------------------------------------------------------------
-    QAction* actPanner = ui->toolBar->addAction(QIcon(":/icons/panner.svg"), "Panner");
+    QAction* actPanner = ui->toolBar->addAction(QIcon(":/icons/panner.svg"), QObject::tr( "Panner" ));
+    actPanner->setToolTip(tr("Drag the canvas with the middle mouse button to pan"));
     actPanner->setCheckable(true);
     connect(actPanner, &QAction::triggered, this, [ this ](bool on) {
         this->m_panner->setEnabled(on);
@@ -279,7 +285,8 @@ void MainWindow::createToolBar()
         }
     });
 
-    QAction* actZoomer = ui->toolBar->addAction(QIcon(":/icons/zoomer.svg"), "Zoomer");
+    QAction* actZoomer = ui->toolBar->addAction(QIcon(":/icons/zoomer.svg"), QObject::tr( "Zoomer" ));
+    actZoomer->setToolTip(tr("Drag a selection box on the canvas to zoom in"));
     actZoomer->setCheckable(true);
     connect(actZoomer, &QAction::triggered, this, [ this ](bool on) {
         this->m_zoomer->setEnabled(on);
@@ -291,7 +298,8 @@ void MainWindow::createToolBar()
         }
     });
 
-    QAction* actMagnifier = ui->toolBar->addAction(QIcon(":/icons/magnifier.svg"), "Magnifier");
+    QAction* actMagnifier = ui->toolBar->addAction(QIcon(":/icons/magnifier.svg"), QObject::tr( "Magnifier" ));
+    actMagnifier->setToolTip(tr("Zoom the canvas with the mouse wheel"));
     actMagnifier->setCheckable(true);
     connect(actMagnifier, &QAction::triggered, this, [ this ](bool on) {
         this->m_magnifier->setEnabled(on);
@@ -300,7 +308,8 @@ void MainWindow::createToolBar()
         }
     });
 
-    QAction* actAxisWheel = ui->toolBar->addAction(QIcon(":/icons/axis-wheel.svg"), "Axis Wheel");
+    QAction* actAxisWheel = ui->toolBar->addAction(QIcon(":/icons/axis-wheel.svg"), QObject::tr( "Axis Wheel" ));
+    actAxisWheel->setToolTip(tr("Zoom or pan the X axis with the mouse wheel"));
     actAxisWheel->setCheckable(true);
     connect(actAxisWheel, &QAction::triggered, this, [ this ](bool on) {
         this->m_axisWheel->setEnabled(on);
@@ -332,11 +341,16 @@ void MainWindow::createToolBar()
         m_titleAxisGroup->addAction(a);
         return a;
     };
-    QAction* actAxisAll    = addAxisAction("Title Axis: All", QIcon(":/icons/axis-all.svg"), QwtAxisId(-1));
-    QAction* actAxisYLeft  = addAxisAction("Title Axis: YLeft", QIcon(":/icons/axis-yleft.svg"), QwtAxis::YLeft);
-    QAction* actAxisYRight = addAxisAction("Title Axis: YRight", QIcon(":/icons/axis-yright.svg"), QwtAxis::YRight);
-    QAction* actAxisXBottom = addAxisAction("Title Axis: XBottom", QIcon(":/icons/axis-xbottom.svg"), QwtAxis::XBottom);
-    QAction* actAxisXTop   = addAxisAction("Title Axis: XTop", QIcon(":/icons/axis-xtop.svg"), QwtAxis::XTop);
+    QAction* actAxisAll    = addAxisAction(QObject::tr( "Title Axis: All" ), QIcon(":/icons/axis-all.svg"), QwtAxisId(-1));
+    actAxisAll->setToolTip(tr("Apply the title position and alignment to all axes"));
+    QAction* actAxisYLeft  = addAxisAction(QObject::tr( "Title Axis: YLeft" ), QIcon(":/icons/axis-yleft.svg"), QwtAxis::YLeft);
+    actAxisYLeft->setToolTip(tr("Apply the title position and alignment to the YLeft axis"));
+    QAction* actAxisYRight = addAxisAction(QObject::tr( "Title Axis: YRight" ), QIcon(":/icons/axis-yright.svg"), QwtAxis::YRight);
+    actAxisYRight->setToolTip(tr("Apply the title position and alignment to the YRight axis"));
+    QAction* actAxisXBottom = addAxisAction(QObject::tr( "Title Axis: XBottom" ), QIcon(":/icons/axis-xbottom.svg"), QwtAxis::XBottom);
+    actAxisXBottom->setToolTip(tr("Apply the title position and alignment to the XBottom axis"));
+    QAction* actAxisXTop   = addAxisAction(QObject::tr( "Title Axis: XTop" ), QIcon(":/icons/axis-xtop.svg"), QwtAxis::XTop);
+    actAxisXTop->setToolTip(tr("Apply the title position and alignment to the XTop axis"));
     actAxisAll->setChecked(true);
 
     ui->toolBar->addSeparator();
@@ -352,9 +366,12 @@ void MainWindow::createToolBar()
         m_titlePosGroup->addAction(a);
         return a;
     };
-    QAction* actPosCentered = addPosAction("Title Pos: Center", QIcon(":/icons/pos-centered.svg"), QwtScaleWidget::TitleCentered);
-    QAction* actPosStart    = addPosAction("Title Pos: Start", QIcon(":/icons/pos-start.svg"), QwtScaleWidget::TitleAtStart);
-    QAction* actPosEnd      = addPosAction("Title Pos: End", QIcon(":/icons/pos-end.svg"), QwtScaleWidget::TitleAtEnd);
+    QAction* actPosCentered = addPosAction(QObject::tr( "Title Pos: Center" ), QIcon(":/icons/pos-centered.svg"), QwtScaleWidget::TitleCentered);
+    actPosCentered->setToolTip(tr("Place the axis title at the center of the axis"));
+    QAction* actPosStart    = addPosAction(QObject::tr( "Title Pos: Start" ), QIcon(":/icons/pos-start.svg"), QwtScaleWidget::TitleAtStart);
+    actPosStart->setToolTip(tr("Place the axis title at the start of the axis"));
+    QAction* actPosEnd      = addPosAction(QObject::tr( "Title Pos: End" ), QIcon(":/icons/pos-end.svg"), QwtScaleWidget::TitleAtEnd);
+    actPosEnd->setToolTip(tr("Place the axis title at the end of the axis"));
     actPosEnd->setChecked(true);  // matches the initial state set in createPlot()
 
     ui->toolBar->addSeparator();
@@ -370,9 +387,12 @@ void MainWindow::createToolBar()
         m_titleAlignGroup->addAction(a);
         return a;
     };
-    QAction* actAlignLeft   = addAlignAction("Title Align: Left", QIcon(":/icons/align-left.svg"), Qt::AlignLeft);
-    QAction* actAlignCenter = addAlignAction("Title Align: Center", QIcon(":/icons/align-center.svg"), Qt::AlignHCenter);
-    QAction* actAlignRight  = addAlignAction("Title Align: Right", QIcon(":/icons/align-right.svg"), Qt::AlignRight);
+    QAction* actAlignLeft   = addAlignAction(QObject::tr( "Title Align: Left" ), QIcon(":/icons/align-left.svg"), Qt::AlignLeft);
+    actAlignLeft->setToolTip(tr("Align the axis title text to the left"));
+    QAction* actAlignCenter = addAlignAction(QObject::tr( "Title Align: Center" ), QIcon(":/icons/align-center.svg"), Qt::AlignHCenter);
+    actAlignCenter->setToolTip(tr("Center the axis title text"));
+    QAction* actAlignRight  = addAlignAction(QObject::tr( "Title Align: Right" ), QIcon(":/icons/align-right.svg"), Qt::AlignRight);
+    actAlignRight->setToolTip(tr("Align the axis title text to the right"));
     actAlignCenter->setChecked(true);
 
     ui->toolBar->addSeparator();
@@ -380,7 +400,8 @@ void MainWindow::createToolBar()
     // -----------------------------------------------------------------------
     // 4. Fixed-canvas / long-label demo
     // -----------------------------------------------------------------------
-    QAction* actFixedCanvas = ui->toolBar->addAction(QIcon(":/icons/fixed-canvas.svg"), "Fixed Canvas");
+    QAction* actFixedCanvas = ui->toolBar->addAction(QIcon(":/icons/fixed-canvas.svg"), QObject::tr( "Fixed Canvas" ));
+    actFixedCanvas->setToolTip(tr("Keep the canvas size fixed and let growing axis labels overflow"));
     actFixedCanvas->setCheckable(true);
     connect(actFixedCanvas, &QAction::triggered, this, [ this ](bool on) {
         m_plot->plotLayout()->setFixedCanvasSize(QwtAxis::YLeft, on);
@@ -393,7 +414,8 @@ void MainWindow::createToolBar()
                : tr("Fixed canvas OFF: canvas shrinks with label growth."));
     });
 
-    QAction* actLongLabels = ui->toolBar->addAction(QIcon(":/icons/long-labels.svg"), "Long Y Labels");
+    QAction* actLongLabels = ui->toolBar->addAction(QIcon(":/icons/long-labels.svg"), QObject::tr( "Long Y Labels" ));
+    actLongLabels->setToolTip(tr("Switch the YLeft labels between short and long values"));
     actLongLabels->setCheckable(true);
     connect(actLongLabels, &QAction::triggered, this, [ this ](bool on) {
         if (on)

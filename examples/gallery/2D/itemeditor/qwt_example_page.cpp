@@ -31,11 +31,11 @@ namespace
             QToolBar* toolBar = new QToolBar( this );
 
             QComboBox* modeBox = new QComboBox( toolBar );
-            modeBox->addItem( "No Mask" );
-            modeBox->addItem( "Mask" );
-            modeBox->addItem( "Alpha Mask" );
-            modeBox->addItem( "Alpha Mask/Redraw" );
-            modeBox->addItem( "Alpha Mask/Copy Mask" );
+            modeBox->addItem( QObject::tr( "No Mask" ) );
+            modeBox->addItem( QObject::tr( "Mask" ) );
+            modeBox->addItem( QObject::tr( "Alpha Mask" ) );
+            modeBox->addItem( QObject::tr( "Alpha Mask/Redraw" ) );
+            modeBox->addItem( QObject::tr( "Alpha Mask/Copy Mask" ) );
             modeBox->setCurrentIndex( 1 );
             modeBox->setSizePolicy( QSizePolicy::Fixed, QSizePolicy::Fixed );
 
@@ -43,10 +43,9 @@ namespace
                 plot, SLOT(setMode(int)) );
 
             QToolButton* btnExport = new QToolButton( toolBar );
-            btnExport->setText( "Export" );
+            btnExport->setText( QObject::tr( "Export" ) );
             btnExport->setIcon( QIcon( ":/icons/export.svg" ) );
-            btnExport->setIconSize( QSize( 20, 20 ) );
-            btnExport->setToolButtonStyle( Qt::ToolButtonTextUnderIcon );
+            btnExport->setToolTip( QObject::tr( "Export the plot as an image" ) );
             connect( btnExport, SIGNAL(clicked()), plot, SLOT(exportPlot()) );
 
             toolBar->addWidget( modeBox );

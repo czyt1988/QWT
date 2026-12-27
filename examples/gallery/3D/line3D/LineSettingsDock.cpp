@@ -57,7 +57,7 @@ static void styleColorButton(QPushButton* btn, const QColor& color)
 // ---------------------------------------------------------------------------
 
 LineSettingsDock::LineSettingsDock(QWidget* parent)
-    : QDockWidget(QStringLiteral("Line Settings"), parent)
+    : QDockWidget(QObject::tr( "Line Settings" ), parent)
 {
     setAllowedAreas(Qt::LeftDockWidgetArea | Qt::RightDockWidgetArea);
     setFeatures(QDockWidget::DockWidgetMovable | QDockWidget::DockWidgetFloatable);
@@ -285,28 +285,28 @@ QWidget* LineSettingsDock::createContentWidget()
 
     // --- Data group ---
     {
-        auto* group = new QGroupBox(QStringLiteral("Data"));
+        auto* group = new QGroupBox(QObject::tr( "Data" ));
         auto* form = new QFormLayout(group);
 
         m_sampleCountSpin = new QSpinBox;
         m_sampleCountSpin->setRange(10, 500);
         m_sampleCountSpin->setValue(240);
-        form->addRow(QStringLiteral("Sample Count:"), m_sampleCountSpin);
+        form->addRow(QObject::tr( "Sample Count:" ), m_sampleCountSpin);
 
         m_curveTypeCombo = new QComboBox;
-        m_curveTypeCombo->addItem(QStringLiteral("Helix"), 0);
-        m_curveTypeCombo->addItem(QStringLiteral("Spiral"), 1);
-        m_curveTypeCombo->addItem(QStringLiteral("Lissajous"), 2);
-        form->addRow(QStringLiteral("Curve Type:"), m_curveTypeCombo);
+        m_curveTypeCombo->addItem(QObject::tr( "Helix" ), 0);
+        m_curveTypeCombo->addItem(QObject::tr( "Spiral" ), 1);
+        m_curveTypeCombo->addItem(QObject::tr( "Lissajous" ), 2);
+        form->addRow(QObject::tr( "Curve Type:" ), m_curveTypeCombo);
 
         m_helixTurnsSpin = new QDoubleSpinBox;
         m_helixTurnsSpin->setRange(1.0, 10.0);
         m_helixTurnsSpin->setSingleStep(0.5);
         m_helixTurnsSpin->setValue(4.0);
-        m_helixTurnsSpin->setToolTip(QStringLiteral("Number of turns (controls t range)"));
-        form->addRow(QStringLiteral("Turns:"), m_helixTurnsSpin);
+        m_helixTurnsSpin->setToolTip(QObject::tr( "Number of turns (controls t range)" ));
+        form->addRow(QObject::tr( "Turns:" ), m_helixTurnsSpin);
 
-        m_regenerateBtn = new QPushButton(QStringLiteral("Regenerate"));
+        m_regenerateBtn = new QPushButton(QObject::tr( "Regenerate" ));
         connect(m_regenerateBtn, &QPushButton::clicked, this, &LineSettingsDock::onRegenerateData);
         auto* regenLayout = new QHBoxLayout;
         regenLayout->addStretch();
@@ -318,50 +318,50 @@ QWidget* LineSettingsDock::createContentWidget()
 
     // --- Style group ---
     {
-        auto* group = new QGroupBox(QStringLiteral("Style"));
+        auto* group = new QGroupBox(QObject::tr( "Style" ));
         auto* form = new QFormLayout(group);
 
         m_lineStyleCombo = new QComboBox;
-        m_lineStyleCombo->addItem(QStringLiteral("Lines"), int(Qwt3DLine::Lines));
-        m_lineStyleCombo->addItem(QStringLiteral("Tube"), int(Qwt3DLine::Tube));
-        m_lineStyleCombo->addItem(QStringLiteral("Dots"), int(Qwt3DLine::Dots));
+        m_lineStyleCombo->addItem(QObject::tr( "Lines" ), int(Qwt3DLine::Lines));
+        m_lineStyleCombo->addItem(QObject::tr( "Tube" ), int(Qwt3DLine::Tube));
+        m_lineStyleCombo->addItem(QObject::tr( "Dots" ), int(Qwt3DLine::Dots));
         m_lineStyleCombo->setCurrentIndex(0);
         connect(m_lineStyleCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
                 this, &LineSettingsDock::onLineStyleChanged);
-        form->addRow(QStringLiteral("Line Style:"), m_lineStyleCombo);
+        form->addRow(QObject::tr( "Line Style:" ), m_lineStyleCombo);
 
         layout->addWidget(group);
     }
 
     // --- Geometry group ---
     {
-        auto* group = new QGroupBox(QStringLiteral("Geometry"));
+        auto* group = new QGroupBox(QObject::tr( "Geometry" ));
         auto* form = new QFormLayout(group);
 
         m_lineWidthSpin = new QDoubleSpinBox;
         m_lineWidthSpin->setRange(0.5, 5.0);
         m_lineWidthSpin->setSingleStep(0.1);
         m_lineWidthSpin->setValue(1.0);
-        m_lineWidthSpin->setToolTip(QStringLiteral("Line width (Lines style only; >1 not guaranteed in Core)"));
+        m_lineWidthSpin->setToolTip(QObject::tr( "Line width (Lines style only; >1 not guaranteed in Core)" ));
         connect(m_lineWidthSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
                 this, &LineSettingsDock::onLineWidth);
-        form->addRow(QStringLiteral("Line Width:"), m_lineWidthSpin);
+        form->addRow(QObject::tr( "Line Width:" ), m_lineWidthSpin);
 
         m_tubeRadiusSpin = new QDoubleSpinBox;
         m_tubeRadiusSpin->setRange(0.0, 0.5);
         m_tubeRadiusSpin->setSingleStep(0.01);
         m_tubeRadiusSpin->setValue(0.05);
-        m_tubeRadiusSpin->setToolTip(QStringLiteral("0 means auto (0.5% of hull diagonal)"));
+        m_tubeRadiusSpin->setToolTip(QObject::tr( "0 means auto (0.5% of hull diagonal)" ));
         connect(m_tubeRadiusSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
                 this, &LineSettingsDock::onTubeRadius);
-        form->addRow(QStringLiteral("Tube Radius (0=auto):"), m_tubeRadiusSpin);
+        form->addRow(QObject::tr( "Tube Radius (0=auto):" ), m_tubeRadiusSpin);
 
         m_tubeSegmentsSpin = new QSpinBox;
         m_tubeSegmentsSpin->setRange(3, 32);
         m_tubeSegmentsSpin->setValue(10);
         connect(m_tubeSegmentsSpin, QOverload<int>::of(&QSpinBox::valueChanged),
                 this, &LineSettingsDock::onTubeSegments);
-        form->addRow(QStringLiteral("Tube Segments:"), m_tubeSegmentsSpin);
+        form->addRow(QObject::tr( "Tube Segments:" ), m_tubeSegmentsSpin);
 
         m_pointSizeSpin = new QDoubleSpinBox;
         m_pointSizeSpin->setRange(1.0, 30.0);
@@ -369,42 +369,42 @@ QWidget* LineSettingsDock::createContentWidget()
         m_pointSizeSpin->setValue(10.0);
         connect(m_pointSizeSpin, QOverload<double>::of(&QDoubleSpinBox::valueChanged),
                 this, &LineSettingsDock::onPointSize);
-        form->addRow(QStringLiteral("Point Size:"), m_pointSizeSpin);
+        form->addRow(QObject::tr( "Point Size:" ), m_pointSizeSpin);
 
-        m_pointVisibleCheck = new QCheckBox(QStringLiteral("Draw markers on top of line/tube"));
+        m_pointVisibleCheck = new QCheckBox(QObject::tr( "Draw markers on top of line/tube" ));
         connect(m_pointVisibleCheck, &QCheckBox::toggled, this, &LineSettingsDock::onPointVisible);
         form->addRow(QString(), m_pointVisibleCheck);
 
         m_pointShapeCombo = new QComboBox;
-        m_pointShapeCombo->addItem(QStringLiteral("Dot (GL_POINTS)"), int(Qwt3DLine::Dot));
-        m_pointShapeCombo->addItem(QStringLiteral("Cube"), int(Qwt3DLine::Cube));
-        m_pointShapeCombo->addItem(QStringLiteral("Tetrahedron"), int(Qwt3DLine::Tetrahedron));
-        m_pointShapeCombo->addItem(QStringLiteral("Octahedron"), int(Qwt3DLine::Octahedron));
-        m_pointShapeCombo->addItem(QStringLiteral("Sphere"), int(Qwt3DLine::Sphere));
+        m_pointShapeCombo->addItem(QObject::tr( "Dot (GL_POINTS)" ), int(Qwt3DLine::Dot));
+        m_pointShapeCombo->addItem(QObject::tr( "Cube" ), int(Qwt3DLine::Cube));
+        m_pointShapeCombo->addItem(QObject::tr( "Tetrahedron" ), int(Qwt3DLine::Tetrahedron));
+        m_pointShapeCombo->addItem(QObject::tr( "Octahedron" ), int(Qwt3DLine::Octahedron));
+        m_pointShapeCombo->addItem(QObject::tr( "Sphere" ), int(Qwt3DLine::Sphere));
         connect(m_pointShapeCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
                 this, &LineSettingsDock::onPointShapeChanged);
-        form->addRow(QStringLiteral("Marker Shape:"), m_pointShapeCombo);
+        form->addRow(QObject::tr( "Marker Shape:" ), m_pointShapeCombo);
 
         layout->addWidget(group);
     }
 
     // --- Color group ---
     {
-        auto* group = new QGroupBox(QStringLiteral("Color"));
+        auto* group = new QGroupBox(QObject::tr( "Color" ));
         auto* form = new QFormLayout(group);
 
         m_colorPresetCombo = new QComboBox;
         m_colorPresetCombo->addItems(QwtColorMapPreset::availablePresets());
-        m_colorPresetCombo->setCurrentText(QStringLiteral("plasma"));
+        m_colorPresetCombo->setCurrentText(QObject::tr( "plasma" ));
         connect(m_colorPresetCombo, QOverload<int>::of(&QComboBox::currentIndexChanged),
                 this, &LineSettingsDock::onColorPresetChanged);
-        form->addRow(QStringLiteral("Preset:"), m_colorPresetCombo);
+        form->addRow(QObject::tr( "Preset:" ), m_colorPresetCombo);
 
         m_colorAlphaSlider = new QSlider(Qt::Horizontal);
         m_colorAlphaSlider->setRange(0, 255);
         m_colorAlphaSlider->setValue(255);
         connect(m_colorAlphaSlider, &QSlider::valueChanged, this, &LineSettingsDock::onColorAlpha);
-        form->addRow(QStringLiteral("Alpha:"), m_colorAlphaSlider);
+        form->addRow(QObject::tr( "Alpha:" ), m_colorAlphaSlider);
 
         layout->addWidget(group);
     }

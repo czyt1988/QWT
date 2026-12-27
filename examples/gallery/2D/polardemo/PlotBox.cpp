@@ -49,7 +49,7 @@ void PlotBox::printDocument()
         printer.setDocName(docName);
     }
 
-    printer.setCreator("polar plot demo example");
+    printer.setCreator(QObject::tr( "polar plot demo example" ));
 #if QT_VERSION >= 0x050300
     printer.setPageOrientation(QPageLayout::Landscape);
 #else

@@ -100,7 +100,7 @@ Plot::Plot(QWidget* parent) : QwtPlot(parent)
     setPalette(QPalette(QColor(165, 193, 228)));
     updateGradient();
 
-    setTitle("A Simple QwtPlot Demonstration");
+    setTitle(QObject::tr( "A Simple QwtPlot Demonstration" ));
     insertLegend(new QwtLegend(), QwtPlot::RightLegend);
 
     // axes
@@ -172,7 +172,7 @@ void Plot::populate()
     const double x = 7.7;
 
     // an arrow at a specific position
-    QwtPlotMarker* mPos = new QwtPlotMarker("Marker");
+    QwtPlotMarker* mPos = new QwtPlotMarker(QObject::tr( "Marker" ));
     mPos->setRenderHint(QwtPlotItem::RenderAntialiased, true);
     mPos->setItemAttribute(QwtPlotItem::Legend, true);
     mPos->setSymbol(new ArrowSymbol());
@@ -183,7 +183,7 @@ void Plot::populate()
 
     // Insert QwtPlotArrowMarker examples
     // Example 1: Simple arrow with explicit start and end points
-    QwtPlotArrowMarker* arrow1 = new QwtPlotArrowMarker("Arrow 1");
+    QwtPlotArrowMarker* arrow1 = new QwtPlotArrowMarker(QObject::tr( "Arrow 1" ));
     arrow1->setRenderHint(QwtPlotItem::RenderAntialiased, true);
     arrow1->setItemAttribute(QwtPlotItem::Legend, true);
     arrow1->setPoints(QPointF(1.0, 0.5), QPointF(3.0, 0.8));
@@ -197,7 +197,7 @@ void Plot::populate()
     arrow1->attach(this);
 
     // Example 2: Arrow using length and angle
-    QwtPlotArrowMarker* arrow2 = new QwtPlotArrowMarker("Arrow 2");
+    QwtPlotArrowMarker* arrow2 = new QwtPlotArrowMarker(QObject::tr( "Arrow 2" ));
     arrow2->setRenderHint(QwtPlotItem::RenderAntialiased, true);
     arrow2->setItemAttribute(QwtPlotItem::Legend, true);
     arrow2->setStartPoint(QPointF(5.0, -0.5));
@@ -212,7 +212,7 @@ void Plot::populate()
     arrow2->attach(this);
 
     // Example 3: Arrow with custom endpoint styles
-    QwtPlotArrowMarker* arrow3 = new QwtPlotArrowMarker("Arrow 3");
+    QwtPlotArrowMarker* arrow3 = new QwtPlotArrowMarker(QObject::tr( "Arrow 3" ));
     arrow3->setRenderHint(QwtPlotItem::RenderAntialiased, true);
     arrow3->setItemAttribute(QwtPlotItem::Legend, true);
     arrow3->setPoints(QPointF(6.0, 0.0), QPointF(8.0, -0.7));
@@ -240,7 +240,7 @@ void Plot::populate()
     arrow3->attach(this);
 
     // Example 4: Vertical arrow with triangle endpoints
-    QwtPlotArrowMarker* arrow4 = new QwtPlotArrowMarker("Arrow 4");
+    QwtPlotArrowMarker* arrow4 = new QwtPlotArrowMarker(QObject::tr( "Arrow 4" ));
     arrow4->setRenderHint(QwtPlotItem::RenderAntialiased, true);
     arrow4->setItemAttribute(QwtPlotItem::Legend, true);
     arrow4->setPoints(QPointF(9.0, 0.8), QPointF(9.0, 0.2));

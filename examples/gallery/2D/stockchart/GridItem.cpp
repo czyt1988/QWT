@@ -5,6 +5,7 @@
 
 #include "GridItem.h"
 
+#include <QObject>
 #include <QwtScaleMap>
 #include <QwtPainter>
 
@@ -17,7 +18,7 @@ namespace Stockchart
 {
 
 GridItem::GridItem()
-    : QwtPlotItem( "Grid" )
+    : QwtPlotItem( QObject::tr( "Grid" ) )
     , m_orientations( Qt::Horizontal | Qt::Vertical )
     , m_gridAttributes( AutoUpdate | FillCanvas )
     , m_isXMinEnabled( false )
@@ -292,4 +293,3 @@ QBrush GridItem::brush( int row, int column, const QRectF& ) const
 
 }
 }
-

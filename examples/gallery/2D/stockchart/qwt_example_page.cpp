@@ -29,16 +29,15 @@ namespace
             setCentralWidget( plot );
 
             QComboBox* typeBox = new QComboBox();
-            typeBox->addItem( "Bars" );
-            typeBox->addItem( "CandleSticks" );
+            typeBox->addItem( QObject::tr( "Bars" ) );
+            typeBox->addItem( QObject::tr( "CandleSticks" ) );
             typeBox->setCurrentIndex( 1 );
             typeBox->setSizePolicy( QSizePolicy::Fixed, QSizePolicy::Fixed );
 
             QToolButton* btnExport = new QToolButton();
-            btnExport->setText( "Export" );
+            btnExport->setText( QObject::tr( "Export" ) );
             btnExport->setIcon( QIcon( ":/icons/export.svg" ) );
-            btnExport->setIconSize( QSize( 20, 20 ) );
-            btnExport->setToolButtonStyle( Qt::ToolButtonTextUnderIcon );
+            btnExport->setToolTip( QObject::tr( "Export the stock chart as an image" ) );
             connect( btnExport, SIGNAL(clicked()), plot, SLOT(exportPlot()) );
 
             QToolBar* toolBar = new QToolBar();

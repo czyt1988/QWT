@@ -19,7 +19,7 @@ namespace Simpleplot
 QWidget* createPage( QWidget* parent )
 {
     QwtPlot* plot = new QwtPlot( parent );
-    plot->setTitle( "Plot Demo" );
+    plot->setTitle( QObject::tr( "Plot Demo" ) );
     plot->setCanvasBackground( Qt::white );
     plot->setAxisScale( QwtAxis::YLeft, 0.0, 10.0 );
     plot->insertLegend( new QwtLegend() );
@@ -28,7 +28,7 @@ QWidget* createPage( QWidget* parent )
     grid->attach( plot );
 
     QwtPlotCurve* curve = new QwtPlotCurve();
-    curve->setTitle( "Some Points" );
+    curve->setTitle( QObject::tr( "Some Points" ) );
     curve->setPen( QColor("#1f77b4"), 2.5 ),
     curve->setRenderHint( QwtPlotItem::RenderAntialiased, true );
 

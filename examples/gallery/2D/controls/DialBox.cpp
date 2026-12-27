@@ -47,7 +47,7 @@ QwtDial* DialBox::createDial( int type ) const
     QwtDial* dial = new QwtDial();
     dial->setTracking( true );
     dial->setFocusPolicy( Qt::StrongFocus );
-    dial->setObjectName( QString( "Dial %1" ).arg( type + 1 ) );
+    dial->setObjectName( QObject::tr( "Dial %1" ).arg( type + 1 ) );
 
     QColor needleColor( Qt::red );
 

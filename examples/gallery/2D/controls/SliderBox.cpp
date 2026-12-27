@@ -176,7 +176,7 @@ QwtSlider* SliderBox::createSlider( int sliderType ) const
 
     if ( slider )
     {
-        QString name( "Slider %1" );
+        QString name( QObject::tr( "Slider %1" ) );
         slider->setObjectName( name.arg( sliderType ) );
     }
 

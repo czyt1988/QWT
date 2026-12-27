@@ -128,7 +128,7 @@ Plot::Plot(QWidget* parent) : QwtPlot(parent), m_paintedPoints(0), m_interval(0.
 
     plotLayout()->setAlignCanvasToScales(true);
 
-    setAxisTitle(QwtAxis::XBottom, "Time [s]");
+    setAxisTitle(QwtAxis::XBottom, QObject::tr( "Time [s]" ));
     setAxisScale(QwtAxis::XBottom, m_interval.minValue(), m_interval.maxValue());
     setAxisScale(QwtAxis::YLeft, -200.0, 200.0);
 

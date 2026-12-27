@@ -110,7 +110,7 @@ public:
 
 Plot::Plot(QWidget* parent) : QwtPlot(parent)
 {
-    setTitle("Trading Chart");
+    setTitle(QObject::tr( "Trading Chart" ));
 
     QwtDateScaleDraw* scaleDraw     = new DateScaleDraw(Qt::UTC);
     QwtDateScaleEngine* scaleEngine = new QwtDateScaleEngine(Qt::UTC);
@@ -121,7 +121,7 @@ Plot::Plot(QWidget* parent) : QwtPlot(parent)
     setAxisLabelRotation(QwtAxis::XBottom, -50.0);
     setAxisLabelAlignment(QwtAxis::XBottom, Qt::AlignLeft | Qt::AlignBottom);
 
-    setAxisTitle(QwtAxis::YLeft, QString("Price [EUR]"));
+    setAxisTitle(QwtAxis::YLeft, QObject::tr( "Price [EUR]" ));
 
 #if 0
     QwtLegend* legend = new QwtLegend;
@@ -191,7 +191,7 @@ void Plot::populate()
     for (int i = 0; i < 2; i++) {
         QwtPlotMarker* marker = new QwtPlotMarker();
 
-        marker->setTitle(QString("Event %1").arg(i + 1));
+        marker->setTitle(QObject::tr( "Event %1" ).arg(i + 1));
         marker->setLineStyle(QwtPlotMarker::VLine);
         marker->setLinePen(colors[ i % numColors ], 0, Qt::DashLine);
         marker->setVisible(false);
@@ -212,13 +212,13 @@ void Plot::populate()
 
     // to show how QwtPlotZoneItem works
 
-    ZoneItem* zone1 = new ZoneItem("Zone 1");
+    ZoneItem* zone1 = new ZoneItem(QObject::tr( "Zone 1" ));
     zone1->setColor(Qt::darkBlue);
     zone1->setInterval(QDate(2010, 3, 10), QDate(2010, 3, 27));
     zone1->setVisible(false);
     zone1->attach(this);
 
-    ZoneItem* zone2 = new ZoneItem("Zone 2");
+    ZoneItem* zone2 = new ZoneItem(QObject::tr( "Zone 2" ));
     zone2->setColor(Qt::darkMagenta);
     zone2->setInterval(QDate(2010, 8, 1), QDate(2010, 8, 24));
     zone2->setVisible(false);
