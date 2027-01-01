@@ -13,6 +13,7 @@ set(CMAKE_AUTORCC ON)
 
 # Add test subdirectories
 add_subdirectory(axis_corner_test)
+add_subdirectory(polyline_splitting_test)
 add_subdirectory(box_statistics_test)
 add_subdirectory(downsampling_test)
 add_subdirectory(simd_test)
