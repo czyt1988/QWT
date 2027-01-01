@@ -92,7 +92,62 @@ public:
         ClipPolygons = 0x01,
 
         /// Check if a symbol is on the plot canvas before painting it
-        ClipSymbol = 0x02
+        ClipSymbol = 0x02,
+
+        /**
+         * @brief Draw the tube as pixel-aligned fill and border lines
+         * @details Opt-in alternative to the polygon based Tube rendering for large
+         *          data sets. Instead of building a polygon with 2 * sampleCount
+         *          points, samples are aggregated into buckets of one paint device
+         *          pixel along the value axis (x for Qt::Vertical, y for
+         *          Qt::Horizontal). Each covered device pixel emits at most one fill
+         *          line spanning the bucket envelope; border lines consist of the
+         *          per-bucket boundary envelopes plus connectors between adjacent
+         *          buckets. Empty device pixel positions between samples (columns for
+         *          Qt::Vertical, rows for Qt::Horizontal) are filled by linear
+         *          interpolation of the lower and upper boundaries.
+         *
+         *          The line renderer is used only when all of the following hold.
+         *          Any failed condition falls back to the complete regular polygon
+         *          path, so the result is never partially drawn:
+         *          - the attribute is explicitly enabled,
+         *          - QwtPainter::roundingAlignment(painter) is true,
+         *          - painter->deviceTransform() is a uniform positive scale plus
+         *            translation that matches the device pixel ratio (no
+         *            rotation, shear or view/window scaling),
+         *          - brush() is Qt::SolidPattern or Qt::NoBrush,
+         *          - at least two samples are selected by from..to, all finite,
+         *            with monotonic value coordinates and mapped coordinates inside
+         *            the supported numeric range.
+         *
+         *          Bucketing and rounding happen in device pixels obtained from
+         *          painter->deviceTransform(); the resulting lines are transformed
+         *          back to logical coordinates and emitted through the QwtPainter
+         *          line helpers. The fill uses brush().color() including its alpha
+         *          and temporarily disables antialiasing. The border uses pen() with
+         *          its current width, color, style and the painter's current
+         *          antialiasing setting. Fill lines are clipped to the canvas device
+         *          pixel range; border lines are clipped to the canvas expanded by
+         *          the effective pen width.
+         *
+         *          Visual differences to the polygon path are expected at joins,
+         *          at pixel rounding of interval boundaries and for semi-transparent
+         *          fills: overlapping or dense samples are coalesced into one line
+         *          per device pixel, so a fill pixel is never blended twice, while
+         *          fill and border joins are emitted as separate line segments.
+         *          For flat-capped border pens wider than one pixel the emitted
+         *          segments locally use square caps so joints stay closed (the
+         *          caller's pen object is not modified). Non-solid border pens
+         *          restart their dash pattern per segment.
+         *
+         *          Output bound: let P be the number of device pixels covered by the
+         *          canvas along the value axis. At most P fill lines and 4 * P + 2
+         *          border lines are emitted, i.e. at most 5 * P + 2 <= 5 * (P + 1)
+         *          lines in total, independent of the number of samples.
+         *
+         * @sa setPaintAttribute(), testPaintAttribute()
+         */
+        TubeAsLines = 0x10
     };
 
     Q_DECLARE_FLAGS(PaintAttributes, PaintAttribute)
