@@ -15,11 +15,11 @@ Qt 生态里能画图的库不多，主流的有 `QCustomPlot`、`Qwt`、`Qt Cha
 | 库 | 协议 | 优势 | 劣势 |
 |---|---|---|---|
 | **QCustomPlot** | GPL | 接口简单，使用广泛 | GPL 要求开源，商业项目不便使用 |
-| **Qwt** | LGPL | 渲染速度快，架构清晰 | 原作者停止维护，部署较麻烦 |
+| **Qwt** | LGPL | 渲染速度快，架构清晰 | 经典 Qwt 6 风格，部署配置较繁琐 |
 | **Qt Charts** | GPL | Qt 官方模块 | 渲染性能较低，GPL 协议 |
 | **KDChart** | MIT (3.0+) | 商业友好 | 渲染效果一般 |
 
-本项目基于 Qwt 6.2.0 维护，保留原有架构，并加入 CMake 支持、Qt 6 兼容、全量与分模块的合并源文件、3D 绘图和大数据量渲染等改进与修复。
+本项目是基于 Uwe Rathmann 的 Qwt 6.2.0 的独立分叉（上游：<https://sourceforge.net/projects/qwt/>，git 仓库：<https://github.com/uwerat/qwt>），与上游 Qwt 项目没有隶属或背书关系。Qwt 7 保留原有架构，并加入 CMake 支持、Qt 6 兼容、全量与分模块的合并源文件、3D 绘图和大数据量渲染等改进与修复。
 
 ## Qwt 7.0 新特性
 
