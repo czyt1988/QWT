@@ -1,4 +1,4 @@
-## Unreleased
+## tag:v7.9.0 (2027-01-02)
 
 ### New Features
 
@@ -24,6 +24,26 @@
 - **`QwtPlotOpenGLCanvas` no longer forces 4× MSAA by default**
     - The default constructor now keeps the format of `QSurfaceFormat::defaultFormat()` (including its sample count) instead of overriding it with `setSamples(4)`. The existing `QwtPlotOpenGLCanvas(const QSurfaceFormat&, QwtPlot*)` constructor is unchanged, and a new `QwtPlotOpenGLCanvas(int samples, QwtPlot* = nullptr)` overload lets applications choose a sample count directly. The actual sample count of the internal backing-store FBO is captured on the first resize and only applied when positive.
     - New `tests/opengl_canvas_samples_test` covers default-format inheritance (0/2/4 samples), the explicit format and sample-count constructors (including overload resolution), and verifies the actual FBO sample count when an OpenGL context is available; headless runs skip the GL checks.
+
+### Build
+
+- **Amalgamated sources regenerated for the Qwt 6.3 integration and v7.9.0**
+    - `src-amalgamate/modules/` and the full `src-amalgamate/QwtPlot.h/.cpp` files were regenerated with `tools/Amalgamate.sh` so that they include the selectively merged Qwt 6.3 changes and report version 7.9.0.
+
+### Documentation
+
+- **README and documentation now correctly describe upstream Qwt as actively maintained**
+    - The English and Chinese READMEs and the introduction pages previously stated that upstream Qwt was no longer maintained and that Qwt 7 continued the final official release. After discovering that upstream Qwt had been updated to 6.3 and its git repository moved to GitHub, these statements were corrected: Qwt is still developed by Uwe Rathmann, and the upstream SourceForge, documentation and GitHub links are now provided.
+    - The project is now described as an independent community fork of Qwt 6.2.0 that is not affiliated with, sponsored by, or endorsed by the Qwt project or its author. Upstream copyright notices and the Qwt License 1.0 remain preserved.
+    - The library comparison and introduction pages no longer list "upstream maintenance stopped" as a limitation of Qwt; they describe its classic Qwt 6 style, heavier integration and fewer high-level helpers than Qwt 7 instead.
+
+- **Selected changes from upstream Qwt 6.3.0 were merged**
+    - This release merges selected upstream Qwt 6.3.0 changes: the monotonic curve query API (`adjacentPoint()` / `interpolatedValueAt()`), the `TubeAsLines` renderer for `QwtPlotIntervalCurve`, `QwtSeriesData::firstSample()` / `lastSample()`, unconditional raster polyline splitting when `QwtPainter::polylineSplitting()` is enabled, and the `QwtPlotOpenGLCanvas` sample-count handling. See New Features and Bug Fixes above for details.
+    - This is a selective merge, not a full upgrade: Qwt 7 keeps its existing Qwt 6.2-based architecture, and other upstream 6.3 changes that do not fit the Qwt 7 code base were intentionally left out.
+
+- **Upstream consultation and follow-up plans**
+    - I have contacted the upstream author through [uwerat/qwt#30](https://github.com/uwerat/qwt/issues/30) to explain the fork's history, correct the earlier README mistake and ask for guidance on naming, attribution and cooperation. The issue is still open and no reply has been received from the upstream author at the time of this release.
+    - Future adjustments to Qwt 7's naming, attribution and relationship with upstream will follow the upstream author's wishes. This release is primarily an information update: it corrects the project's public description and lets users know that communication with the upstream author is under way.
 
 ## tag:v7.8.0 (2027-01-01)
 

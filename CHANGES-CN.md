@@ -1,4 +1,4 @@
-## Unreleased
+## tag:v7.9.0 (2027-01-02)
 
 ### 新功能
 
@@ -24,6 +24,26 @@
 - **`QwtPlotOpenGLCanvas` 默认不再强制 4× MSAA**
     - 默认构造现在沿用 `QSurfaceFormat::defaultFormat()` 的格式（含采样数），不再用 `setSamples(4)` 覆盖。原有 `QwtPlotOpenGLCanvas(const QSurfaceFormat&, QwtPlot*)` 构造保持不变，并新增 `QwtPlotOpenGLCanvas(int samples, QwtPlot* = nullptr)` 重载以便直接指定采样数。内部 BackingStore FBO 的实际采样数在首次 resize 时捕获，且仅在大于 0 时应用。
     - 新增 `tests/opengl_canvas_samples_test`：覆盖默认格式继承（0/2/4 采样）、显式格式与采样数构造（含重载解析），并在有 OpenGL 上下文时验证真实 FBO 采样数；无 GL 环境会跳过相关检查。
+
+### 构建
+
+- **为 Qwt 6.3 合并内容与 v7.9.0 重新生成合成文件**
+    - 使用 `tools/Amalgamate.sh` 重新生成了 `src-amalgamate/modules/` 下的六个模块文件以及全量 `src-amalgamate/QwtPlot.h/.cpp`，合成文件现已包含选择性合并的 Qwt 6.3 改动，版本号为 7.9.0。
+
+### 文档
+
+- **README 与文档现已正确说明上游 Qwt 仍在维护**
+    - 中英文 README 与介绍页此前称上游 Qwt 已停止维护、Qwt 7 是最终官方版本的延续。在发现上游 Qwt 已更新到 6.3、git 仓库已迁移到 GitHub 后，这些说法已更正为：Qwt 仍由 Uwe Rathmann 持续开发，并补充了上游 SourceForge、文档与 GitHub 链接。
+    - 项目现明确说明自己是基于 Qwt 6.2.0 的独立社区分叉，与 Qwt 项目及其作者没有隶属、赞助或背书关系；上游版权声明与 Qwt License 1.0 继续保留。
+    - 库对比表与介绍页不再把“上游停止维护”列为 Qwt 的短板，而是说明其经典 Qwt 6 风格、集成门槛较高，以及高层辅助接口少于 Qwt 7。
+
+- **选择性合并了上游 Qwt 6.3.0 的部分改动**
+    - 本次发布合并了上游 Qwt 6.3.0 的以下改动：单调曲线查询接口（`adjacentPoint()` / `interpolatedValueAt()`）、`QwtPlotIntervalCurve` 的 `TubeAsLines` 渲染、`QwtSeriesData::firstSample()` / `lastSample()`、开启 `QwtPainter::polylineSplitting()` 后光栅折线一律切分，以及 `QwtPlotOpenGLCanvas` 的采样数处理。详情见上方“新功能”与“Bug 修复”。
+    - 这是选择性合并而非完整升级：Qwt 7 保留原有基于 Qwt 6.2 的架构，其他不适合 Qwt 7 代码基础的上游 6.3 改动未纳入合并。
+
+- **与上游作者的沟通及后续规划**
+    - 我已通过 [uwerat/qwt#30](https://github.com/uwerat/qwt/issues/30) 联系上游作者，说明分叉的来龙去脉、更正此前 README 中的错误，并请教命名、署名与合作方面的意见。截至本次发布，该 issue 仍处于开启状态，尚未收到上游作者的回复。
+    - 后续 Qwt 7 在命名、署名以及与上游关系上的调整，都将按照上游作者的意见进行。本次发布主要是一次信息更新：修正项目的公开描述，并告知用户正在与上游原作者沟通。
 
 ## tag:v7.8.0 (2027-01-01)
 
