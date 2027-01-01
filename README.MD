@@ -4,7 +4,7 @@
 <p><a href="https://github.com/czyt1988/QWT/releases/latest"><img src="https://img.shields.io/github/v/release/czyt1988/QWT?style=flat-square&amp;label=release&amp;color=2563eb" alt="Latest release"></a> <a href="https://github.com/czyt1988/QWT/actions/workflows/page.yml"><img src="https://img.shields.io/github/actions/workflow/status/czyt1988/QWT/page.yml?style=flat-square&amp;label=docs" alt="Documentation build"></a> <a href="./COPYING"><img src="https://img.shields.io/badge/license-Qwt%201.0%20%2F%20LGPL-3b82f6?style=flat-square" alt="Qwt License 1.0 (LGPL)"></a> <a href="https://github.com/czyt1988/QWT/stargazers"><img src="https://img.shields.io/github/stars/czyt1988/QWT?style=flat-square&amp;label=stars&amp;color=2563eb" alt="GitHub stars"></a></p>
 <p><a href="https://doc.qt.io/"><img src="https://img.shields.io/badge/Qt-5.12%2B%20%7C%206-41CD52?style=flat-square&amp;logo=qt&amp;logoColor=white" alt="Qt 5.12+ / Qt 6"></a> <a href="https://en.cppreference.com/w/cpp/11"><img src="https://img.shields.io/badge/C%2B%2B-11%20%2F%2017-00599C?style=flat-square&amp;logo=cplusplus&amp;logoColor=white" alt="C++11 / C++17"></a> <a href="https://czyt1988.github.io/QWT/"><img src="https://img.shields.io/badge/docs-2563eb?style=flat-square" alt="Documentation"></a></p>
 <h3>A modern, LGPL-friendly 2D/3D plotting library for Qt</h3>
-<p><sub>Qwt 7 continues the final official Qwt 6.2 release with CMake, Qt 5/6, modern C++, integrated 3D plotting and helpers that make scientific visualization easier.</sub></p>
+<p><sub>Qwt 7 is an independent community fork of Qwt 6.2.0, adding CMake, Qt 5/6, modern C++, integrated 3D plotting and helpers that make scientific visualization easier. It is not the official Qwt project.</sub></p>
 <p><a href="https://czyt1988.github.io/QWT/"><b>Documentation</b></a> &nbsp;&middot;&nbsp; <a href="https://czyt1988.github.io/QWT/use-guide/import-qwt/">Getting started</a> &nbsp;&middot;&nbsp; <a href="#quick-start">Quick start</a> &nbsp;&middot;&nbsp; <a href="#whats-new-in-qwt-7">Features</a> &nbsp;&middot;&nbsp; <a href="#gallery">Gallery</a> &nbsp;&middot;&nbsp; <a href="./CHANGES.md">Changelog</a></p>
 </div>
 
@@ -17,13 +17,19 @@ Since Qt 6.8, Qt Charts (2D) and Qt DataVisualization (3D) have been merged into
 | Library | License | Rendering | Strengths | Limitations |
 |:--------|:--------|:----------|:----------|:------------|
 | **QCustomPlot** | GPL | QPainter | single `qcustomplot.h/.cpp` drop-in, widest adoption, interaction out of the box | GPL is viral — a deal-breaker for commercial software |
-| **Qwt** | LGPL | QPainter | software-engineering-friendly architecture, excellent large-data performance, fine-grained control | upstream maintenance stopped, dated default style, heavier integration |
+| **Qwt** | LGPL | QPainter | software-engineering-friendly architecture, excellent large-data performance, fine-grained control | classic Qwt 6 styling, heavier integration, fewer high-level helpers than Qwt 7 |
 | **Qt Charts / Qt Graphs** | GPLv3 | QSG + Qt Quick 3D | official Qt module | low performance for scientific data, QML runtime required, no LGPL option |
 | **KDChart 3.0** | MIT | QPainter | commercial friendly, Gantt charts | dated visuals |
 
 For commercial software the realistic options are **Qwt** and **KDChart 3.0**. I prefer Qwt: its architecture follows software-engineering principles and its performance on large data sets is stronger. QCustomPlot is easier to start with — mouse zooming and axis scaling work out of the box — while Qwt needs more code for the same result but gives much finer control. That trade-off is why, when my own projects need plotting, I choose Qwt, add the features I need and improve it along the way. This project is the result.
 
-When upstream maintenance stopped, I took over the final official release (**Qwt 6.2.0**) and continued from there. **Qwt 7** keeps everything that made Qwt a solid engineering choice and adds what a modern Qt project expects: CMake, Qt 6, modern C++, an integrated 3D module, layout and interaction helpers, scientific colormaps and a matplotlib-style API — all under the same LGPL-compatible license.
+Qwt 7 started as a personal fork of **Qwt 6.2.0** because my own projects needed a different build system, 3D plotting and higher-level helpers, and I have continued developing it independently since then. **Qwt 7** keeps everything that made Qwt a solid engineering choice and adds what a modern Qt project expects: CMake, Qt 6, modern C++, an integrated 3D module, layout and interaction helpers, scientific colormaps and a matplotlib-style API — all under the same LGPL-compatible license.
+
+### Upstream Qwt and independence
+
+Qwt itself is developed by **Uwe Rathmann** and hosted on SourceForge: <https://sourceforge.net/projects/qwt/> (documentation: <https://qwt.sourceforge.io/>). Since December 2026 the upstream git repository is maintained at <https://github.com/uwerat/qwt>, as announced in the [SourceForge news](https://sourceforge.net/p/qwt/news/2026/12/git-repository-moved-to-github/).
+
+Qwt 7 is an independent fork and is **not affiliated with, sponsored by, or endorsed by** the Qwt project or its author. Upstream Qwt continues to be developed separately; Qwt 7 is not a drop-in replacement for Qwt 6.x. We are grateful to Uwe Rathmann and all Qwt contributors for the original library. Upstream copyright notices and the Qwt License 1.0 are preserved in this repository.
 
 - **GitHub** — <https://github.com/czyt1988/QWT>
 - **Gitee (mirror)** — <https://gitee.com/czyt1988/QWT>

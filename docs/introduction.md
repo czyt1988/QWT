@@ -15,11 +15,11 @@ There are only a handful of plotting libraries in the Qt ecosystem. The mainstre
 | Library | License | Strengths | Weaknesses |
 |---------|---------|-----------|------------|
 | **QCustomPlot** | GPL | Simple API, widely used | GPL requires opening the application source |
-| **Qwt** | LGPL | Fast rendering, clean architecture | Original author stopped maintaining; deployment was difficult |
+| **Qwt** | LGPL | Fast rendering, clean architecture | Classic Qwt 6 styling; heavier deployment setup |
 | **Qt Charts** | GPL | Official Qt module | Low rendering performance; GPL |
 | **KDChart** | MIT (3.0+) | Commercial-friendly license | Limited rendering quality |
 
-This project is based on Qwt 6.2.0. It keeps the original architecture and adds CMake support, Qt 6 compatibility, amalgamated sources (all-in-one and per-module), 3D plotting, large-data rendering and other fixes.
+This project is an independent fork of Qwt 6.2.0 by Uwe Rathmann (upstream: <https://sourceforge.net/projects/qwt/>, git repository: <https://github.com/uwerat/qwt>). It is not affiliated with or endorsed by the upstream Qwt project. Qwt 7 keeps the original architecture and adds CMake support, Qt 6 compatibility, amalgamated sources (all-in-one and per-module), 3D plotting, large-data rendering and other fixes.
 
 ## Qwt 7.0 New Features
 

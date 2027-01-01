@@ -4,7 +4,7 @@
 <p><a href="https://github.com/czyt1988/QWT/releases/latest"><img src="https://img.shields.io/github/v/release/czyt1988/QWT?style=flat-square&amp;label=release&amp;color=2563eb" alt="最新版本"></a> <a href="https://github.com/czyt1988/QWT/actions/workflows/page.yml"><img src="https://img.shields.io/github/actions/workflow/status/czyt1988/QWT/page.yml?style=flat-square&amp;label=docs" alt="文档构建"></a> <a href="./COPYING"><img src="https://img.shields.io/badge/license-Qwt%201.0%20%2F%20LGPL-3b82f6?style=flat-square" alt="Qwt License 1.0（LGPL）"></a> <a href="https://github.com/czyt1988/QWT/stargazers"><img src="https://img.shields.io/github/stars/czyt1988/QWT?style=flat-square&amp;label=stars&amp;color=2563eb" alt="GitHub 星标"></a></p>
 <p><a href="https://doc.qt.io/"><img src="https://img.shields.io/badge/Qt-5.12%2B%20%7C%206-41CD52?style=flat-square&amp;logo=qt&amp;logoColor=white" alt="Qt 5.12+ / Qt 6"></a> <a href="https://en.cppreference.com/w/cpp/11"><img src="https://img.shields.io/badge/C%2B%2B-11%20%2F%2017-00599C?style=flat-square&amp;logo=cplusplus&amp;logoColor=white" alt="C++11 / C++17"></a> <a href="https://czyt1988.github.io/QWT/zh/"><img src="https://img.shields.io/badge/%E6%96%87%E6%A1%A3-2563eb?style=flat-square" alt="文档"></a></p>
 <h3>基于 Qt 的现代化、开源协议友好的 2D/3D 绘图库</h3>
-<p><sub>Qwt 7 在 Qwt 6.2.0 最终官方版本的基础上持续维护：CMake、Qt 5/6、现代 C++、集成 3D 绘图，以及更易用的科学可视化工具。</sub></p>
+<p><sub>Qwt 7 是基于 Qwt 6.2.0 的独立社区分叉，加入 CMake、Qt 5/6、现代 C++、集成 3D 绘图和更易用的科学可视化工具。它不是 Qwt 官方项目。</sub></p>
 <p><a href="https://czyt1988.github.io/QWT/zh/"><b>文档</b></a> &nbsp;&middot;&nbsp; <a href="https://czyt1988.github.io/QWT/zh/use-guide/import-qwt/">引入 Qwt</a> &nbsp;&middot;&nbsp; <a href="#快速开始">快速开始</a> &nbsp;&middot;&nbsp; <a href="#qwt-7-的新特性">新特性</a> &nbsp;&middot;&nbsp; <a href="#绘图展示">绘图展示</a> &nbsp;&middot;&nbsp; <a href="./CHANGES-CN.md">更新日志</a></p>
 </div>
 
@@ -17,13 +17,19 @@ Qt 6.8 之后，原来的 Qt Charts（2D）与 Qt DataVisualization（3D）被�
 | 库 | 协议 | 渲染 | 优势 | 短板 |
 |:--|:--|:--|:--|:--|
 | **QCustomPlot** | GPL | QPainter | 单文件 `qcustomplot.h/.cpp` 即可引入，使用最广，交互开箱即用 | GPL 有传染性，商业项目难以使用 |
-| **Qwt** | LGPL | QPainter | 架构符合软件工程原则，大数据量渲染性能优秀，细节控制能力强 | 官方停止维护，默认样式老旧，集成门槛较高 |
+| **Qwt** | LGPL | QPainter | 架构符合软件工程原则，大数据量渲染性能优秀，细节控制能力强 | 经典 Qwt 6 风格，集成门槛较高，高层辅助接口少于 Qwt 7 |
 | **Qt Charts / Qt Graphs** | GPLv3 | QSG + Qt Quick 3D | Qt 官方模块 | 科学计算场景性能低，强制 QML runtime，没有 LGPL 选项 |
 | **KDChart 3.0** | MIT | QPainter | 商业友好，支持甘特图 | 渲染风格老旧 |
 
 对商业项目而言，现实的选择只剩 **Qwt** 和 **KDChart 3.0**。我个人更偏好 Qwt：它的架构更符合软件工程原则，大规模渲染性能更优。QCustomPlot 的优势是交互功能开箱即用（如鼠标缩放、坐标轴缩放），而 Qwt 实现同样的功能需要更多代码，但提供了更精细的控制能力。因此在我的项目需要绘图时，我选择 Qwt，并根据需要添加功能、改进和优化它——这个项目就是这么来的。
 
-在 Qwt 官方停止维护后，我接手了最终官方版本（**Qwt 6.2.0**）并在此基础上继续维护。**Qwt 7** 保留了 Qwt 原本扎实的工程设计，同时补齐了现代 Qt 项目需要的东西：CMake、Qt 6、现代 C++、集成的 3D 模块、布局与交互辅助类、科学 colormap，以及 matplotlib 风格接口，协议依然是商业友好的 LGPL 系。
+Qwt 7 最初源于我对 **Qwt 6.2.0** 的个人分叉：我自己的项目需要不同的构建系统、3D 绘图和更高层的辅助功能，此后我便独立持续开发至今。**Qwt 7** 保留了 Qwt 原本扎实的工程设计，同时补齐了现代 Qt 项目需要的东西：CMake、Qt 6、现代 C++、集成的 3D 模块、布局与交互辅助类、科学 colormap，以及 matplotlib 风格接口，协议依然是商业友好的 LGPL 系。
+
+### 上游 Qwt 与独立性说明
+
+Qwt 本身由 **Uwe Rathmann** 开发，托管在 SourceForge：<https://sourceforge.net/projects/qwt/>（文档：<https://qwt.sourceforge.io/>）。2026 年 12 月起，上游 git 仓库维护在 <https://github.com/uwerat/qwt>，详见 [SourceForge 新闻公告](https://sourceforge.net/p/qwt/news/2026/12/git-repository-moved-to-github/)。
+
+Qwt 7 是独立分叉，**与 Qwt 项目及其作者没有隶属、赞助或背书关系**。上游 Qwt 仍在独立开发；Qwt 7 并不是 Qwt 6.x 的直接替代品。感谢 Uwe Rathmann 及所有 Qwt 贡献者提供了这个基础库。本仓库保留了上游版权声明和 Qwt License 1.0 许可证。
 
 - **GitHub** — <https://github.com/czyt1988/QWT>
 - **Gitee（镜像）** — <https://gitee.com/czyt1988/QWT>
