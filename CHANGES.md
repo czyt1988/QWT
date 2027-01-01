@@ -52,6 +52,10 @@
     - With `RenderAntialiased` enabled, the LTTB/MinMax fallback to the sub-pixel mapper (`qwtMapPointsNoRound`) kept NaN/Inf samples from missing data. Passing those points to `QPainter::drawPolyline` breaks line stroking: debug Qt asserts on `qIsFinite(oldLength)` inside `QLineF::setLength`, while release builds paint undefined geometry. NaN samples are now skipped like in the rounded mapper paths; `BreakAtNan` curves still split into finite runs first and keep their gap semantics.
     - `tests/nan_curve_test` adds antialiased mapper and curve coverage (`lttb_antialiasSkipsInvalidSamples`, `default_bridgePresent_antialiased`).
 
+- **Deep zoom no longer trips integer-overflow assertions on Qt 6.9/6.10**
+    - Qt 6.9/6.10 routes `qRound()` through a checked conversion when assertions are enabled, so coordinates outside the `int` range or NaN/Inf abort instead of being clipped. Off-screen baselines under deep zoom, a logarithmic zero baseline, nanosecond timestamp offsets and extreme or non-finite samples could reach that path through curve sticks, steps, dots, markers, histograms and the point mapper.
+    - New `qwtSafeRound()`/`qwtSafeRoundF()` helpers zero non-finite values and clamp out-of-range coordinates; the affected curve and item paths also clip before rounding. `tests/deep_zoom_round_test` covers sticks, lines (all reduction modes), steps, dots, markers and histograms with deep zoom, nanosecond axes, outliers and a logarithmic zero baseline.
+
 ### Build
 
 - **Regenerated amalgamated sources for v7.8.0**

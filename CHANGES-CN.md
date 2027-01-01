@@ -49,6 +49,10 @@
     - 开启 `RenderAntialiased` 后，LTTB/MinMax 在低于削减阈值时会回退到亚像素映射路径（`qwtMapPointsNoRound`），该路径原先会保留缺失数据中的 NaN/Inf 样本。把这些点交给 `QPainter::drawPolyline` 会破坏线条描边：Debug 版 Qt 在 `QLineF::setLength` 中触发 `qIsFinite(oldLength)` 断言，Release 版则可能绘制出未定义几何。现在与取整映射路径一致跳过 NaN 样本；`BreakAtNan` 曲线仍会先拆分为有限样本段再映射，缺测断口语义不变。
     - `tests/nan_curve_test` 新增抗锯齿映射与整条曲线回归用例（`lttb_antialiasSkipsInvalidSamples`、`default_bridgePresent_antialiased`）。
 
+- **在 Qt 6.9/6.10 上深度缩放不再触发整数溢出断言**
+    - Qt 6.9/6.10 在开启断言时让 `qRound()` 走带检查的转换，映射到 `int` 范围之外或 NaN/Inf 的坐标会直接中止，而不是先被裁剪。深度缩放后的屏幕外基线、对数坐标轴的零基线、纳秒时间戳偏移以及极端或非有限样本，都可能在曲线竖线、阶梯、圆点、标记、直方图和点映射路径中触发该问题。
+    - 新增的 `qwtSafeRound()`/`qwtSafeRoundF()` 将非有限值归零并对越界坐标进行限幅；受影响的曲线与图元路径也会在取整前裁剪。`tests/deep_zoom_round_test` 覆盖深度缩放、纳秒坐标轴、离群值和对数零基线下的竖线、折线（全部削减模式）、阶梯、圆点、标记与直方图。
+
 ### 构建
 
 - **重新生成 7.8.0 的单文件合并版本**
