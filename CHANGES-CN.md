@@ -1,3 +1,30 @@
+## Unreleased
+
+### 新功能
+
+- **`QwtPlotCurve` 支持对数时间查询单调曲线**
+    - `QwtPlotCurve::adjacentPoint(orientation, value)` 返回查询方向上第一个越过给定坐标的样本下标；`QwtPlotCurve::interpolatedValueAt(orientation, value)` 在相邻两个样本之间线性插值出另一坐标。两者使用二分查找，支持升序/降序单调序列、水平/垂直查询、重复坐标和有限端点；空数据、非有限值或范围外查询返回 `NaN`。适用于大数据量单调曲线的游标读数、十字线和区间选择。
+    - 新增 `tests/curve_query_test`：覆盖双方向与双排序、端点、重复坐标、非有限输入、与线性扫描参考实现的随机对拍，以及 O(log n) 样本访问验证。
+
+- **`QwtPlotIntervalCurve` 新增面向大数据的可选 `TubeAsLines` 渲染**
+    - 启用新的 `QwtPlotIntervalCurve::TubeAsLines` 绘制属性（`0x10`）后，tube 填充与边界按像素对齐的线段绘制，不再构造 `2 * sampleCount` 个点的多边形。样本按 value 轴的设备像素分桶（遵循绘制设备的 DPR），空像素列自动插值；对 value 轴上的 `P` 个画布像素，最多输出 `5 * P + 2` 条直线。填充使用 `brush().color()` 并保留 alpha；边界使用 `pen()` 的当前线宽、颜色与样式。
+    - 仅当绘制设备为整数像素（光栅绘制器、统一的正 DPR、无旋转/斜切）、所选样本为有限值且 value 单调时才使用线段渲染；非实心 brush、矢量引擎、`NaN`/`Inf` 以及非单调数据都会完整回退到多边形路径。属性默认关闭，现有输出逐字节不变。
+    - 新增 `tests/interval_curve_tube_test`：覆盖水平/垂直、升序/降序、反转 value 轴/区间轴、密集同像素样本、离屏样本、alpha、粗线、关闭 `ClipPolygons`、回退矩阵与图像对照。`tests/interval_curve_tube_test/BENCHMARK.md` 记录 1 万/10 万/100 万样本基准：在开发机上 100 万样本约 45 ms（原多边形 1023 ms），输出 4000 条直线而非 400 万顶点的多边形。
+
+- **`QwtSeriesData` 新增 `firstSample()` / `lastSample()` 便捷访问**
+    - 非虚内联方法，分别转发到 `sample(0)` 与 `sample(size() - 1)`；空序列的前置条件在 Debug 构建中由断言检查。继承体系、虚接口和导出数据类均未改动。
+    - 新增 `tests/series_data_test`。
+
+### Bug 修复
+
+- **开启 `QwtPainter::polylineSplitting()` 后，光栅折线现在一律切分**
+    - 此前 `qwtDrawPolyline()` 仅对粗线或存在缺陷的 Qt 版本切分，在 Qt 5.12+/Qt 6 下 1px 折线实际上只走单次绘制。现在属性开启时所有光栅引擎折线都会切分，SVG/PDF 引擎不受影响；`QwtPainter::setPolylineSplitting(false)` 仍可恢复单次绘制。粗线从恢复的切分中明显受益；密集 1px 折线会发出更多绘制调用，可能变慢。
+    - 新增 `tests/polyline_splitting_test`：用记录型绘制引擎验证切分后的折线、矢量引擎直通以及 DPR 1/2 下的图像回归；`tests/polyline_splitting_test/BENCHMARK.md` 记录长折线基准。
+
+- **`QwtPlotOpenGLCanvas` 默认不再强制 4× MSAA**
+    - 默认构造现在沿用 `QSurfaceFormat::defaultFormat()` 的格式（含采样数），不再用 `setSamples(4)` 覆盖。原有 `QwtPlotOpenGLCanvas(const QSurfaceFormat&, QwtPlot*)` 构造保持不变，并新增 `QwtPlotOpenGLCanvas(int samples, QwtPlot* = nullptr)` 重载以便直接指定采样数。内部 BackingStore FBO 的实际采样数在首次 resize 时捕获，且仅在大于 0 时应用。
+    - 新增 `tests/opengl_canvas_samples_test`：覆盖默认格式继承（0/2/4 采样）、显式格式与采样数构造（含重载解析），并在有 OpenGL 上下文时验证真实 FBO 采样数；无 GL 环境会跳过相关检查。
+
 ## tag:v7.8.0 (2027-01-01)
 
 ### 新功能

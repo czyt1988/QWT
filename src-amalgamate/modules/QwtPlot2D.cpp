@@ -3374,22 +3374,15 @@ template< class T >
 static inline void qwtDrawPolyline(QPainter* painter, const T* points, int pointCount, bool polylineSplitting)
 {
 	bool doSplit = false;
-	if (polylineSplitting && pointCount > 3) {
+	if (polylineSplitting) {
 		const QPaintEngine* pe = painter->paintEngine();
 		if (pe && pe->type() == QPaintEngine::Raster) {
-			if (painter->pen().width() <= 1) {
-				// work around a bug with short lines below 2 pixels difference
-				// in height and width
-
-				doSplit = qwtIsRasterPaintEngineBuggy();
-			} else {
-				/*
-				   Raster paint engine is much faster when splitting
-				   the polygon, but of course we might see some issues where
-				   the pieces are joining
-				 */
-				doSplit = true;
-			}
+			/*
+			   Raster paint engine is much faster when splitting
+			   the polygon, but of course we might see some issues where
+			   the pieces are joining
+			 */
+			doSplit = true;
 		}
 	}
 
@@ -3558,9 +3551,14 @@ void QwtPainter::setRoundingAlignment(bool enable)
 /**
  * @brief Enable/disable line splitting for the raster paint engine
  *
- * In some Qt versions, the raster paint engine paints polylines much faster
- * when split into smaller chunks. Also works around a bug for short lines
- * in many Qt versions (Qt 4.8+).
+ * When enabled, drawPolyline() splits polylines into chunks of at most
+ * 7 points whenever the paint engine is a raster engine, independent of
+ * the pen width. The raster paint engine paints such chunks much faster,
+ * but the pieces may show small differences where they are joining.
+ * Vector paint engines like SVG or PDF are not affected.
+ *
+ * Disable splitting to restore a single QPainter::drawPolyline() call
+ * per polyline.
  *
  * @param[in] enable Enable/disable splitting
  * @sa polylineSplitting()
@@ -37287,7 +37285,7 @@ class QwtPlotOpenGLCanvas::PrivateData
 {
 	QWT_DECLARE_PUBLIC(QwtPlotOpenGLCanvas)
 public:
-	PrivateData(QwtPlotOpenGLCanvas* p) : q_ptr(p), numSamples(0), isPolished(false), fboDirty(true), fbo(nullptr)
+	PrivateData(QwtPlotOpenGLCanvas* p) : q_ptr(p), numFBOSamples(-1), isPolished(false), fboDirty(true), fbo(nullptr)
 	{
 	}
 
@@ -37296,7 +37294,12 @@ public:
 		delete fbo;
 	}
 
-	int numSamples;
+	/*
+	   Number of samples used for the internal backing store FBO. It can only
+	   be determined after the first QEvent::Resize, see event(). A negative
+	   value means "not known yet".
+	 */
+	int numFBOSamples;
 
 	bool isPolished;
 	bool fboDirty;
@@ -37305,16 +37308,16 @@ public:
 
 /**
  * @brief Constructor
+ * @details QOpenGLWidget starts with QSurfaceFormat::defaultFormat(), including
+ *          its sample count. The canvas keeps that format instead of enforcing
+ *          a fixed number of samples.
  * @param[in] plot Parent plot widget
  * @sa QwtPlot::setCanvas()
  */
 QwtPlotOpenGLCanvas::QwtPlotOpenGLCanvas(QwtPlot* plot)
 	: QOpenGLWidget(plot), QwtPlotAbstractGLCanvas(this), QWT_PIMPL_CONSTRUCT
 {
-	QSurfaceFormat fmt = format();
-	fmt.setSamples(4);
-
-	init(fmt);
+	init(format());
 }
 
 /**
@@ -37329,11 +37332,29 @@ QwtPlotOpenGLCanvas::QwtPlotOpenGLCanvas(const QSurfaceFormat& format, QwtPlot* 
 	init(format);
 }
 
+/**
+ * @brief Constructor with a number of samples
+ * @details The sample count is applied on top of the current surface format,
+ *          so all other format settings are kept. Values below -1 are normalized
+ *          to -1 and 0 disables multisampling ( see QSurfaceFormat::setSamples() ).
+ * @param[in] samples Number of samples, see QSurfaceFormat::samples()
+ * @param[in] plot Parent plot widget
+ * @sa QwtPlot::setCanvas()
+ */
+QwtPlotOpenGLCanvas::QwtPlotOpenGLCanvas(int samples, QwtPlot* plot)
+	: QOpenGLWidget(plot), QwtPlotAbstractGLCanvas(this), QWT_PIMPL_CONSTRUCT
+{
+	if (samples < -1)
+		samples = -1;
+
+	QSurfaceFormat fmt = format();
+	fmt.setSamples(samples);
+
+	init(fmt);
+}
+
 void QwtPlotOpenGLCanvas::init(const QSurfaceFormat& format)
 {
-	QWT_D(d);
-	d->numSamples = format.samples();
-
 	setFormat(format);
 
 #if 1
@@ -37367,13 +37388,27 @@ void QwtPlotOpenGLCanvas::paintEvent(QPaintEvent* event)
 }
 
 /**
- * @brief Qt event handler for QEvent::PolishRequest and QEvent::StyleChange
+ * @brief Qt event handler for QEvent::Resize, QEvent::PolishRequest and QEvent::StyleChange
  * @param[in] event Qt Event
  * @return See QOpenGLWidget::event()
  */
 bool QwtPlotOpenGLCanvas::event(QEvent* event)
 {
 	QWT_D(d);
+
+	if (event->type() == QEvent::Resize) {
+		if (d->numFBOSamples < 0) {
+			/*
+				QOpenGLWidget renders into its own FBO and applies the number of
+				samples to that FBO, not to the widget itself. So format().samples()
+				does not return the requested value after the first QEvent::Resize.
+				Remember the requested sample count before the base class handles
+				the event.
+			 */
+			d->numFBOSamples = qMax(format().samples(), 0);
+		}
+	}
+
 	const bool ok = QOpenGLWidget::event(event);
 
 	if (event->type() == QEvent::PolishRequest) {
@@ -37472,8 +37507,10 @@ void QwtPlotOpenGLCanvas::paintGL()
 
 		if (d->fbo == nullptr) {
 			QOpenGLFramebufferObjectFormat fboFormat;
-			fboFormat.setSamples(d->numSamples);
 			fboFormat.setAttachment(QOpenGLFramebufferObject::CombinedDepthStencil);
+
+			if (d->numFBOSamples > 0)
+				fboFormat.setSamples(d->numFBOSamples);
 
 			d->fbo      = new QOpenGLFramebufferObject(fboSize, fboFormat);
 			d->fboDirty = true;
@@ -40375,6 +40412,8 @@ QwtGraphic QwtPlotBarChart::legendIcon(int index, const QSizeF& size) const
 #include <qpainterpath.h>
 #include <QPair>
 
+#include <cmath>
+
 static inline QRectF qwtIntersectedClipRect(const QRectF& rect, QPainter* painter)
 {
 	QRectF clipRect = rect;
@@ -41797,6 +41836,161 @@ int QwtPlotCurve::closestPoint(const QPointF& pos, double* dist) const
 		*dist = std::sqrt(dmin);
 
 	return index;
+}
+
+/**
+ * @brief Find the first curve sample beyond a coordinate in a monotonic curve
+ * @details The samples are expected to be monotonic in the queried coordinate
+ *          (x for Qt::Horizontal, y for Qt::Vertical), either ascending or descending.
+ *          The search direction is derived from the first and the last sample and the
+ *          curve is searched with a binary search in O(log n).
+ *
+ *          For ascending samples the index of the first sample with a coordinate strictly
+ *          greater than value is returned; for descending samples it is the index of the
+ *          first sample with a coordinate strictly smaller than value. When several
+ *          samples share the same coordinate, the returned index points behind the last
+ *          sample of that group (or is -1 when the group ends the series), so that
+ *          interpolatedValueAt() resolves the coordinate to the last sample in search
+ *          direction. If value lies before the first sample the result is 0; if value is
+ *          at or past the last sample the result is -1.
+ *
+ *          When the first and the last sample have the same queried coordinate (a single
+ *          sample or a constant span) ascending order is assumed.
+ *
+ * @param orientation Qt::Horizontal queries x coordinates, Qt::Vertical queries y coordinates
+ * @param value Coordinate to look up
+ * @return Index of the first sample beyond value, or -1 if there is none
+ * @note The samples must be monotonic in the queried coordinate and all coordinates must be
+ *       finite. For non-monotonic data or data containing NaN/Inf the result is undefined;
+ *       the implementation stays memory-safe, but the returned index is arbitrary.
+ * @sa qwtUpperSampleIndex(), interpolatedValueAt()
+ */
+int QwtPlotCurve::adjacentPoint(Qt::Orientation orientation, qreal value) const
+{
+	const QwtSeriesData< QPointF >* series = data();
+	if (series == nullptr)
+		return -1;
+
+	const size_t count = series->size();
+	if (count == 0)
+		return -1;
+
+	const QPointF first = series->sample(0);
+	const QPointF last = series->sample(count - 1);
+
+	const bool horizontal = (orientation == Qt::Horizontal);
+	const bool descending = horizontal ? (last.x() < first.x()) : (last.y() < first.y());
+
+	size_t index = 0;
+
+	if (horizontal) {
+		if (descending) {
+			index = qwtUpperSampleIndex< QPointF >(
+				*series, value, [](const double x, const QPointF& pos) -> bool { return x > pos.x(); });
+		} else {
+			index = qwtUpperSampleIndex< QPointF >(
+				*series, value, [](const double x, const QPointF& pos) -> bool { return x < pos.x(); });
+		}
+	} else {
+		if (descending) {
+			index = qwtUpperSampleIndex< QPointF >(
+				*series, value, [](const double y, const QPointF& pos) -> bool { return y > pos.y(); });
+		} else {
+			index = qwtUpperSampleIndex< QPointF >(
+				*series, value, [](const double y, const QPointF& pos) -> bool { return y < pos.y(); });
+		}
+	}
+
+	return index < count ? static_cast< int >(index) : -1;
+}
+
+/**
+ * @brief Interpolate the dependent coordinate at a coordinate in a monotonic curve
+ * @details For Qt::Horizontal value is an x coordinate and the interpolated y coordinate is
+ *          returned; for Qt::Vertical value is a y coordinate and the interpolated x coordinate
+ *          is returned. The samples are expected to be monotonic in the queried coordinate,
+ *          either ascending or descending. Between two samples the result is linearly
+ *          interpolated. When value equals a sample coordinate, the dependent coordinate of the
+ *          last sample with that coordinate in search direction is returned, so duplicate
+ *          coordinates never cause a division by zero.
+ *
+ *          NaN is returned when the data is empty, when the samples do not span the queried
+ *          coordinate (for example a vertical line queried horizontally), when value is outside
+ *          the bounding rectangle of the data, when value or an involved sample is not finite,
+ *          or when the computed result is not finite.
+ *
+ * @param orientation Qt::Horizontal interpolates y at an x coordinate, Qt::Vertical interpolates
+ *                    x at a y coordinate
+ * @param value Coordinate to interpolate at
+ * @return Interpolated coordinate, or NaN if no finite value can be computed
+ * @note The samples must be monotonic in the queried coordinate and all coordinates must be
+ *       finite. For non-monotonic data or data containing NaN/Inf the result is undefined; such
+ *       queries stay memory-safe and return NaN when a non-finite sample is involved, but never
+ *       return Inf.
+ * @sa adjacentPoint(), boundingRect()
+ */
+qreal QwtPlotCurve::interpolatedValueAt(Qt::Orientation orientation, double value) const
+{
+	if (!std::isfinite(value))
+		return qQNaN();
+
+	const QwtSeriesData< QPointF >* series = data();
+	if (series == nullptr || series->size() == 0)
+		return qQNaN();
+
+	const bool horizontal = (orientation == Qt::Horizontal);
+	const QRectF br = boundingRect();
+
+	if (horizontal) {
+		// The samples must span the queried x coordinate
+		if (br.width() <= 0.0 || value < br.left() || value > br.right())
+			return qQNaN();
+	} else {
+		// The samples must span the queried y coordinate, x may be constant
+		if (br.height() <= 0.0 || value < br.top() || value > br.bottom())
+			return qQNaN();
+	}
+
+	const size_t count = series->size();
+	const int index = adjacentPoint(orientation, value);
+
+	if (index < 0) {
+		// value is at or past the last sample - only an exact hit on the last sample is valid
+		const QPointF last = series->sample(count - 1);
+		if (isSampleNanOrInf(last))
+			return qQNaN();
+
+		const double lastCoordinate = horizontal ? last.x() : last.y();
+		if (value != lastCoordinate)
+			return qQNaN();
+
+		return horizontal ? last.y() : last.x();
+	}
+
+	const size_t upper = static_cast< size_t >(index);
+	if (upper == 0 || upper >= count)
+		return qQNaN();
+
+	const QPointF p1 = series->sample(upper - 1);
+	const QPointF p2 = series->sample(upper);
+	if (isSampleNanOrInf(p1) || isSampleNanOrInf(p2))
+		return qQNaN();
+
+	const double v1 = horizontal ? p1.x() : p1.y();
+	const double v2 = horizontal ? p2.x() : p2.y();
+	const double dv = v2 - v1;
+	if (dv == 0.0 || !std::isfinite(dv))
+		return qQNaN();
+
+	const double t = (value - v1) / dv;
+	if (!std::isfinite(t))
+		return qQNaN();
+
+	const double r1 = horizontal ? p1.y() : p1.x();
+	const double r2 = horizontal ? p2.y() : p2.x();
+	const double result = r1 + t * (r2 - r1);
+
+	return std::isfinite(result) ? result : qQNaN();
 }
 
 /**
@@ -43629,6 +43823,9 @@ QwtGraphic QwtPlotHistogram::legendIcon(int index, const QSizeF& size) const
 
 /*** Start of inlined file: qwt_plot_intervalcurve.cpp ***/
 #include <qpainter.h>
+#include <qtransform.h>
+
+#include <cmath>
 #include <cstring>
 
 static inline bool qwtIsHSampleInside(const QwtIntervalSample& sample, double xMin, double xMax, double yMin, double yMax)
@@ -43652,6 +43849,575 @@ static inline bool qwtIsVSampleInside(const QwtIntervalSample& sample, double xM
 
 	return !isOffScreen;
 }
+
+namespace
+{
+/*
+	The TubeAsLines renderer works in device pixel coordinates:
+
+	- Sample coordinates are transformed to logical coordinates by the scale
+	  maps and then to device pixels by painter->deviceTransform().
+	- Samples are aggregated into buckets of one device pixel along the value
+	  axis. The interval axis (and the values inside a bucket) is rounded to
+	  device pixels as well.
+	- Generated device space lines are transformed back to logical coordinates
+	  and emitted through QwtPainter::drawLine().
+
+	Output bound: with P device pixels along the value axis intersecting the
+	canvas, at most P fill lines and 4 * P + 2 border lines are emitted (at most
+	5 * P + 2 lines in total, independent of the sample count). See also the
+	documentation of QwtPlotIntervalCurve::TubeAsLines.
+ */
+
+constexpr double qwtTubeMaxSampleCoordinate = 1.0e12;
+constexpr double qwtTubeMaxCanvasCoordinate = 1.0e7;
+
+inline bool qwtIsFiniteTubeCoordinate(double value, double limit)
+{
+	return std::isfinite(value) && value >= -limit && value <= limit;
+}
+
+struct QwtTubeDeviceAxis
+{
+	const QwtScaleMap* map = nullptr;
+	double scale = 1.0;
+	double offset = 0.0;
+
+	inline double toDevice(double value) const
+	{
+		return scale * map->transform(value) + offset;
+	}
+};
+
+struct QwtTubeBucket
+{
+	bool used = false;
+	int value = 0;
+	int lowerFirst = 0;
+	int lowerLast = 0;
+	int lowerMin = 0;
+	int lowerMax = 0;
+	int upperFirst = 0;
+	int upperLast = 0;
+	int upperMin = 0;
+	int upperMax = 0;
+};
+
+struct QwtTubeAnchor
+{
+	bool valid = false;
+	double value = 0.0;
+	double lower = 0.0;
+	double upper = 0.0;
+};
+
+struct QwtTubeNode
+{
+	double value = 0.0;
+	double lowerFirst = 0.0;
+	double upperFirst = 0.0;
+	double lowerLast = 0.0;
+	double upperLast = 0.0;
+	int lowerMin = 0;
+	int lowerMax = 0;
+	int upperMin = 0;
+	int upperMax = 0;
+	bool inRange = false;
+};
+
+// Liang-Barsky clipping of a line in device coordinates against a device rect
+static bool qwtClipTubeLine(const QRectF& rect, double& x1, double& y1, double& x2, double& y2)
+{
+	if (!std::isfinite(x1) || !std::isfinite(y1) || !std::isfinite(x2) || !std::isfinite(y2))
+		return false;
+
+	const double dx = x2 - x1;
+	const double dy = y2 - y1;
+
+	double t0 = 0.0;
+	double t1 = 1.0;
+
+	const auto clip = [&t0, &t1](double p, double q) {
+		if (p == 0.0)
+			return q >= 0.0;
+
+		const double t = q / p;
+		if (p < 0.0) {
+			if (t > t1)
+				return false;
+			if (t > t0)
+				t0 = t;
+		} else {
+			if (t < t0)
+				return false;
+			if (t < t1)
+				t1 = t;
+		}
+		return true;
+	};
+
+	if (!clip(-dx, x1 - rect.left()) || !clip(dx, rect.right() - x1) || !clip(-dy, y1 - rect.top())
+		|| !clip(dy, rect.bottom() - y1)) {
+		return false;
+	}
+
+	if (t0 > t1)
+		return false;
+
+	const double nx1 = x1 + t0 * dx;
+	const double ny1 = y1 + t0 * dy;
+	const double nx2 = x1 + t1 * dx;
+	const double ny2 = y1 + t1 * dy;
+
+	x1 = nx1;
+	y1 = ny1;
+	x2 = nx2;
+	y2 = ny2;
+
+	return true;
+}
+
+/*
+	Draw the tube with pixel aligned lines.
+
+	@return True when the series was handled by the line renderer, false when
+			the caller has to fall back to the complete polygon path. No paint
+			operation is performed before all preconditions have been verified.
+ */
+static bool qwtDrawTubeAsLines(const QwtPlotIntervalCurve* curve,
+							   QPainter* painter,
+							   const QwtScaleMap& xMap,
+							   const QwtScaleMap& yMap,
+							   const QRectF& canvasRect,
+							   int from,
+							   int to)
+{
+	if (!curve || !painter || !painter->isActive())
+		return false;
+
+	const QBrush& brush = curve->brush();
+	const QPen& pen     = curve->pen();
+
+	const bool hasFill   = brush.style() != Qt::NoBrush;
+	const bool hasBorder = pen.style() != Qt::NoPen;
+
+	if (!hasFill && !hasBorder)
+		return true;
+
+	if (hasFill && brush.style() != Qt::SolidPattern)
+		return false;
+
+	if (!QwtPainter::roundingAlignment(painter))
+		return false;
+
+	if (!canvasRect.isValid() || !qwtIsFiniteTubeCoordinate(canvasRect.left(), qwtTubeMaxCanvasCoordinate)
+		|| !qwtIsFiniteTubeCoordinate(canvasRect.top(), qwtTubeMaxCanvasCoordinate)
+		|| !qwtIsFiniteTubeCoordinate(canvasRect.right(), qwtTubeMaxCanvasCoordinate)
+		|| !qwtIsFiniteTubeCoordinate(canvasRect.bottom(), qwtTubeMaxCanvasCoordinate)) {
+		return false;
+	}
+
+	const QTransform deviceTransform = painter->deviceTransform();
+
+	// Device pixels have to form a uniform positive scale plus translation.
+	// Rotation, shear and non-uniform scaling fall back to the polygon path.
+	if (deviceTransform.type() > QTransform::TxScale)
+		return false;
+
+	const double dprX = deviceTransform.m11();
+	const double dprY = deviceTransform.m22();
+	if (!std::isfinite(dprX) || !std::isfinite(dprY) || dprX <= 0.0 || dprY <= 0.0 || !qFuzzyCompare(dprX, dprY))
+		return false;
+
+	// Only the device pixel ratio may scale the device transform. View or
+	// window transforms that scale the output are not pixel aligned devices and
+	// fall back to the polygon path.
+	const qreal devicePixelRatio = QwtPainter::devicePixelRatio(painter->device());
+	if (!std::isfinite(devicePixelRatio) || devicePixelRatio <= 0.0
+		|| !qFuzzyCompare(dprX, devicePixelRatio) || !qFuzzyCompare(dprY, devicePixelRatio)) {
+		return false;
+	}
+
+	if (!qwtIsFiniteTubeCoordinate(deviceTransform.dx(), qwtTubeMaxSampleCoordinate)
+		|| !qwtIsFiniteTubeCoordinate(deviceTransform.dy(), qwtTubeMaxSampleCoordinate)) {
+		return false;
+	}
+
+	if (deviceTransform.determinant() == 0.0)
+		return false;
+
+	if (from < 0 || to < 0 || to < from || static_cast<size_t>(to) >= curve->dataSize())
+		return false;
+
+	if (static_cast<size_t>(to) - static_cast<size_t>(from) + 1 < 2)
+		return false;
+
+	const bool vertical = curve->orientation() == Qt::Vertical;
+
+	QwtTubeDeviceAxis valueAxis;
+	valueAxis.map    = vertical ? &xMap : &yMap;
+	valueAxis.scale  = vertical ? dprX : dprY;
+	valueAxis.offset = vertical ? deviceTransform.dx() : deviceTransform.dy();
+
+	QwtTubeDeviceAxis intervalAxis;
+	intervalAxis.map    = vertical ? &yMap : &xMap;
+	intervalAxis.scale  = vertical ? dprY : dprX;
+	intervalAxis.offset = vertical ? deviceTransform.dy() : deviceTransform.dx();
+
+	const QRectF deviceCanvas = deviceTransform.mapRect(canvasRect);
+	if (!qwtIsFiniteTubeCoordinate(deviceCanvas.left(), qwtTubeMaxCanvasCoordinate)
+		|| !qwtIsFiniteTubeCoordinate(deviceCanvas.top(), qwtTubeMaxCanvasCoordinate)
+		|| !qwtIsFiniteTubeCoordinate(deviceCanvas.right(), qwtTubeMaxCanvasCoordinate)
+		|| !qwtIsFiniteTubeCoordinate(deviceCanvas.bottom(), qwtTubeMaxCanvasCoordinate)) {
+		return false;
+	}
+
+	const double valueBegin = vertical ? deviceCanvas.left() : deviceCanvas.top();
+	const double valueEnd = vertical ? deviceCanvas.right() : deviceCanvas.bottom();
+	const double intervalBegin = vertical ? deviceCanvas.top() : deviceCanvas.left();
+	const double intervalEnd = vertical ? deviceCanvas.bottom() : deviceCanvas.right();
+
+	const int valueMinPx = static_cast<int>(std::floor(valueBegin));
+	const int valueMaxPx = static_cast<int>(std::ceil(valueEnd)) - 1;
+	const int intervalMinPx = static_cast<int>(std::floor(intervalBegin));
+	const int intervalMaxPx = static_cast<int>(std::ceil(intervalEnd));
+
+	if (valueMaxPx < valueMinPx || intervalMaxPx <= intervalMinPx)
+		return false;
+
+	const int pixelCount = valueMaxPx - valueMinPx + 1;
+	if (pixelCount > (1 << 22))
+		return false;
+
+	// Pass 1: validate the selected samples. Non-finite samples and
+	// non-monotonic value coordinates make the caller fall back.
+	double previousRawValue = 0.0;
+	int rawDirection = 0;
+
+	for (int i = from; i <= to; i++) {
+		const QwtIntervalSample sample = curve->sample(static_cast<size_t>(i));
+		if (isSampleNanOrInf(sample))
+			return false;
+
+		if (i > from) {
+			if (sample.value > previousRawValue) {
+				if (rawDirection < 0)
+					return false;
+				rawDirection = 1;
+			} else if (sample.value < previousRawValue) {
+				if (rawDirection > 0)
+					return false;
+				rawDirection = -1;
+			}
+		}
+		previousRawValue = sample.value;
+	}
+
+	const double firstValueDev = valueAxis.toDevice(curve->sample(static_cast<size_t>(from)).value);
+	const double lastValueDev  = valueAxis.toDevice(curve->sample(static_cast<size_t>(to)).value);
+	if (!qwtIsFiniteTubeCoordinate(firstValueDev, qwtTubeMaxSampleCoordinate)
+		|| !qwtIsFiniteTubeCoordinate(lastValueDev, qwtTubeMaxSampleCoordinate)) {
+		return false;
+	}
+
+	int direction = 0;
+	if (lastValueDev > firstValueDev)
+		direction = 1;
+	else if (lastValueDev < firstValueDev)
+		direction = -1;
+
+	const bool increasing = direction > 0;
+	const bool decreasing = direction < 0;
+
+	// Pass 2: aggregate samples into device pixel buckets. Samples outside the
+	// canvas are only kept as one anchor on each side, which is all that the
+	// interpolation towards the canvas edge needs.
+	QVector< QwtTubeBucket > buckets(pixelCount);
+	QwtTubeAnchor startAnchor;
+	QwtTubeAnchor endAnchor;
+
+	bool enteredCanvas = false;
+	bool passedCanvas  = false;
+	int usedBuckets    = 0;
+	double previousValueDev = 0.0;
+
+	for (int i = from; i <= to; i++) {
+		const QwtIntervalSample sample = curve->sample(static_cast<size_t>(i));
+
+		const double valueDev    = valueAxis.toDevice(sample.value);
+		const double interval1Dev = intervalAxis.toDevice(sample.interval.minValue());
+		const double interval2Dev = intervalAxis.toDevice(sample.interval.maxValue());
+
+		if (!qwtIsFiniteTubeCoordinate(valueDev, qwtTubeMaxSampleCoordinate)
+			|| !qwtIsFiniteTubeCoordinate(interval1Dev, qwtTubeMaxSampleCoordinate)
+			|| !qwtIsFiniteTubeCoordinate(interval2Dev, qwtTubeMaxSampleCoordinate)) {
+			return false;
+		}
+
+		if (i > from) {
+			if (increasing && valueDev < previousValueDev)
+				return false;
+			if (decreasing && valueDev > previousValueDev)
+				return false;
+			if (!increasing && !decreasing && valueDev != previousValueDev)
+				return false;
+		}
+		previousValueDev = valueDev;
+
+		const double lowerDev = qMin(interval1Dev, interval2Dev);
+		const double upperDev = qMax(interval1Dev, interval2Dev);
+
+		const int valuePx = qwtSafeRound(valueDev);
+		const int lowerPx = qwtSafeRound(lowerDev);
+		const int upperPx = qwtSafeRound(upperDev);
+
+		if (valuePx >= valueMinPx && valuePx <= valueMaxPx) {
+			if (passedCanvas)
+				return false;
+
+			QwtTubeBucket& bucket = buckets[ valuePx - valueMinPx ];
+			if (!bucket.used) {
+				bucket.used       = true;
+				bucket.value      = valuePx;
+				bucket.lowerFirst = bucket.lowerLast = bucket.lowerMin = bucket.lowerMax = lowerPx;
+				bucket.upperFirst = bucket.upperLast = bucket.upperMin = bucket.upperMax = upperPx;
+				usedBuckets++;
+			} else {
+				bucket.lowerLast = lowerPx;
+				bucket.upperLast = upperPx;
+				bucket.lowerMin  = qMin(bucket.lowerMin, lowerPx);
+				bucket.lowerMax  = qMax(bucket.lowerMax, lowerPx);
+				bucket.upperMin  = qMin(bucket.upperMin, upperPx);
+				bucket.upperMax  = qMax(bucket.upperMax, upperPx);
+			}
+			enteredCanvas = true;
+			continue;
+		}
+
+		if (direction == 0)
+			continue;
+
+		const int side        = (valuePx < valueMinPx) ? -1 : 1;
+		const int enteringSide = increasing ? -1 : 1;
+
+		if (side == enteringSide) {
+			if (enteredCanvas || passedCanvas)
+				return false;
+
+			startAnchor.valid = true;
+			startAnchor.value = valueDev;
+			startAnchor.lower = lowerDev;
+			startAnchor.upper = upperDev;
+		} else if (!passedCanvas) {
+			endAnchor.valid = true;
+			endAnchor.value = valueDev;
+			endAnchor.lower = lowerDev;
+			endAnchor.upper = upperDev;
+			passedCanvas    = true;
+		}
+	}
+
+	// All samples are outside the canvas on the same side (or the value map is
+	// degenerate): nothing can become visible, so skip emitting any line.
+	if (usedBuckets == 0 && !(startAnchor.valid && endAnchor.valid))
+		return true;
+
+	qreal borderMargin = 0.0;
+	QRectF borderClipDevice;
+	if (hasBorder) {
+		borderMargin = QwtPainter::effectivePenWidth(pen);
+		if (!std::isfinite(borderMargin) || borderMargin <= 0.0 || borderMargin > qwtTubeMaxCanvasCoordinate)
+			return false;
+
+		const QRectF borderClipLogical =
+			canvasRect.adjusted(-borderMargin, -borderMargin, borderMargin, borderMargin);
+		borderClipDevice = deviceTransform.mapRect(borderClipLogical);
+		if (!qwtIsFiniteTubeCoordinate(borderClipDevice.left(), qwtTubeMaxCanvasCoordinate)
+			|| !qwtIsFiniteTubeCoordinate(borderClipDevice.top(), qwtTubeMaxCanvasCoordinate)
+			|| !qwtIsFiniteTubeCoordinate(borderClipDevice.right(), qwtTubeMaxCanvasCoordinate)
+			|| !qwtIsFiniteTubeCoordinate(borderClipDevice.bottom(), qwtTubeMaxCanvasCoordinate)) {
+			return false;
+		}
+	}
+
+	// Build the node sequence in traversal order: entering anchor (optional),
+	// buckets in value order, leaving anchor (optional).
+	QVector< QwtTubeNode > nodes;
+	nodes.reserve(usedBuckets + 2);
+
+	const auto appendAnchor = [&nodes](const QwtTubeAnchor& anchor) {
+		QwtTubeNode node;
+		node.value      = anchor.value;
+		node.lowerFirst = node.lowerLast = anchor.lower;
+		node.upperFirst = node.upperLast = anchor.upper;
+		nodes.append(node);
+	};
+
+	const auto appendBucket = [&nodes](const QwtTubeBucket& bucket) {
+		QwtTubeNode node;
+		node.value      = bucket.value;
+		node.lowerFirst = bucket.lowerFirst;
+		node.upperFirst = bucket.upperFirst;
+		node.lowerLast  = bucket.lowerLast;
+		node.upperLast  = bucket.upperLast;
+		node.lowerMin   = bucket.lowerMin;
+		node.lowerMax   = bucket.lowerMax;
+		node.upperMin   = bucket.upperMin;
+		node.upperMax   = bucket.upperMax;
+		node.inRange    = true;
+		nodes.append(node);
+	};
+
+	if (startAnchor.valid)
+		appendAnchor(startAnchor);
+
+	if (decreasing) {
+		for (int i = pixelCount - 1; i >= 0; i--) {
+			if (buckets[ i ].used)
+				appendBucket(buckets[ i ]);
+		}
+	} else {
+		for (int i = 0; i < pixelCount; i++) {
+			if (buckets[ i ].used)
+				appendBucket(buckets[ i ]);
+		}
+	}
+
+	if (endAnchor.valid)
+		appendAnchor(endAnchor);
+
+	const int nodeCount = static_cast<int>(nodes.size());
+
+	const auto toDevicePoint = [vertical](double valueDev, double intervalDev) {
+		return vertical ? QPointF(valueDev, intervalDev) : QPointF(intervalDev, valueDev);
+	};
+
+	// Convert device coordinates directly back to logical coordinates by
+	// dividing by the device scale. Multiplying with the inverted matrix
+	// instead can introduce a sub-ulp error at fractional device pixel ratios,
+	// which is enough to shift a 1-device-pixel wide line into the neighbouring
+	// pixel column.
+	const double deviceOffsetX = deviceTransform.dx();
+	const double deviceOffsetY = deviceTransform.dy();
+	const auto deviceToLogical = [&deviceOffsetX, &deviceOffsetY, dprX, dprY](const QPointF& p) {
+		return QPointF((p.x() - deviceOffsetX) / dprX, (p.y() - deviceOffsetY) / dprY);
+	};
+
+	if (hasFill) {
+		painter->save();
+		painter->setRenderHint(QPainter::Antialiasing, false);
+		painter->setPen(QPen(brush.color(), 1.0 / dprX, Qt::SolidLine, Qt::FlatCap));
+		painter->setBrush(Qt::NoBrush);
+
+		const auto emitFillLine = [&](int valuePx, int lowerPx, int upperPx) {
+			const int lower = qMax(lowerPx, intervalMinPx);
+			const int upper = qMin(upperPx, intervalMaxPx);
+			if (lower >= upper)
+				return;
+
+			const QPointF p1 = deviceToLogical(toDevicePoint(valuePx, lower));
+			const QPointF p2 = deviceToLogical(toDevicePoint(valuePx, upper));
+			QwtPainter::drawLine(painter, p1, p2);
+		};
+
+		// One fill line per covered bucket, spanning the bucket envelope.
+		for (const QwtTubeNode& node : nodes) {
+			if (node.inRange)
+				emitFillLine(static_cast<int>(node.value), node.lowerMin, node.upperMax);
+		}
+
+		// Interpolate one fill line for every empty device pixel between
+		// consecutive nodes. The loop is limited to the canvas pixel range.
+		const double minGapLimit = static_cast<double>(valueMinPx) - 1.0;
+		const double maxGapLimit = static_cast<double>(valueMaxPx) + 1.0;
+
+		for (int i = 1; i < nodeCount; i++) {
+			const QwtTubeNode& a = nodes[ i - 1 ];
+			const QwtTubeNode& b = nodes[ i ];
+
+			const double delta = b.value - a.value;
+			if (delta == 0.0)
+				continue;
+
+			const double gapLow  = qMax(qMin(a.value, b.value), minGapLimit);
+			const double gapHigh = qMin(qMax(a.value, b.value), maxGapLimit);
+
+			const int first = qMax(valueMinPx, static_cast<int>(std::floor(gapLow)) + 1);
+			const int last  = qMin(valueMaxPx, static_cast<int>(std::ceil(gapHigh)) - 1);
+
+			for (int v = first; v <= last; v++) {
+				const double ratio = (static_cast<double>(v) - a.value) / delta;
+				const int lowerPx  = qwtSafeRound(a.lowerLast + ratio * (b.lowerFirst - a.lowerLast));
+				const int upperPx  = qwtSafeRound(a.upperLast + ratio * (b.upperFirst - a.upperLast));
+				emitFillLine(v, lowerPx, upperPx);
+			}
+		}
+
+		painter->restore();
+	}
+
+	if (hasBorder) {
+		painter->save();
+
+		// The boundary is emitted as separate segments. For wide flat-capped
+		// pens flat caps would leave small notches at the joints, so the local
+		// pen uses square caps to let adjacent segments overlap. Center line
+		// geometry, line width, color and pen style stay unchanged; the
+		// caller's pen object is not modified.
+		QPen borderPen = pen;
+		if (borderPen.capStyle() == Qt::FlatCap && QwtPainter::effectivePenWidth(borderPen) > 1.0)
+			borderPen.setCapStyle(Qt::SquareCap);
+		painter->setPen(borderPen);
+		painter->setBrush(Qt::NoBrush);
+
+		const auto emitBorderLine = [&](double value1, double interval1, double value2, double interval2) {
+			const QPointF d1 = toDevicePoint(value1, interval1);
+			const QPointF d2 = toDevicePoint(value2, interval2);
+
+			double x1 = d1.x();
+			double y1 = d1.y();
+			double x2 = d2.x();
+			double y2 = d2.y();
+
+			if (!qwtClipTubeLine(borderClipDevice, x1, y1, x2, y2))
+				return;
+
+			if (x1 == x2 && y1 == y2)
+				return;
+
+			const QPointF p1 = deviceToLogical(QPointF(x1, y1));
+			const QPointF p2 = deviceToLogical(QPointF(x2, y2));
+			QwtPainter::drawLine(painter, p1, p2);
+		};
+
+		// Boundary envelopes of the samples inside each device pixel bucket.
+		for (const QwtTubeNode& node : nodes) {
+			if (!node.inRange)
+				continue;
+
+			if (node.lowerMin != node.lowerMax)
+				emitBorderLine(node.value, node.lowerMin, node.value, node.lowerMax);
+			if (node.upperMin != node.upperMax)
+				emitBorderLine(node.value, node.upperMin, node.value, node.upperMax);
+		}
+
+		// Connect the boundary exit values of a node with the boundary entry
+		// values of the next node. For empty buckets this is the boundary
+		// interpolation between both samples, clipped to the border area.
+		for (int i = 1; i < nodeCount; i++) {
+			const QwtTubeNode& a = nodes[ i - 1 ];
+			const QwtTubeNode& b = nodes[ i ];
+
+			emitBorderLine(a.value, a.lowerLast, b.value, b.lowerFirst);
+			emitBorderLine(a.value, a.upperLast, b.value, b.upperFirst);
+		}
+
+		painter->restore();
+	}
+
+	return true;
+}
+}  // namespace
 
 class QwtPlotIntervalCurve::PrivateData
 {
@@ -43993,22 +44759,37 @@ void QwtPlotIntervalCurve::drawSeries(QPainter* painter,
 	}
 }
 
-/*!
-   Draw a tube
-
-   Builds 2 curves from the upper and lower limits of the intervals
-   and draws them with the pen(). The area between the curves is
-   filled with the brush().
-
-   @param painter Painter
-   @param xMap Maps x-values into pixel coordinates.
-   @param yMap Maps y-values into pixel coordinates.
-   @param canvasRect Contents rectangle of the canvas
-   @param from Index of the first sample to be painted
-   @param to Index of the last sample to be painted. If to < 0 the
-		 series will be painted to its last sample.
-
-   @sa drawSeries(), drawSymbols()
+/**
+ * @brief Draw a tube
+ * @details By default, two curves are built from the upper and lower limits of
+ *          the intervals and drawn with pen(). The area between the curves is
+ *          filled with brush().
+ *
+ *          When the opt-in TubeAsLines paint attribute is enabled and the
+ *          painter works on an integer pixel device (uniform positive device
+ *          pixel ratio, no rotation, no shear), the tube is instead rendered
+ *          with one fill line per device pixel along the value axis and with
+ *          pixel bucketed border envelopes and connectors. The fill uses
+ *          brush().color() including alpha and temporarily disables
+ *          antialiasing; the border uses pen() with its current width, color,
+ *          style and antialiasing state. See QwtPlotIntervalCurve::TubeAsLines
+ *          for the complete fallback conditions, visual differences and the
+ *          output line bound (at most 5 * P + 2 lines for P device pixels along
+ *          the value axis).
+ *
+ *          If any precondition of the line renderer is not satisfied, painting
+ *          falls back to the complete polygon path without emitting partial
+ *          output.
+ *
+ * @param painter Painter
+ * @param xMap Maps x-values into pixel coordinates.
+ * @param yMap Maps y-values into pixel coordinates.
+ * @param canvasRect Contents rectangle of the canvas
+ * @param from Index of the first sample to be painted
+ * @param to Index of the last sample to be painted. If to < 0 the
+ *          series will be painted to its last sample.
+ *
+ * @sa drawSeries(), drawSymbols(), QwtPlotIntervalCurve::TubeAsLines
  */
 void QwtPlotIntervalCurve::drawTube(QPainter* painter,
 									const QwtScaleMap& xMap,
@@ -44018,6 +44799,10 @@ void QwtPlotIntervalCurve::drawTube(QPainter* painter,
 									int to) const
 {
 	QWT_DC(d);
+
+	if (testPaintAttribute(TubeAsLines) && qwtDrawTubeAsLines(this, painter, xMap, yMap, canvasRect, from, to))
+		return;
+
 	const bool doAlign = QwtPainter::roundingAlignment(painter);
 
 	painter->save();

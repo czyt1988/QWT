@@ -1,3 +1,30 @@
+## Unreleased
+
+### New Features
+
+- **`QwtPlotCurve` can query monotonic curves in logarithmic time**
+    - `QwtPlotCurve::adjacentPoint(orientation, value)` returns the index of the first sample beyond a coordinate in the queried direction; `QwtPlotCurve::interpolatedValueAt(orientation, value)` linearly interpolates the dependent coordinate between the two neighbouring samples. Both methods use a binary search and support ascending and descending monotonic series, horizontal and vertical queries, duplicate coordinates and finite endpoints; `NaN` is returned for empty, non-finite or out-of-range queries. They are intended for cursor readouts, crosshairs and range selection on large monotonic curves.
+    - New `tests/curve_query_test` covers both orientations and orders, endpoints, duplicate coordinates, non-finite inputs, random comparison against a linear reference and O(log n) sample access.
+
+- **`QwtPlotIntervalCurve` gains an opt-in `TubeAsLines` renderer for large interval data sets**
+    - With the new `QwtPlotIntervalCurve::TubeAsLines` paint attribute (`0x10`) enabled, tube fills and borders are drawn as pixel-aligned line segments instead of a polygon with `2 * sampleCount` points. Samples are bucketed per device pixel along the value axis (honouring the painter's device pixel ratio), empty pixel columns are interpolated, and at most `5 * P + 2` lines are emitted for `P` canvas pixels along the value axis. Fills use `brush().color()` including its alpha; borders use `pen()` with its current width, colour and style.
+    - The line renderer is only used on integer-pixel devices (raster painters with a uniform positive device pixel ratio and no rotation or shear) when the selected samples are finite and monotonic along the value axis; non-solid brushes, vector engines, `NaN`/`Inf` and non-monotonic data fall back to the complete polygon path. The attribute is disabled by default, so existing output is byte-for-byte unchanged.
+    - New `tests/interval_curve_tube_test` covers both orientations, ascending and descending data, reversed value and interval axes, dense same-pixel samples, off-canvas samples, alpha, thick pens, disabled `ClipPolygons`, the fallback matrix and image comparisons. `tests/interval_curve_tube_test/BENCHMARK.md` documents the 10k/100k/1M sample benchmark: on the development machine 1,000,000 samples render in about 45 ms instead of 1023 ms, emitting 4000 lines instead of a 4,000,000-vertex polygon.
+
+- **`QwtSeriesData` gains `firstSample()` and `lastSample()` convenience accessors**
+    - Non-virtual inline helpers forwarding to `sample(0)` and `sample(size() - 1)`; the precondition of a non-empty series is asserted in debug builds. The inheritance hierarchy, virtual interface and exported data classes are unchanged.
+    - New `tests/series_data_test`.
+
+### Bug Fixes
+
+- **Raster polylines are now split whenever `QwtPainter::polylineSplitting()` is enabled**
+    - `qwtDrawPolyline()` previously split only thick pens or paint engines of buggy Qt versions; with Qt 5.12+/Qt 6, 1 px polylines were effectively drawn in a single call. Splitting now applies to every raster-engine polyline while the property is enabled; SVG and PDF paint engines remain unaffected. `QwtPainter::setPolylineSplitting(false)` still restores a single draw call. Thick pens benefit clearly from the restored splitting; dense 1 px polylines issue more draw calls and may be slower.
+    - New `tests/polyline_splitting_test` uses a recording paint engine to verify the split polylines, the vector-engine pass-through and image regression at DPR 1 and 2; `tests/polyline_splitting_test/BENCHMARK.md` records the long-polyline benchmark.
+
+- **`QwtPlotOpenGLCanvas` no longer forces 4× MSAA by default**
+    - The default constructor now keeps the format of `QSurfaceFormat::defaultFormat()` (including its sample count) instead of overriding it with `setSamples(4)`. The existing `QwtPlotOpenGLCanvas(const QSurfaceFormat&, QwtPlot*)` constructor is unchanged, and a new `QwtPlotOpenGLCanvas(int samples, QwtPlot* = nullptr)` overload lets applications choose a sample count directly. The actual sample count of the internal backing-store FBO is captured on the first resize and only applied when positive.
+    - New `tests/opengl_canvas_samples_test` covers default-format inheritance (0/2/4 samples), the explicit format and sample-count constructors (including overload resolution), and verifies the actual FBO sample count when an OpenGL context is available; headless runs skip the GL checks.
+
 ## tag:v7.8.0 (2027-01-01)
 
 ### New Features

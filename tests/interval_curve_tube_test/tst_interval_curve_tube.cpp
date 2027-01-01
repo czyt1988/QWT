@@ -249,6 +249,30 @@ void TestIntervalCurveTube::testPaintAttributeBitAndDefaults()
 
 void TestIntervalCurveTube::testDefaultPathProperties()
 {
+    /*
+        The default Tube path consists of one fill polygon and two border
+        polylines. QwtPainter::polylineSplitting(), enabled by default, splits
+        raster polylines into chunks at the QwtPainter layer, so disable it
+        while counting the polygon calls belonging to the interval curve.
+     */
+    struct PolylineSplittingGuard
+    {
+        explicit PolylineSplittingGuard(bool on)
+            : saved(QwtPainter::polylineSplitting())
+        {
+            QwtPainter::setPolylineSplitting(on);
+        }
+
+        ~PolylineSplittingGuard()
+        {
+            QwtPainter::setPolylineSplitting(saved);
+        }
+
+        bool saved;
+    };
+
+    const PolylineSplittingGuard splittingGuard(false);
+
     CurveSpec spec = bandSpec(false, 24);
     spec.clipPolygons = false;
     spec.tubeAsLines = false;
