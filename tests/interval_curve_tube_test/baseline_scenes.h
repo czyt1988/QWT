@@ -13,6 +13,7 @@
 
 #include <QApplication>
 #include <QCryptographicHash>
+#include <QDebug>
 #include <QDir>
 #include <QFile>
 #include <QImage>
@@ -159,8 +160,10 @@ inline QByteArray pixelHash(const QImage& image)
 {
     QImage conv = image.convertToFormat(QImage::Format_ARGB32);
     QCryptographicHash hash(QCryptographicHash::Sha256);
-    for (int y = 0; y < conv.height(); y++)
-        hash.addData(QByteArrayView(reinterpret_cast< const char* >(conv.constScanLine(y)), conv.bytesPerLine()));
+    for (int y = 0; y < conv.height(); y++) {
+        const QByteArray row(reinterpret_cast< const char* >(conv.constScanLine(y)), conv.bytesPerLine());
+        hash.addData(row);
+    }
     return hash.result().toHex();
 }
 
