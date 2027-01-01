@@ -125,22 +125,15 @@ template< class T >
 static inline void qwtDrawPolyline(QPainter* painter, const T* points, int pointCount, bool polylineSplitting)
 {
     bool doSplit = false;
-    if (polylineSplitting && pointCount > 3) {
+    if (polylineSplitting) {
         const QPaintEngine* pe = painter->paintEngine();
         if (pe && pe->type() == QPaintEngine::Raster) {
-            if (painter->pen().width() <= 1) {
-                // work around a bug with short lines below 2 pixels difference
-                // in height and width
-
-                doSplit = qwtIsRasterPaintEngineBuggy();
-            } else {
-                /*
-                   Raster paint engine is much faster when splitting
-                   the polygon, but of course we might see some issues where
-                   the pieces are joining
-                 */
-                doSplit = true;
-            }
+            /*
+               Raster paint engine is much faster when splitting
+               the polygon, but of course we might see some issues where
+               the pieces are joining
+             */
+            doSplit = true;
         }
     }
 
@@ -309,9 +302,14 @@ void QwtPainter::setRoundingAlignment(bool enable)
 /**
  * @brief Enable/disable line splitting for the raster paint engine
  *
- * In some Qt versions, the raster paint engine paints polylines much faster
- * when split into smaller chunks. Also works around a bug for short lines
- * in many Qt versions (Qt 4.8+).
+ * When enabled, drawPolyline() splits polylines into chunks of at most
+ * 7 points whenever the paint engine is a raster engine, independent of
+ * the pen width. The raster paint engine paints such chunks much faster,
+ * but the pieces may show small differences where they are joining.
+ * Vector paint engines like SVG or PDF are not affected.
+ *
+ * Disable splitting to restore a single QPainter::drawPolyline() call
+ * per polyline.
  *
  * @param[in] enable Enable/disable splitting
  * @sa polylineSplitting()
