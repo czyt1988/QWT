@@ -1,4 +1,4 @@
-## Unreleased
+## tag:v7.8.0 (2027-01-01)
 
 ### New Features
 
@@ -24,6 +24,7 @@
     - The gallery now owns its complete source tree below `examples/gallery/`: the page directories are in `examples/gallery/2D` and `examples/gallery/3D`, and the shared helpers and icons are in `examples/gallery/common`. Only `gallery`, `staticExample` and `qmakeExample` remain as top-level example folders, and the source paths reported by `qwt_examples` point to the new locations.
     - Screenshot generation now drives `qwt_examples --page <id>` and keeps the manifest, `-Only` filters and variant protocol. `colormap` exports via `--colormap-export`, the downsampling demo via `--downsample-batch`, and `waterfall3D` keeps `--selftest`/`--fps`.
     - The `curvetracker`, `plotmatrix`, `rescaler`, `scaleengine`, `shapes`, `symbols`, `timescale` and `vectorfield` playground experiments are now gallery pages under `examples/gallery/2D`. They are grouped into `Editing & Interaction`, the new `Axes & Scales` and `Shapes & Symbols` categories, and `Data & Analysis`; their screenshots are regenerated from the manifest instead of being skipped.
+    - The navigator groups every `QwtFigure` page under the new `Plot Containers` category: `Figure Layout`, `Figure Grid`, `PyPlot API` and `Surface in Figure`. The redundant `Core Plotting` category was merged into `Charts`, `Ticks Inside` moved to `Axes & Scales`, and `Figure Grid` opens by default with every category expanded.
 
 - **Amalgamated sources can now be included module by module**
     - `src-amalgamate/modules/` provides three independent pairs: `QwtCore.h/.cpp`, `QwtPlot2D.h/.cpp` (including widgets), and `QwtPlot3D.h/.cpp`. Projects using only 2D can leave out the 3D pair; projects using only 3D do not need the 2D/widgets pair.
@@ -50,6 +51,11 @@
 - **Antialiased curves no longer pass non-finite samples to `QPainter`**
     - With `RenderAntialiased` enabled, the LTTB/MinMax fallback to the sub-pixel mapper (`qwtMapPointsNoRound`) kept NaN/Inf samples from missing data. Passing those points to `QPainter::drawPolyline` breaks line stroking: debug Qt asserts on `qIsFinite(oldLength)` inside `QLineF::setLength`, while release builds paint undefined geometry. NaN samples are now skipped like in the rounded mapper paths; `BreakAtNan` curves still split into finite runs first and keep their gap semantics.
     - `tests/nan_curve_test` adds antialiased mapper and curve coverage (`lttb_antialiasSkipsInvalidSamples`, `default_bridgePresent_antialiased`).
+
+### Build
+
+- **Regenerated amalgamated sources for v7.8.0**
+    - `src-amalgamate/modules/` and the full `src-amalgamate/QwtPlot.h/.cpp` files were regenerated with `tools/Amalgamate.sh` from the 7.8.0 sources.
 
 ## tag:v7.7.1 (2026-12-20)
 

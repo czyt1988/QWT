@@ -1,4 +1,4 @@
-## 未发布
+## tag:v7.8.0 (2027-01-01)
 
 ### 新功能
 
@@ -21,6 +21,7 @@
     - 图库现在完整拥有 `examples/gallery/` 下的源码树：页面目录位于 `examples/gallery/2D` 与 `examples/gallery/3D`，共享辅助代码与图标位于 `examples/gallery/common`。顶层示例文件夹只保留 `gallery`、`staticExample` 和 `qmakeExample`，`qwt_examples` 显示的源码路径也指向新位置。
     - 截图生成改为驱动 `qwt_examples --page <id>`，保留 manifest、`-Only` 过滤与变体协议；`colormap` 通过 `--colormap-export` 导出，降采样演示通过 `--downsample-batch` 导出，`waterfall3D` 保留 `--selftest`/`--fps`。
     - `playground` 中的 `curvetracker`、`plotmatrix`、`rescaler`、`scaleengine`、`shapes`、`symbols`、`timescale` 与 `vectorfield` 实验已迁移为 `examples/gallery/2D` 下的图库页面，分别归入 `Editing & Interaction`、新增的 `Axes & Scales` 与 `Shapes & Symbols` 分类以及 `Data & Analysis`；它们的截图改由清单统一生成，不再跳过。
+    - 导航树新增“绘图容器”分类，集中放置所有基于 `QwtFigure` 的示例：“图形布局”、“图形网格布局”、“PyPlot API”和“Surface in Figure”。原有重复的“核心绘图”分类并入“图表”，“内向刻度”移至“坐标轴与刻度”；启动时所有分类默认展开，并默认打开“图形网格布局”。
 
 - **合并文件现在可以按模块选择引入**
     - `src-amalgamate/modules/` 提供三组独立文件：`QwtCore.h/.cpp`、`QwtPlot2D.h/.cpp`（包含 widgets）和 `QwtPlot3D.h/.cpp`。只使用 2D 的工程可以不引入 3D；只使用 3D 的工程不需要 2D 和 widgets。
@@ -47,6 +48,11 @@
 - **抗锯齿曲线不再把非有限样本传给 `QPainter`**
     - 开启 `RenderAntialiased` 后，LTTB/MinMax 在低于削减阈值时会回退到亚像素映射路径（`qwtMapPointsNoRound`），该路径原先会保留缺失数据中的 NaN/Inf 样本。把这些点交给 `QPainter::drawPolyline` 会破坏线条描边：Debug 版 Qt 在 `QLineF::setLength` 中触发 `qIsFinite(oldLength)` 断言，Release 版则可能绘制出未定义几何。现在与取整映射路径一致跳过 NaN 样本；`BreakAtNan` 曲线仍会先拆分为有限样本段再映射，缺测断口语义不变。
     - `tests/nan_curve_test` 新增抗锯齿映射与整条曲线回归用例（`lttb_antialiasSkipsInvalidSamples`、`default_bridgePresent_antialiased`）。
+
+### 构建
+
+- **重新生成 7.8.0 的单文件合并版本**
+    - 使用 `tools/Amalgamate.sh` 从 7.8.0 源码重新生成了 `src-amalgamate/modules/` 下的六个模块文件以及全量 `src-amalgamate/QwtPlot.h/.cpp`。
 
 ## tag:v7.7.1 (2026-12-20)
 
