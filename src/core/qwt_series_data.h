@@ -120,6 +120,21 @@ public:
     }
 #endif
 
+    /// Return the first sample; the series must not be empty (asserted in debug builds)
+    T firstSample() const
+    {
+        Q_ASSERT(size() > 0);
+        return sample(0);
+    }
+
+    /// Return the last sample; the series must not be empty (asserted in debug builds)
+    T lastSample() const
+    {
+        const size_t count = size();
+        Q_ASSERT(count > 0);
+        return sample(count - 1);
+    }
+
     /// Set a the "rect of interest"
     virtual void setRectOfInterest(const QRectF& rect);
 
