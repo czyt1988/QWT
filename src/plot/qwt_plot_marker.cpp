@@ -239,14 +239,14 @@ void QwtPlotMarker::drawLines(QPainter* painter, const QRectF& canvasRect, const
     if (d->style == QwtPlotMarker::HLine || d->style == QwtPlotMarker::Cross) {
         double y = pos.y();
         if (doAlign)
-            y = qRound(y);
+            y = qwtSafeRoundF(y);
 
         QwtPainter::drawLine(painter, canvasRect.left(), y, canvasRect.right() - 1.0, y);
     }
     if (d->style == QwtPlotMarker::VLine || d->style == QwtPlotMarker::Cross) {
         double x = pos.x();
         if (doAlign)
-            x = qRound(x);
+            x = qwtSafeRoundF(x);
 
         QwtPainter::drawLine(painter, x, canvasRect.top(), x, canvasRect.bottom() - 1.0);
     }

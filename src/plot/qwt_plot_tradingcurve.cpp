@@ -508,11 +508,11 @@ void QwtPlotTradingCurve::drawSymbols(QPainter* painter,
             const int brushIndex = (s.open < s.close) ? QwtPlotTradingCurve::Increasing : QwtPlotTradingCurve::Decreasing;
 
             if (doAlign) {
-                translatedSample.time  = qRound(translatedSample.time);
-                translatedSample.open  = qRound(translatedSample.open);
-                translatedSample.high  = qRound(translatedSample.high);
-                translatedSample.low   = qRound(translatedSample.low);
-                translatedSample.close = qRound(translatedSample.close);
+                translatedSample.time  = qwtSafeRoundF(translatedSample.time);
+                translatedSample.open  = qwtSafeRoundF(translatedSample.open);
+                translatedSample.high  = qwtSafeRoundF(translatedSample.high);
+                translatedSample.low   = qwtSafeRoundF(translatedSample.low);
+                translatedSample.close = qwtSafeRoundF(translatedSample.close);
             }
 
             switch (d->symbolStyle) {

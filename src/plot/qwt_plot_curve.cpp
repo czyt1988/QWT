@@ -726,42 +726,117 @@ void QwtPlotCurve::drawSticks(QPainter* painter,
                               int from,
                               int to) const
 {
-    Q_UNUSED(canvasRect)
     QWT_DC(d);
 
     painter->save();
     painter->setRenderHint(QPainter::Antialiasing, false);
 
-    const bool doAlign = QwtPainter::roundingAlignment(painter);
+    const bool doAlign      = QwtPainter::roundingAlignment(painter);
+    const Qt::Orientation o = orientation();
 
-    double x0 = xMap.transform(d->baseline);
-    double y0 = yMap.transform(d->baseline);
-    if (doAlign) {
-        x0 = qRound(x0);
-        y0 = qRound(y0);
+    double base = d->baseline;
+    double x0   = 0.0;
+    double y0   = 0.0;
+
+    if (o == Qt::Horizontal) {
+        if (xMap.transformation())
+            base = xMap.transformation()->bounded(base);
+
+        x0 = xMap.transform(base);
+        if (!std::isfinite(x0)) {
+            painter->restore();
+            return;
+        }
+    } else {
+        if (yMap.transformation())
+            base = yMap.transformation()->bounded(base);
+
+        y0 = yMap.transform(base);
+        if (!std::isfinite(y0)) {
+            painter->restore();
+            return;
+        }
     }
 
-    const Qt::Orientation o = orientation();
+    const bool hasClip = canvasRect.isValid();
+    QRectF clipRect;
+    if (hasClip) {
+        const qreal margin = QwtPainter::effectivePenWidth(painter->pen()) + 2.0;
+        clipRect           = canvasRect.adjusted(-margin, -margin, margin, margin);
+    }
 
     const QwtSeriesData< QPointF >* series = data();
 
-    for (int i = from; i <= to; i++) {
-        const QPointF sample = series->sample(i);
+    if (o == Qt::Horizontal) {
+        double baseX = hasClip ? qBound(clipRect.left(), x0, clipRect.right()) : x0;
+        if (doAlign)
+            baseX = qwtSafeRoundF(baseX);
 
-        if (isSampleNanOrInf(sample))
-            continue;
+        for (int i = from; i <= to; i++) {
+            const QPointF sample = series->sample(i);
 
-        double xi            = xMap.transform(sample.x());
-        double yi            = yMap.transform(sample.y());
-        if (doAlign) {
-            xi = qRound(xi);
-            yi = qRound(yi);
+            if (isSampleNanOrInf(sample))
+                continue;
+
+            double xi = xMap.transform(sample.x());
+            double yi = yMap.transform(sample.y());
+            if (!std::isfinite(xi) || !std::isfinite(yi))
+                continue;
+
+            if (hasClip) {
+                if (yi < clipRect.top() || yi > clipRect.bottom())
+                    continue;
+
+                const double minX = qMin(x0, xi);
+                const double maxX = qMax(x0, xi);
+                if (maxX < clipRect.left() || minX > clipRect.right())
+                    continue;
+
+                xi = qBound(clipRect.left(), xi, clipRect.right());
+            }
+
+            if (doAlign) {
+                xi = qwtSafeRoundF(xi);
+                yi = qwtSafeRoundF(yi);
+            }
+
+            QwtPainter::drawLine(painter, baseX, yi, xi, yi);
         }
+    } else {
+        double baseY = hasClip ? qBound(clipRect.top(), y0, clipRect.bottom()) : y0;
+        if (doAlign)
+            baseY = qwtSafeRoundF(baseY);
 
-        if (o == Qt::Horizontal)
-            QwtPainter::drawLine(painter, x0, yi, xi, yi);
-        else
-            QwtPainter::drawLine(painter, xi, y0, xi, yi);
+        for (int i = from; i <= to; i++) {
+            const QPointF sample = series->sample(i);
+
+            if (isSampleNanOrInf(sample))
+                continue;
+
+            double xi = xMap.transform(sample.x());
+            double yi = yMap.transform(sample.y());
+            if (!std::isfinite(xi) || !std::isfinite(yi))
+                continue;
+
+            if (hasClip) {
+                if (xi < clipRect.left() || xi > clipRect.right())
+                    continue;
+
+                const double minY = qMin(y0, yi);
+                const double maxY = qMax(y0, yi);
+                if (maxY < clipRect.top() || minY > clipRect.bottom())
+                    continue;
+
+                yi = qBound(clipRect.top(), yi, clipRect.bottom());
+            }
+
+            if (doAlign) {
+                xi = qwtSafeRoundF(xi);
+                yi = qwtSafeRoundF(yi);
+            }
+
+            QwtPainter::drawLine(painter, xi, baseY, xi, yi);
+        }
     }
 
     painter->restore();
@@ -853,8 +928,8 @@ void QwtPlotCurve::drawDots(QPainter* painter,
             double yi = yMap.transform(sample.y());
 
             if (doAlign) {
-                xi = qRound(xi);
-                yi = qRound(yi);
+                xi = qwtSafeRoundF(xi);
+                yi = qwtSafeRoundF(yi);
             }
 
             QwtPainter::drawPoint(painter, QPointF(xi, yi));
@@ -915,8 +990,8 @@ void QwtPlotCurve::drawSteps(QPainter* painter,
             double xi            = xMap.transform(sample.x());
             double yi            = yMap.transform(sample.y());
             if (doAlign) {
-                xi = qRound(xi);
-                yi = qRound(yi);
+                xi = qwtSafeRoundF(xi);
+                yi = qwtSafeRoundF(yi);
             }
 
             if (ip > 0) {
@@ -1262,7 +1337,7 @@ void QwtPlotCurve::closePolyline(QPainter* painter, const QwtScaleMap& xMap, con
 
         double refY = yMap.transform(baseline);
         if (doAlign)
-            refY = qRound(refY);
+            refY = qwtSafeRoundF(refY);
 
         polygon += QPointF(polygon.last().x(), refY);
         polygon += QPointF(polygon.first().x(), refY);
@@ -1272,7 +1347,7 @@ void QwtPlotCurve::closePolyline(QPainter* painter, const QwtScaleMap& xMap, con
 
         double refX = xMap.transform(baseline);
         if (doAlign)
-            refX = qRound(refX);
+            refX = qwtSafeRoundF(refX);
 
         polygon += QPointF(refX, polygon.last().y());
         polygon += QPointF(refX, polygon.first().y());

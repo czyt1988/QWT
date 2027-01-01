@@ -156,10 +156,10 @@ void QwtPlotGraphicItem::draw(QPainter* painter, const QwtScaleMap& xMap, const 
         return;
 
     if (QwtPainter::roundingAlignment(painter)) {
-        r.setLeft(qRound(r.left()));
-        r.setRight(qRound(r.right()));
-        r.setTop(qRound(r.top()));
-        r.setBottom(qRound(r.bottom()));
+        r.setLeft(qwtSafeRoundF(r.left()));
+        r.setRight(qwtSafeRoundF(r.right()));
+        r.setTop(qwtSafeRoundF(r.top()));
+        r.setBottom(qwtSafeRoundF(r.bottom()));
     }
 
     d->graphic.render(painter, r);

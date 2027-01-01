@@ -969,8 +969,8 @@ void QwtPlotVectorField::drawSymbols(QPainter* painter,
             double yi = entry.y / entry.count;
 
             if (doAlign) {
-                xi = qRound(xi);
-                yi = qRound(yi);
+                xi = qwtSafeRoundF(xi);
+                yi = qwtSafeRoundF(yi);
             }
 
             const double vx = entry.vx / entry.count;
@@ -993,8 +993,8 @@ void QwtPlotVectorField::drawSymbols(QPainter* painter,
             double yi = yMap.transform(sample.y);
 
             if (doAlign) {
-                xi = qRound(xi);
-                yi = qRound(yi);
+                xi = qwtSafeRoundF(xi);
+                yi = qwtSafeRoundF(yi);
             }
 
             if (doClip) {

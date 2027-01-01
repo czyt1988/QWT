@@ -442,9 +442,9 @@ void QwtPlotIntervalCurve::drawTube(QPainter* painter,
                 double y1 = yMap.transform(s.interval.minValue());
                 double y2 = yMap.transform(s.interval.maxValue());
                 if (doAlign) {
-                    x  = qRound(x);
-                    y1 = qRound(y1);
-                    y2 = qRound(y2);
+                    x  = qwtSafeRoundF(x);
+                    y1 = qwtSafeRoundF(y1);
+                    y2 = qwtSafeRoundF(y2);
                 }
                 seedMin = QPointF(x, y1);
                 seedMax = QPointF(x, y2);
@@ -453,9 +453,9 @@ void QwtPlotIntervalCurve::drawTube(QPainter* painter,
                 double x1 = xMap.transform(s.interval.minValue());
                 double x2 = xMap.transform(s.interval.maxValue());
                 if (doAlign) {
-                    y  = qRound(y);
-                    x1 = qRound(x1);
-                    x2 = qRound(x2);
+                    y  = qwtSafeRoundF(y);
+                    x1 = qwtSafeRoundF(x1);
+                    x2 = qwtSafeRoundF(x2);
                 }
                 seedMin = QPointF(x1, y);
                 seedMax = QPointF(x2, y);
@@ -491,9 +491,9 @@ void QwtPlotIntervalCurve::drawTube(QPainter* painter,
             double y1 = yMap.transform(intervalSample.interval.minValue());
             double y2 = yMap.transform(intervalSample.interval.maxValue());
             if (doAlign) {
-                x  = qRound(x);
-                y1 = qRound(y1);
-                y2 = qRound(y2);
+                x  = qwtSafeRoundF(x);
+                y1 = qwtSafeRoundF(y1);
+                y2 = qwtSafeRoundF(y2);
             }
 
             minValue.rx() = x;
@@ -505,9 +505,9 @@ void QwtPlotIntervalCurve::drawTube(QPainter* painter,
             double x1 = xMap.transform(intervalSample.interval.minValue());
             double x2 = xMap.transform(intervalSample.interval.maxValue());
             if (doAlign) {
-                y  = qRound(y);
-                x1 = qRound(x1);
-                x2 = qRound(x2);
+                y  = qwtSafeRoundF(y);
+                x1 = qwtSafeRoundF(x1);
+                x2 = qwtSafeRoundF(x2);
             }
 
             minValue.rx() = x1;
