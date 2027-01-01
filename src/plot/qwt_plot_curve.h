@@ -519,6 +519,12 @@ public:
     // Find the closest point to a position
     virtual int closestPoint(const QPointF& pos, double* dist = nullptr) const;
 
+    // Find the first sample beyond a coordinate in a monotonic curve
+    virtual int adjacentPoint(Qt::Orientation orientation, qreal value) const;
+
+    // Interpolate the dependent coordinate at a coordinate in a monotonic curve
+    qreal interpolatedValueAt(Qt::Orientation orientation, double value) const;
+
     // Get minimum x value
     double minXValue() const;
 

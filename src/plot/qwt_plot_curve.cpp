@@ -42,6 +42,8 @@
 #include <qpainterpath.h>
 #include <QPair>
 
+#include <cmath>
+
 static inline QRectF qwtIntersectedClipRect(const QRectF& rect, QPainter* painter)
 {
     QRectF clipRect = rect;
@@ -1464,6 +1466,161 @@ int QwtPlotCurve::closestPoint(const QPointF& pos, double* dist) const
         *dist = std::sqrt(dmin);
 
     return index;
+}
+
+/**
+ * @brief Find the first curve sample beyond a coordinate in a monotonic curve
+ * @details The samples are expected to be monotonic in the queried coordinate
+ *          (x for Qt::Horizontal, y for Qt::Vertical), either ascending or descending.
+ *          The search direction is derived from the first and the last sample and the
+ *          curve is searched with a binary search in O(log n).
+ *
+ *          For ascending samples the index of the first sample with a coordinate strictly
+ *          greater than value is returned; for descending samples it is the index of the
+ *          first sample with a coordinate strictly smaller than value. When several
+ *          samples share the same coordinate, the returned index points behind the last
+ *          sample of that group (or is -1 when the group ends the series), so that
+ *          interpolatedValueAt() resolves the coordinate to the last sample in search
+ *          direction. If value lies before the first sample the result is 0; if value is
+ *          at or past the last sample the result is -1.
+ *
+ *          When the first and the last sample have the same queried coordinate (a single
+ *          sample or a constant span) ascending order is assumed.
+ *
+ * @param orientation Qt::Horizontal queries x coordinates, Qt::Vertical queries y coordinates
+ * @param value Coordinate to look up
+ * @return Index of the first sample beyond value, or -1 if there is none
+ * @note The samples must be monotonic in the queried coordinate and all coordinates must be
+ *       finite. For non-monotonic data or data containing NaN/Inf the result is undefined;
+ *       the implementation stays memory-safe, but the returned index is arbitrary.
+ * @sa qwtUpperSampleIndex(), interpolatedValueAt()
+ */
+int QwtPlotCurve::adjacentPoint(Qt::Orientation orientation, qreal value) const
+{
+    const QwtSeriesData< QPointF >* series = data();
+    if (series == nullptr)
+        return -1;
+
+    const size_t count = series->size();
+    if (count == 0)
+        return -1;
+
+    const QPointF first = series->sample(0);
+    const QPointF last = series->sample(count - 1);
+
+    const bool horizontal = (orientation == Qt::Horizontal);
+    const bool descending = horizontal ? (last.x() < first.x()) : (last.y() < first.y());
+
+    size_t index = 0;
+
+    if (horizontal) {
+        if (descending) {
+            index = qwtUpperSampleIndex< QPointF >(
+                *series, value, [](const double x, const QPointF& pos) -> bool { return x > pos.x(); });
+        } else {
+            index = qwtUpperSampleIndex< QPointF >(
+                *series, value, [](const double x, const QPointF& pos) -> bool { return x < pos.x(); });
+        }
+    } else {
+        if (descending) {
+            index = qwtUpperSampleIndex< QPointF >(
+                *series, value, [](const double y, const QPointF& pos) -> bool { return y > pos.y(); });
+        } else {
+            index = qwtUpperSampleIndex< QPointF >(
+                *series, value, [](const double y, const QPointF& pos) -> bool { return y < pos.y(); });
+        }
+    }
+
+    return index < count ? static_cast< int >(index) : -1;
+}
+
+/**
+ * @brief Interpolate the dependent coordinate at a coordinate in a monotonic curve
+ * @details For Qt::Horizontal value is an x coordinate and the interpolated y coordinate is
+ *          returned; for Qt::Vertical value is a y coordinate and the interpolated x coordinate
+ *          is returned. The samples are expected to be monotonic in the queried coordinate,
+ *          either ascending or descending. Between two samples the result is linearly
+ *          interpolated. When value equals a sample coordinate, the dependent coordinate of the
+ *          last sample with that coordinate in search direction is returned, so duplicate
+ *          coordinates never cause a division by zero.
+ *
+ *          NaN is returned when the data is empty, when the samples do not span the queried
+ *          coordinate (for example a vertical line queried horizontally), when value is outside
+ *          the bounding rectangle of the data, when value or an involved sample is not finite,
+ *          or when the computed result is not finite.
+ *
+ * @param orientation Qt::Horizontal interpolates y at an x coordinate, Qt::Vertical interpolates
+ *                    x at a y coordinate
+ * @param value Coordinate to interpolate at
+ * @return Interpolated coordinate, or NaN if no finite value can be computed
+ * @note The samples must be monotonic in the queried coordinate and all coordinates must be
+ *       finite. For non-monotonic data or data containing NaN/Inf the result is undefined; such
+ *       queries stay memory-safe and return NaN when a non-finite sample is involved, but never
+ *       return Inf.
+ * @sa adjacentPoint(), boundingRect()
+ */
+qreal QwtPlotCurve::interpolatedValueAt(Qt::Orientation orientation, double value) const
+{
+    if (!std::isfinite(value))
+        return qQNaN();
+
+    const QwtSeriesData< QPointF >* series = data();
+    if (series == nullptr || series->size() == 0)
+        return qQNaN();
+
+    const bool horizontal = (orientation == Qt::Horizontal);
+    const QRectF br = boundingRect();
+
+    if (horizontal) {
+        // The samples must span the queried x coordinate
+        if (br.width() <= 0.0 || value < br.left() || value > br.right())
+            return qQNaN();
+    } else {
+        // The samples must span the queried y coordinate, x may be constant
+        if (br.height() <= 0.0 || value < br.top() || value > br.bottom())
+            return qQNaN();
+    }
+
+    const size_t count = series->size();
+    const int index = adjacentPoint(orientation, value);
+
+    if (index < 0) {
+        // value is at or past the last sample - only an exact hit on the last sample is valid
+        const QPointF last = series->sample(count - 1);
+        if (isSampleNanOrInf(last))
+            return qQNaN();
+
+        const double lastCoordinate = horizontal ? last.x() : last.y();
+        if (value != lastCoordinate)
+            return qQNaN();
+
+        return horizontal ? last.y() : last.x();
+    }
+
+    const size_t upper = static_cast< size_t >(index);
+    if (upper == 0 || upper >= count)
+        return qQNaN();
+
+    const QPointF p1 = series->sample(upper - 1);
+    const QPointF p2 = series->sample(upper);
+    if (isSampleNanOrInf(p1) || isSampleNanOrInf(p2))
+        return qQNaN();
+
+    const double v1 = horizontal ? p1.x() : p1.y();
+    const double v2 = horizontal ? p2.x() : p2.y();
+    const double dv = v2 - v1;
+    if (dv == 0.0 || !std::isfinite(dv))
+        return qQNaN();
+
+    const double t = (value - v1) / dv;
+    if (!std::isfinite(t))
+        return qQNaN();
+
+    const double r1 = horizontal ? p1.y() : p1.x();
+    const double r2 = horizontal ? p2.y() : p2.x();
+    const double result = r1 + t * (r2 - r1);
+
+    return std::isfinite(result) ? result : qQNaN();
 }
 
 /**

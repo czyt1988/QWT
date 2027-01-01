@@ -386,7 +386,7 @@ QWTCORE_EXPORT QRectF qwtBoundingRect(const QwtSeriesData< QwtBoxOutlierSample >
  *          value the return value will be series.size().
  *
  * @par Example
- * The following example shows finds a point of curve from an x coordinate
+ * The following example shows how to find a point of a curve from an x coordinate
  * @code
  * #include <qwt_series_data.h>
  * #include <qwt_plot_curve.h>
@@ -401,17 +401,18 @@ QWTCORE_EXPORT QRectF qwtBoundingRect(const QwtSeriesData< QwtBoxOutlierSample >
  *
  *   QLineF curveLineAt( const QwtPlotCurve *curve, double x )
  *   {
- *       int index = qwtUpperSampleIndex<QPointF>(*curve->data(), x, compareX() );
+ *       const size_t size = curve->dataSize();
+ *       size_t index = qwtUpperSampleIndex<QPointF>(*curve->data(), x, compareX() );
  *
- *       if ( index == -1 &&
- *           x == curve->sample( curve->dataSize() - 1 ).x() )
+ *       if ( index == size && size > 0 &&
+ *           x == curve->sample( size - 1 ).x() )
  *       {
  *           // the last sample is excluded from qwtUpperSampleIndex
- *           index = curve->dataSize() - 1;
+ *           index = size - 1;
  *       }
  *
  *       QLineF line; // invalid
- *       if ( index > 0 )
+ *       if ( index > 0 && index < size )
  *       {
  *           line.setP1( curve->sample( index - 1 ) );
  *           line.setP2( curve->sample( index ) );
