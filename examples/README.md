@@ -49,6 +49,10 @@ qwt_examples --validate-pages --source-root <repo>
 qwt_examples --smoke-test             cycle all pages and check lifecycle invariants
 ```
 
+Without `--page`, the gallery opens `Figure Grid` (`2d/figuregrid`) and shows
+every category expanded. Window geometry and dock layout are restored from
+`QSettings`; the current page and expansion state are not persisted.
+
 A page is only registered when every Qwt module it requires is enabled at
 configure time (`Plot`, `Polar`, `Widgets`, `OpenGL`, `Plot3D`, `Svg`). The
 gallery links optional modules only when they are part of the build. Pages

@@ -345,6 +345,6 @@ QWidget* createPage(QWidget* parent)
 }
 
 QWT_EXAMPLE_PAGE(
-    "2d/pyplot", "PyPlot API", "Core Plotting",
+    "2d/pyplot", "PyPlot API", "Plot Containers",
     "examples/gallery/2D/pyplot/", QwtExampleFeature::Plot,
     QwtExamples::Pyplot::createPage, nullptr, nullptr, false )

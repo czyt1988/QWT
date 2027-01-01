@@ -23,6 +23,6 @@ QWidget* createPage(QWidget* parent)
 }
 
 QWT_EXAMPLE_PAGE(
-    "2d/ticks_inside", "Ticks Inside", "Editing & Interaction",
+    "2d/ticks_inside", "Ticks Inside", "Axes & Scales",
     "examples/gallery/2D/ticks_inside/", QwtExampleFeature::Plot,
     QwtExamples::TicksInside::createPage, nullptr, nullptr, false )

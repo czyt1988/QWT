@@ -175,6 +175,6 @@ QWidget* createPage(QWidget* parent)
 }
 
 QWT_EXAMPLE_PAGE(
-    "2d/curvedemo", "Curve Styles", "Core Plotting",
+    "2d/curvedemo", "Curve Styles", "Charts",
     "examples/gallery/2D/curvedemo/", QwtExampleFeature::Plot,
     QwtExamples::Curvedemo::createPage, nullptr, nullptr, false )

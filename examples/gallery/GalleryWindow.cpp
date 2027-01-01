@@ -318,7 +318,7 @@ void GalleryWindow::buildMenus()
 }
 
 /*!
-  @brief Restore the main window layout and the tree expansion from QSettings
+  @brief Restore the main window layout from QSettings
  */
 void GalleryWindow::restoreUiState()
 {
@@ -331,46 +331,22 @@ void GalleryWindow::restoreUiState()
     const QByteArray state = settings.value( QStringLiteral( "window/state" ) ).toByteArray();
     if ( !state.isEmpty() )
         QMainWindow::restoreState( state );
-
-    if ( settings.contains( QStringLiteral( "navigator/expandedCategories" ) ) ) {
-        const QStringList expanded =
-            settings.value( QStringLiteral( "navigator/expandedCategories" ) ).toStringList();
-
-        for ( int row = 0; row < m_tree->topLevelItemCount(); ++row ) {
-            QTreeWidgetItem* item = m_tree->topLevelItem( row );
-            const QString category = item->data( 0, Qt::UserRole + 1 ).toString();
-            item->setExpanded( expanded.contains( category ) );
-        }
-    }
 }
 
 /*!
-  @brief Save the main window layout and the tree expansion to QSettings
+  @brief Save the main window layout to QSettings
  */
 void GalleryWindow::saveUiState()
 {
     QSettings settings;
     settings.setValue( QStringLiteral( "window/geometry" ), saveGeometry() );
     settings.setValue( QStringLiteral( "window/state" ), QMainWindow::saveState() );
-
-    QStringList expanded;
-    for ( int row = 0; row < m_tree->topLevelItemCount(); ++row ) {
-        const QTreeWidgetItem* item = m_tree->topLevelItem( row );
-        if ( item->isExpanded() )
-            expanded += item->data( 0, Qt::UserRole + 1 ).toString();
-    }
-    settings.setValue( QStringLiteral( "navigator/expandedCategories" ), expanded );
-
-    if ( !m_currentPageId.isEmpty() ) {
-        settings.setValue( QStringLiteral( "navigator/currentPage" ),
-            QString::fromLatin1( m_currentPageId ) );
-    }
 }
 
 /*!
   @brief Initialize the window for a normal, screenshot or test run
   @param screenshotMode Hide the gallery shell around the page
-  @param initialPageId Page to show, or an empty string to restore the last page
+  @param initialPageId Page to show, or an empty string for the default page
   @param persistState Restore and save window state through QSettings
   @return False when an explicitly requested page does not exist
  */
@@ -383,11 +359,6 @@ bool GalleryWindow::initialize( bool screenshotMode, const QString& initialPageI
 
     if ( m_persistState ) {
         restoreUiState();
-
-        if ( pageId.isEmpty() ) {
-            QSettings settings;
-            pageId = settings.value( QStringLiteral( "navigator/currentPage" ) ).toString();
-        }
     }
 
     if ( m_screenshotMode ) {
@@ -396,17 +367,18 @@ bool GalleryWindow::initialize( bool screenshotMode, const QString& initialPageI
         statusBar()->hide();
     }
 
+    if ( pageId.isEmpty() ) {
+        pageId = QStringLiteral( "2d/figuregrid" );
+        if ( !QwtExamplePageRegistry::instance().find( pageId.toLatin1() ) )
+            pageId = firstPageId( m_tree );
+    }
+
     if ( !pageId.isEmpty() ) {
         if ( !QwtExamplePageRegistry::instance().find( pageId.toLatin1() ) )
             return false;
 
         if ( !selectPage( pageId ) )
             return false;
-    }
-    else {
-        const QString first = firstPageId( m_tree );
-        if ( !first.isEmpty() )
-            selectPage( first );
     }
 
     if ( m_screenshotMode && currentPage() ) {

@@ -35,6 +35,6 @@ bool runHeadless(QWidget* page, const QStringList& args, int* exitCode)
 }
 
 QWT_EXAMPLE_PAGE(
-    "2d/outsidetitle", "Outside Axis Titles", "Core Plotting",
+    "2d/outsidetitle", "Outside Axis Titles", "Charts",
     "examples/gallery/2D/outsideTitle/", QwtExampleFeature::Plot,
     QwtExamples::OutsideTitle::createPage, nullptr, QwtExamples::OutsideTitle::runHeadless, false )

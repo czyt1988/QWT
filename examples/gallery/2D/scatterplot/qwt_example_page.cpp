@@ -58,6 +58,6 @@ QWidget* createPage( QWidget* parent )
 }
 
 QWT_EXAMPLE_PAGE(
-    "2d/scatterplot", "Scatter Plot", "Core Plotting",
+    "2d/scatterplot", "Scatter Plot", "Charts",
     "examples/gallery/2D/scatterplot/", QwtExampleFeature::Plot,
     QwtExamples::Scatterplot::createPage, nullptr, nullptr, false )

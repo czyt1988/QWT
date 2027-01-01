@@ -309,6 +309,6 @@ QWidget* createPage(QWidget* parent)
 }
 
 QWT_EXAMPLE_PAGE(
-    "2d/sinusplot", "Sinus Plot", "Core Plotting",
+    "2d/sinusplot", "Sinus Plot", "Charts",
     "examples/gallery/2D/sinusplot/", QwtExampleFeature::Plot,
     QwtExamples::Sinusplot::createPage, nullptr, nullptr, false )

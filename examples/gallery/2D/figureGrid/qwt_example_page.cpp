@@ -78,6 +78,6 @@ bool applyVariant(QWidget* page, const QString& variant)
 }
 
 QWT_EXAMPLE_PAGE(
-    "2d/figuregrid", "Figure Grid", "Data & Analysis",
+    "2d/figuregrid", "Figure Grid", "Plot Containers",
     "examples/gallery/2D/figureGrid/", QwtExampleFeature::Plot,
     QwtExamples::FigureGrid::createPage, QwtExamples::FigureGrid::applyVariant, nullptr, true )

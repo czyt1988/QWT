@@ -52,6 +52,6 @@ QWidget* createPage( QWidget* parent )
 }
 
 QWT_EXAMPLE_PAGE(
-    "2d/simpleplot", "Simple Plot", "Core Plotting",
+    "2d/simpleplot", "Simple Plot", "Charts",
     "examples/gallery/2D/simpleplot/", QwtExampleFeature::Plot,
     QwtExamples::Simpleplot::createPage, nullptr, nullptr, false )

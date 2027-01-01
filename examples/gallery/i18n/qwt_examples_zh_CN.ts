@@ -45,12 +45,12 @@
     </message>
     <message>
         <location line="+2"/>
-        <location line="+292"/>
+        <location line="+264"/>
         <source>Open the source directory</source>
         <translation>打开源码目录</translation>
     </message>
     <message>
-        <location line="-270"/>
+        <location line="-242"/>
         <source>&amp;View</source>
         <translation>视图(&amp;V)</translation>
     </message>
@@ -70,7 +70,7 @@
         <translation>打开源码目录(&amp;O)</translation>
     </message>
     <message>
-        <location line="+261"/>
+        <location line="+233"/>
         <source>The source directory is not available on this machine</source>
         <translation>本机不存在该源码目录</translation>
     </message>
@@ -4419,11 +4419,6 @@ drawn at each data point on the surface.</source>
     </message>
     <message>
         <location line="+1"/>
-        <source>Core Plotting</source>
-        <translation>核心绘图</translation>
-    </message>
-    <message>
-        <location line="+1"/>
         <source>Data &amp; Analysis</source>
         <translation>数据与分析</translation>
     </message>
@@ -4436,6 +4431,11 @@ drawn at each data point on the surface.</source>
         <location line="+1"/>
         <source>Instruments &amp; Controls</source>
         <translation>仪表与控件</translation>
+    </message>
+    <message>
+        <location line="+1"/>
+        <source>Plot Containers</source>
+        <translation>绘图容器</translation>
     </message>
     <message>
         <location line="+1"/>

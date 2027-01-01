@@ -25,6 +25,6 @@ QWidget* createPage(QWidget* parent)
 }
 
 QWT_EXAMPLE_PAGE(
-    "2d/figure", "Figure Layout", "Data & Analysis",
+    "2d/figure", "Figure Layout", "Plot Containers",
     "examples/gallery/2D/figure/", QwtExampleFeature::Plot,
     QwtExamples::Figure::createPage, nullptr, nullptr, true )
