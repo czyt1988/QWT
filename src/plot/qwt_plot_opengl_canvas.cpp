@@ -38,7 +38,7 @@ class QwtPlotOpenGLCanvas::PrivateData
 {
     QWT_DECLARE_PUBLIC(QwtPlotOpenGLCanvas)
 public:
-    PrivateData(QwtPlotOpenGLCanvas* p) : q_ptr(p), numSamples(0), isPolished(false), fboDirty(true), fbo(nullptr)
+    PrivateData(QwtPlotOpenGLCanvas* p) : q_ptr(p), numFBOSamples(-1), isPolished(false), fboDirty(true), fbo(nullptr)
     {
     }
 
@@ -47,7 +47,12 @@ public:
         delete fbo;
     }
 
-    int numSamples;
+    /*
+       Number of samples used for the internal backing store FBO. It can only
+       be determined after the first QEvent::Resize, see event(). A negative
+       value means "not known yet".
+     */
+    int numFBOSamples;
 
     bool isPolished;
     bool fboDirty;
@@ -56,16 +61,16 @@ public:
 
 /**
  * @brief Constructor
+ * @details QOpenGLWidget starts with QSurfaceFormat::defaultFormat(), including
+ *          its sample count. The canvas keeps that format instead of enforcing
+ *          a fixed number of samples.
  * @param[in] plot Parent plot widget
  * @sa QwtPlot::setCanvas()
  */
 QwtPlotOpenGLCanvas::QwtPlotOpenGLCanvas(QwtPlot* plot)
     : QOpenGLWidget(plot), QwtPlotAbstractGLCanvas(this), QWT_PIMPL_CONSTRUCT
 {
-    QSurfaceFormat fmt = format();
-    fmt.setSamples(4);
-
-    init(fmt);
+    init(format());
 }
 
 /**
@@ -80,11 +85,29 @@ QwtPlotOpenGLCanvas::QwtPlotOpenGLCanvas(const QSurfaceFormat& format, QwtPlot* 
     init(format);
 }
 
+/**
+ * @brief Constructor with a number of samples
+ * @details The sample count is applied on top of the current surface format,
+ *          so all other format settings are kept. Values below -1 are normalized
+ *          to -1 and 0 disables multisampling ( see QSurfaceFormat::setSamples() ).
+ * @param[in] samples Number of samples, see QSurfaceFormat::samples()
+ * @param[in] plot Parent plot widget
+ * @sa QwtPlot::setCanvas()
+ */
+QwtPlotOpenGLCanvas::QwtPlotOpenGLCanvas(int samples, QwtPlot* plot)
+    : QOpenGLWidget(plot), QwtPlotAbstractGLCanvas(this), QWT_PIMPL_CONSTRUCT
+{
+    if (samples < -1)
+        samples = -1;
+
+    QSurfaceFormat fmt = format();
+    fmt.setSamples(samples);
+
+    init(fmt);
+}
+
 void QwtPlotOpenGLCanvas::init(const QSurfaceFormat& format)
 {
-    QWT_D(d);
-    d->numSamples = format.samples();
-
     setFormat(format);
 
 #if 1
@@ -118,13 +141,27 @@ void QwtPlotOpenGLCanvas::paintEvent(QPaintEvent* event)
 }
 
 /**
- * @brief Qt event handler for QEvent::PolishRequest and QEvent::StyleChange
+ * @brief Qt event handler for QEvent::Resize, QEvent::PolishRequest and QEvent::StyleChange
  * @param[in] event Qt Event
  * @return See QOpenGLWidget::event()
  */
 bool QwtPlotOpenGLCanvas::event(QEvent* event)
 {
     QWT_D(d);
+
+    if (event->type() == QEvent::Resize) {
+        if (d->numFBOSamples < 0) {
+            /*
+                QOpenGLWidget renders into its own FBO and applies the number of
+                samples to that FBO, not to the widget itself. So format().samples()
+                does not return the requested value after the first QEvent::Resize.
+                Remember the requested sample count before the base class handles
+                the event.
+             */
+            d->numFBOSamples = qMax(format().samples(), 0);
+        }
+    }
+
     const bool ok = QOpenGLWidget::event(event);
 
     if (event->type() == QEvent::PolishRequest) {
@@ -223,8 +260,10 @@ void QwtPlotOpenGLCanvas::paintGL()
 
         if (d->fbo == nullptr) {
             QOpenGLFramebufferObjectFormat fboFormat;
-            fboFormat.setSamples(d->numSamples);
             fboFormat.setAttachment(QOpenGLFramebufferObject::CombinedDepthStencil);
+
+            if (d->numFBOSamples > 0)
+                fboFormat.setSamples(d->numFBOSamples);
 
             d->fbo      = new QOpenGLFramebufferObject(fboSize, fboFormat);
             d->fboDirty = true;

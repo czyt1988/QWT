@@ -68,12 +68,20 @@ class QWT_EXPORT QwtPlotOpenGLCanvas : public QOpenGLWidget, public QwtPlotAbstr
 public:
     /**
      * @brief Constructor
+     * @details The surface format, including its sample count, is inherited
+     *          from QSurfaceFormat::defaultFormat().
      */
     explicit QwtPlotOpenGLCanvas(QwtPlot* = nullptr);
     /**
      * @brief Constructor with surface format
      */
     explicit QwtPlotOpenGLCanvas(const QSurfaceFormat&, QwtPlot* = nullptr);
+    /**
+     * @brief Constructor with a number of samples
+     * @details The sample count is applied on top of the current surface format.
+     *          Values below -1 are normalized to -1; 0 disables multisampling.
+     */
+    explicit QwtPlotOpenGLCanvas(int samples, QwtPlot* = nullptr);
     /**
      * @brief Destructor
      */
