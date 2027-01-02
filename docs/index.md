@@ -33,6 +33,10 @@ A 2D/3D plotting library for Qt applications, for scientific computing and engin
 </div>
 </div>
 
+<div class="qwt-notice" role="note">
+<strong>Project rename planned.</strong> Following a discussion with the Qwt author (<a href="https://github.com/uwerat/qwt/issues/30">uwerat/qwt#30</a>), this project will stop using “Qwt 7” as its name and will be renamed. Upstream Qwt is actively maintained and is working toward Qwt 7.0. The new name has not been chosen yet; code and library names stay unchanged for now. <a href="attribution/">Attribution and upstream</a>
+</div>
+
 <div class="qwt-stats-bar">
 <div class="qwt-stat">
 <strong>20+</strong>

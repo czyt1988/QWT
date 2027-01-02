@@ -8,6 +8,10 @@ keywords: [QWT, Qt plotting library, scientific charts, data visualization, Qt6,
 
 QWT (Qt Widgets for Technical Applications) is a 2D/3D plotting library built on Qt, intended for data visualization in scientific computing and engineering.
 
+> **Important — Project rename planned**
+>
+> Following a discussion with Uwe Rathmann, the author of Qwt ([uwerat/qwt#30](https://github.com/uwerat/qwt/issues/30)), this project will stop using "Qwt 7" as its name and will be renamed. Upstream Qwt is actively maintained and is working toward Qwt 6.4 and its own Qwt 7.0. The new name has not been chosen yet; the repository, CMake package, library and `Qwt*` class names stay unchanged for now. See [Attribution and Upstream](attribution.md).
+
 ## Qwt in the Qt plotting ecosystem
 
 There are only a handful of plotting libraries in the Qt ecosystem. The mainstream options are `QCustomPlot`, `Qwt`, `Qt Charts`, and `KDChart`. After Qt 6.8, the former `Qt Charts` (2D) and `Qt DataVisualization` (3D) were merged into a unified Qt Graphs module built entirely on Qt Quick Scene Graph + Qt Quick 3D, abandoning the legacy Graphics-View / QPainter pipeline. However, Qt Graphs must be embedded via `QQuickWidget` or `QQuickWindow`, requires the QML runtime, has limited C++ support, and drops support for older systems like Windows 7.
@@ -19,7 +23,7 @@ There are only a handful of plotting libraries in the Qt ecosystem. The mainstre
 | **Qt Charts** | GPL | Official Qt module | Low rendering performance; GPL |
 | **KDChart** | MIT (3.0+) | Commercial-friendly license | Limited rendering quality |
 
-This project is an independent fork of Qwt 6.2.0 by Uwe Rathmann (upstream: <https://sourceforge.net/projects/qwt/>, git repository: <https://github.com/uwerat/qwt>). It is not affiliated with or endorsed by the upstream Qwt project. Qwt 7 keeps the original architecture and adds CMake support, Qt 6 compatibility, amalgamated sources (all-in-one and per-module), 3D plotting, large-data rendering and other fixes.
+This project is an independent fork of Qwt 6.2.0 by Uwe Rathmann (upstream: <https://sourceforge.net/projects/qwt/>, git repository: <https://github.com/uwerat/qwt>). It is not affiliated with or endorsed by the upstream Qwt project, is not a drop-in replacement for upstream Qwt 6.x, and is not upstream's Qwt 7.0. Upstream Qwt is actively maintained; this fork started from Qwt 6.2.0 and v7.9.0 selectively merged changes from Qwt 6.3.0. Qwt 7 keeps the original architecture and adds CMake support, Qt 6 compatibility, amalgamated sources (all-in-one and per-module), 3D plotting, large-data rendering and other fixes. See [Attribution and Upstream](attribution.md) for the full lineage and the planned rename.
 
 ## Qwt 7.0 New Features
 
@@ -67,6 +71,7 @@ Prefer modules? `src-amalgamate/modules/` provides `QwtCore`, `QwtPlot2D` (2D pl
 - **GitHub**: [https://github.com/czyt1988/QWT](https://github.com/czyt1988/QWT)
 - **Gitee**: [https://gitee.com/czyt1988/QWT](https://gitee.com/czyt1988/QWT)
 - **Documentation**: [https://czyt1988.github.io/QWT/](https://czyt1988.github.io/QWT/)
+- **Attribution and upstream**: [Attribution and Upstream](attribution.md)
 
 ## Example gallery
 

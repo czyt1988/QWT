@@ -4,9 +4,14 @@
 <p><a href="https://github.com/czyt1988/QWT/releases/latest"><img src="https://img.shields.io/github/v/release/czyt1988/QWT?style=flat-square&amp;label=release&amp;color=2563eb" alt="最新版本"></a> <a href="https://github.com/czyt1988/QWT/actions/workflows/page.yml"><img src="https://img.shields.io/github/actions/workflow/status/czyt1988/QWT/page.yml?style=flat-square&amp;label=docs" alt="文档构建"></a> <a href="./COPYING"><img src="https://img.shields.io/badge/license-Qwt%201.0%20%2F%20LGPL-3b82f6?style=flat-square" alt="Qwt License 1.0（LGPL）"></a> <a href="https://github.com/czyt1988/QWT/stargazers"><img src="https://img.shields.io/github/stars/czyt1988/QWT?style=flat-square&amp;label=stars&amp;color=2563eb" alt="GitHub 星标"></a></p>
 <p><a href="https://doc.qt.io/"><img src="https://img.shields.io/badge/Qt-5.12%2B%20%7C%206-41CD52?style=flat-square&amp;logo=qt&amp;logoColor=white" alt="Qt 5.12+ / Qt 6"></a> <a href="https://en.cppreference.com/w/cpp/11"><img src="https://img.shields.io/badge/C%2B%2B-11%20%2F%2017-00599C?style=flat-square&amp;logo=cplusplus&amp;logoColor=white" alt="C++11 / C++17"></a> <a href="https://czyt1988.github.io/QWT/zh/"><img src="https://img.shields.io/badge/%E6%96%87%E6%A1%A3-2563eb?style=flat-square" alt="文档"></a></p>
 <h3>基于 Qt 的现代化、开源协议友好的 2D/3D 绘图库</h3>
-<p><sub>Qwt 7 是基于 Qwt 6.2.0 的独立社区分叉，加入 CMake、Qt 5/6、现代 C++、集成 3D 绘图和更易用的科学可视化工具。它不是 Qwt 官方项目。</sub></p>
+<p><sub>Qwt 7 是基于 Qwt 6.2.0 的独立社区分叉，加入 CMake、Qt 5/6、现代 C++、集成 3D 绘图和更易用的科学可视化工具。它不是 Qwt 官方项目，且项目后续将会改名（见下方公告）。</sub></p>
 <p><a href="https://czyt1988.github.io/QWT/zh/"><b>文档</b></a> &nbsp;&middot;&nbsp; <a href="https://czyt1988.github.io/QWT/zh/use-guide/import-qwt/">引入 Qwt</a> &nbsp;&middot;&nbsp; <a href="#快速开始">快速开始</a> &nbsp;&middot;&nbsp; <a href="#qwt-7-的新特性">新特性</a> &nbsp;&middot;&nbsp; <a href="#绘图展示">绘图展示</a> &nbsp;&middot;&nbsp; <a href="./CHANGES-CN.md">更新日志</a></p>
 </div>
+
+> [!IMPORTANT]
+> **项目后续将会改名。** 在与 Qwt 作者 Uwe Rathmann 沟通后（[uwerat/qwt#30](https://github.com/uwerat/qwt/issues/30)），本项目将不再使用 “Qwt 7” 作为项目名，而会另选一个不会被误认为 Qwt 官方版本的新名称。上游 Qwt 仍在积极维护，并且正在开发上游的 Qwt 7.0。新名称尚未确定。
+>
+> 本次公告只涉及项目名称。仓库、CMake package、库名、头文件名以及 `Qwt*` 类名目前都保持不变，避免现有用户再经历一次源码或二进制层面的破坏性变更。Qwt License 1.0 与上游版权声明继续保留。改名完成后，本 README、文档和[署名页面](./docs/zh/attribution.md)会同步更新。
 
 ## 为什么是 Qwt 7？
 
@@ -17,19 +22,23 @@ Qt 6.8 之后，原来的 Qt Charts（2D）与 Qt DataVisualization（3D）被�
 | 库 | 协议 | 渲染 | 优势 | 短板 |
 |:--|:--|:--|:--|:--|
 | **QCustomPlot** | GPL | QPainter | 单文件 `qcustomplot.h/.cpp` 即可引入，使用最广，交互开箱即用 | GPL 有传染性，商业项目难以使用 |
-| **Qwt** | LGPL | QPainter | 架构符合软件工程原则，大数据量渲染性能优秀，细节控制能力强 | 经典 Qwt 6 风格，集成门槛较高，高层辅助接口少于 Qwt 7 |
+| **Qwt** | LGPL | QPainter | 架构符合软件工程原则，大数据量渲染性能优秀，细节控制能力强 | 经典 Qwt 6 风格，集成门槛较高，高层辅助接口少于本分叉 |
 | **Qt Charts / Qt Graphs** | GPLv3 | QSG + Qt Quick 3D | Qt 官方模块 | 科学计算场景性能低，强制 QML runtime，没有 LGPL 选项 |
 | **KDChart 3.0** | MIT | QPainter | 商业友好，支持甘特图 | 渲染风格老旧 |
 
 对商业项目而言，现实的选择只剩 **Qwt** 和 **KDChart 3.0**。我个人更偏好 Qwt：它的架构更符合软件工程原则，大规模渲染性能更优。QCustomPlot 的优势是交互功能开箱即用（如鼠标缩放、坐标轴缩放），而 Qwt 实现同样的功能需要更多代码，但提供了更精细的控制能力。因此在我的项目需要绘图时，我选择 Qwt，并根据需要添加功能、改进和优化它——这个项目就是这么来的。
 
-Qwt 7 最初源于我对 **Qwt 6.2.0** 的个人分叉：我自己的项目需要不同的构建系统、3D 绘图和更高层的辅助功能，此后我便独立持续开发至今。**Qwt 7** 保留了 Qwt 原本扎实的工程设计，同时补齐了现代 Qt 项目需要的东西：CMake、Qt 6、现代 C++、集成的 3D 模块、布局与交互辅助类、科学 colormap，以及 matplotlib 风格接口，协议依然是商业友好的 LGPL 系。
+Qwt 7 最初源于我对 **Qwt 6.2.0** 的个人分叉：我自己的项目需要不同的构建系统、3D 绘图和更高层的辅助功能。我曾误以为上游 Qwt 停留在 6.2.0 不再更新，实际上它一直有人维护，此前 README 中的错误说法已经更正。此后本项目独立演进；v7.9.0 选择性合并了上游 Qwt 6.3.0 的部分改动，整体仍保持基于 Qwt 6.2 的架构。**Qwt 7** 保留了 Qwt 原本扎实的工程设计，同时补齐了现代 Qt 项目需要的东西：CMake、Qt 6、现代 C++、集成的 3D 模块、布局与交互辅助类、科学 colormap，以及 matplotlib 风格接口，协议依然是商业友好的 LGPL 系。
 
 ### 上游 Qwt 与独立性说明
 
 Qwt 本身由 **Uwe Rathmann** 开发，托管在 SourceForge：<https://sourceforge.net/projects/qwt/>（文档：<https://qwt.sourceforge.io/>）。2026 年 12 月起，上游 git 仓库维护在 <https://github.com/uwerat/qwt>，详见 [SourceForge 新闻公告](https://sourceforge.net/p/qwt/news/2026/12/git-repository-moved-to-github/)。
 
-Qwt 7 是独立分叉，**与 Qwt 项目及其作者没有隶属、赞助或背书关系**。上游 Qwt 仍在独立开发；Qwt 7 并不是 Qwt 6.x 的直接替代品。感谢 Uwe Rathmann 及所有 Qwt 贡献者提供了这个基础库。本仓库保留了上游版权声明和 Qwt License 1.0 许可证。
+上游 Qwt 仍在**积极维护**。Uwe 已重新将精力投入 Qwt，目前正在开发 Qwt 6.4 与上游的 Qwt 7.0，计划中的工作记录在[上游 GitHub Issues](https://github.com/uwerat/qwt/issues)中，CMake 也已是上游的一部分。本仓库此前称上游已停止维护，这一说法有误，现已更正。
+
+本项目从 Qwt 6.2.0 出发，是独立分叉，**与 Qwt 项目及其作者没有隶属、赞助或背书关系**；它不是上游 Qwt 6.x 的直接替代品，也不是上游的 Qwt 7.0。感谢 Uwe Rathmann 及所有 Qwt 贡献者提供了这个基础库。本仓库保留了上游版权声明和 Qwt License 1.0 许可证。
+
+我们通过 [uwerat/qwt#30](https://github.com/uwerat/qwt/issues/30) 与上游保持沟通：说明了分叉的来龙去脉，更正了此前 README 中的错误，并就命名与署名征求了意见。上游 Qwt 欢迎小而聚焦的 Pull Request，我们也计划把本分叉中具有普遍价值的独立改进以同样方式逐步提交上游。
 
 - **GitHub** — <https://github.com/czyt1988/QWT>
 - **Gitee（镜像）** — <https://gitee.com/czyt1988/QWT>
@@ -46,6 +55,7 @@ Qwt 7 是独立分叉，**与 Qwt 项目及其作者没有隶属、赞助或背�
 
 | 主题 | 指南 |
 |:-----|:-----|
+| 署名与上游 | [署名与上游](https://czyt1988.github.io/QWT/zh/attribution/) |
 | Qwt 7 新特性 | [Qwt 7 新特性](https://czyt1988.github.io/QWT/zh/use-guide/qwt7-new-features/) |
 | 引入与集成 Qwt | [引入 Qwt](https://czyt1988.github.io/QWT/zh/use-guide/import-qwt/) |
 | 第一个绘图 | [第一个绘图](https://czyt1988.github.io/QWT/zh/use-guide/first-plot/) |
@@ -701,9 +711,19 @@ Gitee 仓库为面向中国大陆用户的镜像，开发在 GitHub 上进行。
 
 详细日志请参阅 [CHANGES-CN.md](./CHANGES-CN.md)，英文版本见 [CHANGES.md](./CHANGES.md)。版本号遵循 [语义化版本（SemVer）](https://semver.org/lang/zh-CN/)。
 
+## 署名与第三方代码
+
+本项目基于 Qwt 与 QwtPlot3D，并为 3D 矢量导出内置了 gl2ps：
+
+- **Qwt** —— 版权归 Josef Wilgen（1997）与 Uwe Rathmann（2002）所有，采用 Qwt License 1.0（[COPYING](./COPYING)）。本项目从 Qwt 6.2.0 出发，并在 v7.9.0 中选择性合并了 Qwt 6.3.0 的部分改动；它是经过大量修改和增补的 Qwt 衍生版本。
+- **QwtPlot3D** —— 版权归 Michael Bieber（2003–2005）所有，采用 QwtPlot3D 许可证（[COPYING-qwtplot3D](./COPYING-qwtplot3D)），代码来自 [SciDAVis/qwtplot3d](https://github.com/SciDAVis/qwtplot3d)。3D 模块于 v7.1 合入，自 7.3 系列起经过了**大幅重写**：移除了 `Qwt3D` 命名空间，将 widget 驱动的设计改为 Plot + Item 架构，渲染迁移到 VBO/VAO + GLSL 3.3 Core 着色器。当前 3D 模块已不是原始的 QwtPlot3D，与旧 3D API 源码不兼容。Michael Bieber 的版权声明与许可证继续有效。
+- **gl2ps** —— 版权归 Christophe Geuzaine（1999–2020）所有，位于 `src/plot3d/3rdparty/gl2ps/`，用于 3D 矢量导出，采用 GL2PS License（[COPYING.GL2PS](./src/plot3d/3rdparty/gl2ps/COPYING.GL2PS)）。
+
+完整来源、3D 模块的改动内容以及许可证文件清单见[署名与上游](./docs/zh/attribution.md)（[English](./docs/attribution.md)）。如果你发现署名有误或不完整，请提交 issue。
+
 ## 许可证
 
-Qwt 7 采用 **Qwt License, Version 1.0** —— 即 GNU Lesser General Public License（LGPL）附加若干例外条款，使子类化与静态链接对商业项目更友好。完整协议见 [COPYING](./COPYING)，源码文件保留如下版权声明：
+Qwt 衍生代码采用 **Qwt License, Version 1.0** —— 即 GNU Lesser General Public License（LGPL）附加若干例外条款，使子类化与静态链接对商业项目更友好。3D 模块同时保留 Michael Bieber 的 QwtPlot3D 许可证，内置的 gl2ps 采用 GL2PS License；详见[署名与第三方代码](#署名与第三方代码)与 [COPYING](./COPYING)。Qwt 源码文件保留如下版权声明：
 
 ```
 Qwt Widget Library

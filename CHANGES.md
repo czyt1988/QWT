@@ -1,3 +1,13 @@
+## Unreleased
+
+### Documentation
+
+- **Planned project rename and corrected upstream status**
+    - After [uwerat/qwt#30](https://github.com/uwerat/qwt/issues/30) received a reply from Uwe Rathmann, the English and Chinese READMEs, documentation home pages, introduction pages and new-features pages now state that upstream Qwt is actively maintained (Uwe is working on Qwt 6.4 and upstream Qwt 7.0), that this project is an independent fork started from Qwt 6.2.0 (with selected Qwt 6.3.0 changes merged in v7.9.0), and that "Qwt 7" will be retired as the project name. The new name has not been chosen; repository, package, library and `Qwt*` class names remain unchanged for now. The README and documentation also explain that we plan to submit small, isolated improvements upstream.
+- **New attribution page and prominent Qwt/QwtPlot3D attribution**
+    - Added [`docs/attribution.md`](./docs/attribution.md) and [`docs/zh/attribution.md`](./docs/zh/attribution.md), describing the lineage from Qwt (Josef Wilgen, Uwe Rathmann) and QwtPlot3D (Michael Bieber, via SciDAVis/qwtplot3d), the substantial 3D rewrite since the 7.3 series, the bundled gl2ps, and the license files. Both pages are in the documentation navigation.
+    - The English and Chinese READMEs, 3D documentation, build instructions and the 3D refactor guide now prominently credit Michael Bieber's QwtPlot3D, mark the 3D module as heavily modified and source-incompatible with the old 3D API, and link to the attribution page. The README license sections now also mention the QwtPlot3D and GL2PS licenses.
+
 ## tag:v7.9.0 (2027-01-02)
 
 ### New Features

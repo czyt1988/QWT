@@ -4,9 +4,14 @@
 <p><a href="https://github.com/czyt1988/QWT/releases/latest"><img src="https://img.shields.io/github/v/release/czyt1988/QWT?style=flat-square&amp;label=release&amp;color=2563eb" alt="Latest release"></a> <a href="https://github.com/czyt1988/QWT/actions/workflows/page.yml"><img src="https://img.shields.io/github/actions/workflow/status/czyt1988/QWT/page.yml?style=flat-square&amp;label=docs" alt="Documentation build"></a> <a href="./COPYING"><img src="https://img.shields.io/badge/license-Qwt%201.0%20%2F%20LGPL-3b82f6?style=flat-square" alt="Qwt License 1.0 (LGPL)"></a> <a href="https://github.com/czyt1988/QWT/stargazers"><img src="https://img.shields.io/github/stars/czyt1988/QWT?style=flat-square&amp;label=stars&amp;color=2563eb" alt="GitHub stars"></a></p>
 <p><a href="https://doc.qt.io/"><img src="https://img.shields.io/badge/Qt-5.12%2B%20%7C%206-41CD52?style=flat-square&amp;logo=qt&amp;logoColor=white" alt="Qt 5.12+ / Qt 6"></a> <a href="https://en.cppreference.com/w/cpp/11"><img src="https://img.shields.io/badge/C%2B%2B-11%20%2F%2017-00599C?style=flat-square&amp;logo=cplusplus&amp;logoColor=white" alt="C++11 / C++17"></a> <a href="https://czyt1988.github.io/QWT/"><img src="https://img.shields.io/badge/docs-2563eb?style=flat-square" alt="Documentation"></a></p>
 <h3>A modern, LGPL-friendly 2D/3D plotting library for Qt</h3>
-<p><sub>Qwt 7 is an independent community fork of Qwt 6.2.0, adding CMake, Qt 5/6, modern C++, integrated 3D plotting and helpers that make scientific visualization easier. It is not the official Qwt project.</sub></p>
+<p><sub>Qwt 7 is an independent community fork of Qwt 6.2.0, adding CMake, Qt 5/6, modern C++, integrated 3D plotting and helpers that make scientific visualization easier. It is not the official Qwt project. The project will be renamed — see the notice below.</sub></p>
 <p><a href="https://czyt1988.github.io/QWT/"><b>Documentation</b></a> &nbsp;&middot;&nbsp; <a href="https://czyt1988.github.io/QWT/use-guide/import-qwt/">Getting started</a> &nbsp;&middot;&nbsp; <a href="#quick-start">Quick start</a> &nbsp;&middot;&nbsp; <a href="#whats-new-in-qwt-7">Features</a> &nbsp;&middot;&nbsp; <a href="#gallery">Gallery</a> &nbsp;&middot;&nbsp; <a href="./CHANGES.md">Changelog</a></p>
 </div>
+
+> [!IMPORTANT]
+> **The project will be renamed.** Following a discussion with Uwe Rathmann, the author of Qwt ([uwerat/qwt#30](https://github.com/uwerat/qwt/issues/30)), we will stop using "Qwt 7" as the project name and choose a name that cannot be mistaken for an official Qwt version. Upstream Qwt is actively maintained and is itself working toward Qwt 7.0. The new name has not been chosen yet.
+>
+> This notice concerns the project name only. The repository, CMake package, library, header and `Qwt*` class names stay unchanged for now, so existing users do not face another source or binary break. The Qwt License 1.0 and the upstream copyright notices remain in place. This README, the documentation and the [attribution page](./docs/attribution.md) will be updated when the rename is complete.
 
 ## Why Qwt 7?
 
@@ -17,19 +22,23 @@ Since Qt 6.8, Qt Charts (2D) and Qt DataVisualization (3D) have been merged into
 | Library | License | Rendering | Strengths | Limitations |
 |:--------|:--------|:----------|:----------|:------------|
 | **QCustomPlot** | GPL | QPainter | single `qcustomplot.h/.cpp` drop-in, widest adoption, interaction out of the box | GPL is viral — a deal-breaker for commercial software |
-| **Qwt** | LGPL | QPainter | software-engineering-friendly architecture, excellent large-data performance, fine-grained control | classic Qwt 6 styling, heavier integration, fewer high-level helpers than Qwt 7 |
+| **Qwt** | LGPL | QPainter | software-engineering-friendly architecture, excellent large-data performance, fine-grained control | classic Qwt 6 styling, heavier integration, fewer high-level helpers than this fork |
 | **Qt Charts / Qt Graphs** | GPLv3 | QSG + Qt Quick 3D | official Qt module | low performance for scientific data, QML runtime required, no LGPL option |
 | **KDChart 3.0** | MIT | QPainter | commercial friendly, Gantt charts | dated visuals |
 
 For commercial software the realistic options are **Qwt** and **KDChart 3.0**. I prefer Qwt: its architecture follows software-engineering principles and its performance on large data sets is stronger. QCustomPlot is easier to start with — mouse zooming and axis scaling work out of the box — while Qwt needs more code for the same result but gives much finer control. That trade-off is why, when my own projects need plotting, I choose Qwt, add the features I need and improve it along the way. This project is the result.
 
-Qwt 7 started as a personal fork of **Qwt 6.2.0** because my own projects needed a different build system, 3D plotting and higher-level helpers, and I have continued developing it independently since then. **Qwt 7** keeps everything that made Qwt a solid engineering choice and adds what a modern Qt project expects: CMake, Qt 6, modern C++, an integrated 3D module, layout and interaction helpers, scientific colormaps and a matplotlib-style API — all under the same LGPL-compatible license.
+Qwt 7 started as a personal fork of **Qwt 6.2.0** because my own projects needed a different build system, 3D plotting and higher-level helpers. I mistakenly believed that upstream Qwt had stopped at 6.2.0; it was in fact still maintained, and I have corrected that earlier claim. The project has continued independently since then, and v7.9.0 selectively merged changes from upstream Qwt 6.3.0 while keeping the Qwt 6.2-based architecture. **Qwt 7** keeps everything that made Qwt a solid engineering choice and adds what a modern Qt project expects: CMake, Qt 6, modern C++, an integrated 3D module, layout and interaction helpers, scientific colormaps and a matplotlib-style API — all under the same LGPL-compatible license.
 
 ### Upstream Qwt and independence
 
 Qwt itself is developed by **Uwe Rathmann** and hosted on SourceForge: <https://sourceforge.net/projects/qwt/> (documentation: <https://qwt.sourceforge.io/>). Since December 2026 the upstream git repository is maintained at <https://github.com/uwerat/qwt>, as announced in the [SourceForge news](https://sourceforge.net/p/qwt/news/2026/12/git-repository-moved-to-github/).
 
-Qwt 7 is an independent fork and is **not affiliated with, sponsored by, or endorsed by** the Qwt project or its author. Upstream Qwt continues to be developed separately; Qwt 7 is not a drop-in replacement for Qwt 6.x. We are grateful to Uwe Rathmann and all Qwt contributors for the original library. Upstream copyright notices and the Qwt License 1.0 are preserved in this repository.
+Upstream Qwt is **actively maintained**. Uwe has shifted his focus back to Qwt and is working on Qwt 6.4 and upstream Qwt 7.0; the planned work is tracked in the upstream [GitHub issues](https://github.com/uwerat/qwt/issues), and CMake is already in place upstream. Earlier statements in this repository that upstream maintenance had stopped were wrong and have been corrected.
+
+This project started from Qwt 6.2.0 and is an independent fork. It is **not affiliated with, sponsored by, or endorsed by** the Qwt project or its author, is not a drop-in replacement for upstream Qwt 6.x, and is not upstream's Qwt 7.0. We are grateful to Uwe Rathmann and all Qwt contributors for the original library. Upstream copyright notices and the Qwt License 1.0 are preserved in this repository.
+
+We are in contact with upstream through [uwerat/qwt#30](https://github.com/uwerat/qwt/issues/30): we explained the fork's history, corrected the earlier README mistake and asked for guidance on naming and attribution. Upstream Qwt welcomes contributions as small, focused pull requests, and we plan to submit generally useful, isolated improvements from this fork the same way.
 
 - **GitHub** — <https://github.com/czyt1988/QWT>
 - **Gitee (mirror)** — <https://gitee.com/czyt1988/QWT>
@@ -46,6 +55,7 @@ The full documentation is built with [MkDocs Material](https://squidfunk.github.
 
 | Topic | Guide |
 |:------|:------|
+| Attribution & upstream | [Attribution and Upstream](https://czyt1988.github.io/QWT/attribution/) |
 | What's new in Qwt 7 | [Qwt 7 new features](https://czyt1988.github.io/QWT/use-guide/qwt7-new-features/) |
 | Installing & importing Qwt | [Import Qwt](https://czyt1988.github.io/QWT/use-guide/import-qwt/) |
 | Your first plot | [First plot](https://czyt1988.github.io/QWT/use-guide/first-plot/) |
@@ -706,9 +716,19 @@ The Gitee repository mirrors the project for users in mainland China; developmen
 
 See [CHANGES.md](./CHANGES.md) for the detailed log, or [CHANGES-CN.md](./CHANGES-CN.md) for the Chinese version. Releases follow [Semantic Versioning](https://semver.org/).
 
+## Attribution
+
+This project builds on Qwt and QwtPlot3D and bundles gl2ps for 3D vector export:
+
+- **Qwt** — Copyright (C) 1997 Josef Wilgen and Copyright (C) 2002 Uwe Rathmann, under the Qwt License 1.0 ([COPYING](./COPYING)). This project started from Qwt 6.2.0 and selectively merged changes from Qwt 6.3.0 in v7.9.0. It is a modified version of Qwt with many changed and added files.
+- **QwtPlot3D** — Copyright (C) 2003–2005 Michael Bieber, under the QwtPlot3D license ([COPYING-qwtplot3D](./COPYING-qwtplot3D)), obtained from [SciDAVis/qwtplot3d](https://github.com/SciDAVis/qwtplot3d). The 3D module was integrated in v7.1 and has been **substantially rewritten** since the 7.3 series: the `Qwt3D` namespace was removed, the widget-based design was replaced by a Plot + Item architecture, and rendering moved to VBO/VAO + GLSL 3.3 Core shaders. The current 3D module is not the original QwtPlot3D and is source-incompatible with its old API. Michael Bieber's copyright and license remain in force.
+- **gl2ps** — Copyright (C) 1999–2020 Christophe Geuzaine, bundled in `src/plot3d/3rdparty/gl2ps/` for 3D vector export under the GL2PS License ([COPYING.GL2PS](./src/plot3d/3rdparty/gl2ps/COPYING.GL2PS)).
+
+See the [attribution page](./docs/attribution.md) ([中文](./docs/zh/attribution.md)) for the full lineage, the changes made to the 3D module and the list of license files. If you believe something is attributed incorrectly or is missing, please open an issue.
+
 ## License
 
-Qwt 7 is distributed under the **Qwt License, Version 1.0** — the GNU Lesser General Public License (LGPL) with exceptions that keep subclassing and static linking commercial-friendly. See [COPYING](./COPYING) for the full license text. The source files carry the following copyright notice:
+The Qwt-derived code is distributed under the **Qwt License, Version 1.0** — the GNU Lesser General Public License (LGPL) with exceptions that keep subclassing and static linking commercial-friendly. The 3D module also retains Michael Bieber's QwtPlot3D license, and the bundled gl2ps is used under the GL2PS License; see [Attribution](#attribution) and [COPYING](./COPYING). The Qwt source files carry the following copyright notice:
 
 ```
 Qwt Widget Library

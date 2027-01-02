@@ -1,6 +1,6 @@
 # 3D绘图架构：从QwtPlot3D到Plot + Item
 
-Qwt 的 3D 模块最初是 Qt 3/4 时代的独立库 `QwtPlot3D`，在 Qwt 7.1 并入本库，7.3 系列起被 Plot + Item 架构取代。[3D绘图简介](3d-plot.md) 讲 API 用法；下面说明旧设计的问题、重构改了什么，以及新结构为什么可行。提交过程与开发约定见 [3D模块重构说明](../../dev-guide/plot3d-refactor.md)。
+Qwt 的 3D 模块最初是 Qt 3/4 时代由 Michael Bieber 编写的独立库 `QwtPlot3D`（版权 (C) 2003–2005），代码取自 [SciDAVis/qwtplot3d](https://github.com/SciDAVis/qwtplot3d)，在 Qwt 7.1 并入本库，7.3 系列起被 Plot + Item 架构取代。该模块经过**大幅修改**，已不是原始的 QwtPlot3D；Michael Bieber 的版权与 QwtPlot3D 许可证继续有效，详见[署名与上游](../../attribution.md)。[3D绘图简介](3d-plot.md) 讲 API 用法；下面说明旧设计的问题、重构改了什么，以及新结构为什么可行。提交过程与开发约定见 [3D模块重构说明](../../dev-guide/plot3d-refactor.md)。
 
 > **信息 — 阅读建议**
 >
@@ -12,7 +12,7 @@ Qwt 的 3D 能力有两代。第一代是 Qt 3/4 时代的独立库 `QwtPlot3D`�
 
 ```mermaid
 flowchart LR
-    A["独立库 QwtPlot3D<br/>(Qt 3/4 时代)"] --> B["Qwt 7.1 合入<br/>作为 3D 子模块"]
+    A["独立库 QwtPlot3D<br/>(Michael Bieber，Qt 3/4 时代)"] --> B["Qwt 7.1 合入<br/>作为 3D 子模块"]
     B --> C["7.1 ~ 7.3.2<br/>C++11 现代化 / 主题系统<br/>架构不变"]
     C --> D["7.3.3 起<br/>引入 Qwt3DPlotItem<br/>重写渲染管线"]
     D --> E["7.3.5<br/>Qwt3DBar / Qwt3DLine 加入<br/>验证扩展点"]

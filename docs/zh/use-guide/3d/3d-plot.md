@@ -2,7 +2,7 @@
 
 
 
-Qwt 7.1 将原 `QwtPlot3D` 库整合进来，用于三维数据可视化。从 v7.3.3 起，3D 模块采用 Plot + Item 架构，与 2D 模块（`QwtPlot` + `QwtPlotItem`）对称，并使用现代 OpenGL 渲染（VBO/VAO + GLSL 3.3 Core 着色器）。
+3D 模块最初是 Michael Bieber 编写的 `QwtPlot3D` 库（版权 (C) 2003–2005），代码取自 [SciDAVis/qwtplot3d](https://github.com/SciDAVis/qwtplot3d)，于 Qwt 7.1 合入。自 7.3 系列起，该模块被**大幅重写**为与 2D 模块（`QwtPlot` + `QwtPlotItem`）对称的 Plot + Item 架构，并使用现代 OpenGL 渲染（VBO/VAO + GLSL 3.3 Core 着色器）。当前模块已不是原始的 QwtPlot3D，与旧 API 源码不兼容；Michael Bieber 的版权与 QwtPlot3D 许可证继续有效，详见[署名与上游](../../attribution.md)。
 
 
 

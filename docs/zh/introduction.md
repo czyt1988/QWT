@@ -8,6 +8,10 @@ keywords: [QWT, Qt绘图库, 科学图表, 数据可视化, Qt6, LGPL协议, C++
 
 QWT（Qt Widgets for Technical Applications）是一个基于 Qt 的 2D/3D 绘图库，用于科学计算和工程应用中的数据可视化。
 
+> **重要 — 项目后续将会改名**
+>
+> 在与 Qwt 作者 Uwe Rathmann 沟通后（[uwerat/qwt#30](https://github.com/uwerat/qwt/issues/30)），本项目将不再使用 “Qwt 7” 作为项目名，而会另起新名。上游 Qwt 仍在积极维护，目前正在开发 Qwt 6.4 与上游自己的 Qwt 7.0。新名称尚未确定；仓库、CMake package、库名和 `Qwt*` 类名目前保持不变。详见[署名与上游](attribution.md)。
+
 ## 与其它 Qt 绘图库的比较
 
 Qt 生态里能画图的库不多，主流的有 `QCustomPlot`、`Qwt`、`Qt Charts` 和 `KDChart`。Qt 6.8 之后把原来的 `Qt Charts`（2D）与 `Qt DataVisualization`（3D）合并为统一的 Qt Graphs 模块，底层全部基于 Qt Quick Scene Graph + Qt Quick 3D，放弃了老旧的 Graphics-View/QPainter 管线。不过 Qt Graphs 必须通过 QQuickWidget 或 QQuickWindow 嵌入，必须带 QML runtime，C++ 支持不足，且不支持 Win7 等老系统，对嵌入式也不友好。
@@ -19,7 +23,7 @@ Qt 生态里能画图的库不多，主流的有 `QCustomPlot`、`Qwt`、`Qt Cha
 | **Qt Charts** | GPL | Qt 官方模块 | 渲染性能较低，GPL 协议 |
 | **KDChart** | MIT (3.0+) | 商业友好 | 渲染效果一般 |
 
-本项目是基于 Uwe Rathmann 的 Qwt 6.2.0 的独立分叉（上游：<https://sourceforge.net/projects/qwt/>，git 仓库：<https://github.com/uwerat/qwt>），与上游 Qwt 项目没有隶属或背书关系。Qwt 7 保留原有架构，并加入 CMake 支持、Qt 6 兼容、全量与分模块的合并源文件、3D 绘图和大数据量渲染等改进与修复。
+本项目是基于 Uwe Rathmann 的 Qwt 6.2.0 的独立分叉（上游：<https://sourceforge.net/projects/qwt/>，git 仓库：<https://github.com/uwerat/qwt>），与上游 Qwt 项目没有隶属或背书关系；它不是上游 Qwt 6.x 的直接替代品，也不是上游的 Qwt 7.0。上游 Qwt 仍在积极维护；本项目从 Qwt 6.2.0 出发，v7.9.0 选择性合并了 Qwt 6.3.0 的部分改动。Qwt 7 保留原有架构，并加入 CMake 支持、Qt 6 兼容、全量与分模块的合并源文件、3D 绘图和大数据量渲染等改进与修复。完整来源与后续改名计划见[署名与上游](attribution.md)。
 
 ## Qwt 7.0 新特性
 
@@ -67,6 +71,7 @@ auto* curve = new QwtPlotCurve("Data");
 - **GitHub**: [https://github.com/czyt1988/QWT](https://github.com/czyt1988/QWT)
 - **Gitee**: [https://gitee.com/czyt1988/QWT](https://gitee.com/czyt1988/QWT)
 - **在线文档**: [https://czyt1988.github.io/QWT/zh/](https://czyt1988.github.io/QWT/zh/)
+- **署名与上游**: [署名与上游](attribution.md)
 
 ## 示例图库
 

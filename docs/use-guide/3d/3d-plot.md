@@ -2,7 +2,7 @@
 
 
 
-Qwt 7.1 integrated the original `QwtPlot3D` library for 3D data visualization. Since v7.3.3 the 3D module uses a Plot + Item architecture that mirrors the 2D module (`QwtPlot` + `QwtPlotItem`), with modern OpenGL rendering (VBO/VAO + GLSL 3.3 Core shaders).
+The 3D module began as the `QwtPlot3D` library by Michael Bieber (Copyright (C) 2003–2005), obtained from [SciDAVis/qwtplot3d](https://github.com/SciDAVis/qwtplot3d) and integrated in Qwt 7.1. Since the 7.3 series it has been **substantially rewritten** into a Plot + Item architecture that mirrors the 2D module (`QwtPlot` + `QwtPlotItem`), with modern OpenGL rendering (VBO/VAO + GLSL 3.3 Core shaders). The current module is not the original QwtPlot3D and is source-incompatible with its old API. Michael Bieber's copyright and the QwtPlot3D license remain in force; see [Attribution and Upstream](../../attribution.md) for details.
 
 
 

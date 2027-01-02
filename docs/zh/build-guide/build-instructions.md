@@ -25,7 +25,7 @@
 
 > **提示**
 >
-> QWT 7.1之后的版本把QwtPlot3D的代码整合，实现了2D和3D图表。v7.3.5起3D模块完全重构为 Plot+Item 架构，使用现代 OpenGL（VBO/VAO + GLSL 3.3 Core 着色器），不再使用旧版固定管线。原始 QwtPlot3D 代码来自[https://github.com/SciDAVis/qwtplot3d](https://github.com/SciDAVis/qwtplot3d)
+> QWT 7.1 之后的版本把 Michael Bieber 编写的 QwtPlot3D（版权 (C) 2003–2005）整合进来，代码来自 [https://github.com/SciDAVis/qwtplot3d](https://github.com/SciDAVis/qwtplot3d)，采用 QwtPlot3D 许可证（[COPYING-qwtplot3D](https://github.com/czyt1988/QWT/blob/dev/COPYING-qwtplot3D)）。自 7.3 系列起 3D 模块经过大幅重写（Plot + Item 架构、VBO/VAO + GLSL 3.3 Core 着色器，不再使用旧版固定管线），已不是原始的 QwtPlot3D；详见[署名与上游](../attribution.md)。
 
 ### 基本构建步骤
 

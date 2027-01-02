@@ -1,6 +1,6 @@
 # 3D Plot Architecture: From QwtPlot3D to Plot + Item
 
-Qwt's 3D module began as the standalone `QwtPlot3D` library from the Qt 3/4 era, was merged into Qwt 7.1, and was replaced in the 7.3 series by a Plot + Item architecture. The [3D Plot Introduction](3d-plot.md) covers the API; the reasons for the current structure are below. The [3D Module Refactor Notes](../../dev-guide/plot3d-refactor.md) hold the commit sequence and developer conventions.
+Qwt's 3D module began as the standalone `QwtPlot3D` library by Michael Bieber (Copyright (C) 2003–2005), obtained from [SciDAVis/qwtplot3d](https://github.com/SciDAVis/qwtplot3d), was merged into Qwt 7.1, and was replaced in the 7.3 series by a Plot + Item architecture. The module is **heavily modified** and is not the original QwtPlot3D; Michael Bieber's copyright and the QwtPlot3D license remain in force, see [Attribution and Upstream](../../attribution.md). The [3D Plot Introduction](3d-plot.md) covers the API; the reasons for the current structure are below. The [3D Module Refactor Notes](../../dev-guide/plot3d-refactor.md) hold the commit sequence and developer conventions.
 
 > **Info — Reading advice**
 >
@@ -12,7 +12,7 @@ The 3D capability in Qwt has two generations. The first was the standalone `QwtP
 
 ```mermaid
 flowchart LR
-    A["Standalone QwtPlot3D<br/>(Qt 3/4 era)"] --> B["Merged in Qwt 7.1<br/>as the 3D submodule"]
+    A["Standalone QwtPlot3D<br/>(Michael Bieber, Qt 3/4 era)"] --> B["Merged in Qwt 7.1<br/>as the 3D submodule"]
     B --> C["7.1 ~ 7.3.2<br/>C++11 modernization / themes<br/>architecture unchanged"]
     C --> D["From 7.3.3<br/>Qwt3DPlotItem introduced<br/>rendering pipeline rewritten"]
     D --> E["7.3.5<br/>Qwt3DBar / Qwt3DLine added<br/>extension point validated"]

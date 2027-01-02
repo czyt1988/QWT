@@ -6,6 +6,10 @@
 >
 > 本重构随 v7.3.5 发布于 `new3d` 分支。面向最终用户的使用指南见 [3D 绘图简介](../use-guide/3d/3d-plot.md)；模块级开发约定见 [`src/plot3d/AGENTS.md`](../../../src/plot3d/AGENTS.md)。
 
+> **署名 — 基于 QwtPlot3D，经过大幅修改**
+>
+> 3D 模块源自 Michael Bieber 编写的独立库 `QwtPlot3D`（版权 (C) 2003–2005），代码取自 [SciDAVis/qwtplot3d](https://github.com/SciDAVis/qwtplot3d)，于 Qwt 7.1 合入。本文所述的重构是一次大幅重写；当前模块已不是原始的 QwtPlot3D，与旧 API 源码不兼容。详见[署名与上游](../attribution.md)。
+
 ## 1. 为何要重构
 
 3D 模块源自独立的 `QwtPlot3D` 库（Qt 3/4 时代），于 Qwt 7.1 合入。多年累积了若干结构性债务，阻碍了后续开发：
