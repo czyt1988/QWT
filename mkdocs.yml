@@ -62,6 +62,7 @@ plugins:
             - Getting Started:
                 - Overview:
                     - Qwt Introduction: introduction.md
+                    - Attribution and Upstream: attribution.md
                     - Qwt 7.0 New Features: use-guide/qwt7-new-features.md
                 - Installation:
                     - Import Qwt: use-guide/import-qwt.md
@@ -159,6 +160,7 @@ plugins:
             - 入门指南:
                 - 概述:
                     - Qwt简介: introduction.md
+                    - 署名与上游: attribution.md
                     - Qwt 7.0新特性: use-guide/qwt7-new-features.md
                 - 安装与上手:
                     - 引入qwt: use-guide/import-qwt.md

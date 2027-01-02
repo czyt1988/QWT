@@ -6,6 +6,10 @@ The 3D plotting module (`qwt::plot3d`) was completely refactored: the monolithic
 >
 > The refactor ships in v7.3.5 on the `new3d` branch. For the end-user usage guide see [3D Plot Introduction](../use-guide/3d/3d-plot.md); for the per-module conventions see [`src/plot3d/AGENTS.md`](../../src/plot3d/AGENTS.md).
 
+> **Attribution — Based on QwtPlot3D, heavily modified**
+>
+> The 3D module originated from the standalone `QwtPlot3D` library by Michael Bieber (Copyright (C) 2003–2005), obtained from [SciDAVis/qwtplot3d](https://github.com/SciDAVis/qwtplot3d) and integrated into Qwt 7.1. The refactor described here is a substantial rewrite; the current module is not the original QwtPlot3D and is source-incompatible with its old API. See [Attribution and Upstream](../attribution.md).
+
 ## 1. Why Refactor
 
 The 3D module originated from the standalone `QwtPlot3D` library (Qt 3/4 era) and was integrated into Qwt 7.1. Over the years it accumulated several structural debts that blocked further development:

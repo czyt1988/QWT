@@ -201,6 +201,30 @@
 /* ============================================================
    STATS BAR
    ============================================================ */
+.qwt-notice {
+    box-sizing: border-box;
+    width: calc(100% - 48px);
+    max-width: 1052px;
+    margin: 24px auto;
+    padding: 14px 20px;
+    background: var(--qwt-surface-raised);
+    border: 1px solid var(--qwt-border);
+    border-left: 4px solid var(--qwt-blue);
+    border-radius: 8px;
+    color: var(--qwt-text);
+    font-size: 0.9rem;
+    line-height: 1.65;
+}
+
+.qwt-notice strong,
+.qwt-notice a {
+    color: var(--qwt-blue);
+}
+
+.qwt-notice a {
+    font-weight: 600;
+}
+
 .qwt-stats-bar {
     display: flex;
     align-items: center;

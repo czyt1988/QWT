@@ -1,9 +1,13 @@
 # Qwt 项目 AI Agent 指引
 
-Qwt 7.x（v7.3.0）是基于原版 Qwt 6.2.0 的维护分支。
+Qwt 7.x（当前 v7.9.0）是基于原版 Qwt 6.2.0 的独立分叉（v7.9.0 选择性合并了 Qwt 6.3.0 的部分改动），不是 Qwt 官方项目；上游 Qwt 仍在积极维护，目前正在开发 Qwt 6.4 与上游 Qwt 7.0。
 基于 Qt 的高性能 2D/3D 绘图库，适用于科学计算和工程数据可视化。许可证：LGPL（Qwt License v1.0）。
 
 快速链接：[GitHub](https://github.com/czyt1988/QWT) | [Gitee](https://gitee.com/czyt1988/QWT) | [文档](https://czyt1988.github.io/QWT/zh/)
+
+> **项目状态**：项目后续将会改名，新名称尚未确定；当前仓库、CMake package、库名与 `Qwt*` 类名暂保持不变。上游 Qwt 作者已在 [uwerat/qwt#30](https://github.com/uwerat/qwt/issues/30) 中确认上游仍在维护，详见 `README.MD` / `README-CN.MD` 与 `docs/attribution.md` / `docs/zh/attribution.md`。
+>
+> **3D 模块署名**：3D 模块源自 Michael Bieber 的 `QwtPlot3D`（`COPYING-qwtplot3D`，代码来自 SciDAVis/qwtplot3d），自 7.3 系列起已大幅重写，不再是原始的 QwtPlot3D，与旧 3D API 源码不兼容。修改 3D 文档时请保留署名与许可证说明。
 
 ## 构建命令
 

@@ -25,7 +25,7 @@ Building QWT as a dynamic library requires a C++ build system. If you are not fa
 
 > **Tip**
 >
-> Starting from QWT 7.1, the QwtPlot3D code has been integrated to provide unified 2D and 3D chart support. The QwtPlot3D code originates from [https://github.com/SciDAVis/qwtplot3d](https://github.com/SciDAVis/qwtplot3d).
+> Starting from QWT 7.1, QwtPlot3D has been integrated to provide unified 2D and 3D chart support. QwtPlot3D was written by Michael Bieber (Copyright (C) 2003–2005) and the code was obtained from [https://github.com/SciDAVis/qwtplot3d](https://github.com/SciDAVis/qwtplot3d). It is licensed under the QwtPlot3D license ([COPYING-qwtplot3D](https://github.com/czyt1988/QWT/blob/dev/COPYING-qwtplot3D)). Since the 7.3 series the 3D module has been heavily rewritten (Plot + Item architecture, VBO/VAO + GLSL 3.3 Core shaders) and is no longer the original QwtPlot3D; see [Attribution and Upstream](../attribution.md).
 
 ### Basic Build Steps
 

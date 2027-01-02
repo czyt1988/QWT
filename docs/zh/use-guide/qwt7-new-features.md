@@ -2,13 +2,17 @@
 
 ![qwt_figure](../../assets/screenshots/qwt_figure.png)
 
-Qwt 7.0 是基于原版 Qwt 6.2.0 的现代化改进版本，遵循 Qwt 的开源协议（LGPL），由社区维护并持续更新。Qwt 7.0 增加了 C++11/17 标准支持和 CMake 构建系统，并引入了下文介绍的新功能。
+Qwt 7.0 是基于原版 Qwt 6.2.0 的现代化改进版本，遵循 Qwt 的开源协议（LGPL），作为独立社区分叉开发和维护。Qwt 7.0 增加了 C++11/17 标准支持和 CMake 构建系统，并引入了下文介绍的新功能。
+
+> **重要 — 项目后续将会改名**
+>
+> 在与 Qwt 作者 Uwe Rathmann 沟通后（[uwerat/qwt#30](https://github.com/uwerat/qwt/issues/30)），本项目将不再使用 “Qwt 7” 作为项目名，而会另起新名。上游 Qwt 仍在积极维护，并正在开发上游自己的 Qwt 7.0。新名称尚未确定。详见[署名与上游](../attribution.md)。
 
 ## 2D/3D绘图一体化
 
 > **说明 — qwt同时支持2D/3D**
 >
-> Qwt 7.0 将原 `QwtPlot3D` 库整合进来，现在一个库就能同时满足二维和三维数据可视化需求。
+> 3D 模块最初是 Michael Bieber 编写的 `QwtPlot3D`，自 7.3 系列起经过大幅重写；现已整合进来，一个库即可同时满足二维和三维数据可视化需求。详见[署名与上游](../attribution.md)。
 
 ### 3D绘图模块概述
 

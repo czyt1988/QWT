@@ -1,3 +1,13 @@
+## Unreleased
+
+### 文档
+
+- **公布后续改名计划并更正上游状态**
+    - [uwerat/qwt#30](https://github.com/uwerat/qwt/issues/30) 收到 Uwe Rathmann 的回复后，中英文 README、文档首页、介绍页与新特性页均已说明：上游 Qwt 仍在积极维护（Uwe 正在开发 Qwt 6.4 与上游 Qwt 7.0）；本项目是从 Qwt 6.2.0 出发的独立分叉（v7.9.0 选择性合并了 Qwt 6.3.0 的部分改动）；“Qwt 7” 将不再作为项目名。新名称尚未确定，仓库、package、库名与 `Qwt*` 类名目前保持不变。README 与文档也说明了我们会将小而独立的改进逐步提交上游的计划。
+- **新增署名页面，并突出 Qwt 与 QwtPlot3D 署名**
+    - 新增 [`docs/attribution.md`](./docs/attribution.md) 与 [`docs/zh/attribution.md`](./docs/zh/attribution.md)，说明 Qwt（Josef Wilgen、Uwe Rathmann）与 QwtPlot3D（Michael Bieber，来自 SciDAVis/qwtplot3d）的来源、7.3 系列以来对 3D 模块的大幅重写、内置的 gl2ps 以及许可证文件；中英文页面均已加入文档导航。
+    - 中英文 README、3D 文档、构建说明与 3D 重构说明现在醒目地标注 Michael Bieber 的 QwtPlot3D 署名，说明 3D 模块经过大幅修改且与旧 3D API 源码不兼容，并链接到署名页面。README 许可证一节也补充了 QwtPlot3D 与 GL2PS 许可证说明。
+
 ## tag:v7.9.0 (2027-01-02)
 
 ### 新功能

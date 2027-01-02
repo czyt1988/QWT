@@ -2,13 +2,17 @@
 
 ![qwt_figure](../assets/screenshots/qwt_figure.png)
 
-Qwt 7.0 is a modernized version based on the original Qwt 6.2.0, following the Qwt open-source license (LGPL), maintained and continuously updated by the community. Qwt 7.0 adds C++11/17 standard support and a CMake build system, along with the features described below.
+Qwt 7.0 is a modernized version based on the original Qwt 6.2.0, following the Qwt open-source license (LGPL), developed as an independent community fork. Qwt 7.0 adds C++11/17 standard support and a CMake build system, along with the features described below.
+
+> **Important — Project rename planned**
+>
+> Following a discussion with Uwe Rathmann, the author of Qwt ([uwerat/qwt#30](https://github.com/uwerat/qwt/issues/30)), this project will stop using "Qwt 7" as its name and will be renamed. Upstream Qwt is actively maintained and is working toward its own Qwt 7.0. The new name has not been chosen yet. See [Attribution and Upstream](../attribution.md).
 
 ## Integrated 2D/3D Plotting
 
 > **Note — Qwt Supports Both 2D and 3D**
 >
-> Qwt 7.0 integrates the original `QwtPlot3D` library, so one library now covers both 2D and 3D data visualization.
+> The 3D module began as `QwtPlot3D` by Michael Bieber and has been substantially rewritten since the 7.3 series; it is integrated here so one library covers both 2D and 3D data visualization. See [Attribution and Upstream](../attribution.md).
 
 ### 3D Plotting Module Overview
 

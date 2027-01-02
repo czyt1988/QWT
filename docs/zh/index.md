@@ -33,6 +33,10 @@ hide:
 </div>
 </div>
 
+<div class="qwt-notice" role="note">
+<strong>项目后续将会改名。</strong> 在与 Qwt 作者沟通后（<a href="https://github.com/uwerat/qwt/issues/30">uwerat/qwt#30</a>），本项目将不再使用 “Qwt 7” 作为项目名，而会另起新名。上游 Qwt 仍在积极维护，并正在开发上游的 Qwt 7.0。新名称尚未确定；代码与库名目前保持不变。<a href="attribution/">署名与上游</a>
+</div>
+
 <div class="qwt-stats-bar">
 <div class="qwt-stat">
 <strong>20+</strong>
